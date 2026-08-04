@@ -1,0 +1,41 @@
+{
+  "brand": "Tour",
+  "seo": {
+    "title": "Tour | Discover & book the best tours",
+    "description": "Tour is your platform to discover the finest destinations and book your next trip with ease — day trips, multi-day journeys, and private tours."
+  },
+  "nav": {
+    "home": "Home",
+    "tours": "Tours",
+    "destinations": "Destinations",
+    "about": "About",
+    "contact": "Contact"
+  },
+  "menu": {
+    "beaches": "Beaches",
+    "mountains": "Mountains",
+    "cities": "Cities",
+    "deserts": "Deserts"
+  },
+  "actions": {
+    "login": "Log in",
+    "register": "Join us",
+    "logout": "Log out",
+    "search": "Search",
+    "search_placeholder": "Search for a tour",
+    "toggle_theme": "Toggle dark mode",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
+  },
+  "footer": {
+    "about_title": "About Tour",
+    "explore_title": "Explore",
+    "support_title": "Support",
+    "app_title": "Get the app",
+    "rights": "All rights reserved",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "faq": "FAQ"
+  },
+  "no_items": "No items"
+}

@@ -1,0 +1,36 @@
+<template>
+  <label class="inline-flex cursor-pointer items-center gap-3">
+    <button
+      type="button"
+      role="switch"
+      :aria-checked="modelValue"
+      :disabled="disabled"
+      class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-60"
+      :class="modelValue ? 'bg-primary' : 'bg-fg-subtle/40'"
+      @click="toggle"
+    >
+      <span
+        class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition ltr:translate-x-0.5 rtl:-translate-x-0.5"
+        :class="
+          modelValue ? 'ltr:translate-x-[22px] rtl:-translate-x-[22px]' : ''
+        "
+      />
+    </button>
+    <span v-if="label" class="text-sm text-fg">{{ label }}</span>
+  </label>
+</template>
+
+<script setup lang="ts">
+const props = defineProps<{
+  modelValue: boolean;
+  label?: string;
+  disabled?: boolean;
+}>();
+
+const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
+
+function toggle() {
+  if (props.disabled) return;
+  emit("update:modelValue", !props.modelValue);
+}
+</script>
