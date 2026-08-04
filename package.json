@@ -1,0 +1,32 @@
+{
+  "name": "tour",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@mdi/js": "^7.4.47",
+    "@nuxt/fonts": "^0.14.0",
+    "@nuxt/image": "^2.1.0",
+    "@nuxt/scripts": "^1.3.2",
+    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/robots": "^6.1.3",
+    "@nuxtjs/sitemap": "^8.3.3",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@types/google.maps": "^3.65.4",
+    "@vee-validate/zod": "^4.15.1",
+    "apexcharts": "^6.7.0",
+    "nuxt": "^4.5.1",
+    "nuxt-swiper": "^2.0.2",
+    "swiper": "^14.0.7",
+    "vee-validate": "^4.15.1",
+    "vue": "^3.5.40",
+    "vue-router": "^5.2.0",
+    "zod": "^4.4.3"
+  }
+}

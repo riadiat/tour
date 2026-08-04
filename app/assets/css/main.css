@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =====================================================================
+   Theme tokens — colors ported from riadiat-nuxt4 (main brand hues only).
+   Values are RGB channel triplets so Tailwind opacity modifiers work
+   (see tailwind.config.ts). The neutral ramp under `.dark` is what makes
+   light/dark mode swap; brand hues stay constant across both themes,
+   except --c-brand-deep is lightened in dark for readable text/links.
+   ===================================================================== */
+@layer base {
+  :root {
+    /* Brand — Primary (calm teal) */
+    --c-brand: 31 185 179; /* #1fb9b3 */
+    --c-brand-deep: 10 113 109; /* #0a716d — text-safe teal */
+
+    /* Brand — Secondary (atelier ember) */
+    --c-accent: 242 99 28; /* #f2631c */
+    --c-accent-deep: 154 56 24; /* #9a3818 — text-safe burnt ember */
+
+    /* Status */
+    --c-success: 23 149 79; /* #17954f */
+    --c-warning: 230 171 8; /* #e6ab08 */
+    --c-danger: 245 81 87; /* #f55157 */
+    --c-info: 33 150 243; /* #2196f3 */
+
+    /* Neutral ramp — light theme */
+    --c-bg: 245 245 245; /* page background */
+    --c-surface: 255 255 255; /* cards / forms */
+    --c-surface-2: 249 250 251; /* alt surface */
+    --c-fg: 51 51 51; /* body text */
+    --c-fg-muted: 102 102 102; /* secondary text */
+    --c-fg-subtle: 166 166 166; /* placeholder / disabled */
+    --c-border: 236 239 240; /* hairline borders */
+  }
+
+  .dark {
+    --c-brand-deep: 45 199 193; /* lighten teal ink for AA on dark surfaces */
+
+    --c-bg: 18 18 18; /* #121212 */
+    --c-surface: 30 30 30; /* #1e1e1e */
+    --c-surface-2: 38 38 38; /* #262626 */
+    --c-fg: 237 237 237;
+    --c-fg-muted: 163 163 163;
+    --c-fg-subtle: 115 115 115;
+    --c-border: 45 45 48;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
