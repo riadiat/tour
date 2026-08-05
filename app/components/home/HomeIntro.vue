@@ -30,13 +30,13 @@
           <!-- Soft teal blob behind the portrait (brand hue at 10% — reads
                correctly in both light and dark). -->
           <img
-            src="/images/home/intro-blob.svg"
+            src="/home/intro-blob.svg"
             alt=""
             aria-hidden="true"
             class="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 select-none"
           />
           <NuxtImg
-            src="/images/home/intro-portrait.png"
+            src="/home/intro-portrait.png"
             :alt="t('home.intro.image_alt')"
             width="379"
             height="467"

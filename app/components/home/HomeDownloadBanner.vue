@@ -57,7 +57,7 @@
               :aria-label="t('home.download.googlePlay')"
             >
               <NuxtImg
-                src="/images/download/playstore-badge.svg"
+                src="/download/playstore-badge.svg"
                 :alt="t('home.download.googlePlay')"
                 width="176"
                 height="52"
@@ -71,7 +71,7 @@
               :aria-label="t('home.download.appStore')"
             >
               <NuxtImg
-                src="/images/download/appstore-badge.svg"
+                src="/download/appstore-badge.svg"
                 :alt="t('home.download.appStore')"
                 width="160"
                 height="53"
@@ -85,7 +85,7 @@
         <!-- Phone screenshot -->
         <div class="relative z-[1] flex shrink-0 items-end justify-center self-end">
           <NuxtImg
-            src="/images/download/app-screen.svg"
+            src="/download/app-screen.svg"
             :alt="t('home.download.imageAlt')"
             width="286"
             height="387"

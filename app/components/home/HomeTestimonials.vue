@@ -140,28 +140,28 @@ const testimonials = computed(() => {
   return [
     {
       id: 1,
-      image: "/images/guides/guide-1.png",
+      image: "/guides/guide-1.png",
       name: ar ? "فرح الدمرداش" : "Farah El-Damardash",
       job: ar ? "رائدة أعمال" : "Entrepreneur",
       text: t("home.testimonials.items.1"),
     },
     {
       id: 2,
-      image: "/images/guides/guide-2.jpg",
+      image: "/guides/guide-2.jpg",
       name: ar ? "رهف مطر" : "Rahaf Matar",
       job: ar ? "مصممة منتجات" : "Product designer",
       text: t("home.testimonials.items.2"),
     },
     {
       id: 3,
-      image: "/images/guides/guide-3.jpg",
+      image: "/guides/guide-3.jpg",
       name: ar ? "سارة العتيبي" : "Sara Al-Otaibi",
       job: ar ? "مديرة تسويق" : "Marketing manager",
       text: t("home.testimonials.items.3"),
     },
     {
       id: 4,
-      image: "/images/guides/guide-4.png",
+      image: "/guides/guide-4.png",
       name: ar ? "لمياء الحربي" : "Lamia Al-Harbi",
       job: ar ? "مؤسِّسة شركة ناشئة" : "Startup founder",
       text: t("home.testimonials.items.4"),

@@ -211,9 +211,9 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 
 const destinations = [
-  { key: "riyadh", img: "/images/tours/riyadh.png" },
-  { key: "cairo", img: "/images/tours/cairo.png" },
-  { key: "kuwait", img: "/images/tours/kuwait.png" },
+  { key: "riyadh", img: "/tours/riyadh.png" },
+  { key: "cairo", img: "/tours/cairo.png" },
+  { key: "kuwait", img: "/tours/kuwait.png" },
 ] as const;
 
 const activeIndex = ref(0);

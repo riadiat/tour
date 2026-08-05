@@ -65,9 +65,9 @@ const localePath = useLocalePath();
 // Structure (key/image/attendees) lives in code; all copy is localized from
 // `home.tours.items.*`. Swap this for API data later without touching TourCard.
 const SOURCE = [
-  { key: "kuwait", image: "/images/tours/kuwait.png", attendees: 557878 },
-  { key: "cairo", image: "/images/tours/cairo.png", attendees: 557878 },
-  { key: "riyadh", image: "/images/tours/riyadh.png", attendees: 557878 },
+  { key: "kuwait", image: "/tours/kuwait.png", attendees: 557878 },
+  { key: "cairo", image: "/tours/cairo.png", attendees: 557878 },
+  { key: "riyadh", image: "/tours/riyadh.png", attendees: 557878 },
 ] as const;
 
 const tours = computed(() =>

@@ -52,9 +52,9 @@ const localePath = useLocalePath();
 // Structure/media in code; all copy localized. Swap for API data later without
 // touching PlaceCard.
 const SOURCE = [
-  { key: "tunis", image: "/images/experiences/tunis.png" },
-  { key: "cairo", image: "/images/experiences/cairo.png" },
-  { key: "riyadh", image: "/images/experiences/riyadh.png" },
+  { key: "tunis", image: "/experiences/tunis.png" },
+  { key: "cairo", image: "/experiences/cairo.png" },
+  { key: "riyadh", image: "/experiences/riyadh.png" },
 ] as const;
 
 const experiences = computed(() =>

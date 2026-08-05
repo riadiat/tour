@@ -52,9 +52,9 @@ const localePath = useLocalePath();
 // schedule, price, amenities) mirror the design where the three cards differ
 // only by title + image. Swap for API data later without touching PlaceCard.
 const SOURCE = [
-  { key: "chalet", image: "/images/places/chalet.png" },
-  { key: "resort", image: "/images/places/resort.png" },
-  { key: "hotel", image: "/images/places/hotel.png" },
+  { key: "chalet", image: "/places/chalet.png" },
+  { key: "resort", image: "/places/resort.png" },
+  { key: "hotel", image: "/places/hotel.png" },
 ] as const;
 
 const places = computed(() =>

@@ -56,7 +56,7 @@ const exhibitions = computed<Exhibition[]>(() => {
       ? "معرض مخصص للخدمات السياحية شركات محلية و عالمية تهدف الى تقديم احدث الوسائل للزوار"
       : "An expo dedicated to tourism services — local and global companies presenting the latest offerings to visitors.",
     city: ar ? "جدة" : "Jeddah",
-    image: "/images/exhibitions/exhibition-1.jpg",
+    image: "/exhibitions/exhibition-1.jpg",
     price: 20,
   }));
 });
