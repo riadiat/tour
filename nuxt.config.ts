@@ -29,6 +29,7 @@ export default defineNuxtConfig({
     "@nuxtjs/i18n",
     "@nuxt/image",
     "@nuxt/fonts",
+    "nuxt-swiper",
   ],
 
   // Point the Tailwind module at our single CSS entry (holds the @tailwind

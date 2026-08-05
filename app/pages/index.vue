@@ -1,140 +1,46 @@
 <template>
   <div>
     <!-- Hero -->
-    <section class="border-b border-border bg-gradient-to-b from-primary/10 to-bg">
-      <div class="mx-auto max-w-container px-4 py-20 text-center md:px-8 md:py-28">
-        <span
-          class="mb-4 inline-block rounded-full bg-primary/15 px-4 py-1 text-sm font-medium text-primary-deep"
-        >
-          {{ t("brand") }}
-        </span>
-        <h1 class="mx-auto max-w-2xl text-4xl font-extrabold text-fg md:text-5xl">
-          {{
-            locale === "ar"
-              ? "اكتشف وجهتك القادمة"
-              : "Discover your next destination"
-          }}
-        </h1>
-        <p class="mx-auto mt-4 max-w-xl text-fg-muted">
-          {{
-            locale === "ar"
-              ? "قالب بداية بواجهة عربية/إنجليزية، وضع فاتح وداكن، ومكوّنات إدخال جاهزة."
-              : "A starter with Arabic/English UI, light & dark mode, and ready-made input components."
-          }}
-        </p>
-        <div class="mt-8 flex justify-center gap-3">
-          <NuxtLink
-            :to="localePath('/tours')"
-            class="rounded-control bg-primary px-6 py-3 font-medium text-white transition hover:bg-primary-deep"
-          >
-            {{ t("nav.tours") }}
-          </NuxtLink>
-          <button
-            type="button"
-            class="rounded-control border border-border px-6 py-3 font-medium text-fg transition hover:bg-surface-muted"
-            @click="switchLocale"
-          >
-            {{ locale === "ar" ? "English" : "العربية" }}
-          </button>
-        </div>
-      </div>
-    </section>
+    <HomeHero />
 
-    <!-- Color swatches -->
-    <section class="mx-auto max-w-container px-4 py-14 md:px-8">
-      <h2 class="mb-6 text-2xl font-bold text-fg">
-        {{ locale === "ar" ? "لوحة الألوان" : "Palette" }}
-      </h2>
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-        <div v-for="s in swatches" :key="s.label" class="overflow-hidden rounded-card border border-border">
-          <div class="h-20" :class="s.class" />
-          <div class="bg-surface p-3 text-sm text-fg-muted">{{ s.label }}</div>
-        </div>
-      </div>
-    </section>
+    <!-- Intro / about -->
+    <HomeIntro />
 
-    <!-- Input showcase -->
-    <section class="mx-auto max-w-container px-4 pb-20 md:px-8">
-      <h2 class="mb-6 text-2xl font-bold text-fg">
-        {{ locale === "ar" ? "مكوّنات الإدخال" : "Input components" }}
-      </h2>
+    <!-- Selected tours carousel -->
+    <HomeTours />
 
-      <form
-        class="grid max-w-2xl gap-5 rounded-card border border-border bg-surface p-6 shadow-card"
-        @submit="onSubmit"
-      >
-        <AppTextField
-          name="name"
-          :label="locale === 'ar' ? 'الاسم' : 'Name'"
-          :icon="mdiAccountOutline"
-          :placeholder="locale === 'ar' ? 'أدخل اسمك' : 'Your name'"
-        />
-        <AppTextField
-          name="email"
-          type="email"
-          :label="locale === 'ar' ? 'البريد الإلكتروني' : 'Email'"
-          :icon="mdiEmailOutline"
-          placeholder="name@example.com"
-        />
-        <AppPasswordField
-          name="password"
-          :label="locale === 'ar' ? 'كلمة المرور' : 'Password'"
-          :icon="mdiLockOutline"
-        />
-        <AppSelect
-          name="country"
-          :label="locale === 'ar' ? 'الوجهة' : 'Destination'"
-          :items="destinations"
-          :placeholder="locale === 'ar' ? 'اختر وجهة' : 'Choose a destination'"
-        />
-        <AppRadioGroup
-          name="plan"
-          :label="locale === 'ar' ? 'نوع الجولة' : 'Tour type'"
-          :items="plans"
-        />
-        <AppTextArea
-          name="message"
-          :label="locale === 'ar' ? 'ملاحظات' : 'Notes'"
-          :placeholder="locale === 'ar' ? 'اكتب رسالتك...' : 'Write a message...'"
-        />
-        <AppToggle
-          v-model="newsletter"
-          :label="locale === 'ar' ? 'اشترك في النشرة البريدية' : 'Subscribe to newsletter'"
-        />
+    <!-- Top tour guides -->
+    <HomeGuides />
 
-        <div class="flex items-center gap-3">
-          <button
-            type="submit"
-            class="rounded-control bg-primary px-6 py-2.5 font-medium text-white transition hover:bg-primary-deep"
-          >
-            {{ locale === "ar" ? "إرسال" : "Submit" }}
-          </button>
-          <p v-if="submitted" class="text-sm text-success">
-            {{ locale === "ar" ? "تم الإرسال ✓" : "Submitted ✓" }}
-          </p>
-        </div>
-      </form>
-    </section>
+    <!-- Top exhibitions -->
+    <HomeExhibitions />
+
+    <!-- Hosting & accommodation places -->
+    <HomePlaces />
+
+    <!-- Experiences around the world -->
+    <HomeExperiences />
+
+    <!-- Join us / register CTAs -->
+    <HomeJoin />
+
+    <!-- Download the app -->
+    <!-- <HomeDownloadBanner /> -->
+
+    <!-- Testimonials carousel -->
+    <HomeTestimonials />
+
+    <!-- Frequently asked questions -->
+    <HomeFaq />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
+import { useForm } from "vee-validate";
 import * as z from "zod";
-import {
-  mdiAccountOutline,
-  mdiEmailOutline,
-  mdiLockOutline,
-} from "@mdi/js";
 
 const { t, locale } = useI18n();
-const localePath = useLocalePath();
-const switchLocalePath = useSwitchLocalePath();
-
-function switchLocale() {
-  navigateTo(switchLocalePath(locale.value === "ar" ? "en" : "ar"));
-}
 
 const swatches = [
   { label: "primary", class: "bg-primary" },

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="387" viewBox="0 0 286 387" role="img" aria-label="App on a phone">
+  <defs>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9fbfa"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- Phone body -->
+  <rect x="43" y="10" width="200" height="410" rx="30" fill="#0f1114"/>
+  <rect x="49" y="16" width="188" height="398" rx="24" fill="url(#screen)"/>
+  <!-- Notch -->
+  <rect x="118" y="24" width="50" height="9" rx="4.5" fill="#0f1114"/>
+  <!-- Header bar -->
+  <rect x="49" y="40" width="188" height="70" fill="#1fb9b3"/>
+  <rect x="49" y="40" width="188" height="70" rx="0" fill="#1fb9b3"/>
+  <circle cx="72" cy="66" r="10" fill="#ffffff" fill-opacity="0.85"/>
+  <rect x="90" y="60" width="90" height="7" rx="3.5" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="90" y="72" width="60" height="6" rx="3" fill="#ffffff" fill-opacity="0.6"/>
+  <!-- Cards -->
+  <g>
+    <rect x="65" y="128" width="156" height="70" rx="12" fill="#ffffff" stroke="#e2e8e8"/>
+    <rect x="77" y="140" width="46" height="46" rx="10" fill="#1fb9b3" fill-opacity="0.18"/>
+    <rect x="133" y="144" width="76" height="8" rx="4" fill="#243133"/>
+    <rect x="133" y="160" width="60" height="6" rx="3" fill="#9aa7a7"/>
+    <rect x="133" y="174" width="40" height="6" rx="3" fill="#c7d0d0"/>
+
+    <rect x="65" y="212" width="156" height="70" rx="12" fill="#ffffff" stroke="#e2e8e8"/>
+    <rect x="77" y="224" width="46" height="46" rx="10" fill="#f2631c" fill-opacity="0.16"/>
+    <rect x="133" y="228" width="76" height="8" rx="4" fill="#243133"/>
+    <rect x="133" y="244" width="60" height="6" rx="3" fill="#9aa7a7"/>
+    <rect x="133" y="258" width="40" height="6" rx="3" fill="#c7d0d0"/>
+  </g>
+  <!-- Bottom nav -->
+  <rect x="49" y="360" width="188" height="54" rx="0" fill="#ffffff"/>
+  <line x1="49" y1="360" x2="237" y2="360" stroke="#eef2f2"/>
+  <g fill="#1fb9b3">
+    <circle cx="88" cy="387" r="6"/>
+  </g>
+  <g fill="#c7d0d0">
+    <circle cx="143" cy="387" r="6"/>
+    <circle cx="198" cy="387" r="6"/>
+  </g>
+</svg>

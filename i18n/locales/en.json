@@ -17,6 +17,188 @@
     "cities": "Cities",
     "deserts": "Deserts"
   },
+  "common": {
+    "currency_sar": "Saudi Riyal"
+  },
+  "home": {
+    "hero": {
+      "title": "Tours",
+      "kicker": "Riadiat platform",
+      "headline_lead": "Inspiring journeys & events",
+      "headline_accent": "across the Arab world",
+      "lede": "An online platform offering a series of trips and visits that include meetups, workshops, and cultural and touristic events across fourteen cities in the Kingdom of Saudi Arabia, the Arab Gulf states, and the wider Arab world and beyond.",
+      "demo": "Watch demo",
+      "register": "Register now",
+      "gallery_alt": "Riyadh skyline at golden hour",
+      "scope_primary": "The Arab world",
+      "scope_sub": "14 cities · KSA, the Gulf & beyond",
+      "explore": "Explore all destinations",
+      "destinations_label": "Destinations",
+      "save": "Save destination",
+      "prev": "Previous destination",
+      "next": "Next destination",
+      "slides": {
+        "riyadh": { "city": "Riyadh", "country": "Saudi Arabia" },
+        "cairo": { "city": "Cairo", "country": "Egypt" },
+        "kuwait": { "city": "Kuwait City", "country": "Kuwait" }
+      }
+    },
+    "intro": {
+      "title": "Inspiring trips and unforgettable experiences.",
+      "para1": "Riadiat organizes a series of trips and visits that blend learning with real experience — including meetups, workshops, and cultural and touristic events inside the Kingdom and abroad. Through them we create space to connect and build relationships, host influential figures, and explore inspiring entrepreneurship stories.",
+      "para2": "We aim to boost engagement, widen networks, and support women entrepreneurs in discovering new opportunities for growth and development.",
+      "cta": "Explore cities & trips",
+      "image_alt": "A smiling businesswoman"
+    },
+    "tours": {
+      "title": "Selected tours with Riadiat",
+      "cta": "Explore upcoming dates",
+      "prev": "Previous tour",
+      "next": "Next tour",
+      "badge_inperson": "In-person",
+      "attendees": "{count} joined",
+      "items": {
+        "kuwait": {
+          "title": "Kuwait Tour",
+          "subtitle": "An inspiring journey into women's entrepreneurship",
+          "date": "20 July 2025",
+          "location": "Kuwait City, Kuwait",
+          "description": "The Kuwait Tour aims to spread the culture of women's entrepreneurship across Saudi Arabia and the Gulf, inspiring and encouraging women to start their own ventures."
+        },
+        "cairo": {
+          "title": "Cairo Tour - Egypt",
+          "subtitle": "An inspiring journey into women's entrepreneurship",
+          "date": "20 July 2025",
+          "location": "Cairo, Egypt",
+          "description": "The Cairo Tour aims to spread the culture of women's entrepreneurship across Saudi Arabia and the Gulf, inspiring and encouraging women to start their own ventures."
+        },
+        "riyadh": {
+          "title": "Riyadh Tour - Saudi Arabia",
+          "subtitle": "An inspiring journey into women's entrepreneurship",
+          "date": "20 July 2025",
+          "location": "Riyadh, Saudi Arabia",
+          "description": "The Riyadh Tour aims to spread the culture of women's entrepreneurship across Saudi Arabia and the Gulf, inspiring and encouraging women to start their own ventures."
+        }
+      }
+    },
+    "guides": {
+      "title": "Top tour guides at Riadiat",
+      "more": "More",
+      "role": "Tour guide",
+      "rating_label": "{rating} out of 5 based on {count} reviews"
+    },
+    "exhibitions": {
+      "title": "Top exhibitions offered in tours",
+      "subtitle": "Dedicated spaces for every participant in Riadiat tours to meet all needs",
+      "more": "More"
+    },
+    "places": {
+      "title": "Hosting & accommodation places",
+      "subtitle": "Dedicated spaces for every participant in Riadiat tours to meet all needs",
+      "more": "More",
+      "location": "Riyadh - King Abdullah St., Al Wurud",
+      "schedule": "Saturday to Thursday",
+      "amenities": {
+        "prayer": "Prayer room",
+        "wifi": "Wi-Fi",
+        "screens": "LED screens",
+        "ac": "Air conditioning"
+      },
+      "items": {
+        "chalet": "Hadaa Chalet",
+        "resort": "Naseem Al Wadi Resort",
+        "hotel": "Sahra Al Nada Hotel"
+      }
+    },
+    "experiences": {
+      "title": "Experiences from places around the world",
+      "subtitle": "Discover Riadiat experiences in different places around the world — across the Arab countries and also in Europe, Asia and beyond.",
+      "more": "More",
+      "items": {
+        "tunis": {
+          "title": "Spend a full day visiting the tourist sites of Tunis",
+          "location": "Tunisia",
+          "date": "30 July 2025"
+        },
+        "cairo": {
+          "title": "Spend a full day visiting the tourist sites of Cairo",
+          "location": "Cairo",
+          "date": "20 July 2025"
+        },
+        "riyadh": {
+          "title": "Spend a full day visiting the tourist sites of Riyadh",
+          "location": "Riyadh",
+          "date": "15 July 2025"
+        }
+      }
+    },
+    "join": {
+      "company": {
+        "title": "Register as a trips company",
+        "desc": "Join our platform and showcase your trip packages to thousands of potential customers.",
+        "cta": "Start now"
+      },
+      "guide": {
+        "title": "Register as a tour guide",
+        "desc": "Share your local expertise with visitors from around the world and take bookings directly.",
+        "cta": "Start now"
+      }
+    },
+    "download": {
+      "text": "Book tours, message your guides and manage your trips right from the app",
+      "googlePlay": "Get it on Google Play",
+      "appStore": "Download on the App Store",
+      "imageAlt": "The app on a phone"
+    },
+    "testimonials": {
+      "title": "What they said about us",
+      "prev": "Previous",
+      "next": "Next",
+      "items": {
+        "1": "An unforgettable experience — the organization was flawless and the tour opened doors I never imagined for my business.",
+        "2": "Meeting entrepreneurs from across the region reshaped how I think about growth. Highly recommended.",
+        "3": "Every detail was thoughtfully handled, from the workshops to the venues. I left inspired and full of new ideas.",
+        "4": "The network I built during the tour is priceless. It's more than a trip — it's a launchpad."
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": {
+        "contract": {
+          "q": "When can I review and sign the contract?",
+          "a": "You can review the contract right after confirming your booking — we email you a digital copy to sign whenever it suits you, before the tour begins."
+        },
+        "market": {
+          "q": "How can I identify the target market for my products and services?",
+          "a": "We help you analyze your potential audience using data from previous tours and participant interests, so you can pinpoint the segments that best fit your offering."
+        },
+        "online": {
+          "q": "Are there specific strategies for marketing my products and services online?",
+          "a": "Yes — we provide guidance and workshops on digital marketing, content management, and social media to help you reach your customers effectively."
+        },
+        "global": {
+          "q": "How can I expand my business into international markets?",
+          "a": "Through our international tours and meetups with entrepreneurs around the world, you can build a network that opens doors to new markets."
+        },
+        "feedback": {
+          "q": "How can I evaluate my service customers effectively?",
+          "a": "We offer tools to collect participant feedback and ratings after every tour, helping you refine your services and continuously measure customer satisfaction."
+        }
+      }
+    }
+  },
+  "place": {
+    "badge_type_stay": "Accommodation",
+    "badge_type_experience": "Experience",
+    "badge_status_available": "Available on request",
+    "per_night": "per night",
+    "per_person": "per person",
+    "currency": "SAR",
+    "view_details": "View details",
+    "share": "Share",
+    "prev_image": "Previous image",
+    "next_image": "Next image"
+  },
   "actions": {
     "login": "Log in",
     "register": "Join us",
@@ -25,7 +207,8 @@
     "search_placeholder": "Search for a tour",
     "toggle_theme": "Toggle dark mode",
     "open_menu": "Open menu",
-    "close_menu": "Close menu"
+    "close_menu": "Close menu",
+    "home": "Home"
   },
   "footer": {
     "about_title": "About Tour",
@@ -36,6 +219,131 @@
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "faq": "FAQ"
+  },
+  "legal": {
+    "common": {
+      "breadcrumb_home": "Home",
+      "last_updated": "Last updated",
+      "load_error": "We couldn't load the content right now. Please try again later.",
+      "retry": "Try again"
+    },
+    "privacy": {
+      "seo_title": "Privacy Policy | Tour",
+      "seo_description": "Tour's privacy policy: how we collect, process, and protect your personal data when you use our services.",
+      "breadcrumb": "Privacy Policy",
+      "hero_title": "Privacy Policy",
+      "hero_subtitle": "Effective from June 2024",
+      "intro_title": "Tour's Privacy Policy",
+      "intro_text": "Thank you for trusting and visiting Tour. We value the importance of your privacy and work constantly to protect the personal data you provide us when using our services. Please read this privacy policy carefully to understand how your information is processed and protected."
+    },
+    "terms": {
+      "seo_title": "Terms & Conditions | Tour",
+      "seo_description": "Terms & Conditions for using Tour: the terms that govern your use of the site and its services.",
+      "breadcrumb": "Terms & Conditions",
+      "hero_title": "Terms & Conditions",
+      "hero_subtitle": "Effective from January 2025",
+      "intro_title": "Tour's Terms & Conditions",
+      "intro_text": "Welcome to Tour, and thank you for your interest and trust in our services. Please read these terms and conditions carefully before using the site. Your agreement to these terms indicates your acceptance of and commitment to all the clauses set out in them. If you do not agree, please refrain from using the site."
+    }
+  },
+  "contact": {
+    "seo_title": "Contact us | Tour",
+    "seo_description": "Get in touch with the Tour team for inquiries, support, and private tour bookings.",
+    "eyebrow": "Contact us",
+    "heading": "Plan your next trip with our team",
+    "subtext": "Tell us your destination and preferences, and we'll help you design the perfect tour.",
+    "form_hint": "Fields marked with * are required",
+    "label_name": "Full name",
+    "placeholder_name": "e.g. Sara Ahmadi",
+    "label_email": "Email address",
+    "label_phone": "Phone number",
+    "placeholder_phone": "05XXXXXXXX",
+    "label_message": "Your message",
+    "placeholder_message": "Tell us how we can help...",
+    "submit": "Send message",
+    "server_error": "Something went wrong while sending. Please try again.",
+    "success_title": "Sent successfully",
+    "success_body": "Thanks for reaching out — our team will get back to you as soon as possible.",
+    "success_again": "Send another message",
+    "info_title": "We're here for you",
+    "info_body": "Whether you'd like to learn more about our tours or need help planning your trip, our team is ready to listen.",
+    "info_email": "care{'@'}tour.example",
+    "info_phone": "+966 55 585 2170",
+    "info_address": "King Fahd Road, Riyadh 12474, Saudi Arabia",
+    "errors": {
+      "name": "Please enter your full name",
+      "email": "Please enter a valid email address",
+      "phone": "Please enter a valid phone number",
+      "message": "Please write a message of at least 10 characters"
+    }
+  },
+  "about": {
+    "seo_title": "About us | Tour",
+    "seo_description": "Tour is an all-in-one platform to discover destinations and book trips — trusted journeys, local guides, and unforgettable experiences.",
+    "hero": {
+      "title": "We craft journeys worth telling",
+      "accent": "you'll never forget",
+      "lede": "At Tour, we turn a passion for travel into real experiences through carefully curated destinations, local guides, and end-to-end services.",
+      "cta_primary": "Start your journey",
+      "cta_secondary": "Learn more about us"
+    },
+    "platform": {
+      "title_leading": "An all-in-one platform",
+      "title_accent": "to explore the world",
+      "lede_1": "Tour is a complete platform for the whole travel experience — from choosing a destination to getting back home — making every trip smooth and enjoyable.",
+      "lede_2": "We bring together standout destinations, local guides, exclusive experiences, and trusted services so you can travel with confidence and peace of mind.",
+      "cta": "Discover our journey"
+    },
+    "why": {
+      "title": "Why Tour?",
+      "lede": "We offer a complete travel experience that sets you on the path to adventure",
+      "items": {
+        "trusted": {
+          "title": "Trusted trips",
+          "body": "Trusted destinations and providers that open up real experiences"
+        },
+        "allinone": {
+          "title": "All in one place",
+          "body": "From planning to booking — everything your trip needs on one platform"
+        },
+        "local": {
+          "title": "Real local expertise",
+          "body": "We travel with you through guides who know every destination up close"
+        }
+      }
+    },
+    "stats": {
+      "title": "Tour in numbers",
+      "labels": {
+        "count_meetings": "Guided tours",
+        "count_courses": "Travel experiences",
+        "count_partners": "Local partners",
+        "count_members": "Happy travelers"
+      }
+    },
+    "services": {
+      "title": "Tour services",
+      "lede": "Complete solutions to help you live your greatest adventures",
+      "cta": "Explore",
+      "items": {
+        "tours": {
+          "title": "Tours",
+          "desc": "Carefully designed tours to suit every taste and budget"
+        },
+        "destinations": {
+          "title": "Destinations",
+          "desc": "Curated destinations around the world with all you need to know"
+        },
+        "guides": {
+          "title": "Guides",
+          "desc": "Certified local guides who make your experience richer"
+        },
+        "experiences": {
+          "title": "Experiences",
+          "desc": "Exclusive experiences that create unforgettable memories"
+        }
+      }
+    }
   },
   "no_items": "No items"
 }

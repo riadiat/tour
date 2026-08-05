@@ -1,9 +1,13 @@
 <template>
   <header
-    class="sticky top-0 z-50 border-b bg-surface/95 backdrop-blur transition-[transform,box-shadow,border-color] duration-300 ease-state"
+    class="sticky top-0 z-50 border-b transition-[transform,background-color,box-shadow,border-color] duration-300 ease-state"
     :class="[
       hidden ? '-translate-y-full' : 'translate-y-0',
-      scrolled ? 'border-transparent shadow-card-hover' : 'border-border',
+      overlay
+        ? 'border-transparent bg-transparent text-white'
+        : scrolled
+          ? 'border-transparent bg-surface/95 shadow-card-hover backdrop-blur'
+          : 'border-border bg-surface/95 backdrop-blur',
     ]"
   >
     <div
@@ -12,10 +16,12 @@
       <!-- Logo -->
       <NuxtLink
         :to="localePath('/')"
-        class="flex shrink-0 items-center gap-2 text-xl font-extrabold text-primary-deep"
+        class="flex shrink-0 items-center gap-2 text-xl font-extrabold"
+        :class="overlay ? 'text-white' : 'text-primary-deep'"
       >
         <span
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary-deep"
+          class="flex h-9 w-9 items-center justify-center rounded-xl"
+          :class="overlay ? 'bg-white/20 text-white' : 'bg-primary/15 text-primary-deep'"
         >
           <AppIcon :path="mdiMapMarkerRadius" :size="22" />
         </span>
@@ -32,7 +38,8 @@
           >
             <button
               type="button"
-              class="flex items-center gap-1 rounded-lg px-3 py-2 text-fg-muted transition hover:text-primary-deep"
+              class="flex items-center gap-1 rounded-lg px-3 py-2 transition"
+              :class="overlay ? 'text-white/90 hover:text-white' : 'text-fg-muted hover:text-primary-deep'"
             >
               {{ item.label }}
               <AppIcon
@@ -60,8 +67,11 @@
           <NuxtLink
             v-else
             :to="item.to"
-            class="rounded-lg px-3 py-2 text-fg-muted transition hover:text-primary-deep"
-            :class="isActive(item.to) && 'font-bold text-primary-deep'"
+            class="rounded-lg px-3 py-2 transition"
+            :class="[
+              overlay ? 'text-white/90 hover:text-white' : 'text-fg-muted hover:text-primary-deep',
+              isActive(item.to) && (overlay ? 'font-bold text-white' : 'font-bold text-primary-deep'),
+            ]"
           >
             {{ item.label }}
           </NuxtLink>
@@ -76,12 +86,15 @@
           :class="
             searchOpen
               ? 'w-56 border-border bg-surface focus-within:shadow-focus-teal lg:w-64'
-              : 'w-10 border-transparent hover:bg-primary/10'
+              : overlay
+                ? 'w-10 border-transparent hover:bg-white/10'
+                : 'w-10 border-transparent hover:bg-primary/10'
           "
         >
           <button
             type="button"
-            class="flex h-10 w-10 shrink-0 items-center justify-center text-fg-muted"
+            class="flex h-10 w-10 shrink-0 items-center justify-center"
+            :class="searchOpen ? 'text-fg-muted' : overlay ? 'text-white' : 'text-fg-muted'"
             :aria-label="t('actions.search')"
             @click="searchOpen ? submitSearch() : openSearch()"
           >
@@ -100,7 +113,7 @@
         </div>
 
         <!-- Theme toggle -->
-        <AppThemeToggle />
+        <AppThemeToggle :class="overlay ? '!text-white hover:!bg-white/10' : ''" />
 
         <!-- Auth region (desktop) -->
         <div class="hidden items-center gap-2 lg:flex">
@@ -135,7 +148,8 @@
           <template v-else>
             <NuxtLink
               :to="localePath('/login')"
-              class="rounded-control px-3 py-2 text-sm text-primary-deep transition hover:bg-primary/10"
+              class="rounded-control px-3 py-2 text-sm transition"
+              :class="overlay ? 'text-white hover:bg-white/10' : 'text-primary-deep hover:bg-primary/10'"
             >
               {{ t("actions.login") }}
             </NuxtLink>
@@ -151,7 +165,8 @@
         <!-- Mobile hamburger -->
         <button
           type="button"
-          class="flex h-11 w-11 items-center justify-center rounded-lg text-fg lg:hidden"
+          class="flex h-11 w-11 items-center justify-center rounded-lg lg:hidden"
+          :class="overlay ? 'text-white' : 'text-fg'"
           :aria-label="t('actions.open_menu')"
           @click="drawer = true"
         >
@@ -318,6 +333,11 @@ const navItems = computed(() => [
 function isActive(to?: string) {
   return !!to && route.path === to;
 }
+
+// On the homepage the header floats transparently over the cinematic hero while
+// the user is at the top; it turns solid once scrolled (or on any other page).
+const isHome = computed(() => route.path === localePath("/"));
+const overlay = computed(() => isHome.value && !scrolled.value);
 
 const DEFAULT_AVATAR =
   "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2712%27%20fill%3D%27%23e0e0e0%27%2F%3E%3Cpath%20fill%3D%27%23bdbdbd%27%20d%3D%27M12%2012c2.21%200%204-1.79%204-4s-1.79-4-4-4-4%201.79-4%204%201.79%204%204%204zm0%202c-2.67%200-8%201.34-8%204v2h16v-2c0-2.66-5.33-4-8-4z%27%2F%3E%3C%2Fsvg%3E";
