@@ -67,17 +67,23 @@ import { mdiChevronDown } from "@mdi/js";
 
 const { t } = useI18n();
 
-// Copy lives in the locale files; keys drive the render so questions/answers
-// stay in sync across ar/en. Swap for API data later without touching markup.
+// Live FAQ from GET /api/v1/tours/home (`faq`), falling back to the localized
+// copy baked into the locale files when the endpoint is unavailable.
+const { data: home } = useToursHome();
+
 const KEYS = ["contract", "market", "online", "global", "feedback"] as const;
 
-const items = computed(() =>
-  KEYS.map((key) => ({
+const items = computed(() => {
+  const faq = home.value?.faq;
+  if (faq?.length) {
+    return faq.map((item, i) => ({ key: `api-${i}`, q: item.question, a: item.answer }));
+  }
+  return KEYS.map((key) => ({
     key,
     q: t(`home.faq.items.${key}.q`),
     a: t(`home.faq.items.${key}.a`),
-  }))
-);
+  }));
+});
 
 // Single-open accordion; click an open item again to collapse it.
 const open = ref<number | null>(0);

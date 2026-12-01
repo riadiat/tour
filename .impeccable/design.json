@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-05T00:00:00Z",
+  "title": "Design System: Tour",
+  "extensions": {
+    "colorMeta": {
+      "calm-teal": {
+        "role": "primary",
+        "displayName": "Calm Teal",
+        "canonical": "oklch(72% 0.11 191)",
+        "tonalRamp": [
+          "oklch(25% 0.05 191)",
+          "oklch(35% 0.07 191)",
+          "oklch(45% 0.09 191)",
+          "oklch(55% 0.10 191)",
+          "oklch(65% 0.11 191)",
+          "oklch(72% 0.11 191)",
+          "oklch(85% 0.07 191)",
+          "oklch(95% 0.03 191)"
+        ]
+      },
+      "atelier-ember": {
+        "role": "secondary",
+        "displayName": "Atelier Ember",
+        "canonical": "oklch(67% 0.19 40)",
+        "tonalRamp": [
+          "oklch(30% 0.10 40)",
+          "oklch(40% 0.13 40)",
+          "oklch(50% 0.16 40)",
+          "oklch(58% 0.18 40)",
+          "oklch(67% 0.19 40)",
+          "oklch(75% 0.16 40)",
+          "oklch(85% 0.10 40)",
+          "oklch(94% 0.04 40)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(35% 0.005 191)",
+        "tonalRamp": [
+          "oklch(18% 0.004 191)",
+          "oklch(28% 0.005 191)",
+          "oklch(38% 0.005 191)",
+          "oklch(48% 0.005 191)",
+          "oklch(58% 0.005 191)",
+          "oklch(70% 0.005 191)",
+          "oklch(85% 0.004 191)",
+          "oklch(96% 0.003 191)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(20% 0.004 191)",
+          "oklch(24% 0.004 191)",
+          "oklch(30% 0.004 191)",
+          "oklch(50% 0.003 191)",
+          "oklch(75% 0.003 191)",
+          "oklch(92% 0.002 191)",
+          "oklch(98% 0.002 191)",
+          "oklch(100% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines only. Black weight (900), tight leading, set over photography." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles across marketing surfaces." },
+      "title": { "displayName": "Title", "purpose": "Card titles, dialog titles, grouped-content headers." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs and descriptions. Cap measure at 65 to 75ch." },
+      "label": { "displayName": "Label", "purpose": "Editorial kickers and eyebrows. Uppercase, wide 0.22em tracking." }
+    },
+    "shadows": [
+      { "name": "card-rest", "value": "0 0 4px 0 rgba(0,0,0,0.08)", "purpose": "Faint separation for cards and quiet surfaces at rest." },
+      { "name": "card-hover", "value": "0 16px 32px -8px rgba(6,36,27,0.16), 0 4px 12px -2px rgba(6,36,27,0.08)", "purpose": "Warm green-black-tinted lift on hover." },
+      { "name": "dropdown", "value": "0 8px 24px rgba(0,0,0,0.12)", "purpose": "Menus, popovers, and the mobile drawer that truly float." },
+      { "name": "focus-teal", "value": "0 0 0 3px rgb(31 185 179 / 0.16)", "purpose": "Teal focus glow on inputs and the expanding search field." }
+    ],
+    "motion": [
+      { "name": "ease-state", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default ease-out for state transitions, drawer, and header." },
+      { "name": "duration-fast", "value": "200ms", "purpose": "Button and link state changes." },
+      { "name": "duration-panel", "value": "300ms", "purpose": "Header solidify, drawer slide, expanding search width." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "container", "value": "1400px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The default action. Solid Calm Teal, deepens on hover.",
+      "html": "<button class=\"ds-btn-primary\">Register now<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12 12.34 4.5 10.92 5.92 16.42 11H4z\"/></svg></button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; gap:8px; font-family:Cairo,system-ui,sans-serif; font-weight:600; font-size:0.875rem; color:#ffffff; background:#1fb9b3; border:none; border-radius:7px; padding:10px 20px; cursor:pointer; transition: background 200ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-primary:hover { background:#0a716d; } .ds-btn-primary:focus-visible { outline:none; box-shadow:0 0 0 3px rgb(31 185 179 / 0.4); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline teal outline; fills with a soft teal wash on hover.",
+      "html": "<button class=\"ds-btn-secondary\">Learn more</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; font-family:Cairo,system-ui,sans-serif; font-weight:600; font-size:0.875rem; color:#0a716d; background:transparent; border:1px solid #1fb9b3; border-radius:7px; padding:9px 20px; cursor:pointer; transition: background 200ms cubic-bezier(0.22,1,0.36,1); } .ds-btn-secondary:hover { background:rgb(31 185 179 / 0.1); } .ds-btn-secondary:focus-visible { outline:none; box-shadow:0 0 0 3px rgb(31 185 179 / 0.16); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Hairline field with a teal border shift and glow on focus.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Search for a tour\" />",
+      "css": ".ds-input { width:100%; box-sizing:border-box; font-family:Cairo,system-ui,sans-serif; font-size:1rem; color:#333333; background:#ffffff; border:1px solid #eceff0; border-radius:7px; padding:10px 14px; outline:none; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color:#a6a6a6; } .ds-input:focus { border-color:#1fb9b3; box-shadow:0 0 0 3px rgb(31 185 179 / 0.16); }"
+    },
+    {
+      "name": "Tour Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat at rest; lifts with a warm green-black shadow and image zoom on hover.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-cover\"></div><div class=\"ds-card-body\"><span class=\"ds-badge\">In-person</span><h3 class=\"ds-card-title\">Riyadh Tour</h3><p class=\"ds-card-sub\">A full day across the city's landmarks</p></div></article>",
+      "css": ".ds-card { display:block; width:280px; overflow:hidden; background:#ffffff; border-radius:16px; padding:8px 8px 16px; box-shadow:0 0 4px 0 rgba(0,0,0,0.08); transition: transform 300ms cubic-bezier(0.22,1,0.36,1), box-shadow 300ms cubic-bezier(0.22,1,0.36,1); cursor:pointer; } .ds-card:hover { transform:translateY(-4px); box-shadow:0 16px 32px -8px rgba(6,36,27,0.16), 0 4px 12px -2px rgba(6,36,27,0.08); } .ds-card-cover { aspect-ratio:380/205; border-radius:12px; background:linear-gradient(135deg,#1fb9b3,#0a716d); } .ds-card-body { padding:16px 4px 0; font-family:Cairo,system-ui,sans-serif; } .ds-card-title { margin:8px 0 2px; font-size:1.125rem; font-weight:700; color:#333333; } .ds-card-sub { margin:0; font-size:0.875rem; color:#666666; }"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Presentational tag on a soft ember tint. Labels, never toggles.",
+      "html": "<span class=\"ds-badge\">In-person</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; font-family:Cairo,system-ui,sans-serif; font-size:0.75rem; font-weight:700; color:#f55157; background:rgb(242 99 28 / 0.2); border-radius:8px; padding:6px 12px; }"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Muted at rest, teal-deep on hover and when active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\">Home</a><a class=\"ds-nav-link ds-nav-link--active\" href=\"#\">Tours</a><a class=\"ds-nav-link\" href=\"#\">About</a></nav>",
+      "css": ".ds-nav { display:inline-flex; gap:4px; font-family:Cairo,system-ui,sans-serif; } .ds-nav-link { font-size:0.9375rem; color:#666666; text-decoration:none; padding:8px 12px; border-radius:8px; transition: color 200ms ease, background 200ms ease; } .ds-nav-link:hover { color:#0a716d; } .ds-nav-link--active { color:#0a716d; font-weight:700; background:rgb(31 185 179 / 0.1); }"
+    },
+    {
+      "name": "Expanding Search",
+      "kind": "custom",
+      "refersTo": "expanding-search",
+      "description": "Signature pill: collapsed to an icon, opens to an inline field with a teal focus glow.",
+      "html": "<div class=\"ds-search\"><button class=\"ds-search-btn\" aria-label=\"Search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2A4.5 4.5 0 0 0 5 9.5 4.5 4.5 0 0 0 9.5 14 4.5 4.5 0 0 0 14 9.5 4.5 4.5 0 0 0 9.5 5z\"/></svg></button><input class=\"ds-search-input\" type=\"text\" placeholder=\"Search for a tour\" /></div>",
+      "css": ".ds-search { display:inline-flex; align-items:center; width:256px; overflow:hidden; background:#ffffff; border:1px solid #eceff0; border-radius:9999px; transition: box-shadow 150ms ease; font-family:Cairo,system-ui,sans-serif; } .ds-search:focus-within { box-shadow:0 0 0 3px rgb(31 185 179 / 0.16); } .ds-search-btn { flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:40px; height:40px; border:none; background:transparent; color:#666666; cursor:pointer; } .ds-search-input { flex:1 1 auto; min-width:0; border:none; outline:none; background:transparent; font-size:0.875rem; color:#333333; padding-inline-end:12px; } .ds-search-input::placeholder { color:#a6a6a6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Concierge",
+    "overview": "Tour behaves like a discreet, expert concierge: it does the quiet work of orienting and reassuring, then steps back so the destination is what you remember. The interface earns trust through precision and restraint, not through noise. Surfaces are calm and near-white, type is set with confidence, and a single Calm Teal carries almost every interactive cue. Warmth arrives in small, deliberate doses: photography that fills the frame, and a rare spark of Atelier Ember when something genuinely wants a second glance. The system is bilingual to the bone: Arabic (RTL) is the default and English (LTR) a full equal, authored in logical directions so it mirrors cleanly, with Cairo as the single voice across both scripts. It rejects budget-OTA clutter, cold enterprise dashboards, and the generic-AI tells alike.",
+    "keyCharacteristics": [
+      "Calm, near-white surfaces with a single teal voice and rare ember spark.",
+      "Refined and restrained components: hairline borders, soft radii, flat at rest.",
+      "Bilingual-first: logical layout, mirrored icons, RTL/LTR parity by construction.",
+      "Photography leads; UI recedes.",
+      "Light and dark are equal citizens, the same brand in two lighting conditions."
+    ],
+    "rules": [
+      { "name": "The One Teal Voice Rule", "body": "Teal is the only color that means interactive. Do not introduce a second accent for buttons or links. If two things are both teal, they are both actionable; if something is teal and not actionable, it is a bug.", "section": "colors" },
+      { "name": "The Ember Rationing Rule", "body": "Atelier Ember appears on well under 10% of any screen. Its rarity is the point. The moment ember is doing structural work, it has been overused.", "section": "colors" },
+      { "name": "The Constant-Hue Rule", "body": "Brand hues are identical in light and dark; only the neutral ramp flips. Never re-tint the brand for dark mode, except Calm Teal Deep lightening to #2dc7c1 so teal text stays legible.", "section": "colors" },
+      { "name": "The One Family Rule", "body": "Cairo does all the work. Contrast comes from weight (400 vs 800 to 900) and scale, never from a second typeface.", "section": "typography" },
+      { "name": "The Heavy-Display Rule", "body": "Display and headline lean on 800 to 900 weights. The brand's confidence lives in the weight.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Surfaces are flat until the user does something. Reserve real elevation for hover, focus, and true overlays.", "section": "elevation" },
+      { "name": "The Warm-Shadow Rule", "body": "Hover shadows use the green-black tint rgba(6,36,27,...), never pure black.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do make Calm Teal (#1fb9b3) the single voice of interactivity: buttons, links, active states, focus rings.",
+      "Do keep surfaces flat at rest and reserve elevation for hover, focus, and true overlays.",
+      "Do build every layout in logical directions (ps/pe, ms/me, start/end) and mirror directional icons, so Arabic RTL and English LTR are both first-class.",
+      "Do drive hierarchy with Cairo's weight and scale (400 body against 800 to 900 display), never a second typeface.",
+      "Do let photography fill the frame and carry the warmth; keep the UI around it quiet.",
+      "Do tint hover shadows green-black (rgba(6,36,27,...)) so depth feels brand-native.",
+      "Do ration Atelier Ember to well under 10% of any screen."
+    ],
+    "donts": [
+      "Don't build budget-OTA clutter: no red urgency banners, no '2 left!' scarcity, no coupon noise, no crammed dense cards.",
+      "Don't let signed-in surfaces decay into a cold enterprise dashboard: no gray flat data tables, no generic Bootstrap/Material admin blandness.",
+      "Don't ship the generic-AI tells: no identical icon-heading-text card grids, no hero-metric template, no gradient text, no glassmorphism by default, no purple-on-black.",
+      "Don't overdesign: no heavy gradients, no excessive animation, no decoration that gets between the user and the booking.",
+      "Don't use border-left/border-right greater than 1px as a colored accent stripe; use a full hairline border, a soft tint, or a leading icon instead.",
+      "Don't introduce a second accent color for actions; ember is a spark, not a button.",
+      "Don't re-tint brand hues for dark mode; only the neutral ramp flips.",
+      "Don't use pure #000/#fff shadows or fills where a tinted neutral or the green-black shadow is called for."
+    ]
+  }
+}

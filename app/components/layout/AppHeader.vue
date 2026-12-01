@@ -1,13 +1,12 @@
 <template>
   <header
-    class="sticky top-0 z-50 border-b transition-[transform,background-color,box-shadow,border-color] duration-300 ease-state"
+    class="sticky top-0 z-50 border-b transition-[background-color,box-shadow,border-color] duration-300 ease-state"
     :class="[
-      hidden ? '-translate-y-full' : 'translate-y-0',
       overlay
         ? 'border-transparent bg-transparent text-white'
         : scrolled
-          ? 'border-transparent bg-surface/95 shadow-card-hover backdrop-blur'
-          : 'border-border bg-surface/95 backdrop-blur',
+          ? 'border-border bg-surface shadow-card-hover'
+          : 'border-border bg-surface',
     ]"
   >
     <div
@@ -16,16 +15,16 @@
       <!-- Logo -->
       <NuxtLink
         :to="localePath('/')"
-        class="flex shrink-0 items-center gap-2 text-xl font-extrabold"
-        :class="overlay ? 'text-white' : 'text-primary-deep'"
+        class="flex shrink-0 items-center"
+        :aria-label="t('brand')"
       >
-        <span
-          class="flex h-9 w-9 items-center justify-center rounded-xl"
-          :class="overlay ? 'bg-white/20 text-white' : 'bg-primary/15 text-primary-deep'"
-        >
-          <AppIcon :path="mdiMapMarkerRadius" :size="22" />
-        </span>
-        {{ t("brand") }}
+        <NuxtImg
+          :src="useWhiteLogo ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'"
+          :alt="t('brand')"
+          width="172"
+          height="64"
+          class="h-8 w-auto md:h-9"
+        />
       </NuxtLink>
 
       <!-- Desktop nav -->
@@ -38,8 +37,8 @@
           >
             <button
               type="button"
-              class="flex items-center gap-1 rounded-lg px-3 py-2 transition"
-              :class="overlay ? 'text-white/90 hover:text-white' : 'text-fg-muted hover:text-primary-deep'"
+              class="flex items-center gap-1 rounded-lg px-3 py-2 font-medium transition"
+              :class="overlay ? 'text-white/90 hover:text-white' : 'text-fg hover:text-primary-deep'"
             >
               {{ item.label }}
               <AppIcon
@@ -67,9 +66,9 @@
           <NuxtLink
             v-else
             :to="item.to"
-            class="rounded-lg px-3 py-2 transition"
+            class="rounded-lg px-3 py-2 font-medium transition"
             :class="[
-              overlay ? 'text-white/90 hover:text-white' : 'text-fg-muted hover:text-primary-deep',
+              overlay ? 'text-white/90 hover:text-white' : 'text-fg hover:text-primary-deep',
               isActive(item.to) && (overlay ? 'font-bold text-white' : 'font-bold text-primary-deep'),
             ]"
           >
@@ -202,7 +201,13 @@
         class="fixed inset-y-0 end-0 z-[70] flex w-80 max-w-[85vw] flex-col bg-surface shadow-dropdown lg:hidden"
       >
         <div class="flex items-center justify-between border-b border-border p-4">
-          <span class="text-lg font-extrabold text-primary-deep">{{ t("brand") }}</span>
+          <NuxtImg
+            :src="isDark ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'"
+            :alt="t('brand')"
+            width="172"
+            height="64"
+            class="h-8 w-auto"
+          />
           <button
             type="button"
             class="flex h-10 w-10 items-center justify-center rounded-lg text-fg"
@@ -300,7 +305,6 @@
 
 <script setup lang="ts">
 import {
-  mdiMapMarkerRadius,
   mdiChevronDown,
   mdiMagnify,
   mdiMenu,
@@ -312,6 +316,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 const route = useRoute();
 const { isAuthenticated, user, logout: doLogout } = useAuth();
+const { isDark } = useTheme();
 
 // Generic tour placeholders — swap the labels/routes for real content.
 const navItems = computed(() => [
@@ -338,6 +343,10 @@ function isActive(to?: string) {
 // the user is at the top; it turns solid once scrolled (or on any other page).
 const isHome = computed(() => route.path === localePath("/"));
 const overlay = computed(() => isHome.value && !scrolled.value);
+
+// The wordmark is white over the transparent hero and on the dark-mode surface;
+// it switches to the dark-on-light logo once the header is solid in light mode.
+const useWhiteLogo = computed(() => overlay.value || isDark.value);
 
 const DEFAULT_AVATAR =
   "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2712%27%20fill%3D%27%23e0e0e0%27%2F%3E%3Cpath%20fill%3D%27%23bdbdbd%27%20d%3D%27M12%2012c2.21%200%204-1.79%204-4s-1.79-4-4-4-4%201.79-4%204%201.79%204%204%204zm0%202c-2.67%200-8%201.34-8%204v2h16v-2c0-2.66-5.33-4-8-4z%27%2F%3E%3C%2Fsvg%3E";
@@ -371,21 +380,11 @@ function submitSearch() {
   navigateTo({ path: localePath("/tours"), query: q ? { search: q } : {} });
 }
 
-// ── Scroll-aware header (reveal up / hide down, lift shadow off the top) ──────
-const hidden = shallowRef(false);
+// ── Scroll-aware header (lift shadow off the top) ─────────────────────────────
 const scrolled = shallowRef(false);
-const HIDE_AFTER = 120;
-const DELTA = 4;
-let lastY = 0;
 
 function onScroll() {
-  const y = window.scrollY;
-  scrolled.value = y > 8;
-  const diff = y - lastY;
-  if (y < HIDE_AFTER) hidden.value = false;
-  else if (diff > DELTA) hidden.value = true;
-  else if (diff < -DELTA) hidden.value = false;
-  lastY = y;
+  scrolled.value = window.scrollY > 8;
 }
 
 function onClickOutsideSearch(e: MouseEvent) {

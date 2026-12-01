@@ -7,12 +7,12 @@
     <div class="mx-auto max-w-container px-4 md:px-8">
       <!-- Header: title + prev/next arrows -->
       <div class="mb-6 flex items-center justify-between min-[600px]:mb-10">
-        <h3
+        <h2
           id="testimonials-title"
           class="text-2xl font-bold leading-[40px] text-fg min-[600px]:text-[2rem] min-[600px]:leading-[56px]"
         >
           {{ t("home.testimonials.title") }}
-        </h3>
+        </h2>
 
         <div class="flex items-center gap-3 min-[600px]:gap-4">
           <button
@@ -133,9 +133,22 @@ const autoplay = computed(() =>
   reduceMotion.value ? false : { delay: 5000, disableOnInteraction: false }
 );
 
-// Sample data localized like the rest of the home sections — swap for a
-// `useTestimonials()` composable (built on `useApi()`) once the endpoint exists.
+// Live testimonials from GET /api/v1/tours/home (`testimonials`), falling back
+// to the localized sample content when the endpoint is unavailable.
+const { data: home } = useToursHome();
+
 const testimonials = computed(() => {
+  const api = home.value?.testimonials;
+  if (api?.length) {
+    return api.map((item, i) => ({
+      id: i + 1,
+      image: item.image,
+      name: item.name,
+      job: item.role ?? "",
+      text: item.text,
+    }));
+  }
+
   const ar = locale.value === "ar";
   return [
     {

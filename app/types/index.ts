@@ -54,10 +54,10 @@ export interface TourGuide {
   city: string;
   /** Portrait image (public path or absolute URL). */
   image: string;
-  /** Average rating, 0–5. */
-  rating: number;
+  /** Average rating, 0–5. `null` when there's no rating yet (hide the row). */
+  rating: number | null;
   /** Number of reviews behind the rating. */
-  reviewsCount: number;
+  reviewsCount?: number;
 }
 
 /** An exhibition shown in the "top exhibitions" card grid. */
@@ -81,4 +81,298 @@ export interface ContactPayload {
   email: string;
   phone: string;
   message: string;
+}
+
+/* ─────────────────────────── Auth ────────────────────────────────────────
+ * Shapes for the auth/registration endpoints in the Riadiat tours API
+ * (see Riadiat_Tours.postman_collection.json). All paths live under the
+ * `user/auth`, `guide-registration` and `company-registration` groups and are
+ * consumed through `useAuthApi()`.
+ * ---------------------------------------------------------------------------*/
+
+/** A `{value, label}` choice — the backend expects `value`, `label` is localized. */
+export interface Option {
+  value: string;
+  label: string;
+}
+
+/** A `{id, name}` choice for countries/cities — the backend expects the `id`. */
+export interface IdOption {
+  id: number;
+  name: string;
+}
+
+/** POST user/auth/login. `fcm_token` is the optional Firebase device token. */
+export interface LoginPayload {
+  email: string;
+  password: string;
+  fcm_token?: string | null;
+}
+
+/**
+ * Login / verification success data. The token may arrive under a few keys
+ * across endpoints, so `useAuthApi` normalizes it before returning.
+ */
+export interface AuthSession {
+  token?: string;
+  access_token?: string;
+  user?: User;
+  type?: string;
+}
+
+/** POST user/auth/verify-code — email channel (guide/company sign-up). */
+export interface VerifyCodePayload {
+  email: string;
+  pin_code: string;
+  fcm_token?: string | null;
+}
+
+/**
+ * POST user/auth/verify-code-phone — phone channel. Verified against the live
+ * API: the phone variant's code field is `pin_code_phone` (the email
+ * `verify-code` variant uses `pin_code`). Only `phone` + `pin_code_phone` are
+ * required.
+ */
+export interface VerifyCodePhonePayload {
+  phone: string;
+  pin_code_phone: string;
+  fcm_token?: string | null;
+}
+
+/** Data returned by an account-creation step before email verification. */
+export interface AccountCreated {
+  type: string;
+  verification_required: boolean;
+  verification_channel: "email" | "phone";
+  email?: string;
+  phone?: string;
+  request_number?: string;
+}
+
+/** POST guide-registration/account / company-registration/account. */
+export interface GuideAccountPayload {
+  name: string;
+  email: string;
+  phone_code: string;
+  phone: string;
+  password: string;
+}
+export interface CompanyAccountPayload extends GuideAccountPayload {
+  job_title?: string;
+}
+
+/** Options for the guide "professional profile" step. */
+export interface GuideOptions {
+  languages: Option[];
+  experience_ranges: Option[];
+  specialties: Option[];
+  limits: { max_specialties: number; bio_max_words: number; max_upload_kb: number };
+}
+
+/** Options for the company "company details" step. */
+export interface CompanyOptions {
+  specializations: Option[];
+  guides_count_ranges: Option[];
+  services: Option[];
+  limits: { max_upload_kb: number };
+}
+
+/** PUT guide-registration/profile. Localized `bio` may be a string or {ar,en}. */
+export interface GuideProfilePayload {
+  country_id?: number;
+  city_id?: number;
+  languages?: string[];
+  other_languages?: string[];
+  experience_range?: string;
+  specialties?: string[];
+  coverage_city_ids?: number[];
+  other_cities?: string[];
+  bio?: string | { ar?: string; en?: string };
+  save_draft?: boolean;
+}
+
+/** PUT company-registration/company. */
+export interface CompanyDetailsPayload {
+  trade_name?: string | { ar?: string; en?: string };
+  commercial_registration_number?: string;
+  specialization?: string;
+  country_id?: number;
+  city_id?: number;
+  guides_count_range?: string;
+  destination_city_ids?: number[];
+  other_destinations?: string[];
+  services?: string[];
+  website?: string;
+  save_draft?: boolean;
+}
+
+/** One row of the registration status timeline. */
+export interface RegistrationTimelineRow {
+  key: string;
+  state: "done" | "current" | "rejected" | "upcoming";
+  email_verified?: boolean;
+}
+
+/** Shared shape of GET/PUT guide-registration & company-registration. */
+export interface RegistrationState {
+  started: boolean;
+  request_number?: string;
+  status: Option;
+  is_editable: boolean;
+  rejection_reason?: string | null;
+  timeline: RegistrationTimelineRow[];
+  current_step: string;
+  [key: string]: unknown;
+}
+
+// --- Tours home (GET /api/v1/tours/home) ---------------------------------
+// One request feeds the whole tours landing page; each key below is a section
+// in top-to-bottom order. A `null` value means "hide that element" (see the
+// collection notes). Shapes are defensive — unknown/missing keys fall back to
+// the localized placeholder content baked into each Home* component.
+
+/** A `{ value, label }` pair the API uses for enum-like fields (localized label). */
+export interface Labeled {
+  value: string;
+  label: string;
+}
+
+/** A tour card — shared by `featured_tours`, `/schedule` and `/related`. */
+export interface TourCardData {
+  id: number;
+  title: string;
+  subtitle?: string | null;
+  description?: string | null;
+  image: string;
+  attendance?: Labeled | null;
+  category?: Labeled | string | null;
+  location?: string | null;
+  date_from?: string | null;
+  date_to?: string | null;
+  duration?: string | null;
+  price?: number | string | null;
+  seats_remaining?: number | null;
+  attendees_count?: number | null;
+}
+
+export interface HomeHeroSlide {
+  badge?: string | null;
+  title: string;
+  subtitle?: string | null;
+  caption?: string | null;
+  image: string;
+}
+
+export interface HomeHeroStats {
+  tours: number | null;
+  destinations: number | null;
+  guides: number | null;
+  travelers: number | null;
+  rating: number | null;
+}
+
+export interface HomeHeroSearch {
+  destinations?: Labeled[];
+  categories?: Labeled[];
+  attendance?: Labeled[];
+  max_price?: number | null;
+}
+
+export interface HomeHero {
+  slides: HomeHeroSlide[];
+  stats: HomeHeroStats;
+  search: HomeHeroSearch;
+}
+
+export interface HomeCategoryItem {
+  value: string;
+  label: string;
+  tours_count: number;
+}
+
+export interface HomeCategories {
+  total: number;
+  items: HomeCategoryItem[];
+}
+
+/** A landmark / notable-figure card in the "explore cities" section. */
+export interface HighlightItem {
+  id: number;
+  kind?: Labeled;
+  category?: Labeled;
+  title: string;
+  description?: string | null;
+  image: string;
+  rating?: number | string | null;
+  price?: number | string | null;
+  available_on?: string | null;
+  region_id?: number | null;
+  guide?: { id: number; name: string; photo: string } | null;
+}
+
+export interface HomeCityHighlights {
+  regions: { id: number; name: string; counts?: { landmark: number; figure: number } }[];
+  kinds: Labeled[];
+  categories: Labeled[];
+  selected_region_id: number | null;
+  items: HighlightItem[];
+}
+
+export interface HomeHowStep {
+  title: string;
+  /** The API may name the body `desc` or `description`. */
+  desc?: string;
+  description?: string;
+}
+
+export interface HomeHowItWorks {
+  title?: string;
+  subtitle?: string;
+  steps: HomeHowStep[];
+}
+
+export interface HomeGuide {
+  id: number;
+  user_id?: number;
+  name: string;
+  title?: string | null;
+  city?: string | null;
+  photo: string;
+  rating?: number | null;
+}
+
+export interface HomeTestimonial {
+  name: string;
+  role?: string | null;
+  text: string;
+  image: string;
+}
+
+export interface HomeFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface HomeJoinCard {
+  type: "guide" | "company" | string;
+  eyebrow?: string | null;
+  title: string;
+  subtitle?: string | null;
+  benefits?: string[];
+  button?: string | null;
+  /** Route the registration starts from, e.g. "/register?as=guide". */
+  registration?: string | null;
+}
+
+/** Full payload of GET /api/v1/tours/home (`data`). */
+export interface ToursHome {
+  hero?: HomeHero;
+  categories?: HomeCategories;
+  featured_tours?: TourCardData[];
+  city_highlights?: HomeCityHighlights;
+  how_it_works?: HomeHowItWorks;
+  guides?: HomeGuide[];
+  testimonials?: HomeTestimonial[];
+  faq?: HomeFaqItem[];
+  join?: HomeJoinCard[];
 }

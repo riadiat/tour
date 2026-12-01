@@ -1,0 +1,2596 @@
+{
+  "info": {
+    "_postman_id": "riadiat-tours-1796059815651",
+    "name": "Riadiat — الجولات (كامل)",
+    "description": "كل واجهات قسم الجولات في مكان واحد: الصفحة الرئيسية، مواعيد الجولات وتفاصيلها، الحجز والدفع وحجوزاتي، تسجيل المرشدات والشركات السياحية، وإدارة الجولات للمنظِّمة.\n\n- كل المسارات تحت `/api/v1/`.\n- المصادقة: Bearer token — شغّل **🔑 Login** أولًا ليُحفظ في `{{token}}`.\n- منسوخة من الكولكشن الرئيسي `Riadiat_API_organized` — هو المرجع عند أي اختلاف.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('no server error (5xx)', () => pm.expect(pm.response.code).to.be.below(500));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.riadiat.sa"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "lang",
+      "value": "ar"
+    }
+  ],
+  "item": [
+    {
+      "name": "★ Getting Started",
+      "item": [
+        {
+          "name": "🔑 Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user@riadiat.sa\",\n    \"password\": \"P@ssw0rd123\",\n    \"fcm_token\": \"{{fcm_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n### 🔔 الإشعارات الفورية (Firebase) — `fcm_token` اختياري\n\n| الحقل | الوصف |\n|---|---|\n| `fcm_token` | اختياري · نص · الحد الأقصى 4096 — توكن Firebase Messaging الخاص بالجهاز |\n\n- **قبل:** كان الحقل يُحفظ بدون تحقق، والإشعارات المُرسلة من لوحة التحكم لم تكن تصل لأي جهاز (خطأ في السيرفر).\n- **الآن:** يُحفظ التوكن على الحساب، ويُنزع تلقائيًا من أي حساب آخر كان مسجّلًا على نفس الجهاز. جهاز واحد لكل حساب (آخر تسجيل دخول هو المعتمد).\n\n| الكود | متى |\n|---|---|\n| 200 | نجح الطلب (يُحفظ التوكن حتى لو كان الحساب يحتاج تأكيد البريد) |\n| 422 | `fcm_token` ليس نصًا أو أطول من 4096 |\n\n**المطلوب منك:** أرسل `fcm_token` في body هذا الطلب، ثم استدعِ `POST /api/v1/user/fcm-token` كلما غيّر Firebase التوكن (`onTokenRefresh`)، و`DELETE /api/v1/user/fcm-token` عند تسجيل الخروج."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const t = j?.data?.token || j?.token || j?.data?.access_token;",
+                  "if (t) { pm.collectionVariables.set('token', t); }",
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ],
+      "description": "### كيف تستخدم هذه الكولكشن\n\n1. عيّن `base_url` — مثلاً `https://api.riadiat.sa` (بلا `/api`).\n2. شغّل **Login** — يحفظ التوكن تلقائياً في `{{token}}`.\n3. باقي الطلبات ترث الـ Bearer من الكولكشن. الطلبات العامة معلَّمة `noauth` ولا تحتاج توكن.\n\nكل المسارات تحت `/api/v1/` — الكولكشن موحَّد على الإصدار الأول، ولا مسار فيه من الإصدار الثاني.\n\n| المتغيّر | القيمة |\n|---|---|\n| `base_url` | جذر الـ API بلا `/api` |\n| `token` | يُملأ تلقائياً من **Login** |\n| `lang` | `ar` أو `en` — قيمة هيدر `x-localization` |\n\nنقطة النهاية التي يتغيّر سلوكها حسب قيمة مدخل مكتوبة كطلب مستقل لكل حالة، بحقول تلك الحالة فقط — لا طلب واحد بكل الحقول مجتمعة."
+    },
+    {
+      "name": "الصفحة الرئيسية للجولات",
+      "description": "🆕 **الصفحة الرئيسية لموقع الجولات.** كل المسارات عامة تحت `/api/v1/tours`.",
+      "item": [
+        {
+          "name": "الصفحة الرئيسية للجولات (كل الأقسام)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/home",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "home"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** كل محتوى الصفحة الرئيسية لموقع الجولات في طلب واحد. كل قسم مفتاح داخل `data` بنفس ترتيب الصفحة من الأعلى للأسفل.\n\n### الأقسام\n\n| المفتاح | القسم في التصميم | المحتوى |\n|---|---|---|\n| `hero` | السلايدر | `slides[]` (`badge` · `title` · `subtitle` · `caption` · `image`) · `stats` (`tours` · `destinations` · `guides` · `travelers` · `rating`) · `search` (`destinations[]` · `categories[]` · `attendance[]` · `max_price`) |\n| `categories` | تصفح حسب نوع الجولة | `total` · `items[]` (`value` · `label` · `tours_count`) |\n| `featured_tours` | أهم الجولات | بطاقات: `id` · `title` · `subtitle` · `description` · `image` · `attendance {value,label}` · `category` · `location` · `date_from` · `date_to` · `duration` · `price` · `seats_remaining` |\n| `city_highlights` | استكشف المدن: معالمها وأعلامها | `regions[]` (`id` · `name` · `counts {landmark, figure}`) · `kinds[]` · `categories[]` · `selected_region_id` · `items[]` (معالم أول منطقة) |\n| `how_it_works` | كيف تحجز جولتك؟ | `title` · `subtitle` · `steps[]` |\n| `guides` | مرشدون معتمدون يرافقونك | `id` · `user_id` · `name` · `title` · `city` · `photo` · `rating` |\n| `testimonials` | قالوا عنا | `name` · `role` · `text` · `image` |\n| `faq` | الأسئلة الشائعة | `question` · `answer` |\n| `join` | بطاقتا الانضمام | `type` (guide/company) · `eyebrow` · `title` · `subtitle` · `benefits[]` · `button` · `registration` (المسار الذي يبدأ منه التسجيل) |\n| `partners` | الشركاء والرعاة | `name` · `logo` · `website` |\n| `footer` | التذييل | `contact` (`phone` · `whatsapp` · `email` · `working_hours` · `tourism_license_number` · `app_store_url` · `google_play_url`) · `social` · `newsletter` |\n\n### ملاحظات للواجهة\n\n- **قيمة `null` = أخفِ العنصر:** مثل `rating` في الإحصاءات (تُضبط من الإعدادات) أو `rating` للمرشد (لا يوجد نظام تقييم للمرشدين بعد) أو أي بيانات تواصل لم تُدخل.\n- **`featured_tours`**: الجولات التي حددتها الإدارة «مميزة»، وإن لم توجد يعرض أقرب الجولات القادمة.\n- **`seats_remaining = null`** يعني الجولة بلا حد للمقاعد.\n- **البحث في السلايدر**: الخيارات من `hero.search`، والبحث نفسه في قائمة الجولات.\n- **تغيير المنطقة أو التبويب أو التصنيف** في «استكشف المدن» ← `GET /api/v1/tours/highlights`.\n- **النشرة البريدية** ← `POST /api/newsletter` (الموجود حاليًا) بحقل `email`.\n\n### من أين يأتي كل قسم في لوحة التحكم\n\n| القسم | لوحة التحكم |\n|---|---|\n| السلايدر | الجولات السياحية ← شرائح الصفحة الرئيسية |\n| الأنواع وأهم الجولات | الجولات السياحية ← عرض الجولات (التصنيف · طريقة الحضور · المدينة · «تظهر في أهم الجولات») |\n| استكشف المدن | الجولات السياحية ← معالم وأعلام المدن |\n| المرشدون | طلبات تسجيل المرشدين المقبولة |\n| قالوا عنا | ماذا يقول المشتركون ← القسم `tours` |\n| الأسئلة الشائعة | الأسئلة الشائعة ← القسم «جولة رياديات» |\n| الشركاء | الشركاء ← النوع «الجولات» |\n| التذييل والتقييم | الإعدادات ← موقع الجولات |\n\n| الكود | متى |\n|---|---|\n| 200 | دائمًا |\n\n**المطلوب منك:** اعرض الصفحة كاملة من هذا الطلب وحده، واستخدم `GET /api/v1/tours/highlights` عند تفاعل المستخدم مع قسم المدن فقط.\n\n➕ **إضافة (غير كاسرة):** كروت `featured_tours` فيها الآن `attendees_count` (عدد المنضمين)، مثل كروت «مواعيد الجولات».",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "استكشف المدن — فلترة المعالم والأعلام",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/highlights?region_id=1&kind=landmark&category=historical&paginate=12",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "highlights"
+              ],
+              "query": [
+                {
+                  "key": "region_id",
+                  "value": "1"
+                },
+                {
+                  "key": "kind",
+                  "value": "landmark"
+                },
+                {
+                  "key": "category",
+                  "value": "historical"
+                },
+                {
+                  "key": "paginate",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** فلترة قسم «استكشف المدن: معالمها وأعلامها» عند تغيير المنطقة أو التبويب (المعالم/الأعلام) أو التصنيف.\n\n### المعاملات (كلها اختيارية)\n\n| المعامل | الوصف |\n|---|---|\n| `region_id` | رقم المنطقة من `city_highlights.regions` |\n| `kind` | `landmark` (المعالم) · `figure` (الأعلام) |\n| `category` | `historical` · `heritage` · `cultural` · `religious` · `entertainment` · `nature` |\n| `paginate` | عدد العناصر في الصفحة · افتراضي 12 · حتى 50 |\n| `page` | رقم الصفحة |\n\n### الرد\n\n`data[]`: `id` · `kind {value,label}` · `category {value,label}` · `title` · `description` · `image` · `rating` · `price` (للفرد) · `available_on` · `region_id` · `guide {id, name, photo}` أو `null`\n\n`meta`: بيانات الترقيم (`total` · `current_page` · `last_page` …)\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 422 | قيمة غير مقبولة لـ `kind` أو `category` أو `region_id` غير موجود |",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "مواعيد الجولات وتفاصيل الجولة",
+      "description": "🆕 **صفحتا «مواعيد الجولات» و«تفاصيل الجولة».** كل المسارات تحت `/api/v1/tours`؛ كلها عامة ما عدا إرسال التقييم.",
+      "item": [
+        {
+          "name": "مواعيد الجولات — القائمة والفلاتر",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/schedule?search=الرياض&country_ids[]=1&attendance[]=in_person&sort=newest&per_page=9&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "schedule"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "الرياض"
+                },
+                {
+                  "key": "country_ids[]",
+                  "value": "1"
+                },
+                {
+                  "key": "attendance[]",
+                  "value": "in_person"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest"
+                },
+                {
+                  "key": "per_page",
+                  "value": "9"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** صفحة «مواعيد الجولات»: الكروت، شريط البحث «ابحث عن فاعلية»، فلاتر «مكان الجولة» و«تصنيف نوع الجولة» بأعدادها، الترتيب، والترقيم.\n\nتعرض الجولات **المنشورة التي لم تبدأ بعد** فقط (المتاحة للحجز).\n\n### المعاملات (كلها اختيارية)\n\n| المعامل | الوصف |\n|---|---|\n| `search` | بحث في نص الجولة (العنوان، الوصف، الوجهة…) بالعربية والإنجليزية · حتى 100 حرف |\n| `country_ids[]` | دولة أو أكثر — أرقام من `filters.countries.options[].id` |\n| `attendance[]` | `in_person` (حضورية) · `online` (أونلاين) · يمكن إرسال الاثنين |\n| `sort` | `newest` (الأحدث إضافة — الافتراضي) · `oldest` (الأقدم) · `soonest` (الأقرب موعدًا) |\n| `per_page` | افتراضي 9 · حتى 50 |\n| `page` | رقم الصفحة |\n\n### الرد\n\n`data[]` — نفس كارت «أهم الجولات» في الصفحة الرئيسية:\n`id` · `title` · `subtitle` · `description` · `image` · `attendance {value,label}` · `category {value,label}` · `location` («الرياض، السعودية») · `date_from` · `date_to` · `duration` · `price` · `seats_remaining` (`null` = بلا حد) · `attendees_count` («557878 شخص منضم»)\n\n`meta`: بيانات الترقيم — `meta.total` هو «80 جولة متاحة».\n\n`filters`: أعداد الشريط الجانبي.\n```json\n{\n  \"countries\": { \"all\": 100, \"options\": [ { \"id\": 1, \"name\": \"السعودية\", \"count\": 60 } ] },\n  \"attendance\": { \"all\": 100, \"options\": [ { \"value\": \"online\", \"label\": \"أونلاين\", \"count\": 60 } ] }\n}\n```\nكل مجموعة تُحسب بكل الفلاتر **ما عدا فلترها هي**: اختيار دولة لا يصفّر أعداد الدول الأخرى. `all` هو رقم «الكل».\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 422 | قيمة غير مقبولة لـ `attendance` أو `sort` أو `per_page` |\n\n### المطلوب منك\n- اعرض `meta.total` كعدد «جولة متاحة» و`filters` كأعداد بجانب كل خيار.\n- «إعادة ضبط» = إعادة الطلب بدون `country_ids` و`attendance`.\n\n🔁 `seats_remaining` و`attendees_count` يُحسبان الآن **بعدد الأشخاص** في الحجوزات المؤكدة والمعلّقة خلال مهلة الدفع.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تفاصيل الجولة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** الجزء العلوي من صفحة «تفاصيل الجولة» والتبويبات الأربعة في طلب واحد.\n\n### الرد — `data`\n\n| المفتاح | أين يظهر |\n|---|---|\n| `title` · `subtitle` · `image` · `gallery[]` | الصورة الرئيسية والمعرض (روابط كاملة من مكتبة الوسائط) |\n| `date_from` · `duration` · `seats {capacity, remaining}` · `destination` · `location` | «تاريخ البداية · المدة · المقاعد المتاحة · الوجهة» |\n| `price` · `attendance` · `category` · `attendees_count` | صندوق «سعر الرحلة / سجل في الرحلة» |\n| `presenters {count, items[]}` | «اهم المقدمين — 20 مقدم»: `id` · `user_id` · `name` · `title` («رائدة اعمال») · `city` · `photo` |\n| `rating {average, count}` | متوسط التقييم وعدده — `average` تكون `null` حين لا توجد تقييمات («لا يوجد تقيمات بعد») |\n| `overview {description, why_choose[]}` | تبويب «نظرة عامة»: «عن هذه الرحلة» و«لماذا تختار هذه الرحلة؟» |\n| `program {text, days[{title, details}]}` | تبويب «البرنامج»: كل يوم سطر، يُقسم عند أول «:» — «اليوم الأول: الوصول والتسجيل» ← `title`=«اليوم الأول» و`details`=«الوصول والتسجيل». `text` هو النص كما كتبه الأدمن |\n| `details {included[], excluded[], requirements[]}` | تبويب «التفاصيل»: «ما تشمله الرحلة» · «ما لا تشمله» · «المتطلبات والشروط» |\n| `places[]` | «أماكن الجولة» على الخريطة: `id` · `location_name` · `image` · `description` · `map_link` · `lat` · `lng` |\n\nالقوائم (`why_choose` و`days` و`included`…) تأتي جاهزة كمصفوفات بدون رموز «•» أو «-».\n\nتبويب «التقييمات» له طلبه الخاص (`/reviews`) لأنه مُرقّم.\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 404 | الجولة غير موجودة أو غير منشورة (مسودة) |\n\n### المطلوب منك\n- استخدم هذا الطلب للصفحة بدل `/api/v1/network/tours` (الذي يبقى كما هو).\n- اطلب `/related` و`/reviews` بعده للأجزاء السفلية وتبويب التقييمات.\n\n➕ **إضافات (غير كاسرة)** لصندوق الحجز:\n- `start_time` («09:00» أو `null`) · `meeting_point {name, map_link}` · `cancellation_policy {value, label, summary}` · `bookable`\n\n🔁 `seats.remaining` و`attendees_count` يُحسبان الآن **بعدد الأشخاص** (بالغين + أطفال) في الحجوزات المؤكدة والمعلّقة خلال مهلة الدفع، لا بعدد صفوف الحجز.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تفاصيل الجولة — محتوى مدينة الجولة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1/related",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1",
+                "related"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** الأقسام تحت الجولة، كلها مرتبطة بمدينة الجولة («… فى الرياض»). كل قائمة حتى 8 عناصر.\n\n### الرد — `data`\n\n| المفتاح | القسم | الشكل |\n|---|---|---|\n| `city` | اسم المدينة في العناوين | `{id, name}` أو `null` |\n| `guides[]` | «اهم المرشدين السياحيين فى الرياض» | مثل `presenters.items` في تفاصيل الجولة — المرشدون المقبولون في المدينة أو الذين يغطّونها |\n| `accommodations[]` | «أماكن الإستضافة والإقامة» | **نفس شكل** كارت مساحات العمل — الأماكن التي ربطها الأدمن بالجولة |\n| `city_tours[]` | «تجارب من اماكن مختلفة بالرياض» | نفس كارت `/tours/schedule` — جولات أخرى قادمة في المدينة نفسها |\n| `exhibitions[]` | «اهم المعارض المقدمة فى الرياض» | **نفس شكل** كارت المعارض في الشبكة — المعارض الجارية أو القادمة في المدينة |\n\nحين لا تكون للجولة مدينة تأتي `guides` و`city_tours` و`exhibitions` فارغة.\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 404 | الجولة غير موجودة أو غير منشورة (مسودة) |\n\n### المطلوب منك\n- أعد استخدام كروت مساحات العمل والمعارض الموجودة عندك لـ `accommodations` و`exhibitions`.\n- أخفِ أي قسم تأتي قائمته فارغة.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تقييمات الجولة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1/reviews?page=1&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** تبويب «التقييمات»: «تقييمات العملاء — 4.8 من 124 تقييم» وقائمة التقييمات، الأحدث أولًا. التقييمات التي أخفاها الأدمن لا تظهر ولا تُحسب.\n\n### المعاملات\n| المعامل | الوصف |\n|---|---|\n| `page` | رقم الصفحة |\n| `per_page` | افتراضي 10 · حتى 50 |\n\n### الرد\n- `data[]`: `id` · `rating` (1–5) · `comment` · `created_at` (Y-m-d) · `user {id, name, image}`\n- `meta`: بيانات الترقيم\n- `summary`: `average` (رقم عشري واحد أو `null`) · `count` · `distribution` = عدد التقييمات لكل نجمة `{\"5\": 80, \"4\": 30, \"3\": 10, \"2\": 3, \"1\": 1}`\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 404 | الجولة غير موجودة أو غير منشورة (مسودة) |",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تقييم الجولة (تقيم الخدمة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1/reviews",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"رحلة رائعة! المرشد السياحي كان محترف جداً والتنظيم ممتاز.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** «تقيم الخدمة»: نجوم وتعليق اختياري. متاح **لمن حجز الجولة فقط** وبعد بدايتها. تقييم واحد لكل مستخدم: الإرسال مرة ثانية **يعدّل** التقييم السابق.\n\nيظهر التقييم فورًا؛ الأدمن يستطيع إخفاءه من لوحة التحكم.\n\n### الجسم\n| الحقل | الوصف |\n|---|---|\n| `rating` | مطلوب · رقم صحيح من 1 إلى 5 |\n| `comment` | اختياري · حتى 1000 حرف |\n\n### الرد\n`data`: التقييم بنفس شكل عنصر `/reviews` · `summary`: الملخص بعد الحفظ (لتحديث الرقم في الصفحة بدون طلب جديد).\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 201 | أول تقييم | التقييم والملخص |\n| 200 | تعديل تقييم سابق | التقييم والملخص |\n| 401 | بدون توكن | — |\n| 403 | المستخدم لم يحجز هذه الجولة | `data.reason = \"not_booked\"` |\n| 422 | الجولة لم تبدأ بعد | `data.reason = \"tour_not_started\"` |\n| 422 | `rating` ناقص أو خارج 1–5 | `errors.rating` |\n| 404 | الجولة غير موجودة أو غير منشورة (مسودة) | — |\n\n### المطلوب منك\n- أظهر نموذج التقييم للمستخدم المسجّل، واعرض `message` عند 403/422 حسب `data.reason`.\n\n🔁 **تغيير سلوك:** التقييم الآن لمن **دفع** حجزه (حالة `confirmed`). الحجز غير المدفوع (`pending_payment`) لم يعد يفتح التقييم ← 403 `not_booked`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "الحجز والدفع وحجوزاتي",
+      "description": "🆕 **حجز الجولة من صندوق الحجز حتى التذكرة، ولوحة «حجوزاتي».** كل المسارات تحت `/api/v1/tours`.\n\nالترتيب: «حساب السعر» ← (تسجيل/دخول) ← «إنشاء الحجز» ← بوابة الدفع ← `/payment/success?reference=` ← «تفاصيل الحجز».\n\nحالات الحجز: `pending_payment` (المقاعد محجوزة 30 دقيقة) ← `confirmed` بعد الدفع ← `cancelled`. «مكتملة» تُحسب من التاريخ ولا تُخزَّن.",
+      "item": [
+        {
+          "name": "حساب السعر (صندوق الحجز وملخّص الدفع)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1/quote",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adults\": 2,\n  \"children\": 1,\n  \"coupon\": \"RIYADH10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن. (لو أُرسل التوكن يُتحقق من حدود استخدام الكوبون لهذا المستخدم.)\n\n🆕 **جديد.** يحسب السعر كلما غيّر المستخدم عدد البالغين/الأطفال أو أدخل كود خصم — في صندوق الحجز بصفحة الجولة وفي ملخّص صفحة الدفع. **نفس الحساب** الذي يُخصم عند الحجز.\n\n### الجسم\n| الحقل | الوصف |\n|---|---|\n| `adults` | مطلوب · 1–50 |\n| `children` | اختياري · 0–50 · الأطفال من 2 إلى 12 سنة |\n| `coupon` | اختياري · كود الخصم |\n\n### الرد — `data`\n- `lines[]`: `key` (`adults`/`children`) · `label` («بالغين» / «أطفال (2–12)») · `quantity` · `unit_price` · `amount`\n- `subtotal` · `discount` (`{code, amount}` أو `null`) · `total` («الإجمالي»)\n- `tax`: `{rate: 15, amount, included: true}` — الضريبة **مشمولة** في السعر؛ `amount` هو الجزء الموجود داخل الإجمالي («الضريبة (15%) مشمولة»)\n- `currency`: `SAR`\n- `bookable` · `seats_remaining` (`null` = بلا حد)\n- `cancellation_policy`: `{value, label, summary}` — «سياسة الإلغاء: متوسطة — مجاني قبل 7 أيام · 50% قبل 3–6 أيام · لا استرداد خلال 48 ساعة»\n- `payment_methods[]`: `value` · `label` · `instalments` (`{count, amount}` لتمارا: «قسّمها على 3 دفعات — 333.33 ر.س كل شهر»، وإلا `null`)\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 200 | نجح | — |\n| 422 | كوبون غير صالح أو منتهٍ أو مستخدَم | `data.reason = \"invalid_coupon\"` و`message` |\n| 422 | `adults` ناقص أو خارج الحدود | `errors` |\n| 404 | الجولة غير موجودة أو غير منشورة | — |\n\n### المطلوب منك\n- اطلبه عند كل تغيير في العدد أو الكوبون واعرض `lines` و`total` كما هي؛ لا تحسب السعر في الواجهة.\n- اعرض `payment_methods` كما تأتي. **تابي غير مدعومة** في الخادم، فلا تعرضها.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "إنشاء الحجز وبدء الدفع («ادفع 1,000 ر.س»)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/1/bookings",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adults\": 2,\n  \"children\": 1,\n  \"payment_method\": \"apple_pay\",\n  \"name\": \"سارة العتيبي\",\n  \"phone\": \"05XXXXXXXX\",\n  \"email\": \"sara@example.com\",\n  \"coupon\": null,\n  \"is_gift\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** ينشئ الحجز ويحجز مقاعده **30 دقيقة**، ثم يفتح عملية الدفع. الحجز لا يصبح «مؤكد» إلا بعد أن تؤكد بوابة الدفع الدفع.\n\n### المستخدم غير المسجّل (شاشة «أنشئ حسابك وكمّل الحجز»)\nهذا الطلب يحتاج توكن. الزائر يسجّل أولًا بالمسارات الموجودة:\n1. `POST /api/v1/user/auth/register` برقم الجوال\n2. `POST /api/v1/user/auth/verify-code-phone` برمز التحقق ← يعود التوكن\n3. ثم هذا الطلب بالتوكن.\n\n### الجسم\n| الحقل | الوصف |\n|---|---|\n| `adults` · `children` | كما في «حساب السعر» |\n| `coupon` | اختياري |\n| `payment_method` | مطلوب · `apple_pay` · `mada` · `card` · `tamara` |\n| `name` · `phone` | اختياريان — الافتراضي من الحساب («مسجّل دخول بحساب رياديات — عبّينا بياناتك») |\n| `email` | اختياري · للفاتورة |\n| `is_gift` | اختياري · «الحجز هدية لشخص ثاني» |\n| `gift_recipient_name` | مطلوب إذا `is_gift = true` |\n| `gift_recipient_phone` | اختياري |\n\n### الرد\n- `data`: الحجز (نفس شكل `data` في «تفاصيل الحجز (صفحة التأكيد)».) — احفظ `data.code`.\n- `payment`:\n  - `{url, checkout: null}` ← افتح `url` (صفحة MyFatoorah فيها Apple Pay ومدى والبطاقات، أو صفحة تمارا).\n  - `{url: null, checkout: {...}}` ← لبوابة HyperPay فقط.\n  - `null` ← الكوبون جعل الحجز مجانيًا؛ الحجز **مؤكد مباشرة** ولا دفع.\n\nبعد الدفع تعيد البوابة المستخدم إلى `{frontend}/payment/success?reference=...` — استخدم `reference` في «تفاصيل الحجز» لعرض صفحة «تم تأكيد حجزك!».\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 201 | أُنشئ الحجز | الحجز و`payment` |\n| 401 | بدون توكن | — |\n| 404 | الجولة غير موجودة أو غير منشورة | — |\n| 422 | الجولة بدأت أو بلا تاريخ | `data.reason = \"booking_closed\"` |\n| 422 | العدد أكبر من المقاعد المتبقية | `data.reason = \"not_enough_seats\"` و`data.seats_remaining` |\n| 422 | كوبون غير صالح | `data.reason = \"invalid_coupon\"` |\n| 422 | حقل ناقص أو `payment_method` غير مدعومة | `errors` |\n| 502 | تعذّر إنشاء عملية الدفع عند البوابة | `data.reason = \"payment_unavailable\"` — الحجز محفوظ؛ أعد المحاولة بـ «إكمال الدفع» |\n\n### المطلوب منك\n- زر «ادفع» يرسل هذا الطلب ثم يوجّه المستخدم إلى `payment.url`.\n- اعرض `message` حسب `data.reason`. عند `not_enough_seats` حدّث العدد المتاح من `seats_remaining`."
+          },
+          "response": []
+        },
+        {
+          "name": "تفاصيل الحجز (صفحة التأكيد والتذكرة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2"
+              ]
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** صفحة «تم تأكيد حجزك!». يقبل **رقم الحجز** (`code`) **أو** `reference` القادم من صفحة نجاح الدفع.\n\n### الرد — `data`\n| المفتاح | أين يظهر |\n|---|---|\n| `code` | «تذكرة الحجز — 8F3K» |\n| `status {value,label}` | `pending_payment` · `confirmed` · `cancelled` |\n| `display_status {value,label}` | ما تعرضه الشارة: مثل `status` لكن الحجز المؤكد الذي مرّ يومه يصبح `completed` («مكتملة») |\n| `tour {id,title,image,location,city_id}` | الجولة |\n| `trip_date` · `starts_at` (ISO) | «السبت 12 ديسمبر · 9:00 ص» |\n| `participants {adults,children,total}` | «2 بالغين + 1 طفل» |\n| `booker {name,phone,email}` · `gift` · `travelers[]` | بيانات الحاجز، الهدية، أسماء المرافقين |\n| `price {adult_price,children_price,subtotal,discount,total,tax,currency}` | المدفوع |\n| `payment {method{value,label},reference,paid_at,held_until}` | «Apple Pay · 1,000 ر.س». `held_until` = آخر موعد للدفع قبل تحرير المقاعد (للحجز غير المدفوع فقط) |\n| `ticket {qr_value,pdf_url,calendar_url}` | يظهر **للحجز المؤكد فقط** (وإلا `null`). ارسم QR من `qr_value` |\n| `before_trip.meeting_point {name,map_link}` | «نقطة التجمع» وزر «الموقع» |\n| `before_trip.guide {name,photo,phone}` | «تواصل مع المرشدة» — `phone` يظهر بعد تأكيد الدفع فقط |\n| `cancellation {policy,can_cancel,free_until,refund_if_cancelled_now,cancelled_at,reason,refund_amount,refunded_at}` | «تبي تغيّر أو تلغي؟ الإلغاء مجاني حتى 5 ديسمبر» |\n\n«تجارب قريبة» = `city_tours` من طلب «محتوى مدينة الجولة».\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 401 | بدون توكن |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "إكمال الدفع لحجز معلّق («أكمل الدفع»)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2/pay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2",
+                "pay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_method\": \"mada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** يفتح عملية دفع جديدة لحجز حالته `pending_payment` (مثلًا أغلق المستخدم صفحة الدفع). إن انتهت مهلة الـ30 دقيقة يُعاد فحص المقاعد قبل حجزها من جديد.\n\n### الجسم (اختياري)\n| الحقل | الوصف |\n|---|---|\n| `payment_method` | لتغيير طريقة الدفع · `apple_pay` · `mada` · `card` · `tamara` |\n\n### الرد\n`data`: الحجز · `payment`: مثل «إنشاء الحجز».\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 200 | نجح | — |\n| 422 | الحجز ليس معلّقًا أو الجولة بدأت | `data.reason = \"booking_closed\"` |\n| 422 | انتهت المهلة ونفدت المقاعد | `data.reason = \"not_enough_seats\"` |\n| 502 | تعذّر إنشاء الدفع | `data.reason = \"payment_unavailable\"` |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "إلغاء الحجز",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"تغيّر موعدي\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** يلغي الحجز ويحسب المبلغ المسترد حسب سياسة الجولة وقت الحجز. المقاعد تتحرر فورًا.\n\n**الاسترداد يدوي:** يُسجَّل `refund_amount` وتحوّله الإدارة ثم تعلّمه «تم الاسترداد» (يظهر في `cancellation.refunded_at`).\n\nقبل الإلغاء اعرض للمستخدم `cancellation.refund_if_cancelled_now` من «تفاصيل الحجز».\n\n| السياسة | الاسترداد |\n|---|---|\n| مرنة `flexible` | كامل المبلغ حتى يوم قبل الرحلة · ثم لا شيء |\n| متوسطة `moderate` | كامل قبل 7 أيام · 50% قبل 3–6 أيام · ثم لا شيء |\n| صارمة `strict` | 50% قبل 14 يومًا · ثم لا شيء |\n\n### الجسم (اختياري)\n`reason` · حتى 500 حرف\n\n### الرد\n`data`: الحجز بعد الإلغاء — `cancellation.refund_amount` (`null` لحجز لم يُدفع).\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 200 | أُلغي | — |\n| 422 | ملغي مسبقًا أو الرحلة انتهت | `data.reason = \"not_cancellable\"` |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "أسماء المسافرين المرافقين",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2/travelers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2",
+                "travelers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"travelers\": [\n    \"نورة\",\n    \"ليان\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** «أسماء المسافرين — أضف أسماء المرافقين (اختياري)». يستبدل القائمة كلها. الحد الأقصى = عدد المشاركين − 1 (الحاجز نفسه غير محسوب).\n\n### الجسم\n`travelers`: مصفوفة أسماء · كل اسم حتى 100 حرف · `[]` يمسح القائمة.\n\n| الكود | متى | في الجسم |\n|---|---|---|\n| 200 | حُفظ | الحجز |\n| 422 | أسماء أكثر من المرافقين | `data.reason = \"too_many_travelers\"` |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "تحميل التذكرة PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2/ticket",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2",
+                "ticket"
+              ]
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** «حمّل التذكرة PDF». ملف A5 فيه رقم الحجز ورمز QR والموعد ونقطة التجمع والمشاركون والمدفوع. للحجز **المؤكد** فقط.\n\nيحتاج التوكن في الهيدر، لذلك حمّله بـ `fetch` كـ Blob ثم نزّله — لا تضعه في رابط `<a>` مباشرة.\n\n| الكود | متى |\n|---|---|\n| 200 | `application/pdf` |\n| 422 | الحجز غير مؤكد · `data.reason = \"not_confirmed\"` |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "إضافة للتقويم (ملف ics)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/bookings/8F3KQ2/calendar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "bookings",
+                "8F3KQ2",
+                "calendar"
+              ]
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** «أضفها للتقويم». ملف iCalendar بحدث واحد (بتذكير قبلها بيوم)، يفتحه تقويم الجوال أو Google/Outlook. حدث ليوم كامل إذا لم يُحدَّد وقت للجولة. للحجز **المؤكد** فقط.\n\nمثل PDF: حمّله بالتوكن كـ Blob.\n\n| الكود | متى |\n|---|---|\n| 200 | `text/calendar` |\n| 422 | الحجز غير مؤكد · `data.reason = \"not_confirmed\"` |\n| 404 | رقم حجز غير موجود **أو حجز ليس لك** (نفس الرد عمدًا حتى لا يُكشف وجود الأرقام) |"
+          },
+          "response": []
+        },
+        {
+          "name": "لوحة حجوزاتي (أهلًا سارة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/my/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "my",
+                "dashboard"
+              ]
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** أعلى شاشة «حجوزاتي».\n\n### الرد — `data`\n| المفتاح | أين يظهر |\n|---|---|\n| `user {name,phone,image}` | «أهلًا سارة» وبطاقة الحساب |\n| `next_trip` | بطاقة «رحلتك الجاية بعد 16 يوم» — نفس شكل «تفاصيل الحجز» + `days_until`. `null` إن لم توجد رحلة قادمة |\n| `stats {completed_trips, cities_visited, reviews_written}` | «رحلات مكتملة · مدن زرتها · تقييمات كتبتها» |\n| `tabs {upcoming, past, cancelled}` | الأعداد على تبويبات «القادمة (2) · السابقة (6) · الملغاة (1)» |\n\n⚠️ «طلب مخصص مفتوح» و«طلباتي المخصصة» و«المفضلة» و«التنبيهات» في التصميم **غير موجودة في الخادم بعد** — لا مفاتيح لها هنا.\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 401 | بدون توكن |"
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة حجوزاتي (التبويبات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tours/my/bookings?tab=upcoming&page=1&per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tours",
+                "my",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "tab",
+                  "value": "upcoming"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n🆕 **جديد.** قائمة «حجوزاتي» مرقّمة.\n\n### المعاملات\n| المعامل | الوصف |\n|---|---|\n| `tab` | `upcoming` (الافتراضي · الأقرب أولًا) · `past` · `cancelled` (الأحدث أولًا) |\n| `per_page` | افتراضي 10 · حتى 50 |\n| `page` | رقم الصفحة |\n\n«القادمة» تشمل المؤكد والمعلّق بانتظار الدفع. «السابقة» = المؤكد الذي مرّ يومه.\n\n### الرد\n- `data[]`: `id` · `code` · `status` · `display_status` · `tour {id,title,image}` · `trip_date` · `starts_at` · `participants` · `total` · `action`\n- `action` = زر الصف: `view_ticket` («عرض التذكرة») · `complete_payment` («أكمل الدفع») · `rate` («قيّم رحلتك» — يختفي بعد التقييم) · `null`\n- `meta`: بيانات الترقيم\n\n| الكود | متى |\n|---|---|\n| 200 | نجح |\n| 401 | بدون توكن |\n| 422 | `tab` غير معروف |"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "جولات رياديات",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/riadiat-tours",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "riadiat-tours"
+          ],
+          "query": [
+            {
+              "key": "paginate",
+              "value": "value",
+              "disabled": true,
+              "description": "حقل اختياري"
+            }
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "قائمة مجلّات الجولات",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tour-magazines",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tour-magazines"
+          ],
+          "query": [
+            {
+              "key": "paginate",
+              "value": "value",
+              "disabled": true,
+              "description": "حقل اختياري"
+            }
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "قائمة الفعاليات القادمة",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/upcoming-event-tour",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "upcoming-event-tour"
+          ],
+          "query": [
+            {
+              "key": "paginate",
+              "value": "value",
+              "disabled": true,
+              "description": "حقل اختياري"
+            }
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "تفاصيل مجلّة",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tour-magazines/:id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tour-magazines",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "1",
+              "description": "قيمة متغيّر المسار"
+            }
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "تفاصيل فعالية قادمة",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/upcoming-event-tour/:id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "upcoming-event-tour",
+            ":id"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "1",
+              "description": "قيمة متغيّر المسار"
+            }
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "تسجيل كمرشد سياحي",
+      "description": "🆕 **التسجيل كمرشد سياحي في جولات رياديات.** كل المسارات تحت `/api/v1/guide-registration`.\n\n### مسار التسجيل كمرشد سياحي\n\n| الخطوة | الشاشة | الطلب |\n|---|---|---|\n| 1 | الحساب | `POST /guide-registration/account` |\n| 1.1 | التحقق من البريد | `POST /user/auth/verify-code` ← يُرجع التوكن |\n| 2 | الملف المهني | `PUT /guide-registration/profile` |\n| 3 | التوثيق + إرسال الطلب | `POST /guide-registration/verification` |\n| — | حالة الطلب | `GET /guide-registration` |\n\nعند فتح التطبيق: استدعِ `GET /guide-registration` وافتح الشاشة التي يدل عليها `data.current_step` (`profile` · `verification` · `status`).\n\nعند قرار الإدارة يصل إشعار Firebase بـ `section=tour` و `type=guide_registration` و `status=approved|rejected`.\n\nفي لوحة التحكم: **الجولات السياحية ←** «طلبات تسجيل المرشدين» و«طلبات تسجيل الشركات» للمراجعة والاعتماد أو الرفض بسبب.",
+      "item": [
+        {
+          "name": "الخطوة 1 — إنشاء الحساب",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "account"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** الخطوة 1 — إنشاء حساب المرشد. لا تطلب بيانات بنكية أو بيانات الشركة هنا (تأتي في الخطوات التالية)، والاشتراك يُضاف عند اعتماد الإدارة.\n\nيُرسَل رمز تحقق من 4 أرقام إلى **البريد الإلكتروني** (لا الجوال). أكمل بطلب «التحقق من البريد» التالي.\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `name` | مطلوب · حتى 50 حرف |\n| `email` | مطلوب · غير مستخدم من قبل |\n| `phone_code` | مطلوب · مثل `+966` |\n| `phone` | مطلوب · غير مستخدم من قبل |\n| `password` | مطلوب · 8 أحرف على الأقل وتتضمن **رقمًا وحرفًا كبيرًا وحرفًا صغيرًا** |\n\n### الرد 201\n\n```json\n{\n  \"status\": true,\n  \"message\": \"تم إنشاء الحساب. أرسلنا رمز التحقق إلى بريدك الإلكتروني.\",\n  \"data\": {\n    \"type\": \"verify_code\",\n    \"verification_required\": true,\n    \"verification_channel\": \"email\",\n    \"email\": \"…\",\n    \"request_number\": \"JW-G-10417\"\n  }\n}\n```\n\n| الكود | متى |\n|---|---|\n| 201 | أُنشئ الحساب وأُرسل الرمز |\n| 422 | خطأ تحقق (بريد/جوال مستخدم، كلمة مرور ضعيفة…) |\n| 429 | أكثر من 10 محاولات في الدقيقة |\n\n**المطلوب منك:** بعد 201 افتح شاشة إدخال الرمز وأرسله إلى «التحقق من البريد».",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"نورة العتيبي\",\n    \"email\": \"guide@riadiat.sa\",\n    \"phone_code\": \"+966\",\n    \"phone\": \"501234567\",\n    \"password\": \"Guide2026x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 1.1 — التحقق من البريد (يُرجع التوكن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/auth/verify-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "auth",
+                "verify-code"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\nالخطوة 1.1 — **نفس طلب المنصة الحالي** `POST /api/v1/user/auth/verify-code`: يتحقق من رمز البريد ويُرجع **التوكن** (يُحفظ في `{{token}}` تلقائيًا هنا)، ثم تُكمل الخطوتين 2 و 3 به.\n\nلإعادة الإرسال: `POST /api/v1/user/auth/resend-code` بـ `email`.\n\nℹ️ تسجيل الدخول لاحقًا («احفظ وكمل لاحقاً») بـ `POST /api/v1/user/auth/login` كالمعتاد — يتطلب بريدًا موثّقًا كباقي حسابات المنصة.\n\n| الكود | متى |\n|---|---|\n| 200 | `data.token` موجود و `type = verification_completed` |\n| 200 | `type = invalid_verification_code` — رمز خاطئ أو منتهٍ |",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"guide@riadiat.sa\",\n    \"pin_code\": \"1234\",\n    \"fcm_token\": \"{{fcm_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const t = j?.data?.token || j?.token || j?.data?.access_token;",
+                  "if (t) { pm.collectionVariables.set('token', t); }",
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "خيارات الملف المهني (اللغات · الخبرة · التخصصات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/options",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "options"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** قوائم الاختيار في «الملف المهني». الدول والمدن من `GET /api/v1/user/countries` و `GET /api/v1/user/cities?country_id=`.\n\n### الرد\n\n```json\n{\n  \"data\": {\n    \"languages\": [{\"value\": \"ar\", \"label\": \"العربية\"}, …],\n    \"experience_ranges\": [{\"value\": \"lt_1\", \"label\": \"أقل من سنة\"}, …],\n    \"specialties\": [{\"value\": \"heritage\", \"label\": \"تاريخية وتراثية\"}, …],\n    \"limits\": {\"max_specialties\": 3, \"bio_max_words\": 110, \"max_upload_kb\": 5120}\n  }\n}\n```\n\n**المطلوب منك:** أرسل `value` لا `label`. الـ `label` يتبع لغة الهيدر.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "حالة طلب التسجيل كمرشد",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** طلب المستخدم الحالي فقط. يملأ الخطوتين 2 و 3 مسبقًا ويغذي شاشة «تم استلام طلبك».\n\n### أهم حقول الرد `data`\n\n| الحقل | الوصف |\n|---|---|\n| `started` | `false` إن لم يبدأ التسجيل بعد |\n| `request_number` | رقم الطلب |\n| `status` | `{value, label}` — draft · pending · approved · rejected |\n| `is_editable` | هل يمكن التعديل الآن (مسودة أو مرفوض) |\n| `rejection_reason` | سبب الرفض عند `rejected` فقط |\n| `timeline[]` | ثلاثة صفوف لشاشة الحالة: `account` · `review` · `activation`، ولكل منها `state`: done · current · rejected · upcoming. صف `account` فيه `email_verified` |\n| `current_step` | `profile` · `verification` · `status` |\n| `profile` | `country` · `city` · `languages[]` · `other_languages[]` · `experience_range` · `specialties[]` · `coverage_cities[]` · `other_cities[]` · `bio {ar, en}` · `is_complete` |\n| `verification` | `license_number` · `license_expires_at` · `has_license_file` · `national_id_last4` · `photo_url` · `terms_accepted` |\n\n⚠️ تغيير: صف `account` في `timeline` صار فيه `email_verified` بدل `phone_verified` (التحقق صار بالبريد).\n\n🔐 ملف الرخصة ورقم الهوية لا يرجعان كاملين أبدًا.\n\n| الكود | متى |\n|---|---|\n| 200 | دائمًا للمستخدم المسجّل |\n| 401 | بدون توكن |\n\n### مسار التسجيل كمرشد سياحي\n\n| الخطوة | الشاشة | الطلب |\n|---|---|---|\n| 1 | الحساب | `POST /guide-registration/account` |\n| 1.1 | التحقق من البريد | `POST /user/auth/verify-code` ← يُرجع التوكن |\n| 2 | الملف المهني | `PUT /guide-registration/profile` |\n| 3 | التوثيق + إرسال الطلب | `POST /guide-registration/verification` |\n| — | حالة الطلب | `GET /guide-registration` |\n\nعند فتح التطبيق: استدعِ `GET /guide-registration` وافتح الشاشة التي يدل عليها `data.current_step` (`profile` · `verification` · `status`).\n\nعند قرار الإدارة يصل إشعار Firebase بـ `section=tour` و `type=guide_registration` و `status=approved|rejected`."
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 2 — الملف المهني (التالي)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "profile"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.**\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `country_id` · `city_id` | مطلوبان |\n| `languages[]` | مطلوب ما لم تُرسل `other_languages` |\n| `other_languages[]` | اختياري · «+ لغة أخرى» · حتى 5 |\n| `experience_range` | مطلوب · `lt_1` · `1_3` · `4_7` · `gt_7` |\n| `specialties[]` | مطلوب · حتى **3** |\n| `coverage_city_ids[]` | مطلوب ما لم تُرسل `other_cities` |\n| `other_cities[]` | اختياري · «+ مدينة أخرى» · حتى 10 |\n| `bio` | اختياري · نص (يُحفظ بلغة الهيدر) أو `{ar, en}` · حتى **110 كلمة** لكل لغة |\n| `save_draft` | `true` لـ «احفظ وكمل لاحقاً»: كل الحقول اختيارية وما لم يُرسل يبقى كما هو |\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ — نفس شكل `GET /guide-registration` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"country_id\": 1,\n    \"city_id\": 1,\n    \"languages\": [\n        \"ar\",\n        \"en\"\n    ],\n    \"other_languages\": [],\n    \"experience_range\": \"4_7\",\n    \"specialties\": [\n        \"heritage\",\n        \"culture_art\",\n        \"entrepreneurship\"\n    ],\n    \"coverage_city_ids\": [\n        1,\n        2\n    ],\n    \"other_cities\": [\n        \"الدرعية\"\n    ],\n    \"bio\": \"مرشد سياحي معتمد منذ 2017، متخصص في جولات الدرعية التاريخية وتجارب ريادة الأعمال في الرياض.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 2 — الملف المهني (احفظ وكمل لاحقاً)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/profile",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "profile"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** مع `save_draft: true`.\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `country_id` · `city_id` | مطلوبان |\n| `languages[]` | مطلوب ما لم تُرسل `other_languages` |\n| `other_languages[]` | اختياري · «+ لغة أخرى» · حتى 5 |\n| `experience_range` | مطلوب · `lt_1` · `1_3` · `4_7` · `gt_7` |\n| `specialties[]` | مطلوب · حتى **3** |\n| `coverage_city_ids[]` | مطلوب ما لم تُرسل `other_cities` |\n| `other_cities[]` | اختياري · «+ مدينة أخرى» · حتى 10 |\n| `bio` | اختياري · نص (يُحفظ بلغة الهيدر) أو `{ar, en}` · حتى **110 كلمة** لكل لغة |\n| `save_draft` | `true` لـ «احفظ وكمل لاحقاً»: كل الحقول اختيارية وما لم يُرسل يبقى كما هو |\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ — نفس شكل `GET /guide-registration` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"save_draft\": true,\n    \"city_id\": 1,\n    \"bio\": {\n        \"ar\": \"مرشد سياحي معتمد في الرياض.\",\n        \"en\": \"Licensed tour guide in Riyadh.\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 3 — التوثيق وإرسال الطلب",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/verification",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "verification"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** بدون `save_draft` يُرسل الطلب للمراجعة ويُقفل التعديل حتى تقرّر الإدارة.\n\n### الحقول (multipart/form-data)\n\n| الحقل | الوصف |\n|---|---|\n| `license_number` | مطلوب · حتى 100 حرف |\n| `license_expires_at` | مطلوب · `YYYY-MM-DD` · بعد اليوم |\n| `license_file` | مطلوب أول مرة · `pdf`/`jpg`/`png` · حتى 5MB · رفعه مجددًا يستبدل القديم |\n| `national_id_number` | مطلوب · 10 أرقام |\n| `photo` | مطلوب أول مرة · `jpg`/`png` · حتى 5MB |\n| `accept_terms` · `accept_privacy` | مطلوبان عند الإرسال · `1` |\n| `save_draft` | `1` للحفظ بلا إرسال |\n\n⚠️ الطريقة **POST** لأن الطلب يحمل ملفات.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ أو أُرسل (`status = pending`) |\n| 422 | `data.reason = profile_required` / `profile_incomplete` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "license_number",
+                  "description": "رقم رخصة الإرشاد السياحي",
+                  "type": "text",
+                  "value": "TG-1445-08127",
+                  "disabled": false
+                },
+                {
+                  "key": "license_expires_at",
+                  "description": "بعد اليوم",
+                  "type": "text",
+                  "value": "2028-01-15",
+                  "disabled": false
+                },
+                {
+                  "key": "license_file",
+                  "description": "pdf|jpg|png حتى 5MB",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "national_id_number",
+                  "description": "10 أرقام",
+                  "type": "text",
+                  "value": "1234567890",
+                  "disabled": false
+                },
+                {
+                  "key": "photo",
+                  "description": "jpg|png حتى 5MB",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "accept_terms",
+                  "description": "الموافقة على الشروط",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "accept_privacy",
+                  "description": "الموافقة على الخصوصية",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 3 — التوثيق (احفظ وكمل لاحقاً)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/guide-registration/verification",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "guide-registration",
+                "verification"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** مع `save_draft=1`.\n\n### الحقول (multipart/form-data)\n\n| الحقل | الوصف |\n|---|---|\n| `license_number` | مطلوب · حتى 100 حرف |\n| `license_expires_at` | مطلوب · `YYYY-MM-DD` · بعد اليوم |\n| `license_file` | مطلوب أول مرة · `pdf`/`jpg`/`png` · حتى 5MB · رفعه مجددًا يستبدل القديم |\n| `national_id_number` | مطلوب · 10 أرقام |\n| `photo` | مطلوب أول مرة · `jpg`/`png` · حتى 5MB |\n| `accept_terms` · `accept_privacy` | مطلوبان عند الإرسال · `1` |\n| `save_draft` | `1` للحفظ بلا إرسال |\n\n⚠️ الطريقة **POST** لأن الطلب يحمل ملفات.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ أو أُرسل (`status = pending`) |\n| 422 | `data.reason = profile_required` / `profile_incomplete` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "save_draft",
+                  "description": "حفظ بدون إرسال",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "license_number",
+                  "description": "اختياري في المسودة",
+                  "type": "text",
+                  "value": "TG-1445-08127",
+                  "disabled": false
+                },
+                {
+                  "key": "license_file",
+                  "description": "اختياري في المسودة",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "تسجيل كشركة سياحية",
+      "description": "🆕 **تسجيل الشركات السياحية في جولات رياديات.** كل المسارات تحت `/api/v1/company-registration`.\n\n### مسار تسجيل الشركة السياحية\n\n| الخطوة | الشاشة | الطلب |\n|---|---|---|\n| 1 | بيانات المسؤول | `POST /company-registration/account` |\n| 1.1 | التحقق من البريد | `POST /user/auth/verify-code` ← يُرجع التوكن |\n| 2 | بيانات الشركة | `PUT /company-registration/company` |\n| 3 | التراخيص والمستندات + إرسال الطلب | `POST /company-registration/licenses` |\n| — | حالة الطلب | `GET /company-registration` |\n\nعند فتح التطبيق: استدعِ `GET /company-registration` وافتح الشاشة التي يدل عليها `data.current_step` (`company` · `licenses` · `status`).\n\nعند قرار الإدارة يصل إشعار Firebase بـ `section=tour` و `type=company_registration` و `status=approved|rejected`.\n\nℹ️ زر «سجّل عبر نفاذ» يستخدم مسارات نفاذ الحالية (`/user/auth/nafath/*`) — لم يتغيّر شيء فيها.\n\nفي لوحة التحكم: **الجولات السياحية ←** «طلبات تسجيل المرشدين» و«طلبات تسجيل الشركات» للمراجعة والاعتماد أو الرفض بسبب.",
+      "item": [
+        {
+          "name": "الخطوة 1 — إنشاء الحساب",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "account"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** الخطوة 1 — إنشاء حساب المسؤول عن الشركة. لا تطلب بيانات بنكية أو بيانات الشركة هنا (تأتي في الخطوات التالية)، والاشتراك يُضاف عند اعتماد الإدارة.\n\nيُرسَل رمز تحقق من 4 أرقام إلى **البريد الإلكتروني** (لا الجوال). أكمل بطلب «التحقق من البريد» التالي.\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `name` | مطلوب · حتى 50 حرف |\n| `job_title` | اختياري · المسمى الوظيفي · حتى 100 حرف |\n| `email` | مطلوب · غير مستخدم من قبل |\n| `phone_code` | مطلوب · مثل `+966` |\n| `phone` | مطلوب · غير مستخدم من قبل |\n| `password` | مطلوب · 8 أحرف على الأقل وتتضمن **رقمًا وحرفًا كبيرًا وحرفًا صغيرًا** |\n\n### الرد 201\n\n```json\n{\n  \"status\": true,\n  \"message\": \"تم إنشاء الحساب. أرسلنا رمز التحقق إلى بريدك الإلكتروني.\",\n  \"data\": {\n    \"type\": \"verify_code\",\n    \"verification_required\": true,\n    \"verification_channel\": \"email\",\n    \"email\": \"…\",\n    \"request_number\": \"JW-C-10417\"\n  }\n}\n```\n\n| الكود | متى |\n|---|---|\n| 201 | أُنشئ الحساب وأُرسل الرمز |\n| 422 | خطأ تحقق (بريد/جوال مستخدم، كلمة مرور ضعيفة…) |\n| 429 | أكثر من 10 محاولات في الدقيقة |\n\n**المطلوب منك:** بعد 201 افتح شاشة إدخال الرمز وأرسله إلى «التحقق من البريد».",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"سارة خالد القحطاني\",\n    \"job_title\": \"مدير العمليات\",\n    \"email\": \"sara@afaq.sa\",\n    \"phone_code\": \"+966\",\n    \"phone\": \"551234567\",\n    \"password\": \"Afaq2026x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 1.1 — التحقق من البريد (يُرجع التوكن)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/user/auth/verify-code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "user",
+                "auth",
+                "verify-code"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\nالخطوة 1.1 — **نفس طلب المنصة الحالي** `POST /api/v1/user/auth/verify-code`: يتحقق من رمز البريد ويُرجع **التوكن** (يُحفظ في `{{token}}` تلقائيًا هنا)، ثم تُكمل الخطوتين 2 و 3 به.\n\nلإعادة الإرسال: `POST /api/v1/user/auth/resend-code` بـ `email`.\n\nℹ️ تسجيل الدخول لاحقًا («احفظ وكمل لاحقاً») بـ `POST /api/v1/user/auth/login` كالمعتاد — يتطلب بريدًا موثّقًا كباقي حسابات المنصة.\n\n| الكود | متى |\n|---|---|\n| 200 | `data.token` موجود و `type = verification_completed` |\n| 200 | `type = invalid_verification_code` — رمز خاطئ أو منتهٍ |",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"sara@afaq.sa\",\n    \"pin_code\": \"1234\",\n    \"fcm_token\": \"{{fcm_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const t = j?.data?.token || j?.token || j?.data?.access_token;",
+                  "if (t) { pm.collectionVariables.set('token', t); }",
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.below(400));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "خيارات بيانات الشركة (الاختصاص · عدد المرشدين · الخدمات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/options",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "options"
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** قوائم الاختيار في «بيانات الشركة». الدول والمدن والوجهات من `GET /api/v1/user/countries` و `GET /api/v1/user/cities?country_id=`.\n\n### الرد\n\n```json\n{\n  \"data\": {\n    \"specializations\": [{\"value\": \"trips_and_tours\", \"label\": \"تنظيم الرحلات والجولات السياحية\"}, …],\n    \"guides_count_ranges\": [{\"value\": \"1_5\", \"label\": \"1 - 5\"}, …],\n    \"services\": [{\"value\": \"transportation\", \"label\": \"مواصلات\"}, …],\n    \"limits\": {\"max_upload_kb\": 5120}\n  }\n}\n```\n\n**المطلوب منك:** أرسل `value` لا `label`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "حالة طلب تسجيل الشركة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** طلب الشركة للمستخدم الحالي فقط. يملأ الخطوتين 2 و 3 مسبقًا ويغذي شاشة «تم استلام طلب شركتك».\n\n### أهم حقول الرد `data`\n\n| الحقل | الوصف |\n|---|---|\n| `started` | `false` إن لم يبدأ التسجيل بعد |\n| `request_number` | رقم الطلب |\n| `status` | `{value, label}` — draft · pending · approved · rejected |\n| `is_editable` | هل يمكن التعديل الآن (مسودة أو مرفوض) |\n| `rejection_reason` | سبب الرفض عند `rejected` فقط |\n| `timeline[]` | ثلاثة صفوف لشاشة الحالة: `account` · `review` · `activation`، ولكل منها `state`: done · current · rejected · upcoming. صف `account` فيه `email_verified` |\n| `current_step` | `company` · `licenses` · `status` |\n| `contact` | `name` · `job_title` · `email` · `phone` |\n| `company` | `trade_name {ar, en}` · `commercial_registration_number` · `specialization` · `country` · `city` · `guides_count_range` · `destinations[]` · `other_destinations[]` · `services[]` · `website` · `is_complete` |\n| `licenses` | `tourism_license_number` · `license_expires_at` · `has_commercial_registration_file` · `has_activity_license_file` · `logo_url` · `tax_number` · `terms_accepted` |\n\n🔐 مستندات الشركة لا ترجع روابطها أبدًا — فقط هل رُفعت.\n\n| الكود | متى |\n|---|---|\n| 200 | دائمًا للمستخدم المسجّل |\n| 401 | بدون توكن |\n\n### مسار تسجيل الشركة السياحية\n\n| الخطوة | الشاشة | الطلب |\n|---|---|---|\n| 1 | بيانات المسؤول | `POST /company-registration/account` |\n| 1.1 | التحقق من البريد | `POST /user/auth/verify-code` ← يُرجع التوكن |\n| 2 | بيانات الشركة | `PUT /company-registration/company` |\n| 3 | التراخيص والمستندات + إرسال الطلب | `POST /company-registration/licenses` |\n| — | حالة الطلب | `GET /company-registration` |\n\nعند فتح التطبيق: استدعِ `GET /company-registration` وافتح الشاشة التي يدل عليها `data.current_step` (`company` · `licenses` · `status`).\n\nعند قرار الإدارة يصل إشعار Firebase بـ `section=tour` و `type=company_registration` و `status=approved|rejected`.\n\nℹ️ زر «سجّل عبر نفاذ» يستخدم مسارات نفاذ الحالية (`/user/auth/nafath/*`) — لم يتغيّر شيء فيها."
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 2 — بيانات الشركة (التالي)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/company",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "company"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** شاشة «بيانات الشركة» — تظهر للعملاء في صفحة الشركة.\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `trade_name` | مطلوب · نص (يُحفظ بلغة الهيدر) أو `{ar, en}` · حتى 150 حرف. تعديل لغة لا يمسح الأخرى |\n| `commercial_registration_number` | مطلوب · **10 أرقام** |\n| `specialization` | مطلوب · قيمة من `options.specializations` |\n| `country_id` · `city_id` | مطلوبان |\n| `guides_count_range` | مطلوب · `1_5` · `6_15` · `16_50` · `gt_50` |\n| `destination_city_ids[]` | مطلوب ما لم تُرسل `other_destinations` · أرقام مدن (مثلًا «مكة والمدينة» = رقمان) |\n| `other_destinations[]` | اختياري · نص حر · حتى 10 |\n| `services[]` | مطلوب · قيم من `options.services` |\n| `website` | اختياري · `www.company.com` مقبول ويُحفظ بـ `https://` |\n| `save_draft` | `true` لـ «احفظ وكمل لاحقاً» |\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ — نفس شكل `GET /company-registration` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"trade_name\": \"شركة آفاق للسياحة والسفر\",\n    \"commercial_registration_number\": \"1010458721\",\n    \"specialization\": \"trips_and_tours\",\n    \"country_id\": 1,\n    \"city_id\": 2,\n    \"guides_count_range\": \"6_15\",\n    \"destination_city_ids\": [\n        3\n    ],\n    \"other_destinations\": [],\n    \"services\": [\n        \"transportation\"\n    ],\n    \"website\": \"www.afaq.sa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 2 — بيانات الشركة (احفظ وكمل لاحقاً)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/company",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "company"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** مع `save_draft: true` ومثال للاسم التجاري باللغتين.\n\n### الحقول\n\n| الحقل | الوصف |\n|---|---|\n| `trade_name` | مطلوب · نص (يُحفظ بلغة الهيدر) أو `{ar, en}` · حتى 150 حرف. تعديل لغة لا يمسح الأخرى |\n| `commercial_registration_number` | مطلوب · **10 أرقام** |\n| `specialization` | مطلوب · قيمة من `options.specializations` |\n| `country_id` · `city_id` | مطلوبان |\n| `guides_count_range` | مطلوب · `1_5` · `6_15` · `16_50` · `gt_50` |\n| `destination_city_ids[]` | مطلوب ما لم تُرسل `other_destinations` · أرقام مدن (مثلًا «مكة والمدينة» = رقمان) |\n| `other_destinations[]` | اختياري · نص حر · حتى 10 |\n| `services[]` | مطلوب · قيم من `options.services` |\n| `website` | اختياري · `www.company.com` مقبول ويُحفظ بـ `https://` |\n| `save_draft` | `true` لـ «احفظ وكمل لاحقاً» |\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ — نفس شكل `GET /company-registration` |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"save_draft\": true,\n    \"trade_name\": {\n        \"ar\": \"شركة آفاق للسياحة والسفر\",\n        \"en\": \"Afaq Travel & Tourism\"\n    }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 3 — التراخيص والمستندات وإرسال الطلب",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/licenses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "licenses"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** بدون `save_draft` يُرسل الطلب للمراجعة ويُقفل التعديل حتى تقرّر الإدارة (عادة يوم عمل).\n\n### الحقول (multipart/form-data)\n\n| الحقل | الوصف |\n|---|---|\n| `tourism_license_number` | مطلوب · رقم ترخيص وزارة السياحة · حتى 50 حرف |\n| `license_expires_at` | مطلوب · `YYYY-MM-DD` · بعد اليوم |\n| `commercial_registration_file` | مطلوب أول مرة · صورة السجل التجاري · `pdf`/`jpg`/`png` · حتى 5MB |\n| `activity_license_file` | مطلوب أول مرة · ترخيص مزاولة النشاط · `pdf`/`jpg`/`png` · حتى 5MB |\n| `logo` | اختياري · `png`/`jpg`/`webp` · حتى 5MB · يظهر على باقات الشركة |\n| `tax_number` | اختياري · **15 رقمًا** · مطلوب لإصدار الفواتير الضريبية |\n| `accept_terms` · `accept_privacy` | مطلوبان عند الإرسال · `1` |\n| `save_draft` | `1` للحفظ بلا إرسال |\n\n⚠️ **SVG غير مقبول للشعار** رغم أن التصميم يذكره: الشعار يُعرض من رابط عام، وملف SVG يمكن أن يحمل سكربت. استخدم PNG بخلفية شفافة.\n\n⚠️ الطريقة **POST** لأن الطلب يحمل ملفات. رفع ملف مجددًا يستبدل القديم.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ أو أُرسل (`status = pending`) |\n| 422 | `data.reason = company_required` / `company_incomplete` — بيانات الشركة لم تُحفظ أو ناقصة |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |\n\n**المطلوب منك:** بعد 200 افتح شاشة «تم استلام طلب شركتك» واعرض `request_number` و `timeline` من الرد.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tourism_license_number",
+                  "description": "رقم ترخيص وزارة السياحة",
+                  "type": "text",
+                  "value": "73104518",
+                  "disabled": false
+                },
+                {
+                  "key": "license_expires_at",
+                  "description": "بعد اليوم",
+                  "type": "text",
+                  "value": "2028-06-30",
+                  "disabled": false
+                },
+                {
+                  "key": "commercial_registration_file",
+                  "description": "pdf|jpg|png حتى 5MB",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "activity_license_file",
+                  "description": "pdf|jpg|png حتى 5MB",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "logo",
+                  "description": "png|jpg|webp — اختياري",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                },
+                {
+                  "key": "tax_number",
+                  "description": "15 رقمًا — اختياري",
+                  "type": "text",
+                  "value": "300123456700003",
+                  "disabled": false
+                },
+                {
+                  "key": "accept_terms",
+                  "description": "الموافقة على الشروط",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "accept_privacy",
+                  "description": "الموافقة على الخصوصية",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "الخطوة 3 — التراخيص (احفظ وكمل لاحقاً)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/company-registration/licenses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "company-registration",
+                "licenses"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n🆕 **جديد.** مع `save_draft=1`.\n\n### الحقول (multipart/form-data)\n\n| الحقل | الوصف |\n|---|---|\n| `tourism_license_number` | مطلوب · رقم ترخيص وزارة السياحة · حتى 50 حرف |\n| `license_expires_at` | مطلوب · `YYYY-MM-DD` · بعد اليوم |\n| `commercial_registration_file` | مطلوب أول مرة · صورة السجل التجاري · `pdf`/`jpg`/`png` · حتى 5MB |\n| `activity_license_file` | مطلوب أول مرة · ترخيص مزاولة النشاط · `pdf`/`jpg`/`png` · حتى 5MB |\n| `logo` | اختياري · `png`/`jpg`/`webp` · حتى 5MB · يظهر على باقات الشركة |\n| `tax_number` | اختياري · **15 رقمًا** · مطلوب لإصدار الفواتير الضريبية |\n| `accept_terms` · `accept_privacy` | مطلوبان عند الإرسال · `1` |\n| `save_draft` | `1` للحفظ بلا إرسال |\n\n⚠️ **SVG غير مقبول للشعار** رغم أن التصميم يذكره: الشعار يُعرض من رابط عام، وملف SVG يمكن أن يحمل سكربت. استخدم PNG بخلفية شفافة.\n\n⚠️ الطريقة **POST** لأن الطلب يحمل ملفات. رفع ملف مجددًا يستبدل القديم.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظ أو أُرسل (`status = pending`) |\n| 422 | `data.reason = company_required` / `company_incomplete` — بيانات الشركة لم تُحفظ أو ناقصة |\n| 422 | خطأ تحقق في `errors` |\n| 422 | `data.reason = under_review` — الطلب قيد المراجعة ولا يُعدَّل |\n| 422 | `data.reason = already_approved` — الحساب مفعّل بالفعل |\n| 401 | بدون توكن |",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "save_draft",
+                  "description": "حفظ بدون إرسال",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "tourism_license_number",
+                  "description": "اختياري في المسودة",
+                  "type": "text",
+                  "value": "73104518",
+                  "disabled": false
+                },
+                {
+                  "key": "commercial_registration_file",
+                  "description": "اختياري في المسودة",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "أنواع الجولات",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "x-localization",
+            "value": "{{lang}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tour_types",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tour_types"
+          ]
+        },
+        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "إدارة الجولات — المنظِّمة (الشبكة)",
+      "item": [
+        {
+          "name": "قائمة الجولات المنتهية وملخّص حجوزاتها",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/operator-completed-tours",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "operator-completed-tours"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة جولاتي القادمة وملخّص حجوزاتها",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/operator-upcoming-tours",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "operator-upcoming-tours"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة جولاتي كمنظِّمة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator"
+              ],
+              "query": [
+                {
+                  "key": "paginate",
+                  "value": "value",
+                  "disabled": true,
+                  "description": "حقل اختياري"
+                }
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n**حقول إضافية مقبولة:** `paginate`\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n- **النصوص مترجمة:** `title` و`destination` و`description` و`program` و`included_items` و`excluded_items` و`booking_requirements` وأسماء الأماكن ترجع **بلغة الهيدر** (`lang: ar|en`). إن لم توجد ترجمة إنجليزية يرجع النص العربي.\n- **`image`** صار رابطًا كاملًا لصورة الغلاف من مكتبة الوسائط (الجولات القديمة تعرض صورتها السابقة كما هي).\n- **`images[]`** بنفس الشكل `{id, image}`.\n- ⚠️ **`places[].image`** صار **رابطًا كاملًا**؛ كان يرجع اسم الملف فقط ولم يكن قابلًا للفتح.\n\n**المطلوب منك:** أرسل هيدر `lang` بلغة التطبيق، واعرض `places[].image` كرابط مباشر.\n\n🛠️ **إصلاح الترقيم (غير كاسر):**\n- **قبل:** الرد فيه `data` فقط، فلا يعرف الواجهة عدد الصفحات؛ ومع عدم وجود ترتيب ثابت كانت الصفحات تكرر جولات وتُسقط أخرى.\n- **الآن:** يُضاف `meta` (`current_page` · `last_page` · `per_page` · `total` · `from` · `to`)، والترتيب ثابت: الأحدث إضافة أولًا. `paginate` بين 1 و50 (الافتراضي 20؛ قيمة غير صالحة تعود للافتراضي).\n- **المطلوب منك:** ابنِ أزرار الصفحات من `meta.last_page` و`meta.total`، وأرسل `page`."
+          },
+          "response": []
+        },
+        {
+          "name": "إحصاءات جولاتي وحجوزاتها",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-statistics",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-statistics"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة وسائل النقل المتاحة للجولات",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-transportaion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-transportaion"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة الجولات — الجارية الآن",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tours?filter=current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tours"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "current",
+                  "disabled": false,
+                  "description": "حقل اختياري"
+                },
+                {
+                  "key": "paginate",
+                  "value": "value",
+                  "disabled": true,
+                  "description": "حقل اختياري"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\nهذه الحالة: `filter = current`. الاستجابة تختلف باختلاف `filter`.\n\n**حقول إضافية مقبولة:** `filter`, `paginate`\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n- **النصوص مترجمة:** `title` و`destination` و`description` و`program` و`included_items` و`excluded_items` و`booking_requirements` وأسماء الأماكن ترجع **بلغة الهيدر** (`lang: ar|en`). إن لم توجد ترجمة إنجليزية يرجع النص العربي.\n- **`image`** صار رابطًا كاملًا لصورة الغلاف من مكتبة الوسائط (الجولات القديمة تعرض صورتها السابقة كما هي).\n- **`images[]`** بنفس الشكل `{id, image}`.\n- ⚠️ **`places[].image`** صار **رابطًا كاملًا**؛ كان يرجع اسم الملف فقط ولم يكن قابلًا للفتح.\n\n**المطلوب منك:** أرسل هيدر `lang` بلغة التطبيق، واعرض `places[].image` كرابط مباشر.\n\n🛠️ **إصلاح الترقيم (غير كاسر):**\n- **قبل:** الرد فيه `data` فقط، فلا يعرف الواجهة عدد الصفحات؛ ومع عدم وجود ترتيب ثابت كانت الصفحات تكرر جولات وتُسقط أخرى.\n- **الآن:** يُضاف `meta` (`current_page` · `last_page` · `per_page` · `total` · `from` · `to`)، والترتيب ثابت: الأحدث إضافة أولًا. `paginate` بين 1 و50 (الافتراضي 20؛ قيمة غير صالحة تعود للافتراضي).\n- **المطلوب منك:** ابنِ أزرار الصفحات من `meta.last_page` و`meta.total`، وأرسل `page`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة الجولات — المنتهية",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tours?filter=past",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tours"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "past",
+                  "disabled": false,
+                  "description": "حقل اختياري"
+                },
+                {
+                  "key": "paginate",
+                  "value": "value",
+                  "disabled": true,
+                  "description": "حقل اختياري"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\nهذه الحالة: `filter = past`. الاستجابة تختلف باختلاف `filter`.\n\n**حقول إضافية مقبولة:** `filter`, `paginate`\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n- **النصوص مترجمة:** `title` و`destination` و`description` و`program` و`included_items` و`excluded_items` و`booking_requirements` وأسماء الأماكن ترجع **بلغة الهيدر** (`lang: ar|en`). إن لم توجد ترجمة إنجليزية يرجع النص العربي.\n- **`image`** صار رابطًا كاملًا لصورة الغلاف من مكتبة الوسائط (الجولات القديمة تعرض صورتها السابقة كما هي).\n- **`images[]`** بنفس الشكل `{id, image}`.\n- ⚠️ **`places[].image`** صار **رابطًا كاملًا**؛ كان يرجع اسم الملف فقط ولم يكن قابلًا للفتح.\n\n**المطلوب منك:** أرسل هيدر `lang` بلغة التطبيق، واعرض `places[].image` كرابط مباشر.\n\n🛠️ **إصلاح الترقيم (غير كاسر):**\n- **قبل:** الرد فيه `data` فقط، فلا يعرف الواجهة عدد الصفحات؛ ومع عدم وجود ترتيب ثابت كانت الصفحات تكرر جولات وتُسقط أخرى.\n- **الآن:** يُضاف `meta` (`current_page` · `last_page` · `per_page` · `total` · `from` · `to`)، والترتيب ثابت: الأحدث إضافة أولًا. `paginate` بين 1 و50 (الافتراضي 20؛ قيمة غير صالحة تعود للافتراضي).\n- **المطلوب منك:** ابنِ أزرار الصفحات من `meta.last_page` و`meta.total`، وأرسل `page`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "قائمة الجولات — القادمة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tours?filter=upcoming",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tours"
+              ],
+              "query": [
+                {
+                  "key": "filter",
+                  "value": "upcoming",
+                  "disabled": false,
+                  "description": "حقل اختياري"
+                },
+                {
+                  "key": "paginate",
+                  "value": "value",
+                  "disabled": true,
+                  "description": "حقل اختياري"
+                }
+              ]
+            },
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\nهذه الحالة: `filter = upcoming`. الاستجابة تختلف باختلاف `filter`.\n\n**حقول إضافية مقبولة:** `filter`, `paginate`\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n- **النصوص مترجمة:** `title` و`destination` و`description` و`program` و`included_items` و`excluded_items` و`booking_requirements` وأسماء الأماكن ترجع **بلغة الهيدر** (`lang: ar|en`). إن لم توجد ترجمة إنجليزية يرجع النص العربي.\n- **`image`** صار رابطًا كاملًا لصورة الغلاف من مكتبة الوسائط (الجولات القديمة تعرض صورتها السابقة كما هي).\n- **`images[]`** بنفس الشكل `{id, image}`.\n- ⚠️ **`places[].image`** صار **رابطًا كاملًا**؛ كان يرجع اسم الملف فقط ولم يكن قابلًا للفتح.\n\n**المطلوب منك:** أرسل هيدر `lang` بلغة التطبيق، واعرض `places[].image` كرابط مباشر.\n\n🛠️ **إصلاح الترقيم (غير كاسر):**\n- **قبل:** الرد فيه `data` فقط، فلا يعرف الواجهة عدد الصفحات؛ ومع عدم وجود ترتيب ثابت كانت الصفحات تكرر جولات وتُسقط أخرى.\n- **الآن:** يُضاف `meta` (`current_page` · `last_page` · `per_page` · `total` · `from` · `to`)، والترتيب ثابت: الأحدث إضافة أولًا. `paginate` بين 1 و50 (الافتراضي 20؛ قيمة غير صالحة تعود للافتراضي).\n- **المطلوب منك:** ابنِ أزرار الصفحات من `meta.last_page` و`meta.total`، وأرسل `page`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تفاصيل جولة",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator/:tour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator",
+                ":tour"
+              ],
+              "variable": [
+                {
+                  "key": "tour",
+                  "value": "1",
+                  "description": "قيمة متغيّر المسار"
+                }
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n- **النصوص مترجمة:** `title` و`destination` و`description` و`program` و`included_items` و`excluded_items` و`booking_requirements` وأسماء الأماكن ترجع **بلغة الهيدر** (`lang: ar|en`). إن لم توجد ترجمة إنجليزية يرجع النص العربي.\n- **`image`** صار رابطًا كاملًا لصورة الغلاف من مكتبة الوسائط (الجولات القديمة تعرض صورتها السابقة كما هي).\n- **`images[]`** بنفس الشكل `{id, image}`.\n- ⚠️ **`places[].image`** صار **رابطًا كاملًا**؛ كان يرجع اسم الملف فقط ولم يكن قابلًا للفتح.\n\n**المطلوب منك:** أرسل هيدر `lang` بلغة التطبيق، واعرض `places[].image` كرابط مباشر."
+          },
+          "response": []
+        },
+        {
+          "name": "التسجيل كمرشدة سياحية",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/sign-as-tour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "sign-as-tour"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n### الحقول المطلوبة\n\n| الحقل | الوصف |\n|---|---|\n| `service_id` | معرّف |\n| `job_title` | نص |\n| `experience_year` | رقم صحيح · الحد الأدنى 0 |\n| `bio` | نص |\n\n### حقول اختيارية\n\n| الحقل | الوصف |\n|---|---|\n| `has_freelance_document` | true / false |\n| `document_number` | نص |\n| `national_id_number` | نص |",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"service_id\": 1,\n    \"job_title\": \"اسم تجريبي\",\n    \"experience_year\": 1,\n    \"bio\": \"value\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "إضافة جولة",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator"
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n### الحقول المطلوبة\n\n| الحقل | الوصف |\n|---|---|\n| `title` | نص · الحد الأقصى 255 |\n| `transportation.*.transport_id` | رقم صحيح |\n| `transportation.*.price` | رقم · الحد الأدنى 0 |\n| `images.*` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n\n### حقول اختيارية\n\n| الحقل | الوصف |\n|---|---|\n| `description` | نص |\n| `image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `places` | مصفوفة |\n| `places.*.location_name` | نص · مطلوب مع `places` · الحد الأقصى 255 |\n| `places.*.image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `transportation` | مصفوفة |\n| `images` | مصفوفة |\n| `workplace_ids` | مصفوفة |\n| `workplace_ids.*` | رقم صحيح |\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n**قبل:** النصوص نص عادي بلغة واحدة، والصور تُحفظ كمسارات ملفات.\n\n**الآن:** النصوص مترجمة (Spatie Translatable) والصور في مكتبة الوسائط (Spatie Media Library).\n\n| الحقل | يقبل |\n|---|---|\n| `title` · `destination` · `description` | **مطلوبة** · نص عادي (يُحفظ بلغة الهيدر — كما يرسل التطبيق الآن، لا تغيير مطلوب) **أو** `{\"ar\": \"…\", \"en\": \"…\"}` |\n| `program` · `included_items` · `excluded_items` · `booking_requirements` | اختيارية · نص عادي أو `{ar, en}` |\n| `places[i][location_name]` | نص عادي أو `{ar, en}` |\n| `status` | `0` أو `1` فقط (كان يُقبل بلا تحقق) |\n| `image` | صورة الغلاف · `jpeg/png/jpg/gif/svg` كما كان |\n| `images[]` | تستبدل معرض الصور بالكامل عند إرسالها (نفس السلوك السابق) |\n\n⚠️ أخطاء التحقق على الحقول المترجمة تأتي بالمفتاح `title.ar` (لا `title`) عند إرسال نص عادي ناقص أو كائن.\n\nℹ️ `is_featured` (الظهور في «أهم الجولات» بالرئيسية) **لا يُقبل من المنظِّمة** — تحدده الإدارة فقط.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظت الجولة |\n| 404 | الجولة ليست لك (التعديل) |\n| 422 | خطأ تحقق في `errors` |\n| 401 | بدون توكن |\n\n**المطلوب منك:** لا شيء إلزامي. لدعم الإنجليزية أرسل `{ar, en}` بدل النص العادي.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "description": "نص · الحد الأقصى 255`",
+                  "type": "text",
+                  "value": "اسم تجريبي",
+                  "disabled": false
+                },
+                {
+                  "key": "description",
+                  "description": "",
+                  "type": "text",
+                  "value": "value",
+                  "disabled": true
+                },
+                {
+                  "key": "image",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048`",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][location_name]",
+                  "description": "نص · الحد الأقصى 255 · مطلوب مع `places`",
+                  "type": "text",
+                  "value": "وسط البلد",
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][image]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][transport_id]",
+                  "description": "رقم صحيح · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][price]",
+                  "description": "رقم · الحد الأدنى 0 · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "150",
+                  "disabled": true
+                },
+                {
+                  "key": "images[0]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "workplace_ids[0]",
+                  "description": "رقم صحيح · معرّف موجود في `workplaces`",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تعديل جولة — PATCH",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator/:tour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator",
+                ":tour"
+              ],
+              "variable": [
+                {
+                  "key": "tour",
+                  "value": "1",
+                  "description": "قيمة متغيّر المسار"
+                }
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n### الحقول المطلوبة\n\n| الحقل | الوصف |\n|---|---|\n| `title` | نص · الحد الأقصى 255 |\n| `transportation.*.transport_id` | رقم صحيح |\n| `transportation.*.price` | رقم · الحد الأدنى 0 |\n| `images.*` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n\n### حقول اختيارية\n\n| الحقل | الوصف |\n|---|---|\n| `description` | نص |\n| `image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `places` | مصفوفة |\n| `places.*.id` | رقم صحيح |\n| `places.*.location_name` | نص · مطلوب مع `places` · الحد الأقصى 255 |\n| `places.*.image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `transportation` | مصفوفة |\n| `images` | مصفوفة |\n| `workplace_ids` | مصفوفة |\n| `workplace_ids.*` | رقم صحيح |\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n**قبل:** النصوص نص عادي بلغة واحدة، والصور تُحفظ كمسارات ملفات.\n\n**الآن:** النصوص مترجمة (Spatie Translatable) والصور في مكتبة الوسائط (Spatie Media Library).\n\n| الحقل | يقبل |\n|---|---|\n| `title` · `destination` · `description` | **مطلوبة** · نص عادي (يُحفظ بلغة الهيدر — كما يرسل التطبيق الآن، لا تغيير مطلوب) **أو** `{\"ar\": \"…\", \"en\": \"…\"}` |\n| `program` · `included_items` · `excluded_items` · `booking_requirements` | اختيارية · نص عادي أو `{ar, en}` |\n| `places[i][location_name]` | نص عادي أو `{ar, en}` |\n| `status` | `0` أو `1` فقط (كان يُقبل بلا تحقق) |\n| `image` | صورة الغلاف · `jpeg/png/jpg/gif/svg` كما كان |\n| `images[]` | تستبدل معرض الصور بالكامل عند إرسالها (نفس السلوك السابق) |\n\n⚠️ أخطاء التحقق على الحقول المترجمة تأتي بالمفتاح `title.ar` (لا `title`) عند إرسال نص عادي ناقص أو كائن.\n\nℹ️ `is_featured` (الظهور في «أهم الجولات» بالرئيسية) **لا يُقبل من المنظِّمة** — تحدده الإدارة فقط.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظت الجولة |\n| 404 | الجولة ليست لك (التعديل) |\n| 422 | خطأ تحقق في `errors` |\n| 401 | بدون توكن |\n\n**المطلوب منك:** لا شيء إلزامي. لدعم الإنجليزية أرسل `{ar, en}` بدل النص العادي.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "description": "نص · الحد الأقصى 255`",
+                  "type": "text",
+                  "value": "اسم تجريبي",
+                  "disabled": false
+                },
+                {
+                  "key": "description",
+                  "description": "",
+                  "type": "text",
+                  "value": "value",
+                  "disabled": true
+                },
+                {
+                  "key": "image",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048`",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][location_name]",
+                  "description": "نص · الحد الأقصى 255 · مطلوب مع `places`",
+                  "type": "text",
+                  "value": "وسط البلد",
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][image]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][transport_id]",
+                  "description": "رقم صحيح · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][price]",
+                  "description": "رقم · الحد الأدنى 0 · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "150",
+                  "disabled": true
+                },
+                {
+                  "key": "images[0]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "workplace_ids[0]",
+                  "description": "رقم صحيح · معرّف موجود في `workplaces`",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "تعديل جولة",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator/:tour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator",
+                ":tour"
+              ],
+              "variable": [
+                {
+                  "key": "tour",
+                  "value": "1",
+                  "description": "قيمة متغيّر المسار"
+                }
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`.\n\n### الحقول المطلوبة\n\n| الحقل | الوصف |\n|---|---|\n| `title` | نص · الحد الأقصى 255 |\n| `transportation.*.transport_id` | رقم صحيح |\n| `transportation.*.price` | رقم · الحد الأدنى 0 |\n| `images.*` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n\n### حقول اختيارية\n\n| الحقل | الوصف |\n|---|---|\n| `description` | نص |\n| `image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `places` | مصفوفة |\n| `places.*.id` | رقم صحيح |\n| `places.*.location_name` | نص · مطلوب مع `places` · الحد الأقصى 255 |\n| `places.*.image` | صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048 |\n| `transportation` | مصفوفة |\n| `images` | مصفوفة |\n| `workplace_ids` | مصفوفة |\n| `workplace_ids.*` | رقم صحيح |\n\n### ✳️ تحديث: الترجمة ومكتبة الوسائط (2026-11-29)\n\n**قبل:** النصوص نص عادي بلغة واحدة، والصور تُحفظ كمسارات ملفات.\n\n**الآن:** النصوص مترجمة (Spatie Translatable) والصور في مكتبة الوسائط (Spatie Media Library).\n\n| الحقل | يقبل |\n|---|---|\n| `title` · `destination` · `description` | **مطلوبة** · نص عادي (يُحفظ بلغة الهيدر — كما يرسل التطبيق الآن، لا تغيير مطلوب) **أو** `{\"ar\": \"…\", \"en\": \"…\"}` |\n| `program` · `included_items` · `excluded_items` · `booking_requirements` | اختيارية · نص عادي أو `{ar, en}` |\n| `places[i][location_name]` | نص عادي أو `{ar, en}` |\n| `status` | `0` أو `1` فقط (كان يُقبل بلا تحقق) |\n| `image` | صورة الغلاف · `jpeg/png/jpg/gif/svg` كما كان |\n| `images[]` | تستبدل معرض الصور بالكامل عند إرسالها (نفس السلوك السابق) |\n\n⚠️ أخطاء التحقق على الحقول المترجمة تأتي بالمفتاح `title.ar` (لا `title`) عند إرسال نص عادي ناقص أو كائن.\n\nℹ️ `is_featured` (الظهور في «أهم الجولات» بالرئيسية) **لا يُقبل من المنظِّمة** — تحدده الإدارة فقط.\n\n| الكود | متى |\n|---|---|\n| 200 | حُفظت الجولة |\n| 404 | الجولة ليست لك (التعديل) |\n| 422 | خطأ تحقق في `errors` |\n| 401 | بدون توكن |\n\n**المطلوب منك:** لا شيء إلزامي. لدعم الإنجليزية أرسل `{ar, en}` بدل النص العادي.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "description": "نص · الحد الأقصى 255`",
+                  "type": "text",
+                  "value": "اسم تجريبي",
+                  "disabled": false
+                },
+                {
+                  "key": "description",
+                  "description": "",
+                  "type": "text",
+                  "value": "value",
+                  "disabled": true
+                },
+                {
+                  "key": "image",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048`",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][location_name]",
+                  "description": "نص · الحد الأقصى 255 · مطلوب مع `places`",
+                  "type": "text",
+                  "value": "وسط البلد",
+                  "disabled": true
+                },
+                {
+                  "key": "places[0][image]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][transport_id]",
+                  "description": "رقم صحيح · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "transportation[0][price]",
+                  "description": "رقم · الحد الأدنى 0 · مطلوب لكل عنصر",
+                  "type": "text",
+                  "value": "150",
+                  "disabled": true
+                },
+                {
+                  "key": "images[0]",
+                  "description": "صورة · الامتدادات المقبولة: jpeg، png، jpg، gif، svg · الحد الأقصى 2048",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                },
+                {
+                  "key": "workplace_ids[0]",
+                  "description": "رقم صحيح · معرّف موجود في `workplaces`",
+                  "type": "text",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "حذف جولة",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-localization",
+                "value": "{{lang}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/network/tour-operator/:tour",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "network",
+                "tour-operator",
+                ":tour"
+              ],
+              "variable": [
+                {
+                  "key": "tour",
+                  "value": "1",
+                  "description": "قيمة متغيّر المسار"
+                }
+              ]
+            },
+            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+          },
+          "response": []
+        }
+      ],
+      "description": "الجولات من جهة المرشدة/المنظِّمة: التسجيل كمرشدة، وإنشاء الجولات وتعديلها، وقوائم الجولات القادمة والجارية والمنتهية وإحصاءات حجوزاتها، ووسائل النقل المتاحة."
+    }
+  ]
+}

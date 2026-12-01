@@ -40,9 +40,24 @@ import type { TourGuide } from "~/types";
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
-// Sample data — swap for a `useGuides()` composable (built on `useApi()`) once
-// the endpoint exists. Names/cities are localized so the section stays bilingual.
+// Live guides from GET /api/v1/tours/home (`guides`), falling back to the
+// localized sample set when the endpoint is unavailable.
+const { data: home } = useToursHome();
+
 const guides = computed<TourGuide[]>(() => {
+  const api = home.value?.guides;
+  if (api?.length) {
+    return api.map((g) => ({
+      id: g.id,
+      name: g.name,
+      role: g.title || t("home.guides.role"),
+      city: g.city ?? "",
+      // Live profiles may not have a photo yet — fall back to a placeholder.
+      image: g.photo || "/guides/guide-1.png",
+      rating: g.rating ?? null,
+    }));
+  }
+
   const ar = locale.value === "ar";
   const role = t("home.guides.role");
   return [
@@ -51,7 +66,7 @@ const guides = computed<TourGuide[]>(() => {
       name: ar ? "فرح الدمرداش" : "Farah El-Damardash",
       city: ar ? "القاهرة" : "Cairo",
       image: "/guides/guide-1.png",
-      rating: 5,
+      rating: 4.5,
       reviewsCount: 15,
       role,
     },
@@ -60,7 +75,7 @@ const guides = computed<TourGuide[]>(() => {
       name: ar ? "رهف مطر" : "Rahaf Matar",
       city: ar ? "دبى" : "Dubai",
       image: "/guides/guide-2.jpg",
-      rating: 5,
+      rating: 4.5,
       reviewsCount: 15,
       role,
     },
@@ -69,7 +84,7 @@ const guides = computed<TourGuide[]>(() => {
       name: ar ? "مريم المقدسى" : "Mariam Al-Maqdisi",
       city: ar ? "دمشق" : "Damascus",
       image: "/guides/guide-3.jpg",
-      rating: 5,
+      rating: 4.5,
       reviewsCount: 15,
       role,
     },
@@ -78,7 +93,7 @@ const guides = computed<TourGuide[]>(() => {
       name: ar ? "العنود محمد" : "Al-Anoud Mohammed",
       city: ar ? "الرياض" : "Riyadh",
       image: "/guides/guide-4.png",
-      rating: 5,
+      rating: 4.5,
       reviewsCount: 15,
       role,
     },

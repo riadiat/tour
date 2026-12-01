@@ -9,12 +9,14 @@
       </h2>
 
       <!-- Carousel: swipeable/scroll-snap track with edge arrows on large
-           screens. Arrows sit on the logical start/end sides so they land
-           correctly in both RTL and LTR. -->
+           screens. Cards flow from the logical start (right in RTL), so with
+           fewer cards than columns they hug the start edge and never drift to
+           the end. Arrows sit on the logical start/end sides and are centered
+           on the card image (top 200px), so they land correctly in RTL & LTR. -->
       <div class="relative mt-10 lg:px-16">
         <button
           type="button"
-          class="absolute start-0 top-1/2 z-10 hidden -translate-y-1/2 rounded-2xl bg-primary p-2 text-white shadow-card transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:flex"
+          class="absolute start-0 top-[100px] z-10 hidden -translate-y-1/2 items-center justify-center rounded-2xl bg-primary p-2 text-white shadow-card transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:flex"
           :aria-label="t('home.tours.prev')"
           @click="scroll(-1)"
         >
@@ -23,12 +25,12 @@
 
         <ul
           ref="track"
-          class="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-2"
+          class="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2"
         >
           <li
             v-for="tour in tours"
             :key="tour.key"
-            class="w-[86%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+            class="w-[82%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)] xl:w-[calc((100%-3.75rem)/4)]"
           >
             <TourCard v-bind="tour" />
           </li>
@@ -36,7 +38,7 @@
 
         <button
           type="button"
-          class="absolute end-0 top-1/2 z-10 hidden -translate-y-1/2 rounded-2xl bg-primary p-2 text-white shadow-card transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:flex"
+          class="absolute end-0 top-[100px] z-10 hidden -translate-y-1/2 items-center justify-center rounded-2xl bg-primary p-2 text-white shadow-card transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg lg:flex"
           :aria-label="t('home.tours.next')"
           @click="scroll(1)"
         >
@@ -62,16 +64,50 @@ import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
-// Structure (key/image/attendees) lives in code; all copy is localized from
-// `home.tours.items.*`. Swap this for API data later without touching TourCard.
+// Live "featured tours" from GET /api/v1/tours/home (`featured_tours`), falling
+// back to the localized sample set when the endpoint is unavailable.
+const { data: home } = useToursHome();
+
+// Format a date the API may send as an ISO string ("2026-12-15") into the
+// active locale; pass through anything that isn't a parseable date untouched.
+function formatDate(value?: string | null) {
+  if (!value) return undefined;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}
+
 const SOURCE = [
   { key: "kuwait", image: "/tours/kuwait.png", attendees: 557878 },
   { key: "cairo", image: "/tours/cairo.png", attendees: 557878 },
   { key: "riyadh", image: "/tours/riyadh.png", attendees: 557878 },
 ] as const;
 
-const tours = computed(() =>
-  SOURCE.map((s) => ({
+const tours = computed(() => {
+  const featured = home.value?.featured_tours;
+  if (featured?.length) {
+    return featured.map((tour) => ({
+      key: String(tour.id),
+      image: tour.image,
+      badge: tour.attendance?.label ?? undefined,
+      title: tour.title,
+      subtitle: tour.subtitle ?? undefined,
+      date: formatDate(tour.date_from),
+      location: tour.location ?? undefined,
+      attendees:
+        tour.attendees_count != null
+          ? t("home.tours.attendees", { count: tour.attendees_count.toLocaleString("en-US") })
+          : undefined,
+      description: tour.description ?? undefined,
+      to: localePath(`/tours/${tour.id}`),
+    }));
+  }
+
+  return SOURCE.map((s) => ({
     key: s.key,
     image: s.image,
     badge: t("home.tours.badge_inperson"),
@@ -83,8 +119,9 @@ const tours = computed(() =>
       count: s.attendees.toLocaleString("en-US"),
     }),
     description: t(`home.tours.items.${s.key}.description`),
-  }))
-);
+    to: localePath("/tours"),
+  }));
+});
 
 const track = ref<HTMLElement | null>(null);
 

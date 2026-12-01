@@ -3,8 +3,8 @@
     class="relative isolate -mt-16 w-full overflow-hidden text-white md:-mt-20"
     aria-labelledby="home-hero-title"
   >
-    <!-- Background: an auto-playing, crossfading Swiper. The active slide IS the
-         full-bleed background of the hero. -->
+    <!-- Background: an auto-playing, crossfading Swiper of Saudi landmarks. The
+         active slide IS the full-bleed background of the hero. -->
     <ClientOnly>
       <Swiper
         :modules="[SwiperAutoplay, SwiperEffectFade]"
@@ -18,15 +18,14 @@
         @swiper="onSwiper"
         @slide-change="onSlideChange"
       >
-        <SwiperSlide v-for="(d, i) in destinations" :key="d.key" class="h-full w-full">
+        <SwiperSlide v-for="(s, i) in slides" :key="s.key" class="h-full w-full">
           <NuxtImg
-            :src="d.img"
-            :alt="t(`home.hero.slides.${d.key}.city`)"
-            width="1536"
-            height="1024"
-            sizes="100vw"
+            :src="s.img"
+            :alt="s.caption"
+            width="1920"
+            height="1080"
             format="webp"
-            quality="68"
+            quality="70"
             :preload="i === 0"
             :fetchpriority="i === 0 ? 'high' : 'auto'"
             :loading="i === 0 ? 'eager' : 'lazy'"
@@ -35,16 +34,15 @@
         </SwiperSlide>
       </Swiper>
 
-      <!-- SSR / no-JS fallback: first destination as a static background. -->
+      <!-- SSR / no-JS fallback: first landmark as a static background. -->
       <template #fallback>
         <NuxtImg
-          :src="destinations[0].img"
-          :alt="t(`home.hero.slides.${destinations[0].key}.city`)"
-          width="1536"
-          height="1024"
-          sizes="100vw"
+          :src="slides[0].img"
+          :alt="slides[0].caption"
+          width="1920"
+          height="1080"
           format="webp"
-          quality="68"
+          quality="70"
           preload
           fetchpriority="high"
           class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
@@ -52,180 +50,241 @@
       </template>
     </ClientOnly>
 
-    <!-- Warm brand multiply on top + contrast gradient on the bottom. -->
+    <!-- Deep-teal wash, darkest on the content (start) side for text contrast. -->
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 top-0 -z-10 h-[55%] bg-gradient-to-b from-accent-deep/70 via-black/15 to-transparent mix-blend-multiply"
+      class="absolute inset-0 -z-10 from-primary-darkest/90 via-primary-darkest/60 via-[55%] to-primary-darkest/10 ltr:bg-gradient-to-r rtl:bg-gradient-to-l"
     />
+    <!-- Vertical darkening: top for header legibility, bottom for the search card. -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
-    />
-    <!-- Frosted glass panel on the end side (mirrors the reference). -->
-    <div
-      aria-hidden="true"
-      class="absolute inset-y-0 end-0 -z-10 hidden w-[42%] border-s border-white/15 bg-white/10 backdrop-blur-md lg:block"
+      class="absolute inset-0 -z-10 bg-gradient-to-t from-primary-darkest/70 via-transparent to-primary-darkest/40"
     />
 
     <div
-      class="relative z-10 mx-auto flex min-h-[100svh] max-w-container flex-col px-4 pb-8 pt-24 md:px-8 md:pt-28 lg:px-12"
+      class="relative z-10 mx-auto flex min-h-[100svh] max-w-container flex-col px-4 pb-8 pt-28 md:px-8 md:pb-10 md:pt-32 lg:px-12"
     >
-      <div class="grid flex-1 items-end gap-10 lg:grid-cols-12">
-        <!-- Headline block — start side -->
-        <Transition name="hero" mode="out-in">
-          <div :key="active.key" class="min-w-0 pb-2 lg:col-span-6">
-            <h1
-              id="home-hero-title"
-              class="font-extrabold uppercase leading-[0.95] tracking-tight [text-shadow:0_2px_28px_rgb(0_0_0/0.45)]"
-            >
-              <span class="block text-5xl sm:text-6xl lg:text-7xl xl:text-8xl">
-                {{ t(`home.hero.slides.${active.key}.city`) }}
-              </span>
-              <span
-                class="mt-2 block text-2xl font-bold sm:text-3xl lg:text-4xl"
-              >
-                {{ t(`home.hero.slides.${active.key}.country`) }}
-              </span>
-            </h1>
+      <!-- Headline cluster — hugs the start side (right in RTL) -->
+      <div class="flex flex-col items-start gap-5 text-start">
+        <span
+          class="inline-flex items-center rounded-full bg-accent-deep px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm"
+        >
+          {{ t("home.hero.badge") }}
+        </span>
 
-            <p class="mt-5 flex items-center gap-2 text-base font-semibold sm:text-lg">
-              <AppIcon :path="mdiMapMarker" :size="20" class="shrink-0 text-primary" />
-              {{ t("home.hero.kicker") }}
-            </p>
+        <h1
+          id="home-hero-title"
+          class="font-bold leading-[1.3] [text-shadow:0_2px_24px_rgb(0_0_0/0.45)]"
+        >
+          <span class="block text-3xl sm:text-4xl lg:text-5xl xl:text-[52px]">
+            {{ t("home.hero.title_line1") }}
+          </span>
+          <span class="mt-1 block text-3xl sm:text-4xl lg:text-5xl xl:text-[52px]">
+            {{ t("home.hero.title_line2") }}
+          </span>
+        </h1>
 
-            <NuxtLink
-              :to="localePath('/register')"
-              class="group mt-8 inline-flex items-center gap-2 rounded-surface border border-white/25 bg-white/15 px-7 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-            >
-              {{ t("home.hero.register") }}
-              <AppIcon
-                :path="mdiArrowRight"
-                :size="18"
-                class="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-              />
-            </NuxtLink>
+        <p class="max-w-[640px] text-base leading-[1.7] text-white/90 sm:text-lg lg:text-xl">
+          {{ t("home.hero.subtitle") }}
+        </p>
+
+        <!-- Stats — read right→left in RTL: rating, travelers, guides, destinations -->
+        <div class="mt-3 flex flex-wrap items-end gap-x-8 gap-y-4 sm:gap-x-12">
+          <div v-for="s in stats" :key="s.key" class="flex flex-col items-start">
+            <span class="flex items-center gap-1 text-2xl font-bold sm:text-[26px]">
+              {{ s.value }}
+              <AppIcon v-if="s.star" :path="mdiStar" :size="18" class="text-warning" />
+            </span>
+            <span class="text-sm text-white/80">{{ s.label }}</span>
           </div>
-        </Transition>
-
-        <!-- Destinations panel — end side -->
-        <div class="min-w-0 lg:col-span-6">
-          <h2
-            class="mb-6 text-xl font-medium underline decoration-white/60 decoration-1 underline-offset-8 lg:text-end lg:text-2xl"
-          >
-            {{ t("home.hero.explore") }}
-          </h2>
-
-          <ul class="flex items-center justify-start gap-5 lg:justify-end">
-            <li
-              v-for="(d, n) in otherDestinations"
-              :key="d.key"
-              :class="n === 1 ? 'translate-y-6 sm:translate-y-8' : ''"
-            >
-              <article
-                class="group relative overflow-hidden rounded-[28px] border-[6px] border-white/35 shadow-[0_20px_45px_-12px_rgb(0_0_0/0.6)] transition"
-                :class="n === 0
-                  ? 'h-[240px] w-[172px] sm:h-[300px] sm:w-[220px]'
-                  : 'h-[210px] w-[152px] sm:h-[250px] sm:w-[188px]'"
-              >
-                <button
-                  type="button"
-                  class="absolute inset-0 z-[1] h-full w-full"
-                  :aria-label="t(`home.hero.slides.${d.key}.city`)"
-                  @click="goTo(d.index)"
-                />
-                <NuxtImg
-                  :src="d.img"
-                  :alt="t(`home.hero.slides.${d.key}.city`)"
-                  width="1536"
-                  height="1024"
-                  sizes="220px"
-                  format="webp"
-                  quality="70"
-                  loading="lazy"
-                  class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15"
-                />
-
-                <button
-                  type="button"
-                  class="absolute end-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full bg-black/25 text-white ring-1 ring-white/30 backdrop-blur-sm transition hover:bg-black/45"
-                  :aria-label="t('home.hero.save')"
-                  :aria-pressed="!!saved[d.key]"
-                  @click.stop="toggleSave(d.key)"
-                >
-                  <AppIcon :path="saved[d.key] ? mdiBookmark : mdiBookmarkOutline" :size="18" />
-                </button>
-
-                <div class="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3.5">
-                  <AppIcon :path="mdiMapMarker" :size="15" class="shrink-0 text-primary" />
-                  <span class="truncate text-sm font-bold">
-                    {{ t(`home.hero.slides.${d.key}.city`) }}, {{ t(`home.hero.slides.${d.key}.country`) }}
-                  </span>
-                </div>
-              </article>
-            </li>
-          </ul>
         </div>
       </div>
 
-      <!-- Bottom pagination — numbered active bullet, line, dots, label. No arrows. -->
-      <div class="mt-10 flex max-w-2xl items-center gap-4">
-        <span
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-bold text-black"
-        >
-          {{ activeIndex + 1 }}
-        </span>
-        <span class="h-px flex-1 bg-white/40" aria-hidden="true" />
-        <div class="flex items-center gap-3">
+      <!-- Bottom cluster: tabs + search card + meta row -->
+      <div class="mt-auto pt-10">
+        <!-- Category tabs — the active one connects to the white search card -->
+        <div class="flex items-end gap-1.5">
           <button
-            v-for="(d, i) in destinations"
-            :key="d.key"
+            v-for="tb in tabs"
+            :key="tb"
             type="button"
-            class="rounded-full transition-all"
-            :class="i === activeIndex ? 'h-2.5 w-2.5 bg-white' : 'h-2.5 w-2.5 bg-white/40 hover:bg-white/70'"
-            :aria-label="t(`home.hero.slides.${d.key}.city`)"
-            :aria-current="i === activeIndex"
-            @click="goTo(i)"
-          />
+            class="flex flex-col items-start rounded-t-[14px] px-4 pb-3 pt-2.5 text-start transition sm:px-5"
+            :class="activeTab === tb
+              ? 'bg-white text-primary-deep'
+              : 'bg-primary-darkest/55 text-white backdrop-blur-sm hover:bg-primary-darkest/70'"
+            :aria-pressed="activeTab === tb"
+            @click="activeTab = tb"
+          >
+            <span class="text-base font-bold sm:text-[17px]">
+              {{ t(`home.hero.tabs.${tb}.title`) }}
+            </span>
+            <span
+              class="hidden text-xs sm:block"
+              :class="activeTab === tb ? 'text-fg-muted' : 'text-white/80'"
+            >
+              {{ t(`home.hero.tabs.${tb}.sub`) }}
+            </span>
+          </button>
         </div>
-        <span class="text-sm font-semibold">{{ t("home.hero.destinations_label") }}</span>
+
+        <!-- Search card (floating white panel). Fields are presentational for now;
+             the submit CTA is wired in onSearch once a results page exists. -->
+        <form
+          class="flex flex-col gap-2 rounded-b-[20px] rounded-se-[20px] bg-white p-2.5 shadow-[0_12px_40px_0_rgba(0,0,0,0.18)] lg:flex-row lg:items-center lg:p-3"
+          @submit.prevent="onSearch"
+        >
+          <div class="flex flex-1 flex-col lg:flex-row lg:items-center">
+            <template v-for="(f, i) in fields" :key="f.key">
+              <button
+                type="button"
+                class="flex flex-col items-start gap-1 px-4 py-2.5 text-start lg:px-6"
+                :class="f.wide ? 'lg:min-w-[240px]' : 'lg:min-w-[150px]'"
+              >
+                <span class="text-[13px] font-semibold text-primary-deep">
+                  {{ t(`home.hero.fields.${f.key}.label`) }}
+                </span>
+                <span class="text-[15px] font-medium text-[#4a5565] sm:text-base">
+                  {{ t(`home.hero.fields.${f.key}.value`) }}
+                </span>
+              </button>
+              <span
+                v-if="i < fields.length - 1"
+                aria-hidden="true"
+                class="h-px w-full bg-[#e5e7eb] lg:h-11 lg:w-px"
+              />
+            </template>
+          </div>
+
+          <button
+            type="submit"
+            class="flex items-center justify-center gap-2 rounded-[14px] bg-primary px-6 py-3.5 text-base font-bold text-white shadow-glow-teal transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:px-9"
+          >
+            <AppIcon :path="mdiMagnify" :size="20" />
+            {{ t("home.hero.search_cta") }}
+          </button>
+        </form>
+
+        <!-- Meta row: trip-planner link + current-slide caption & pagination dots -->
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <NuxtLink
+            :to="localePath('/contact')"
+            class="group inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 sm:text-base"
+          >
+            <AppIcon
+              :path="mdiArrowRight"
+              :size="18"
+              class="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+            />
+            {{ t("home.hero.planner") }}
+          </NuxtLink>
+
+          <div class="flex items-center gap-4">
+            <span
+              class="hidden items-center gap-1.5 rounded-full bg-black/35 px-3.5 py-1.5 text-sm font-semibold backdrop-blur-sm sm:inline-flex"
+            >
+              <AppIcon :path="mdiMapMarker" :size="15" class="shrink-0 text-accent" />
+              {{ active.caption }}
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                v-for="(s, i) in slides"
+                :key="s.key"
+                type="button"
+                class="flex h-6 min-w-[24px] items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                :aria-label="t('home.hero.goto_slide', { place: s.caption })"
+                :aria-current="i === activeIndex"
+                @click="goTo(i)"
+              >
+                <span
+                  aria-hidden="true"
+                  class="h-2.5 rounded-full transition-all"
+                  :class="i === activeIndex ? 'w-7 bg-accent' : 'w-2.5 bg-white/50 hover:bg-white/80'"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import {
-  mdiArrowRight,
-  mdiMapMarker,
-  mdiBookmark,
-  mdiBookmarkOutline,
-} from "@mdi/js";
+import { mdiMagnify, mdiMapMarker, mdiStar, mdiArrowRight } from "@mdi/js";
 import { Autoplay as SwiperAutoplay, EffectFade as SwiperEffectFade } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
-const destinations = [
-  { key: "riyadh", img: "/tours/riyadh.png" },
-  { key: "cairo", img: "/tours/cairo.png" },
-  { key: "kuwait", img: "/tours/kuwait.png" },
+// Live hero from GET /api/v1/tours/home (`hero`): rotating slides + headline
+// stats. Falls back to the local Saudi-landmark set / sample figures when the
+// endpoint is unavailable.
+const { data: home } = useToursHome();
+
+// Six Saudi landmarks — images live in app/assets/images/hero, served at /hero.
+const LOCAL_SLIDES = [
+  { key: "riyadh", img: "/hero/riyadh.png" },
+  { key: "alula", img: "/hero/alula.png" },
+  { key: "hegra", img: "/hero/hegra.png" },
+  { key: "diriyah", img: "/hero/diriyah.png" },
+  { key: "jeddah", img: "/hero/jeddah.png" },
+  { key: "abha", img: "/hero/abha.png" },
+] as const;
+
+const slides = computed(() => {
+  const api = home.value?.hero?.slides;
+  if (api?.length) {
+    return api.map((s, i) => ({
+      key: `api-${i}`,
+      img: s.image,
+      caption: s.caption || s.title || "",
+    }));
+  }
+  return LOCAL_SLIDES.map((s) => ({
+    key: s.key,
+    img: s.img,
+    caption: t(`home.hero.slides.${s.key}`),
+  }));
+});
+
+// Ordered so RTL reads right→left as rating, travelers, guides, destinations.
+// A `null` stat from the API is dropped entirely ("null = hide the element").
+const stats = computed(() => {
+  const s = home.value?.hero?.stats;
+  const fmt = (n: number) => n.toLocaleString(locale.value === "en" ? "en-US" : "ar-SA");
+  if (s) {
+    const out: { key: string; value: string; star?: boolean; label: string }[] = [];
+    if (s.rating != null)
+      out.push({ key: "rating", value: String(s.rating), star: true, label: t("home.hero.stats.rating") });
+    if (s.travelers != null)
+      out.push({ key: "travelers", value: fmt(s.travelers), label: t("home.hero.stats.travelers") });
+    if (s.guides != null)
+      out.push({ key: "guides", value: fmt(s.guides), label: t("home.hero.stats.guides") });
+    if (s.destinations != null)
+      out.push({ key: "destinations", value: fmt(s.destinations), label: t("home.hero.stats.destinations") });
+    if (out.length) return out;
+  }
+  return [
+    { key: "rating", value: "4.8", star: true, label: t("home.hero.stats.rating") },
+    { key: "travelers", value: "+1,200", label: t("home.hero.stats.travelers") },
+    { key: "guides", value: "32", label: t("home.hero.stats.guides") },
+    { key: "destinations", value: "14", label: t("home.hero.stats.destinations") },
+  ];
+});
+
+const tabs = ["trips", "experiences", "explore"] as const;
+const activeTab = ref<(typeof tabs)[number]>("trips");
+
+const fields = [
+  { key: "destination", wide: true },
+  { key: "date", wide: false },
+  { key: "type", wide: false },
+  { key: "budget", wide: false },
 ] as const;
 
 const activeIndex = ref(0);
-const active = computed(() => destinations[activeIndex.value]);
-
-// The two upcoming destinations (relative to the active one) shown as cards.
-const otherDestinations = computed(() =>
-  [1, 2].map((offset) => {
-    const index = (activeIndex.value + offset) % destinations.length;
-    return { ...destinations[index], index };
-  })
-);
+const active = computed(() => slides.value[activeIndex.value] ?? slides.value[0]!);
 
 const swiperInstance = shallowRef<SwiperType>();
 function onSwiper(swiper: SwiperType) {
@@ -239,9 +298,10 @@ function goTo(index: number) {
   swiperInstance.value?.slideToLoop(index);
 }
 
-const saved = reactive<Record<string, boolean>>({});
-function toggleSave(key: string) {
-  saved[key] = !saved[key];
+function onSearch() {
+  // The collection performs the actual search on the tours listing page; the
+  // hero fields pre-seed its filters later. For now, take the user there.
+  navigateTo(localePath("/tours"));
 }
 
 // Autoplay, disabled when the user prefers reduced motion.
@@ -271,25 +331,5 @@ const autoplay = computed(() =>
 :deep(.swiper-wrapper),
 :deep(.swiper-slide) {
   height: 100%;
-}
-
-/* Headline crossfade on slide change. */
-.hero-enter-active,
-.hero-leave-active {
-  transition: opacity 0.5s ease, transform 0.5s ease;
-}
-.hero-enter-from {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.hero-leave-to {
-  opacity: 0;
-  transform: translateY(-14px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-enter-active,
-  .hero-leave-active {
-    transition: none;
-  }
 }
 </style>

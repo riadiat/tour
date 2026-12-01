@@ -5,25 +5,26 @@
   <component
     :is="to ? 'NuxtLink' : 'article'"
     :to="to"
-    class="group block overflow-hidden rounded-card bg-surface p-2 pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group block overflow-hidden rounded-card bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
-    <!-- Cover -->
-    <div class="relative aspect-[380/205] w-full overflow-hidden rounded-xl">
+    <!-- Cover: full-bleed at the top, flush to the card edges (design crops to a
+         fixed height so the carousel arrows can center on it reliably). -->
+    <div class="relative h-[200px] w-full overflow-hidden">
       <NuxtImg
         :src="image"
         :alt="imageAlt ?? title"
         width="380"
-        height="205"
-        sizes="90vw sm:340px lg:380px"
+        height="220"
+        sizes="90vw sm:45vw lg:360px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
     </div>
 
-    <div class="flex flex-col gap-2 px-1 pt-4">
+    <div class="flex flex-col gap-2 px-4 pt-4">
       <!-- Badge (tour type, e.g. in-person) -->
       <span
         v-if="badge"
-        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold text-danger"
+        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold text-accent-deep"
       >
         {{ badge }}
       </span>

@@ -14,6 +14,7 @@
     /* Brand — Primary (calm teal) */
     --c-brand: 31 185 179; /* #1fb9b3 */
     --c-brand-deep: 10 113 109; /* #0a716d — text-safe teal */
+    --c-brand-darkest: 11 59 56; /* #0b3b38 — cinematic deep teal (hero wash, segmented controls) */
 
     /* Brand — Secondary (atelier ember) */
     --c-accent: 242 99 28; /* #f2631c */
@@ -59,5 +60,38 @@
     html {
       scroll-behavior: auto;
     }
+  }
+}
+
+/* Auth screens are a brand-controlled, always-light experience (the Figma design
+   is light-only), so these use explicit neutrals rather than the theme ramp. One
+   shared control style keeps inputs/selects/textarea consistent across the many
+   auth fields. */
+@layer components {
+  .auth-control {
+    @apply w-full rounded-[10px] border border-[#d0d5dd] bg-white px-3.5 py-3 text-[15px] leading-6 text-[#101828] outline-none transition;
+    @apply placeholder:text-[#98a2b3] focus:border-primary focus:shadow-focus-teal;
+    @apply disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:opacity-70;
+  }
+  .auth-control.is-error {
+    @apply border-danger focus:border-danger;
+  }
+  .auth-label {
+    @apply text-[13px] font-semibold text-[#344054];
+  }
+
+  /* Home category tiles, dark-mode override. The pastel background + accent
+     count are per-category dynamic values delivered through the inline
+     `--tile` / `--accent` CSS vars set in HomeCategories (the light defaults
+     live in that component's scoped style). Inline styles outrank Tailwind
+     classes, so a `dark:` utility can't flip them; this global `html.dark`
+     rule has the specificity to. In dark the tile becomes the theme surface
+     carrying a faint accent wash and the count drops to a readable muted ink,
+     so the section is no longer a bright light island on the dark page. */
+  html.dark .home-cat-tile {
+    background-color: color-mix(in srgb, var(--accent) 12%, rgb(var(--c-surface)));
+  }
+  html.dark .home-cat-count {
+    color: rgb(var(--c-fg-muted));
   }
 }

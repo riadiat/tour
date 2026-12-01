@@ -20,27 +20,302 @@
   "common": {
     "currency_sar": "Saudi Riyal"
   },
+  "auth": {
+    "home": "Home",
+    "back": "Back",
+    "save_later": "Save & continue later",
+    "agree": "I agree to the",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "have_account": "Already have an account?",
+    "signin_here": "Sign in here",
+    "or_data": "Or sign up with your details",
+    "optional": "optional",
+    "required": "This field is required",
+    "err_generic": "Something went wrong. Please try again.",
+    "err_credentials": "Incorrect email or password",
+    "next": "Next",
+    "must_agree": "You must agree to the Terms and Privacy Policy",
+    "nafath_title": "🇸🇦 Fastest: sign up with Nafath",
+    "nafath_sub": "We auto-fill your name and ID number, skipping most of the steps",
+    "nafath_btn": "Sign up with Nafath",
+    "upload_cta": "Choose from your device",
+    "upload_drag": "Drag the file here or",
+    "upload_formats": "PDF, JPG or PNG — up to 5 MB",
+    "upload_done": "Uploaded successfully",
+    "upload_remove": "Remove file",
+    "brand": {
+      "login": {
+        "title": "Welcome back",
+        "subtitle": "Visitors, guides and companies — one sign-in for everyone",
+        "benefits": ["Your tickets & bookings in one place", "Offers tailored to your trip", "Secure payment & clear refunds"]
+      },
+      "select": {
+        "title": "Welcome aboard",
+        "subtitle": "Join Tour as a tour guide or a tourism company",
+        "benefits": ["A public profile customers book from directly", "Assignments from tourism companies", "Your earnings transfer after each tour", "⏱ We review your application within one business day"]
+      },
+      "visitor": {
+        "title": "One step and you're booked",
+        "subtitle": "Your account keeps your bookings, tickets and requests in one place",
+        "benefits": ["Your tickets & bookings in one place", "Offers tailored to your trip", "Secure payment & clear refunds"]
+      },
+      "guide": {
+        "title": "Share your expertise",
+        "subtitle": "With visitors from all over the world and take bookings directly",
+        "benefits": ["A public profile customers book from directly", "Assignments from tourism companies", "Your earnings transfer after each tour", "⏱ We review your application within one business day"]
+      },
+      "company": {
+        "title": "Grow your tourism business",
+        "subtitle": "Showcase your packages to thousands of potential customers",
+        "benefits": ["Customer requests matching your destinations", "Tools to manage bookings & travelers", "Profit transfers after each trip", "⏱ We review your application within one business day"]
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Sign in the way that suits you — we detect your account type automatically",
+      "m_nafath_t": "Sign in with Nafath",
+      "m_nafath_s": "The fastest and most secure",
+      "m_otp_t": "Phone verification code",
+      "m_otp_s": "We'll send you a 4-digit code",
+      "m_riadiat_t": "Sign in with Riadiat",
+      "m_riadiat_s": "The same account as the Riadiat platform",
+      "or_email": "Or with email",
+      "email": "Email address",
+      "email_ph": "name{'@'}email.com",
+      "password": "Password",
+      "forgot": "Forgot password?",
+      "remember": "Remember me",
+      "submit": "Sign in",
+      "no_account": "Don't have an account?",
+      "signup_now": "Sign up now",
+      "err_email": "Enter a valid email address",
+      "err_password": "Password is required"
+    },
+    "select": {
+      "title": "Join Tour",
+      "subtitle": "Choose the account type that fits you to get started",
+      "guide_title": "Tour guide",
+      "guide_sub": "Share your expertise with visitors and take bookings directly",
+      "guide_points": ["Appear in search results", "Collection & wallet inside the platform", "Reviews that prove your expertise"],
+      "company_title": "Tourism company",
+      "company_sub": "Showcase your trip and tour packages to thousands of customers",
+      "company_points": ["Reach thousands of customers", "A schedule to organize tours", "Secure payment collection"],
+      "prep_title": "📋 Prepare before you start (about 5 minutes)",
+      "prep": ["Guide: guide license number & photo, ID, personal photo", "Company: commercial registration, Ministry of Tourism license, company logo", "You can save and continue later at any step"],
+      "continue_guide": "Continue as a tour guide",
+      "continue_company": "Continue as a tourism company",
+      "visitor_q": "Looking for a tour to book?",
+      "visitor_link": "Sign up as a visitor",
+      "riadiat_q": "Have an account on the Riadiat platform?",
+      "riadiat_sub": "Sign in with the same account and just complete your license details",
+      "riadiat_btn": "Sign in with Riadiat"
+    },
+    "visitor": {
+      "summary_title": "Historic Riyadh Tour",
+      "summary_date": "12 February 2027",
+      "summary_pax": "2 travelers",
+      "summary_price": "800 SAR",
+      "title": "Complete your booking",
+      "subtitle": "We need your phone number to send you the ticket and updates",
+      "phone": "Phone number",
+      "phone_ph": "5X XXX XXXX",
+      "name": "Name (shown on the ticket)",
+      "name_ph": "Sara Mohammed",
+      "submit": "Send verification code",
+      "or": "or",
+      "riadiat_q": "Have a Riadiat account?",
+      "riadiat_sub": "Sign in and complete your booking",
+      "notes": ["No password — you always sign in with a code on your phone", "Email is optional, for sending the invoice"],
+      "note_terms": "By continuing you agree to the Terms and Privacy Policy"
+    },
+    "otp": {
+      "title": "Phone verification",
+      "title_email": "Email verification",
+      "subtitle": "Enter the 4-digit verification code sent to",
+      "subtitle_email": "Enter the 4-digit verification code sent to your email",
+      "edit": "Edit number",
+      "edit_email": "Edit email",
+      "label": "Verification code",
+      "resend": "Resend",
+      "timer": "You can request a new code in {time}",
+      "verify": "Verify",
+      "err_code": "The code is incorrect or has expired"
+    },
+    "fields": {
+      "cities": ["Riyadh", "Jeddah", "Makkah", "Madinah", "Dammam", "Abha", "AlUla", "Taif"],
+      "countries": ["Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman"],
+      "city_ph": "Select a city",
+      "country_ph": "Select a country"
+    },
+    "guide": {
+      "badge": "Tour guide sign-up",
+      "steps": ["Account", "Professional profile", "Verification"],
+      "s1_title": "Join as a tour guide",
+      "s1_subtitle": "Create your account in minutes and start taking bookings",
+      "f_name": "Full name",
+      "f_name_ph": "Enter your full name",
+      "f_phone": "Phone number",
+      "f_phone_hint": "We'll send a verification code to this number",
+      "f_email": "Email address",
+      "f_email_ph": "Enter your email",
+      "f_password": "Password",
+      "f_password_ph": "Enter a password",
+      "f_password_hint": "At least 8 characters including a number and an uppercase letter",
+      "s2_title": "Professional profile",
+      "s2_subtitle": "Help visitors get to know you and pick your tour",
+      "f_city": "City",
+      "f_country": "Country",
+      "f_langs": "Guiding languages",
+      "langs": ["Arabic", "English", "French", "Spanish", "Chinese", "+ Another language"],
+      "f_exp": "Years of experience",
+      "exp": ["Less than a year", "1 - 3 years", "4 - 7 years", "More than 7 years"],
+      "f_spec": "Tour specialties",
+      "f_spec_hint": "Choose up to 3 specialties — they help customers find you",
+      "spec": ["Historical & heritage", "Cultural & artistic", "Entrepreneurship", "Nature & adventure", "Food & cuisine", "Shopping", "Wellness tourism", "Religious"],
+      "f_coverage": "Coverage cities",
+      "f_coverage_hint": "Cities you can guide in — we send you requests based on them",
+      "coverage": ["Riyadh", "Diriyah", "AlUla", "Taif", "Jeddah", "Al Majma'ah", "Abha", "+ Another city"],
+      "f_bio": "About you",
+      "f_bio_ph": "Write a short note about your experience and guiding style…",
+      "f_bio_counter": "{n} / 110 words",
+      "s3_title": "Account verification",
+      "s3_subtitle": "We verify guides to ensure a safe, trusted experience for visitors",
+      "privacy_note": "Your documents are protected, never shown to customers, and used only to verify your identity.",
+      "f_license": "Tour guide license number",
+      "f_license_ph": "e.g. TG-1445-08127",
+      "f_license_hint": "As shown on the license issued by the Ministry of Tourism",
+      "f_license_exp": "License expiry date",
+      "f_license_exp_hint": "We'll alert you 60 days before the license expires",
+      "f_license_file": "Tour guide license photo",
+      "f_id": "National ID / Iqama number",
+      "f_id_ph": "Enter your 10-digit ID number",
+      "f_photo": "Personal photo",
+      "f_photo_formats": "JPG or PNG — a clear photo of your face shown to customers on your page",
+      "submit": "Submit application",
+      "review": {
+        "title": "Your application was received",
+        "body": "Thank you for joining Tour. Our team reviews your details and documents, and we'll notify you by email and phone as soon as your account is activated.",
+        "status": "Application status",
+        "ref": "JW-G-10583",
+        "timeline": [
+          { "title": "Account created", "sub": "Your phone number was verified" },
+          { "title": "License & document review", "sub": "Under review now by the Tour team" },
+          { "title": "Activation & taking bookings", "sub": "Your tours appear to customers after activation" }
+        ],
+        "wait_title": "⏱ Review usually takes one business day",
+        "wait_lead": "While you wait you can:",
+        "wait": ["🏦 Add your bank account (IBAN) — required before your first booking", "🗺 Prepare your first tour as a draft", "📸 Complete your public profile and photos"],
+        "cta": "Go to dashboard",
+        "back_home": "Back to home"
+      }
+    },
+    "company": {
+      "badge": "Tourism company sign-up",
+      "steps": ["Admin details", "Company details", "Licenses"],
+      "s1_title": "Register as a trips company",
+      "s1_subtitle": "Create your company account and start listing your trip packages",
+      "f_admin_name": "Admin name",
+      "f_admin_name_ph": "Enter the admin's full name",
+      "f_role": "Job title",
+      "f_role_ph": "e.g. Operations Manager",
+      "f_phone": "Admin phone number",
+      "f_phone_hint": "We'll send a verification code to this number",
+      "f_email": "Work email address",
+      "f_email_ph": "name{'@'}company.com",
+      "f_password": "Password",
+      "f_password_ph": "Enter a password",
+      "f_password_hint": "At least 8 characters including a number and an uppercase letter",
+      "s2_title": "Company details",
+      "s2_subtitle": "These details appear to customers on your company page",
+      "f_legal_name": "Company trade name",
+      "f_legal_name_ph": "e.g. Afaq Travel & Tourism Co.",
+      "f_cr": "Commercial registration number",
+      "f_cr_ph": "Enter the 10-digit registration number",
+      "f_cr_hint": "A 10-digit number as on the registration",
+      "f_field": "Company specialization",
+      "field": ["Organizing trips and tours", "Travel & tourism agency", "Tourist transport", "Hospitality & accommodation"],
+      "field_ph": "Select the company specialization",
+      "f_city": "City",
+      "f_country": "Country",
+      "f_guides_count": "Number of guides you have",
+      "guides_count": ["More than 50", "16 - 50", "6 - 15", "1 - 5"],
+      "f_destinations": "Destinations you serve",
+      "destinations": ["Riyadh", "Jeddah", "AlUla", "Makkah & Madinah"],
+      "f_services": "Services you offer",
+      "services": ["Guided tours", "Accommodation", "Transport", "Delegations & expos"],
+      "f_website": "Website",
+      "f_website_ph": "www.company.com",
+      "s3_title": "Licenses & documents",
+      "s3_subtitle": "We verify companies before publishing their packages on the platform",
+      "privacy_note": "Company documents are protected, never shown to customers, and used for verification only.",
+      "f_license": "Ministry of Tourism license number",
+      "f_license_ph": "Enter the license number",
+      "f_license_hint": "License to operate trip-organizing activity",
+      "f_license_exp": "License expiry date",
+      "f_license_exp_hint": "We'll alert you 60 days before the license expires",
+      "f_cr_file": "Commercial registration copy",
+      "f_license_file": "Tourism activity operating license",
+      "f_logo": "Company logo",
+      "f_logo_formats": "PNG or SVG with a transparent background — shown on your packages",
+      "f_tax": "Tax number",
+      "f_tax_ph": "Enter the 15-digit tax number",
+      "f_tax_hint": "Optional — required to issue tax invoices",
+      "submit": "Submit application",
+      "review": {
+        "title": "Your company's application was received",
+        "body": "Thank you for joining Tour. We review the commercial registration and license, and we'll notify you by email and phone as soon as the account is activated.",
+        "status": "Application status",
+        "ref": "JW-C-20417",
+        "timeline": [
+          { "title": "Company account created", "sub": "The admin's phone was verified" },
+          { "title": "CR & license verification", "sub": "Under review now by the Tour team" },
+          { "title": "Activation & publishing packages", "sub": "You can then add tours and organize their schedule" }
+        ],
+        "wait_title": "⏱ Review usually takes one business day",
+        "wait_lead": "While you wait you can:",
+        "wait": ["🏦 Add the company bank account (IBAN) — required before the first booking", "🗺 Prepare your packages and tours as drafts", "👥 Add your affiliated guides"],
+        "cta": "Go to company dashboard",
+        "back_home": "Back to home"
+      }
+    }
+  },
   "home": {
     "hero": {
       "title": "Tours",
-      "kicker": "Riadiat platform",
-      "headline_lead": "Inspiring journeys & events",
-      "headline_accent": "across the Arab world",
-      "lede": "An online platform offering a series of trips and visits that include meetups, workshops, and cultural and touristic events across fourteen cities in the Kingdom of Saudi Arabia, the Arab Gulf states, and the wider Arab world and beyond.",
-      "demo": "Watch demo",
-      "register": "Register now",
+      "region": "Hero",
+      "badge": "Tours — 80+ tours across 14 destinations",
+      "title_line1": "Discover Saudi Arabia & the Gulf",
+      "title_line2": "with inspiring tours & unforgettable experiences",
+      "subtitle": "Cultural, leisure and business tours with certified guides. Pick your destination, or let us plan your trip to your budget.",
+      "search_cta": "Search tours",
+      "planner": "Not sure where to go? Plan your trip by budget",
       "gallery_alt": "Riyadh skyline at golden hour",
-      "scope_primary": "The Arab world",
-      "scope_sub": "14 cities · KSA, the Gulf & beyond",
-      "explore": "Explore all destinations",
-      "destinations_label": "Destinations",
-      "save": "Save destination",
-      "prev": "Previous destination",
-      "next": "Next destination",
+      "stats": {
+        "destinations": "Destinations",
+        "guides": "Certified guides",
+        "travelers": "Travelers",
+        "rating": "Customer rating"
+      },
+      "tabs": {
+        "trips": { "title": "Trips", "sub": "Scheduled tours with a guide" },
+        "experiences": { "title": "Experiences", "sub": "Short activities in the city" },
+        "explore": { "title": "Explore", "sub": "Cities, places & landmarks" }
+      },
+      "fields": {
+        "destination": { "label": "Destination", "value": "Riyadh, AlUla, Manama…" },
+        "date": { "label": "Date", "value": "Any time" },
+        "type": { "label": "Tour type", "value": "All" },
+        "budget": { "label": "Budget / person", "value": "Up to 3,000 SAR" }
+      },
+      "goto_slide": "Go to {place}",
       "slides": {
-        "riyadh": { "city": "Riyadh", "country": "Saudi Arabia" },
-        "cairo": { "city": "Cairo", "country": "Egypt" },
-        "kuwait": { "city": "Kuwait City", "country": "Kuwait" }
+        "riyadh": "Riyadh — Kingdom Tower",
+        "alula": "AlUla — Elephant Rock",
+        "hegra": "Hegra (Madain Salih) — AlUla",
+        "diriyah": "Diriyah — At-Turaif",
+        "jeddah": "Historic Jeddah — Al-Balad",
+        "abha": "Abha — Jabal Sawda"
       }
     },
     "intro": {
@@ -50,9 +325,67 @@
       "cta": "Explore cities & trips",
       "image_alt": "A smiling businesswoman"
     },
+    "categories": {
+      "title": "Browse by tour type",
+      "subtitle": "80 tours sorted by your interests — in-person or online",
+      "more": "View all tours",
+      "count": "{count} tours",
+      "items": {
+        "culture": "Culture & Arts",
+        "nature": "Nature & Adventure",
+        "business": "Business & Entrepreneurship",
+        "heritage": "History & Heritage",
+        "wellness": "Wellness & Medical",
+        "religious": "Religious",
+        "shopping": "Shopping",
+        "food": "Food & Dining"
+      }
+    },
+    "landmarks": {
+      "title": "Explore cities: landmarks & notable figures",
+      "subtitle": "Historic, heritage, cultural, religious and natural landmarks — and the figures tied to them — across every region of the Kingdom.",
+      "more": "View all",
+      "month": "October",
+      "host_name": "Manal Al-Harbi",
+      "host_label": "rating",
+      "regions": {
+        "riyadh": "Riyadh",
+        "makkah": "Makkah",
+        "madinah": "Madinah",
+        "qassim": "Qassim",
+        "eastern": "Eastern Province",
+        "asir": "Asir",
+        "hail": "Hail",
+        "tabuk": "Tabuk",
+        "jouf": "Al Jouf",
+        "northern": "Northern Borders",
+        "jazan": "Jazan",
+        "najran": "Najran",
+        "bahah": "Al Bahah"
+      },
+      "modes": {
+        "landmarks": "Landmarks",
+        "figures": "Figures"
+      },
+      "types": {
+        "all": "All",
+        "historic": "Historic",
+        "heritage": "Heritage",
+        "cultural": "Cultural",
+        "religious": "Religious",
+        "entertainment": "Entertainment",
+        "natural": "Natural"
+      },
+      "items": {
+        "riyadh": { "title": "Riyadh: Al-Masmak & the story of Hamad Al-Jasir" },
+        "almajmaah": { "title": "Al-Majma'ah: the old town & its majlis" },
+        "aldawadmi_palaces": { "title": "Al-Dawadmi: the clay palaces" },
+        "aldawadmi_saja": { "title": "Al-Dawadmi: Saja, Umm Al-Rimth & Bedouin heritage" }
+      }
+    },
     "tours": {
-      "title": "Selected tours with Riadiat",
-      "cta": "Explore upcoming dates",
+      "title": "Top Tours",
+      "cta": "All upcoming dates",
       "prev": "Previous tour",
       "next": "Next tour",
       "badge_inperson": "In-person",
@@ -81,8 +414,28 @@
         }
       }
     },
+    "how": {
+      "title": "How to book your tour?",
+      "subtitle": "Three steps and you're ready",
+      "steps": {
+        "choose": {
+          "title": "Choose or plan",
+          "desc": "Search by destination and date, or tell us your budget and interests and we'll suggest a full plan."
+        },
+        "book": {
+          "title": "Book with confidence",
+          "desc": "See the itinerary, the guide and the all-in price, and pay with mada, Apple Pay or Tabby."
+        },
+        "go": {
+          "title": "Set off and connect",
+          "desc": "Your ticket and itinerary live in the app, plus a group to meet the other travelers before the trip."
+        }
+      },
+      "cta_plan": "Plan your trip now",
+      "cta_quote": "Request a group or company quote"
+    },
     "guides": {
-      "title": "Top tour guides at Riadiat",
+      "title": "Certified guides accompanying you",
       "more": "More",
       "role": "Tour guide",
       "rating_label": "{rating} out of 5 based on {count} reviews"
@@ -133,15 +486,20 @@
       }
     },
     "join": {
+      "heading": "Join the platform",
       "company": {
+        "label": "For tourism companies",
         "title": "Register as a trips company",
         "desc": "Join our platform and showcase your trip packages to thousands of potential customers.",
-        "cta": "Start now"
+        "features": ["Reach thousands of customers", "Scheduling to organize tours", "Secure payment collection"],
+        "cta": "Register as a tourism company"
       },
       "guide": {
-        "title": "Register as a tour guide",
+        "label": "For tour guides",
+        "title": "Are you an outstanding tour guide?",
         "desc": "Share your local expertise with visitors from around the world and take bookings directly.",
-        "cta": "Start now"
+        "features": ["Appear in search results", "In-platform collection & wallet", "Reviews that document your expertise"],
+        "cta": "Join as a tour guide"
       }
     },
     "download": {
@@ -211,14 +569,49 @@
     "home": "Home"
   },
   "footer": {
-    "about_title": "About Tour",
-    "explore_title": "Explore",
-    "support_title": "Support",
-    "app_title": "Get the app",
-    "rights": "All rights reserved",
+    "newsletter": {
+      "title": "Monthly trips in your inbox",
+      "subtitle": "New dates, group deals, and a city guide every month",
+      "placeholder": "Your email address",
+      "submit": "Subscribe"
+    },
+    "contact": {
+      "title": "Contact us",
+      "phone": "920 000 000",
+      "whatsapp": "WhatsApp: 05X XXX XXXX",
+      "email": "tours{'@'}riadiat.sa",
+      "hours": "Daily 9 AM – 11 PM"
+    },
+    "partners": {
+      "title": "For partners",
+      "guide": "Join as a tour guide",
+      "company": "Register a tourism company",
+      "services": "Services for your trip",
+      "login": "Partner login"
+    },
+    "travelers": {
+      "title": "For travelers",
+      "custom": "Request a tailored trip",
+      "budget": "Plan your trip by budget",
+      "bookings": "My bookings & tickets",
+      "faq": "FAQ",
+      "refund": "Cancellation & refund policy"
+    },
+    "explore": {
+      "title": "Explore",
+      "schedule": "Tour schedule",
+      "experiences": "City experiences",
+      "cities": "Discover cities & landmarks",
+      "guides": "City guides",
+      "corporate": "Corporate & group trips"
+    },
+    "brand_desc": "Inspiring trips and experiences across the Kingdom and the Gulf, with certified guides and local projects.",
+    "license": "Licensed by the Ministry of Tourism · No. 73XXXXXX",
+    "logo_alt": "Jolat",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
-    "faq": "FAQ"
+    "platform": "Part of the Riadiat platform",
+    "copyright": "© {year} Jolat · by Riadiat"
   },
   "legal": {
     "common": {
