@@ -545,6 +545,154 @@
       }
     }
   },
+  "tours": {
+    "seo_title": "Tour dates | Tour",
+    "seo_description": "Browse all upcoming tour dates and book your tour — filter by tour type, budget, destination, duration and attendance.",
+    "title": "Tour dates",
+    "count": "{count} tours available",
+    "search_placeholder": "Search for a tour",
+    "reset": "Reset",
+    "sort_label": "Sort by",
+    "view_grid": "Grid view",
+    "view_list": "List view",
+    "filters_label": "Filters",
+    "all_dates": "All dates",
+    "active_label": "Filters:",
+    "clear_all": "Clear all",
+    "all": "All",
+    "book": "Book",
+    "price_from": "From",
+    "per_person": "per person",
+    "currency": "SAR",
+    "empty_title": "No matching tours",
+    "empty_sub": "Try adjusting or clearing your filters to see more results.",
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "sort": {
+      "newest": "Newest to oldest",
+      "oldest": "Oldest to newest",
+      "price_low": "Price: low to high",
+      "price_high": "Price: high to low"
+    },
+    "months": {
+      "apr27": "April 2027",
+      "mar27": "March 2027",
+      "feb27": "February 2027",
+      "jan27": "January 2027",
+      "dec26": "December 2026"
+    },
+    "groups": {
+      "type": "Tour type",
+      "budget": "Budget per person",
+      "location": "Tour location",
+      "provider": "Tour provider",
+      "duration": "Duration",
+      "attendance": "Attendance"
+    },
+    "options": {
+      "type": {
+        "heritage": "History & heritage",
+        "business": "Business & corporate visits",
+        "nature": "Nature & adventure",
+        "culture": "Culture & arts",
+        "religious": "Religious",
+        "food": "Food & cuisine",
+        "shopping": "Shopping & expos",
+        "wellness": "Wellness tourism"
+      },
+      "budget": {
+        "lt500": "Under SAR 500",
+        "b500_1500": "SAR 500 – 1,500",
+        "b1500_3000": "SAR 1,500 – 3,000",
+        "gt3000": "Over SAR 3,000"
+      },
+      "location": {
+        "sa": "Saudi Arabia",
+        "eg": "Egypt",
+        "ae": "UAE",
+        "kw": "Kuwait",
+        "jo": "Jordan",
+        "bh": "Bahrain",
+        "qa": "Qatar",
+        "om": "Oman",
+        "iq": "Iraq",
+        "sy": "Syria",
+        "fr": "France",
+        "gb": "England",
+        "it": "Italy"
+      },
+      "provider": {
+        "company": "Tourism company",
+        "guide": "Tour guide"
+      },
+      "duration": {
+        "half": "Half day",
+        "one": "One day",
+        "multi": "Multiple days"
+      },
+      "attendance": {
+        "inperson": "In-person",
+        "online": "Online"
+      }
+    },
+    "samples": {
+      "riyadh-history": {
+        "title": "Historic Riyadh Tour",
+        "subtitle": "Masmak, Diriyah & Al-Zal Souq",
+        "location": "Riyadh, Saudi Arabia",
+        "description": "A full-day tour of Riyadh's top historic landmarks with a certified guide."
+      },
+      "alula-adventure": {
+        "title": "Grand AlUla Adventure",
+        "subtitle": "Elephant Rock & AlUla oases",
+        "location": "AlUla, Saudi Arabia",
+        "description": "A multi-day trip blending adventure and history across AlUla's stunning terrain."
+      },
+      "kuwait-online": {
+        "title": "Kuwait Online Tour",
+        "subtitle": "A live session on entrepreneurship",
+        "location": "Kuwait City, Kuwait",
+        "description": "An online session with Kuwaiti entrepreneurs about e-commerce and the Mubarakiya market."
+      },
+      "cairo-culture": {
+        "title": "Cultural Cairo",
+        "subtitle": "Egyptian Museum & Khan el-Khalili",
+        "location": "Cairo, Egypt",
+        "description": "A full-day cultural tour through Cairo's museums and ancient markets."
+      },
+      "jeddah-food": {
+        "title": "Flavors of Historic Jeddah",
+        "subtitle": "A food walk in Al-Balad",
+        "location": "Jeddah, Saudi Arabia",
+        "description": "Taste the finest Hijazi dishes in the alleys of historic Jeddah with a local guide."
+      },
+      "diriyah-heritage": {
+        "title": "Diriyah Nights",
+        "subtitle": "At-Turaif & Diriyah Gate",
+        "location": "Diriyah, Saudi Arabia",
+        "description": "A heritage evening in the UNESCO-listed At-Turaif district."
+      },
+      "abha-nature": {
+        "title": "Abha Highlands",
+        "subtitle": "Al-Soudah peak & its parks",
+        "location": "Abha, Saudi Arabia",
+        "description": "A tour across Asir's green highlands and its mild year-round weather."
+      },
+      "hegra-history": {
+        "title": "Hegra & Madain Salih",
+        "subtitle": "A multi-day journey",
+        "location": "AlUla, Saudi Arabia",
+        "description": "Explore Hegra's Nabataean tombs at Saudi Arabia's first World Heritage Site."
+      },
+      "dubai-shopping": {
+        "title": "Dubai Shopping & Experiences",
+        "subtitle": "Dubai Mall & Palm Jumeirah",
+        "location": "Dubai, UAE",
+        "description": "A full day among Dubai's top shopping and entertainment destinations."
+      }
+    }
+  },
   "place": {
     "badge_type_stay": "Accommodation",
     "badge_type_experience": "Experience",
