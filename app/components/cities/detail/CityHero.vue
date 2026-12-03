@@ -1,0 +1,97 @@
+<template>
+  <!-- Full-bleed city hero. A cinematic brand wash (deep teal, stronger on the
+       logical start edge + bottom) keeps the white content legible over the
+       photo. Everything flows from the start edge via `text-start`, so it reads
+       naturally in both RTL and LTR. -->
+  <section class="relative isolate overflow-hidden">
+    <NuxtImg
+      :src="hero.image"
+      :alt="name"
+      width="1440"
+      height="560"
+      sizes="100vw"
+      class="absolute inset-0 -z-10 h-full w-full object-cover"
+    />
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-gradient-to-t from-primary-darkest/90 via-primary-darkest/45 to-primary-darkest/10"
+    />
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-gradient-to-l from-transparent to-primary-darkest/80 rtl:bg-gradient-to-r"
+    />
+
+    <div
+      class="mx-auto flex min-h-[500px] max-w-container flex-col justify-between gap-8 px-4 py-8 text-start md:min-h-[560px] md:px-8 md:py-10"
+    >
+      <!-- Breadcrumb -->
+      <nav class="flex flex-wrap items-center gap-1.5 text-sm text-white/80">
+        <NuxtLink :to="localePath('/')" class="transition hover:text-white">
+          {{ t("nav.home") }}
+        </NuxtLink>
+        <AppIcon :path="mdiChevronLeft" :size="15" class="ltr:rotate-180" />
+        <NuxtLink :to="localePath('/')" class="transition hover:text-white">
+          {{ t("cities.breadcrumb_cities") }}
+        </NuxtLink>
+        <AppIcon :path="mdiChevronLeft" :size="15" class="ltr:rotate-180" />
+        <span class="text-white">{{ name }}</span>
+      </nav>
+
+      <!-- Content stack -->
+      <div class="flex max-w-[640px] flex-col items-start gap-4">
+        <span
+          class="inline-flex items-center rounded-full bg-accent px-3.5 py-1.5 text-sm font-semibold text-white"
+        >
+          {{ hero.tag }}
+        </span>
+
+        <h1 class="text-4xl font-bold leading-tight text-white md:text-6xl">
+          {{ name }}
+        </h1>
+
+        <p class="text-lg leading-relaxed text-white/90 md:text-xl">
+          {{ hero.subtitle }}
+        </p>
+
+        <!-- Quick-fact chips -->
+        <ul class="flex flex-wrap gap-2.5">
+          <li
+            v-for="chip in hero.chips"
+            :key="chip"
+            class="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold text-white backdrop-blur-sm"
+          >
+            {{ chip }}
+          </li>
+        </ul>
+
+        <!-- CTAs -->
+        <div class="mt-1 flex flex-wrap gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center rounded-control bg-white px-6 py-3 font-bold text-primary-deep shadow-card transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+            @click="emit('buy-guide')"
+          >
+            {{ t("cities.hero.guide_cta", { city: name, price: hero.guidePrice }) }}
+          </button>
+          <a
+            href="#city-tours"
+            class="inline-flex items-center rounded-control bg-primary px-6 py-3 font-bold text-white shadow-glow-teal transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+          >
+            {{ t("cities.hero.tours_cta", { city: name }) }}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { mdiChevronLeft } from "@mdi/js";
+import type { CityDetail } from "~/composables/useCityDetail";
+
+defineProps<{ hero: CityDetail["hero"]; name: string }>();
+const emit = defineEmits<{ "buy-guide": [] }>();
+
+const { t } = useI18n();
+const localePath = useLocalePath();
+</script>

@@ -21,6 +21,7 @@
     "@types/google.maps": "^3.65.4",
     "@vee-validate/zod": "^4.15.1",
     "apexcharts": "^6.7.0",
+    "isomorphic-dompurify": "^3.21.0",
     "nuxt": "^4.5.1",
     "nuxt-swiper": "^2.0.2",
     "swiper": "^14.0.7",
@@ -28,5 +29,8 @@
     "vue": "^3.5.40",
     "vue-router": "^5.2.0",
     "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
   }
 }

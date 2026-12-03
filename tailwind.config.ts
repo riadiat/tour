@@ -13,6 +13,7 @@ export default <Partial<Config>>{
         primary: {
           DEFAULT: "rgb(var(--c-brand) / <alpha-value>)",
           deep: "rgb(var(--c-brand-deep) / <alpha-value>)",
+          darkest: "rgb(var(--c-brand-darkest) / <alpha-value>)",
         },
         accent: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
@@ -50,6 +51,9 @@ export default <Partial<Config>>{
           "0 16px 32px -8px rgba(6, 36, 27, 0.16), 0 4px 12px -2px rgba(6, 36, 27, 0.08)",
         dropdown: "0 8px 24px rgba(0, 0, 0, 0.12)",
         "focus-teal": "0 0 0 3px rgb(var(--c-brand) / 0.16)",
+        // Cinematic CTA glow over photography (hero). Brand-tinted, never black.
+        "glow-teal": "0 14px 38px -12px rgb(var(--c-brand) / 0.8)",
+        "glow-teal-hover": "0 18px 44px -12px rgb(var(--c-brand) / 0.9)",
       },
       transitionTimingFunction: {
         state: "cubic-bezier(0.22, 1, 0.36, 1)",

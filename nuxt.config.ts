@@ -29,6 +29,7 @@ export default defineNuxtConfig({
     "@nuxtjs/i18n",
     "@nuxt/image",
     "@nuxt/fonts",
+    "nuxt-swiper",
   ],
 
   // Point the Tailwind module at our single CSS entry (holds the @tailwind
@@ -60,6 +61,10 @@ export default defineNuxtConfig({
   },
 
   image: {
+    // Source images live in app/assets/images (kept out of the deployed dist).
+    // `dir` is resolved against srcDir (app/), and its contents are served at the
+    // root path — so a src of "/hero/tour-1.jpg" maps to app/assets/images/hero/tour-1.jpg.
+    dir: "assets/images",
     format: ["avif", "webp"],
     quality: 70,
   },
