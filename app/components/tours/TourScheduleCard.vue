@@ -2,7 +2,7 @@
   <!-- One tour date. Purely presentational + direction-agnostic: logical
        `text-start` and logical flow mean it mirrors correctly in RTL/LTR. -->
   <component
-    :is="to ? 'NuxtLink' : 'article'"
+    :is="to ? NuxtLink : 'article'"
     :to="to"
     class="group flex h-full flex-col overflow-hidden rounded-card bg-surface text-start shadow-card ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
   >
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from "#components";
 import {
   mdiCalendarBlankOutline,
   mdiMapMarkerOutline,

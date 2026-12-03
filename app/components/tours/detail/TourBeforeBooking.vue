@@ -1,0 +1,80 @@
+<template>
+  <section class="scroll-mt-24">
+    <h2 class="text-2xl font-bold text-fg md:text-3xl">
+      {{ t("tours.detail.before_title") }}
+    </h2>
+
+    <!-- Logistics: stay / transport / meals in one card, split into columns on
+         md+ with a logical inline-start divider so it mirrors in RTL. -->
+    <div class="mt-5 grid grid-cols-1 gap-6 rounded-card border border-border bg-surface p-5 md:grid-cols-3 md:gap-0">
+      <div
+        v-for="(group, i) in logistics"
+        :key="group.key"
+        class="text-start"
+        :class="i > 0 ? 'md:border-s md:border-border md:ps-6' : 'md:pe-6'"
+      >
+        <p class="flex items-center gap-2 font-bold text-fg">
+          <AppIcon :path="group.icon" :size="20" class="text-primary" />
+          {{ group.title }}
+        </p>
+        <ul class="mt-2 flex flex-col gap-1 text-sm text-fg-muted">
+          <li v-for="(line, j) in group.lines" :key="j">{{ line }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Includes / excludes -->
+    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <TourInfoList
+        :title="t('tours.detail.includes_title')"
+        :items="includes"
+        icon="check"
+        tone="success"
+      />
+      <TourInfoList
+        :title="t('tours.detail.excludes_title')"
+        :items="excludes"
+        icon="cross"
+        tone="danger"
+      />
+    </div>
+
+    <!-- Meeting point / cancellation policy -->
+    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <TourInfoList
+        :title="t('tours.detail.meeting_title')"
+        :items="meeting"
+        icon="dot"
+        tone="success"
+      />
+      <TourInfoList
+        :title="t('tours.detail.cancellation_title')"
+        :items="cancellation"
+        icon="dot"
+        tone="danger"
+      />
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { mdiBedOutline, mdiBusMultiple, mdiSilverwareForkKnife } from "@mdi/js";
+
+const props = defineProps<{
+  stay: string[];
+  transport: string[];
+  meals: string[];
+  includes: string[];
+  excludes: string[];
+  meeting: string[];
+  cancellation: string[];
+}>();
+
+const { t } = useI18n();
+
+const logistics = computed(() => [
+  { key: "stay", icon: mdiBedOutline, title: t("tours.detail.stay_title"), lines: props.stay },
+  { key: "transport", icon: mdiBusMultiple, title: t("tours.detail.transport_title"), lines: props.transport },
+  { key: "meals", icon: mdiSilverwareForkKnife, title: t("tours.detail.meals_title"), lines: props.meals },
+]);
+</script>

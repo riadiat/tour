@@ -345,6 +345,7 @@
       "title": "Explore cities: landmarks & notable figures",
       "subtitle": "Historic, heritage, cultural, religious and natural landmarks — and the figures tied to them — across every region of the Kingdom.",
       "more": "View all",
+      "explore_city": "Explore {city}",
       "month": "October",
       "host_name": "Manal Al-Harbi",
       "host_label": "rating",
@@ -691,7 +692,207 @@
         "location": "Dubai, UAE",
         "description": "A full day among Dubai's top shopping and entertainment destinations."
       }
+    },
+    "detail": {
+      "starts_from": "Starts from",
+      "book_now": "Book now",
+      "choose_date": "Choose a date",
+      "travelers": "Travellers",
+      "total": "Total (incl. VAT)",
+      "request_quote": "Request a group or company quote",
+      "trust1": "Free cancellation up to 7 days before the trip",
+      "trust2": "Secure payment: mada, Apple Pay, Tabby",
+      "trust3": "Instant confirmation and an in-app ticket",
+      "guide_title": "Tour guide",
+      "guide_contact": "Contact the guide",
+      "guide_license": "License no. {no}",
+      "guide_reviews": "({count} reviews)",
+      "tab_overview": "Overview",
+      "tab_details": "Details",
+      "tab_reviews": "Reviews",
+      "fact_destination": "Destination",
+      "fact_seats": "Available seats",
+      "fact_duration": "Duration",
+      "fact_startDate": "Start date",
+      "about_title": "About this trip",
+      "why_title": "Why choose this trip?",
+      "gallery_all": "View all photos",
+      "gallery_count": "{count} photos",
+      "places_title": "Tour places",
+      "places_subtitle": "Every stop on the tour, from start to finish, with a photo of each place",
+      "route_title": "Trip route",
+      "view_on_maps": "View the route on Google Maps",
+      "before_title": "Before you book",
+      "stay_title": "Accommodation",
+      "transport_title": "Transport",
+      "meals_title": "Meals",
+      "includes_title": "The price includes",
+      "excludes_title": "Not included",
+      "meeting_title": "Meeting point & time",
+      "cancellation_title": "Cancellation policy",
+      "reviews_title": "Traveller reviews",
+      "reviews_out_of": "out of {count} reviews",
+      "faq_title": "Questions about this tour",
+      "seo_title": "{title} — Tour details"
     }
+  },
+  "checkout": {
+    "seo_title": "Checkout | Tour",
+    "seo_description": "Complete your tour booking securely — verify your phone number and choose a payment method.",
+    "notice": "🔒 Verify your phone number to choose a payment method",
+    "summary": {
+      "title_label": "Booking summary",
+      "tour_title": "Historic Diriyah Tour with the pioneers of At-Turaif",
+      "image_alt": "At-Turaif district in Diriyah",
+      "date": "📅 Saturday, 12 December · 9:00 AM",
+      "location": "📍 At-Turaif gate",
+      "guide": "🧭 Guide: Rahaf Mohammed",
+      "adults": "Adults × 2",
+      "adults_price": "SAR 800",
+      "children": "Children (2–12) × 1",
+      "children_price": "SAR 200",
+      "tax": "Tax (15%)",
+      "tax_value": "Included",
+      "total": "Total",
+      "total_value": "SAR 1,000",
+      "cancellation_title": "Cancellation policy: Moderate",
+      "cancellation_detail": "Free before 7 days · 50% before 3–6 days · no refund within 48 hours",
+      "cta_locked": "Verify your phone first",
+      "cta_pay": "Pay SAR 1,000",
+      "secure_note": "🔒 Secure, encrypted payment. By pressing “Pay” you agree to the terms and cancellation policy."
+    },
+    "account": {
+      "title": "Create your account & finish booking",
+      "subtitle": "Less than a minute — we need it to send your ticket and track your booking.",
+      "have_account": "Have an account? ← Sign in",
+      "apple": "Apple",
+      "google": "Google",
+      "divider": "or with your phone number",
+      "phone_label": "Phone number",
+      "phone_ph": "+966 5X XXX 4821",
+      "resend": "Resend",
+      "resend_in": "Resend ({time})",
+      "otp_label": "The verification code sent to your phone",
+      "name_label": "Full name",
+      "name_ph": "Type your name",
+      "email_label": "Email (optional)",
+      "email_ph": "For the invoice",
+      "agree": "I agree to the terms and privacy policy",
+      "marketing": "I'd like to receive new tour offers (optional)",
+      "confirmed_title": "Your account is created ✓",
+      "confirmed_subtitle": "One account works across Tour and the Riadiat platform.",
+      "verified_badge": "✓ Verified",
+      "ready_banner": "🎉 Your account is ready. After payment you'll find your ticket in “My account ← My bookings”, and we'll reach you on WhatsApp.",
+      "member_title": "Lead traveler details",
+      "member_banner": "✓ Signed in with your Riadiat account — we filled your details",
+      "change_account": "Change account",
+      "member_note": "We'll collect the other travelers' names after payment from the booking page, or the guide completes them on the trip day.",
+      "email_invoice_label": "Email (for the invoice)",
+      "sample_name": "Sara Al-Otaibi",
+      "sample_phone": "+966 5X XXX 4821",
+      "sample_phone_local": "05X XXX 4821",
+      "sample_email": "sara{'@'}example.com"
+    },
+    "payment": {
+      "title": "Payment method",
+      "methods": {
+        "applepay": {
+          "chip": "Apple",
+          "title": "Apple Pay",
+          "sub": "Pay with a touch"
+        },
+        "mada": {
+          "chip": "mada",
+          "title": "mada",
+          "sub": "mada card"
+        },
+        "card": {
+          "chip": "Card",
+          "title": "Credit card",
+          "sub": "Visa · Mastercard"
+        },
+        "tabby": {
+          "chip": "Tabby",
+          "title": "Tabby",
+          "sub": "Split into 4 payments — SAR 250/month, interest-free"
+        },
+        "tamara": {
+          "chip": "Tamara",
+          "title": "Tamara",
+          "sub": "Split into 3 payments — SAR 333.33/month, interest-free"
+        }
+      },
+      "discount_ph": "Discount code",
+      "apply": "Apply",
+      "gift": "🎁 This booking is a gift for someone else"
+    },
+    "confirmed": {
+      "seo_title": "Booking confirmed | Tour",
+      "seo_description": "Your booking is confirmed. Show your ticket to the guide at the meeting point and get trip-ready in a few simple steps.",
+      "steps": {
+        "details": "Booking details",
+        "payment": "Payment",
+        "confirmation": "Confirmation"
+      },
+      "title": "Your booking is confirmed!",
+      "subtitle": "We sent your ticket to WhatsApp and your email. See you Saturday 👋",
+      "ticket": {
+        "label": "Booking ticket",
+        "code": "8F3K",
+        "qr_caption": "Show it to the guide at the meeting point",
+        "tour_label": "Tour",
+        "tour_value": "Historic Diriyah",
+        "date_label": "Date",
+        "date_value": "Saturday, 12 December · 9:00 AM",
+        "guests_label": "Guests",
+        "guests_value": "2 adults + 1 child",
+        "paid_label": "Paid",
+        "paid_value": "SAR 1,000 · Apple Pay",
+        "download": "Download ticket PDF"
+      },
+      "next": {
+        "title": "Before the trip",
+        "meeting_title": "Meeting point",
+        "meeting_desc": "At-Turaif gate · open the location in Maps",
+        "meeting_cta": "Location",
+        "calendar_title": "Add to calendar",
+        "calendar_desc": "We will remind you a day before on WhatsApp",
+        "calendar_cta": "Add",
+        "guide_title": "Contact the guide",
+        "guide_desc": "Rahaf Mohammed · number shown on the ticket before the trip",
+        "guide_cta": "Message",
+        "travelers_title": "Traveler names",
+        "travelers_desc": "Add your companions' names (optional)",
+        "travelers_cta": "Add"
+      },
+      "cancel": {
+        "title": "Need to change or cancel?",
+        "detail": "From \"My account ← My bookings\". Free cancellation until 5 December."
+      },
+      "related": {
+        "title": "Experiences near Diriyah",
+        "subtitle": "From the Riadiat platform",
+        "items": {
+          "coffee": { "title": "Saudi coffee session", "price": "From SAR 120" },
+          "sadu": { "title": "Sadu weaving workshop", "price": "From SAR 180" },
+          "dinner": { "title": "Najdi dinner", "price": "From SAR 150" }
+        }
+      }
+    }
+  },
+  "profile": {
+    "seo_title": "My account | Jawla",
+    "greeting": "Hi {name} 👋",
+    "greeting_sub": "All your trips and requests in one place",
+    "bookings_title": "My bookings",
+    "notifications_title": "Notifications",
+    "notifications_note": "🔒 Booking & payment messages stay on — they concern your booking.",
+    "favorites_title": "Favorites",
+    "view_all": "View all ({count})",
+    "compare_offers": "Compare offers",
+    "help_title": "Need help?",
+    "help_text": "The Jawla team replies within minutes, 8 AM – 11 PM.",
+    "help_cta": "Contact us on WhatsApp"
   },
   "place": {
     "badge_type_stay": "Accommodation",
@@ -886,5 +1087,99 @@
       }
     }
   },
-  "no_items": "No items"
+  "plan": {
+    "seo_title": "Plan your trip | Tour",
+    "seo_description": "Tell us your destination, budget and interests, and we'll suggest ready-made tours or gather offers from guides and companies to match.",
+    "hero": {
+      "badge": "Your smart guide at Riadiat",
+      "title": "Plan your trip to fit your budget",
+      "subtitle": "Tell us what you have in mind, and we'll suggest tours that suit you or gather offers from guides and companies."
+    },
+    "form": {
+      "prompt_label": "What do you have in mind?",
+      "prompt_placeholder": "e.g. a two-day trip for me and my friends in AlUla — we'd like a heritage experience and a meetup with women entrepreneurs from the region, budget around SAR 1,500 per person.",
+      "try_label": "Try:"
+    },
+    "fields": {
+      "duration": "Trip duration",
+      "people": "Number of people",
+      "date": "Date",
+      "destination": "Destination"
+    },
+    "budget": {
+      "label": "Budget per person"
+    },
+    "interests": {
+      "label": "What matters to you on the trip? (you can choose more than one)"
+    },
+    "actions": {
+      "note": "No booking or price is confirmed until you review the suggestion and approve it.",
+      "custom": "Send a custom trip request",
+      "suggest": "Suggest trips for me"
+    },
+    "suggestions": {
+      "heading": "Suggestions that fit your budget",
+      "found": "We found {count} tours that match your request, sorted by how close they are to your interests.",
+      "edit": "Edit request",
+      "request_label": "Your request:",
+      "match": "{percent}% match",
+      "order": "Request this trip",
+      "price_note": "per person • final price after confirmation"
+    },
+    "custom": {
+      "title": "Didn't find exactly what suits you?",
+      "body": "Send your request as a custom trip, and offers from guides and companies reach you within 24 hours — compare them and choose.",
+      "cta": "Send a custom trip request"
+    }
+  },
+  "no_items": "No items",
+  "cities": {
+    "seo_title": "{city} — Explore the city",
+    "breadcrumb_cities": "Explore cities",
+    "view_all": "View all",
+    "empty": "Nothing matches this filter.",
+    "hero": {
+      "guide_cta": "{city} guide — SAR {price}",
+      "tours_cta": "See {city} tours"
+    },
+    "about": {
+      "title": "About {city}"
+    },
+    "landmarks": {
+      "title": "{city} landmarks",
+      "subtitle": "Historical, heritage, cultural, religious, natural and leisure"
+    },
+    "map": {
+      "title": "On the map",
+      "subtitle": "Landmarks, tours and guides in one place"
+    },
+    "figures": {
+      "title": "{city} figures",
+      "subtitle": "Scholars, writers and historians tied to the city",
+      "linked_prefix": "Linked to",
+      "read_bio": "Read the biography",
+      "suggest_title": "Pioneers",
+      "suggest_body": "A place for the city's figures in education, business and community — nominated by locals and reviewed by our team.",
+      "suggest_cta": "+ Suggest a figure"
+    },
+    "experiences": {
+      "title": "Discover {city} experiences",
+      "subtitle": "Tours, events, visits, shops and activities in one place",
+      "more": "All {city} experiences"
+    },
+    "tours": {
+      "title": "Tours in {city}",
+      "subtitle": "Book a tour with a guide who knows the stories behind each place"
+    },
+    "guides": {
+      "title": "Specialist guides for the region",
+      "certified": "Certified guide"
+    },
+    "guide_cta": {
+      "eyebrow": "Planning it yourself?",
+      "title": "The complete {city} guide",
+      "button": "Buy the guide — SAR {price}",
+      "caption": "An in-app copy that works offline + PDF"
+    }
+  }
 }

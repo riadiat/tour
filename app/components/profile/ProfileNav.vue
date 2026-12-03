@@ -1,0 +1,59 @@
+<template>
+  <nav class="rounded-[20px] border border-border bg-surface p-2">
+    <button
+      v-for="(item, i) in items"
+      :key="i"
+      type="button"
+      class="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-start transition"
+      :class="
+        item.active
+          ? 'bg-primary/10'
+          : 'hover:bg-bg focus-visible:bg-bg outline-none'
+      "
+      @click="onClick(item)"
+    >
+      <!-- Icon + label lead on the start (right) edge. -->
+      <span class="flex items-center gap-2.5">
+        <span class="text-base leading-none">{{ item.icon }}</span>
+        <span
+          class="text-[15px]"
+          :class="
+            item.danger
+              ? 'text-danger font-semibold'
+              : item.active
+                ? 'font-bold text-primary-darkest'
+                : 'text-fg'
+          "
+        >
+          {{ item.label }}
+        </span>
+      </span>
+
+      <!-- Trailing count / offers pill. -->
+      <span
+        v-if="item.badge"
+        class="inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold"
+        :class="
+          item.badgeTone === 'teal'
+            ? 'bg-primary text-white'
+            : 'bg-accent/10 text-accent'
+        "
+      >
+        {{ item.badge }}
+      </span>
+    </button>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import type { ProfileNavItem } from "~/composables/useProfile";
+
+defineProps<{ items: ProfileNavItem[] }>();
+
+const { logout } = useAuth();
+
+function onClick(item: ProfileNavItem) {
+  // Only the log-out action is wired up; the rest are placeholder sections.
+  if (item.danger) logout();
+}
+</script>

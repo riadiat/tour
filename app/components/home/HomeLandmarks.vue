@@ -17,10 +17,10 @@
         </div>
 
         <NuxtLink
-          :to="localePath('/tours')"
+          :to="localePath(`/cities/${activeRegion}`)"
           class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
-          <span>{{ t("home.landmarks.more") }}</span>
+          <span>{{ t("home.landmarks.explore_city", { city: activeCityLabel }) }}</span>
           <AppIcon :path="mdiChevronLeft" :size="18" class="ltr:rotate-180" />
         </NuxtLink>
       </div>
@@ -149,6 +149,15 @@ const regions = computed(() => {
     counts: undefined as { landmark: number; figure: number } | undefined,
   }));
 });
+
+// Label of the currently selected region — used by the "explore city" link
+// that opens that city's full details page (/cities/[id]).
+const activeCityLabel = computed(
+  () =>
+    regions.value.find((r) => r.key === activeRegion.value)?.label ??
+    regions.value[0]?.label ??
+    ""
+);
 
 const modes = computed(() => {
   const region = regions.value.find((r) => r.key === activeRegion.value);

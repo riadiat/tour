@@ -119,7 +119,7 @@ const tours = computed(() => {
       count: s.attendees.toLocaleString("en-US"),
     }),
     description: t(`home.tours.items.${s.key}.description`),
-    to: localePath("/tours"),
+    to: localePath(`/tours/${s.key}`),
   }));
 });
 

@@ -3,7 +3,7 @@
        across tour listings, so it stays purely presentational and direction-
        agnostic (logical `text-start` + logical flow flip correctly RTL/LTR). -->
   <component
-    :is="to ? 'NuxtLink' : 'article'"
+    :is="to ? NuxtLink : 'article'"
     :to="to"
     class="group block overflow-hidden rounded-card bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
@@ -61,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from "#components";
 import {
   mdiCalendarBlankOutline,
   mdiMapMarkerOutline,

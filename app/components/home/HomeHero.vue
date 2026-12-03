@@ -167,7 +167,7 @@
         <!-- Meta row: trip-planner link + current-slide caption & pagination dots -->
         <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
           <NuxtLink
-            :to="localePath('/contact')"
+            :to="localePath('/plan')"
             class="group inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25 sm:text-base"
           >
             <AppIcon
