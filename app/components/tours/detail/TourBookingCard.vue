@@ -82,6 +82,7 @@
     <button
       type="button"
       class="mt-4 w-full rounded-control bg-primary py-3.5 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      @click="goToCheckout"
     >
       {{ t("tours.detail.book_now") }}
     </button>
@@ -111,6 +112,8 @@ import { mdiMinus, mdiPlus, mdiCheck } from "@mdi/js";
 import type { TourDateOption } from "~/composables/useTourDetail";
 
 const props = defineProps<{
+  /** Tour id — carried to /checkout so it can quote & book. */
+  id: string;
   price: number;
   dates: TourDateOption[];
   /** Shown as the header scarcity badge, e.g. "6 seats left". */
@@ -118,6 +121,15 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
+
+// "Book now" carries the tour + chosen party size to checkout, which quotes and
+// creates the booking there.
+function goToCheckout() {
+  navigateTo(
+    localePath({ path: "/checkout", query: { tour: props.id, adults: travelers.value } })
+  );
+}
 
 const maxTravelers = 14;
 const travelers = ref(2);

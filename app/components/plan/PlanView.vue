@@ -9,7 +9,7 @@
       </div>
 
       <div ref="suggestionsEl" class="scroll-mt-24">
-        <PlanSuggestions @edit="scrollTo(formEl)" @custom="scrollTo(suggestionsEl)" />
+        <PlanSuggestions @edit="scrollTo(formEl)" />
       </div>
     </div>
   </div>

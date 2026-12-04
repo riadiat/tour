@@ -79,13 +79,115 @@ export interface TourDetail {
   faqs: TourFaq[];
 }
 
+/* ── GET tours/{id} + /reviews response shapes ─────────────────────────────
+ * The live payload is richer than this page renders; we map the parts the
+ * detail view shows and fall back to the localized sample for anything the
+ * endpoint doesn't carry (logistics, FAQs). On a failed fetch the whole page
+ * shows the sample — same philosophy as useToursHome().
+ * ------------------------------------------------------------------------- */
+interface ApiPresenter {
+  id: number;
+  user_id?: number;
+  name: string;
+  title?: string | null;
+  city?: string | null;
+  photo: string;
+}
+interface ApiTourDetail {
+  id: number;
+  title: string;
+  subtitle?: string | null;
+  image: string;
+  gallery?: string[];
+  date_from?: string | null;
+  duration?: string | null;
+  seats?: { capacity: number | null; remaining: number | null } | null;
+  destination?: string | null;
+  location?: string | null;
+  price?: number | string | null;
+  presenters?: { count: number; items: ApiPresenter[] };
+  rating?: { average: number | null; count: number };
+  overview?: { description?: string; why_choose?: string[] };
+  details?: { included?: string[]; excluded?: string[]; requirements?: string[] };
+  places?: {
+    id: number;
+    location_name: string;
+    image: string;
+    description?: string | null;
+    map_link?: string | null;
+  }[];
+  start_time?: string | null;
+  meeting_point?: { name: string; map_link?: string | null } | null;
+  cancellation_policy?: { value: string; label: string; summary?: string } | null;
+  bookable?: boolean;
+}
+interface ApiReviewItem {
+  id: number;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
+  user?: { id: number; name: string; image?: string | null };
+}
+interface ApiReviewsResponse {
+  data: ApiReviewItem[];
+  summary?: { average: number | null; count: number; distribution?: Record<string, number> };
+}
+
 export function useTourDetail(id: string) {
-  const { locale } = useI18n();
+  const api = useApi();
+  const { t, locale } = useI18n();
+
+  // The top of the detail page + its tabs in one request; reviews are paginated
+  // so they come from their own endpoint (first page feeds the preview cards).
+  const { data: detail } = useAsyncData<ApiTourDetail | null>(
+    `tour-${id}`,
+    async () => {
+      try {
+        return (await api<{ data: ApiTourDetail }>(`tours/${id}`)).data ?? null;
+      } catch {
+        return null;
+      }
+    },
+    { watch: [locale] }
+  );
+
+  const { data: reviewsRes } = useAsyncData<ApiReviewsResponse | null>(
+    `tour-${id}-reviews`,
+    async () => {
+      try {
+        return await api<ApiReviewsResponse>(`tours/${id}/reviews`, {
+          params: { per_page: 4 },
+        });
+      } catch {
+        return null;
+      }
+    },
+    { watch: [locale] }
+  );
+
+  /** Render an ISO date in the active locale; pass through anything else. */
+  function formatDate(value?: string | null) {
+    if (!value) return "";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(d);
+  }
+
+  /** "6 seats left" / "Seats available" (null ⇒ no seat limit). */
+  function seatsValue(remaining?: number | null) {
+    return remaining == null
+      ? t("tours.detail.seats_unlimited")
+      : t("tours.detail.seats_value", { count: remaining });
+  }
 
   const tour = computed<TourDetail>(() => {
     const ar = locale.value === "ar";
 
-    return {
+    const sample: TourDetail = {
       id,
       title: ar ? "جولة تراث الرياض ونجد" : "Riyadh & Najd Heritage Tour",
       subtitle: ar
@@ -335,6 +437,80 @@ export function useTourDetail(id: string) {
               a: "Yes, we offer special rates for groups and companies via the “Request a quote” button.",
             },
           ],
+    };
+
+    const d = detail.value;
+    if (!d) return sample;
+
+    const gallery = (d.gallery?.length ? d.gallery : [d.image]).filter(Boolean) as string[];
+    const presenter = d.presenters?.items?.[0];
+    const meeting = [d.meeting_point?.name, d.start_time].filter(Boolean) as string[];
+    const rv = reviewsRes.value;
+
+    return {
+      ...sample,
+      id: String(d.id ?? id),
+      title: d.title || sample.title,
+      subtitle: d.subtitle ?? sample.subtitle,
+      gallery: gallery.length ? gallery : sample.gallery,
+      totalPhotos: gallery.length || sample.totalPhotos,
+      price: Number(d.price) || sample.price,
+      facts: [
+        { key: "destination", value: d.destination ?? d.location ?? "" },
+        { key: "seats", value: seatsValue(d.seats?.remaining) },
+        { key: "duration", value: d.duration ?? "" },
+        { key: "startDate", value: formatDate(d.date_from) },
+      ],
+      about: d.overview?.description || sample.about,
+      highlights: d.overview?.why_choose?.length ? d.overview.why_choose : sample.highlights,
+      dates: [
+        {
+          id: "api",
+          label: formatDate(d.date_from) || sample.dates[0]?.label || "",
+          seats: seatsValue(d.seats?.remaining),
+          scarce: d.seats?.remaining != null && d.seats.remaining <= 6,
+        },
+      ],
+      guide: presenter
+        ? {
+            name: presenter.name,
+            meta: presenter.title || presenter.city || sample.guide.meta,
+            rating: d.rating?.average ?? 0,
+            reviews: d.rating?.count ?? 0,
+            license: "",
+            image: presenter.photo || sample.guide.image,
+          }
+        : sample.guide,
+      includes: d.details?.included?.length ? d.details.included : sample.includes,
+      excludes: d.details?.excluded?.length ? d.details.excluded : sample.excludes,
+      meeting: meeting.length ? meeting : sample.meeting,
+      cancellation: d.cancellation_policy?.summary
+        ? [d.cancellation_policy.summary]
+        : sample.cancellation,
+      stops: d.places?.length
+        ? d.places.map((p) => ({
+            title: p.location_name,
+            tags: [],
+            desc: p.description ?? "",
+            image: p.image,
+          }))
+        : sample.stops,
+      // When the reviews fetch succeeded we trust it even if empty (honest "no
+      // reviews yet"); only a failed fetch (rv === null) falls back to sample.
+      reviews: rv
+        ? {
+            average: rv.summary?.average ?? 0,
+            count: rv.summary?.count ?? 0,
+            items: rv.data.map((r) => ({
+              name: r.user?.name ?? "",
+              date: r.created_at,
+              text: r.comment ?? "",
+              rating: r.rating,
+            })),
+          }
+        : sample.reviews,
+      // stay / transport / meals / faqs aren't in the tours/{id} payload — the
+      // spread above keeps the localized sample for those sections.
     };
   });
 

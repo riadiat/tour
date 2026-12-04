@@ -27,6 +27,7 @@
         <button
           type="button"
           class="shrink-0 rounded-control border border-primary px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/5"
+          @click="onAction(row.key)"
         >
           {{ t(`checkout.confirmed.next.${row.key}_cta`) }}
         </button>
@@ -42,8 +43,12 @@ import {
   mdiChatOutline,
   mdiAccountMultipleOutline,
 } from "@mdi/js";
+import type { BookingDetail } from "~/composables/useBooking";
+
+const props = defineProps<{ booking?: BookingDetail | null }>();
 
 const { t } = useI18n();
+const { downloadCalendar } = useBooking();
 
 const rows = [
   { key: "meeting", icon: mdiMapMarkerOutline },
@@ -51,4 +56,20 @@ const rows = [
   { key: "guide", icon: mdiChatOutline },
   { key: "travelers", icon: mdiAccountMultipleOutline },
 ] as const;
+
+// Wire the actions we have a backend for; meeting opens the map, calendar
+// downloads the .ics. Guide/travelers stay placeholders until their flows land.
+function onAction(key: (typeof rows)[number]["key"]) {
+  const b = props.booking;
+  if (!b) return;
+  if (key === "meeting") {
+    const link = b.before_trip?.meeting_point?.map_link;
+    if (link && !import.meta.server) window.open(link, "_blank", "noopener");
+  } else if (key === "calendar") {
+    downloadCalendar(b.code);
+  } else if (key === "guide") {
+    const phone = b.before_trip?.guide?.phone;
+    if (phone && !import.meta.server) window.open(`tel:${phone}`, "_self");
+  }
+}
 </script>

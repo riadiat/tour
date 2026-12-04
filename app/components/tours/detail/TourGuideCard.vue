@@ -17,13 +17,20 @@
       />
     </div>
 
-    <!-- Rating + license -->
-    <p class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fg-muted">
-      <AppIcon :path="mdiStar" :size="15" class="text-warning" />
-      <span class="font-bold text-fg">{{ guide.rating.toFixed(1) }}</span>
-      <span>{{ t("tours.detail.guide_reviews", { count: guide.reviews }) }}</span>
-      <span>·</span>
-      <span>{{ t("tours.detail.guide_license", { no: guide.license }) }}</span>
+    <!-- Rating + license (each part shows only when the data is present). -->
+    <p
+      v-if="guide.rating > 0 || guide.license"
+      class="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fg-muted"
+    >
+      <template v-if="guide.rating > 0">
+        <AppIcon :path="mdiStar" :size="15" class="text-warning" />
+        <span class="font-bold text-fg">{{ guide.rating.toFixed(1) }}</span>
+        <span v-if="guide.reviews > 0">{{
+          t("tours.detail.guide_reviews", { count: guide.reviews })
+        }}</span>
+      </template>
+      <span v-if="guide.rating > 0 && guide.license">·</span>
+      <span v-if="guide.license">{{ t("tours.detail.guide_license", { no: guide.license }) }}</span>
     </p>
 
     <button

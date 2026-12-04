@@ -3,7 +3,7 @@
        start (right in RTL, left in LTR) via `text-start` + logical utilities,
        so it mirrors correctly without any manual reversing. -->
   <component
-    :is="to ? 'NuxtLink' : 'article'"
+    :is="to ? NuxtLink : 'article'"
     :to="to"
     class="group flex h-full flex-col overflow-hidden rounded-surface bg-surface p-0.5 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
@@ -83,6 +83,10 @@
 
 <script setup lang="ts">
 import { mdiStar } from "@mdi/js";
+// Bind the real NuxtLink component (not the string "NuxtLink") so <component
+// :is> resolves to a clickable <a>; a string name isn't resolved for globally
+// auto-imported components and renders an inert <nuxtlink> element.
+import { NuxtLink } from "#components";
 
 defineProps<{
   /** Cover image (resolved by NuxtImg from app/assets/images). */

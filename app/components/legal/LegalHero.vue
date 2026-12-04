@@ -1,24 +1,38 @@
 <template>
-  <section
-    class="relative flex min-h-[280px] items-center justify-center overflow-hidden bg-gradient-to-br from-primary-deep via-primary to-primary-deep text-center text-white md:min-h-[320px]"
-  >
-    <!-- Soft centered highlight -->
-    <div
-      class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_120%_at_50%_45%,rgba(255,255,255,0.16),transparent_60%)]"
-      aria-hidden="true"
-    />
+  <section class="bg-primary-darkest text-white">
+    <div class="mx-auto max-w-container px-4 py-10 md:px-8 md:py-14 lg:px-12 lg:py-16">
+      <!-- Breadcrumb -->
+      <nav
+        class="flex items-center gap-2 text-sm text-white/70"
+        :aria-label="t('legal.common.breadcrumb_home')"
+      >
+        <NuxtLink :to="localePath('/')" class="transition hover:text-white">
+          {{ t("legal.common.breadcrumb_home") }}
+        </NuxtLink>
+        <AppIcon :path="mdiChevronLeft" :size="16" class="ltr:rotate-180" />
+        <span class="text-white" aria-current="page">{{ breadcrumb }}</span>
+      </nav>
 
-    <div class="relative flex flex-col items-center gap-4 px-6 py-12">
-      <h1 class="text-3xl font-bold drop-shadow-md md:text-5xl">{{ title }}</h1>
-      <span class="block h-1 w-16 rounded-full bg-accent" aria-hidden="true" />
-      <p v-if="subtitle" class="text-white/90">{{ subtitle }}</p>
+      <h1 class="mt-5 text-3xl font-bold md:text-4xl lg:text-[2.75rem]">
+        {{ title }}
+      </h1>
+      <p v-if="subtitle" class="mt-3 max-w-2xl text-sm text-white/80 md:text-base">
+        {{ subtitle }}
+      </p>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { mdiChevronLeft } from "@mdi/js";
+
 defineProps<{
   title: string;
   subtitle?: string;
+  /** Current-page label shown as the last breadcrumb crumb. */
+  breadcrumb: string;
 }>();
+
+const { t } = useI18n();
+const localePath = useLocalePath();
 </script>

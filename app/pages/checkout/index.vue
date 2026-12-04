@@ -21,6 +21,9 @@
           />
 
           <CheckoutPayment v-model:selected="selectedPayment" :locked="!ready" />
+
+          <!-- Payment error (e.g. gateway unavailable, not enough seats). -->
+          <CheckoutNotice v-if="payError" :text="payError" />
         </div>
 
         <!-- Booking summary (end / left in RTL). Shows first on mobile for
@@ -28,7 +31,15 @@
         <aside
           class="order-first w-full lg:order-last lg:sticky lg:top-24 lg:w-[380px] lg:shrink-0"
         >
-          <CheckoutSummary :ready="ready" />
+          <CheckoutSummary
+            :ready="ready"
+            :quote="quote"
+            :tour-title="tourHeader?.title"
+            :tour-image="tourHeader?.image"
+            :tour-meta="tourHeader?.meta"
+            :paying="paying"
+            @pay="onPay"
+          />
         </aside>
       </div>
     </div>
@@ -36,25 +47,116 @@
 </template>
 
 <script setup lang="ts">
-// Thin composition point. The checkout has three account states:
+import { parseAuthError } from "~/composables/useAuthApi";
+
+// The checkout has three account states:
 //   guest    → create account + verify phone (payment locked)
 //   verified → account just created, phone verified (payment unlocked)
 //   member   → signed-in Riadiat account, details pre-filled (payment unlocked)
-// `guest` advances to `verified` once the OTP completes; `member` can switch
-// back to `guest` via "change account". A `?state=` query param previews any of
-// them directly. Payment + summary CTA unlock whenever the account is `ready`.
+// A `?state=` query previews any of them; otherwise a signed-in visitor starts
+// as `member`, everyone else as `guest`. The summary + payment unlock when the
+// account is `ready`. Tour + travellers arrive as query params from the tour's
+// booking card (?tour=&adults=&children=).
 const { t } = useI18n();
 const route = useRoute();
+const localePath = useLocalePath();
+const api = useApi();
+const { quote: fetchQuote, create } = useBooking();
+const token = useCookie("auth_token");
 
 type AccountState = "guest" | "verified" | "member";
 const states: AccountState[] = ["guest", "verified", "member"];
 const queried = route.query.state as AccountState | undefined;
 
 const accountState = ref<AccountState>(
-  queried && states.includes(queried) ? queried : "guest"
+  queried && states.includes(queried) ? queried : token.value ? "member" : "guest"
 );
 const selectedPayment = ref("applepay");
 const ready = computed(() => accountState.value !== "guest");
+
+const tourId = computed(() => String(route.query.tour ?? ""));
+const adults = computed(() => Math.max(1, Number(route.query.adults) || 1));
+const children = computed(() => Math.max(0, Number(route.query.children) || 0));
+
+// Live price box — recomputed whenever the tour / party size changes.
+const { data: quote } = await useAsyncData(
+  () => `checkout-quote-${tourId.value}-${adults.value}-${children.value}`,
+  async () => {
+    if (!tourId.value) return null;
+    try {
+      return await fetchQuote(tourId.value, { adults: adults.value, children: children.value });
+    } catch {
+      return null;
+    }
+  },
+  { watch: [tourId, adults, children] }
+);
+
+// Minimal tour fetch for the summary header (title / image / meta lines).
+const { data: tourHeader } = await useAsyncData(
+  () => `checkout-tour-${tourId.value}`,
+  async () => {
+    if (!tourId.value) return null;
+    try {
+      const d = (
+        await api<{
+          data: {
+            title: string;
+            image: string;
+            location?: string | null;
+            date_from?: string | null;
+            presenters?: { items?: { name: string }[] };
+          };
+        }>(`tours/${tourId.value}`)
+      ).data;
+      const meta = [d.location, d.date_from, d.presenters?.items?.[0]?.name].filter(
+        Boolean
+      ) as string[];
+      return { title: d.title, image: d.image, meta };
+    } catch {
+      return null;
+    }
+  },
+  { watch: [tourId] }
+);
+
+// CheckoutPayment uses frontend ids; the API expects these snake_case values.
+const METHOD_MAP: Record<string, string> = {
+  applepay: "apple_pay",
+  mada: "mada",
+  card: "card",
+  tamara: "tamara",
+};
+
+const paying = ref(false);
+const payError = ref<string | null>(null);
+
+async function onPay() {
+  if (!tourId.value || paying.value) return;
+  if (quote.value && !quote.value.bookable) return;
+  paying.value = true;
+  payError.value = null;
+  try {
+    // name/phone are optional — the backend fills them from the signed-in
+    // account; email is only needed for the invoice.
+    const res = await create(tourId.value, {
+      adults: adults.value,
+      children: children.value,
+      payment_method: METHOD_MAP[selectedPayment.value] ?? "card",
+    });
+    if (res.payment?.url) {
+      // Hand off to MyFatoorah / Tamara.
+      if (!import.meta.server) window.location.href = res.payment.url;
+      return;
+    }
+    // A coupon made it free (payment === null) or inline checkout — either way
+    // the booking exists; show its confirmation.
+    await navigateTo(localePath(`/checkout/confirmed?code=${res.data.code}`));
+  } catch (e) {
+    payError.value = parseAuthError(e).message ?? t("checkout.summary.pay_error");
+    paying.value = false;
+  }
+}
 
 useSeoMeta({
   title: () => t("checkout.seo_title"),

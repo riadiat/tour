@@ -38,6 +38,10 @@
     {
       "key": "lang",
       "value": "ar"
+    },
+    {
+      "key": "fcm_token",
+      "value": ""
     }
   ],
   "item": [
@@ -56,6 +60,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -120,6 +128,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -134,7 +146,7 @@
                 "home"
               ]
             },
-            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** كل محتوى الصفحة الرئيسية لموقع الجولات في طلب واحد. كل قسم مفتاح داخل `data` بنفس ترتيب الصفحة من الأعلى للأسفل.\n\n### الأقسام\n\n| المفتاح | القسم في التصميم | المحتوى |\n|---|---|---|\n| `hero` | السلايدر | `slides[]` (`badge` · `title` · `subtitle` · `caption` · `image`) · `stats` (`tours` · `destinations` · `guides` · `travelers` · `rating`) · `search` (`destinations[]` · `categories[]` · `attendance[]` · `max_price`) |\n| `categories` | تصفح حسب نوع الجولة | `total` · `items[]` (`value` · `label` · `tours_count`) |\n| `featured_tours` | أهم الجولات | بطاقات: `id` · `title` · `subtitle` · `description` · `image` · `attendance {value,label}` · `category` · `location` · `date_from` · `date_to` · `duration` · `price` · `seats_remaining` |\n| `city_highlights` | استكشف المدن: معالمها وأعلامها | `regions[]` (`id` · `name` · `counts {landmark, figure}`) · `kinds[]` · `categories[]` · `selected_region_id` · `items[]` (معالم أول منطقة) |\n| `how_it_works` | كيف تحجز جولتك؟ | `title` · `subtitle` · `steps[]` |\n| `guides` | مرشدون معتمدون يرافقونك | `id` · `user_id` · `name` · `title` · `city` · `photo` · `rating` |\n| `testimonials` | قالوا عنا | `name` · `role` · `text` · `image` |\n| `faq` | الأسئلة الشائعة | `question` · `answer` |\n| `join` | بطاقتا الانضمام | `type` (guide/company) · `eyebrow` · `title` · `subtitle` · `benefits[]` · `button` · `registration` (المسار الذي يبدأ منه التسجيل) |\n| `partners` | الشركاء والرعاة | `name` · `logo` · `website` |\n| `footer` | التذييل | `contact` (`phone` · `whatsapp` · `email` · `working_hours` · `tourism_license_number` · `app_store_url` · `google_play_url`) · `social` · `newsletter` |\n\n### ملاحظات للواجهة\n\n- **قيمة `null` = أخفِ العنصر:** مثل `rating` في الإحصاءات (تُضبط من الإعدادات) أو `rating` للمرشد (لا يوجد نظام تقييم للمرشدين بعد) أو أي بيانات تواصل لم تُدخل.\n- **`featured_tours`**: الجولات التي حددتها الإدارة «مميزة»، وإن لم توجد يعرض أقرب الجولات القادمة.\n- **`seats_remaining = null`** يعني الجولة بلا حد للمقاعد.\n- **البحث في السلايدر**: الخيارات من `hero.search`، والبحث نفسه في قائمة الجولات.\n- **تغيير المنطقة أو التبويب أو التصنيف** في «استكشف المدن» ← `GET /api/v1/tours/highlights`.\n- **النشرة البريدية** ← `POST /api/newsletter` (الموجود حاليًا) بحقل `email`.\n\n### من أين يأتي كل قسم في لوحة التحكم\n\n| القسم | لوحة التحكم |\n|---|---|\n| السلايدر | الجولات السياحية ← شرائح الصفحة الرئيسية |\n| الأنواع وأهم الجولات | الجولات السياحية ← عرض الجولات (التصنيف · طريقة الحضور · المدينة · «تظهر في أهم الجولات») |\n| استكشف المدن | الجولات السياحية ← معالم وأعلام المدن |\n| المرشدون | طلبات تسجيل المرشدين المقبولة |\n| قالوا عنا | ماذا يقول المشتركون ← القسم `tours` |\n| الأسئلة الشائعة | الأسئلة الشائعة ← القسم «جولة رياديات» |\n| الشركاء | الشركاء ← النوع «الجولات» |\n| التذييل والتقييم | الإعدادات ← موقع الجولات |\n\n| الكود | متى |\n|---|---|\n| 200 | دائمًا |\n\n**المطلوب منك:** اعرض الصفحة كاملة من هذا الطلب وحده، واستخدم `GET /api/v1/tours/highlights` عند تفاعل المستخدم مع قسم المدن فقط.\n\n➕ **إضافة (غير كاسرة):** كروت `featured_tours` فيها الآن `attendees_count` (عدد المنضمين)، مثل كروت «مواعيد الجولات».",
+            "description": "🔓 **عام** — لا يحتاج توكن.\n\n🆕 **جديد.** كل محتوى الصفحة الرئيسية لموقع الجولات في طلب واحد. كل قسم مفتاح داخل `data` بنفس ترتيب الصفحة من الأعلى للأسفل.\n\n### الأقسام\n\n| المفتاح | القسم في التصميم | المحتوى |\n|---|---|---|\n| `hero` | السلايدر | `slides[]` (`badge` · `title` · `subtitle` · `caption` · `image`) · `stats` (`tours` · `destinations` · `guides` · `travelers` · `rating`) · `search` (`destinations[]` · `categories[]` · `attendance[]` · `max_price`) |\n| `categories` | تصفح حسب نوع الجولة | `total` · `items[]` (`value` · `label` · `tours_count`) |\n| `featured_tours` | أهم الجولات | بطاقات: `id` · `title` · `subtitle` · `description` · `image` · `attendance {value,label}` · `category` · `location` · `date_from` · `date_to` · `duration` · `price` · `seats_remaining` |\n| `city_highlights` | استكشف المدن: معالمها وأعلامها | `regions[]` (`id` · `name` · `counts {landmark, figure}`) · `kinds[]` · `categories[]` · `selected_region_id` · `items[]` (معالم أول منطقة) |\n| `how_it_works` | كيف تحجز جولتك؟ | `title` · `subtitle` · `steps[]` |\n| `guides` | مرشدون معتمدون يرافقونك | `id` · `user_id` · `name` · `title` · `city` · `photo` · `rating` |\n| `testimonials` | قالوا عنا | `name` · `role` · `text` · `image` |\n| `faq` | الأسئلة الشائعة | `question` · `answer` |\n| `join` | بطاقتا الانضمام | `type` (guide/company) · `eyebrow` · `title` · `subtitle` · `benefits[]` · `button` · `registration` (المسار الذي يبدأ منه التسجيل) |\n| `partners` | الشركاء والرعاة | `name` · `logo` · `website` |\n| `footer` | التذييل | `contact` (`phone` · `whatsapp` · `email` · `working_hours` · `tourism_license_number` · `app_store_url` · `google_play_url`) · `social` · `newsletter` |\n\n### ملاحظات للواجهة\n\n- **قيمة `null` = أخفِ العنصر:** مثل `rating` في الإحصاءات (تُضبط من الإعدادات) أو `rating` للمرشد (لا يوجد نظام تقييم للمرشدين بعد) أو أي بيانات تواصل لم تُدخل.\n- **`featured_tours`**: الجولات التي حددتها الإدارة «مميزة»، وإن لم توجد يعرض أقرب الجولات القادمة.\n- **`seats_remaining = null`** يعني الجولة بلا حد للمقاعد.\n- **البحث في السلايدر**: الخيارات من `hero.search`، والبحث نفسه في قائمة الجولات.\n- **تغيير المنطقة أو التبويب أو التصنيف** في «استكشف المدن» ← `GET /api/v1/tours/highlights`.\n- **النشرة البريدية** ← `POST /api/v1/newsletter` (الموجود حاليًا) بحقل `email`.\n\n### من أين يأتي كل قسم في لوحة التحكم\n\n| القسم | لوحة التحكم |\n|---|---|\n| السلايدر | الجولات السياحية ← شرائح الصفحة الرئيسية |\n| الأنواع وأهم الجولات | الجولات السياحية ← عرض الجولات (التصنيف · طريقة الحضور · المدينة · «تظهر في أهم الجولات») |\n| استكشف المدن | الجولات السياحية ← معالم وأعلام المدن |\n| المرشدون | طلبات تسجيل المرشدين المقبولة |\n| قالوا عنا | ماذا يقول المشتركون ← القسم `tours` |\n| الأسئلة الشائعة | الأسئلة الشائعة ← القسم «جولة رياديات» |\n| الشركاء | الشركاء ← النوع «الجولات» |\n| التذييل والتقييم | الإعدادات ← موقع الجولات |\n\n| الكود | متى |\n|---|---|\n| 200 | دائمًا |\n\n**المطلوب منك:** اعرض الصفحة كاملة من هذا الطلب وحده، واستخدم `GET /api/v1/tours/highlights` عند تفاعل المستخدم مع قسم المدن فقط.\n\n➕ **إضافة (غير كاسرة):** كروت `featured_tours` فيها الآن `attendees_count` (عدد المنضمين)، مثل كروت «مواعيد الجولات».",
             "auth": {
               "type": "noauth"
             }
@@ -152,6 +164,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -209,6 +225,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -269,6 +289,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -301,6 +325,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -335,6 +363,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -384,6 +416,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -434,6 +470,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -481,6 +521,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -521,6 +565,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -556,6 +604,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -601,6 +653,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -646,6 +702,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -687,6 +747,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -718,6 +782,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -751,6 +819,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -781,6 +853,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -829,6 +905,10 @@
           {
             "key": "x-localization",
             "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
+            "value": "{{lang}}"
           }
         ],
         "url": {
@@ -850,7 +930,7 @@
             }
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data[]`: `id` · `name` · `desc` · `location` · `image` · `advantage` · `rate` (قيمة ثابتة 5، ليست تقييمًا حقيقيًا)\n\n**المعاملات:** `paginate` (افتراضي 15) · `page`. الرد **بدون `meta`**، فلا يوجد إجمالي: توقفي عندما ترجع `data` فارغة.",
         "auth": {
           "type": "noauth"
         }
@@ -868,6 +948,10 @@
           },
           {
             "key": "x-localization",
+            "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
             "value": "{{lang}}"
           }
         ],
@@ -890,7 +974,7 @@
             }
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data[]`: `id` · `title` · `description` · `views` · `image` · `pdf`\n\n**المعاملات:** `paginate` (افتراضي 15) · `page`. الرد **بدون `meta`**، فلا يوجد إجمالي: توقفي عندما ترجع `data` فارغة.",
         "auth": {
           "type": "noauth"
         }
@@ -908,6 +992,10 @@
           },
           {
             "key": "x-localization",
+            "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
             "value": "{{lang}}"
           }
         ],
@@ -930,7 +1018,7 @@
             }
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.\n\n**حقول إضافية مقبولة:** `paginate`",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data[]`: `id` · `name` · `type` · `bio` · `price` · `location` · `joiners_number` · `goals` · `description` · `users[]` · `created_at` · `workspaces[]` · `serivces[]` (الاسم مكتوب هكذا في الرد)\n\n**المعاملات:** `paginate` (افتراضي 15) · `page`. الرد **بدون `meta`**، فلا يوجد إجمالي: توقفي عندما ترجع `data` فارغة.",
         "auth": {
           "type": "noauth"
         }
@@ -948,6 +1036,10 @@
           },
           {
             "key": "x-localization",
+            "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
             "value": "{{lang}}"
           }
         ],
@@ -970,7 +1062,7 @@
             }
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data`: `id` · `title` · `description` · `views` · `image` · `pdf`\n\n⚠️ رقم غير موجود يرجّع حاليًا **500** وليس 404.\n\n**المطلوب منك:** عاملي أي رد غير 200 هنا كـ «غير موجود».",
         "auth": {
           "type": "noauth"
         }
@@ -988,6 +1080,10 @@
           },
           {
             "key": "x-localization",
+            "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
             "value": "{{lang}}"
           }
         ],
@@ -1010,7 +1106,7 @@
             }
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data`: `id` · `name` · `type` · `bio` · `price` · `location` · `joiners_number` · `goals` · `description` · `users[]` · `created_at` · `workspaces[]` · `serivces[]` (الاسم مكتوب هكذا في الرد)\n\n⚠️ رقم غير موجود يرجّع حاليًا **500** وليس 404.\n\n**المطلوب منك:** عاملي أي رد غير 200 هنا كـ «غير موجود».",
         "auth": {
           "type": "noauth"
         }
@@ -1037,6 +1133,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1083,6 +1183,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1140,6 +1244,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1172,6 +1280,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -1206,6 +1318,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1249,6 +1365,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1287,6 +1407,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -1372,6 +1496,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1438,6 +1566,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1484,6 +1616,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1541,6 +1677,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1573,6 +1713,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -1607,6 +1751,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1650,6 +1798,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1688,6 +1840,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -1780,6 +1936,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1838,6 +1998,10 @@
           {
             "key": "x-localization",
             "value": "{{lang}}"
+          },
+          {
+            "key": "lang",
+            "value": "{{lang}}"
           }
         ],
         "url": {
@@ -1851,7 +2015,7 @@
             "tour_types"
           ]
         },
-        "description": "🔓 **عام** — لا يحتاج توكن.",
+        "description": "🔓 **عام** — لا يحتاج توكن.\n\n`data[]`: `{id, name}`. القيم: 1 = رحلة يوم · 3 = رحلة أسبوع. الاسم حسب هيدر `lang`.",
         "auth": {
           "type": "noauth"
         }
@@ -1873,6 +2037,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1887,7 +2055,7 @@
                 "operator-completed-tours"
               ]
             },
-            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\nجولات صاحبة التوكن المنشورة المنتهية، بدون ترقيم.\n\n- `summary`: `total_completed_tours` · `total_bookings` · `total_booked_seats`\n- `data[]`: `id` · `title` · `destination` · `description` · `duration` · `type` · `seat_count` · `price` · `date_from` · `date_to` · `program` · `included_items` · `excluded_items` · `booking_requirements` · `image`\n\n⚠️ **يرجّع 500 في بيئة التطوير** لأن جدول `tours` بلا عمود `user_id`. أجّلي الربط حتى يؤكد الباك إند الإصلاح."
           },
           "response": []
         },
@@ -1903,6 +2071,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1917,7 +2089,7 @@
                 "operator-upcoming-tours"
               ]
             },
-            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\nجولات صاحبة التوكن المنشورة التي لم تبدأ بعد، بدون ترقيم.\n\n- `summary`: `total_upcoming_tours` · `total_bookings` · `total_booked_seats`\n- `data[]`: `id` · `title` · `destination` · `description` · `duration` · `type` · `seat_count` · `price` · `date_from` · `date_to` · `program` · `included_items` · `excluded_items` · `booking_requirements` · `image`\n\n⚠️ **يرجّع 500 في بيئة التطوير** لأن جدول `tours` بلا عمود `user_id`. أجّلي الربط حتى يؤكد الباك إند الإصلاح."
           },
           "response": []
         },
@@ -1932,6 +2104,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -1971,6 +2147,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -1985,7 +2165,7 @@
                 "tour-statistics"
               ]
             },
-            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\n- `data.statistics`: `total_tours` · `total_bookings` · `total_customers`\n- `data.dashboard_statistics`: `upcoming_tours` · `previous_tours` · `pending_bookings` · `confirmed_bookings` · `paid_bookings`\n\n⚠️ **يرجّع 500 في بيئة التطوير** لأن جدول `tours` بلا عمود `user_id`. أجّلي الربط حتى يؤكد الباك إند الإصلاح."
           },
           "response": []
         },
@@ -2001,6 +2181,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2015,7 +2199,7 @@
                 "tour-transportaion"
               ]
             },
-            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\nالرد: `{status: \"ok\", data: [{id, name}]}` (بدون `success`). القيم: 1 سيارة · 2 حافلة · 3 قطار · 4 طائرة.\n\n⚠️ المسار مكتوب `transportaion` هكذا، استخدميه كما هو."
           },
           "response": []
         },
@@ -2030,6 +2214,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -2078,6 +2266,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2124,6 +2316,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -2172,6 +2368,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2214,6 +2414,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2252,6 +2456,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -2350,6 +2558,10 @@
               },
               {
                 "key": "x-localization",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
                 "value": "{{lang}}"
               }
             ],
@@ -2457,6 +2669,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2563,6 +2779,10 @@
               {
                 "key": "x-localization",
                 "value": "{{lang}}"
+              },
+              {
+                "key": "lang",
+                "value": "{{lang}}"
               }
             ],
             "url": {
@@ -2585,7 +2805,7 @@
                 }
               ]
             },
-            "description": "🔒 **يتطلب تسجيل دخول** — أرسل `Authorization: Bearer {{token}}`."
+            "description": "🔒 **يحتاج توكن** (Bearer).\n\nيحذف جولة تملكها صاحبة التوكن.\n\n| الكود | متى |\n|---|---|\n| 200 | حُذفت |\n| 401 | بدون توكن |\n| 404 | غير موجودة أو ليست لك |\n\n⚠️ **يرجّع 500 في بيئة التطوير** لأن جدول `tours` بلا عمود `user_id`. أجّلي الربط حتى يؤكد الباك إند الإصلاح."
           },
           "response": []
         }

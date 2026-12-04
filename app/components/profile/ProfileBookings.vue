@@ -17,6 +17,7 @@
               ? 'bg-primary-darkest font-bold text-white'
               : 'bg-bg text-fg hover:bg-border'
           "
+          @click="tab.value && emit('select', tab.value)"
         >
           {{ tab.label }}
         </button>
@@ -77,6 +78,8 @@
 import type { Booking, BookingStatusTone, BookingTab } from "~/composables/useProfile";
 
 defineProps<{ tabs: BookingTab[]; bookings: Booking[] }>();
+
+const emit = defineEmits<{ select: [value: string] }>();
 
 const { t } = useI18n();
 

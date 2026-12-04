@@ -8,21 +8,19 @@
       <p class="max-w-2xl text-sm leading-relaxed text-fg-muted">{{ t("plan.custom.body") }}</p>
     </div>
 
-    <button
-      type="button"
+    <NuxtLink
+      :to="localePath('/request')"
       class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-      @click="$emit('custom')"
     >
       <AppIcon :path="mdiSendOutline" :size="18" />
       {{ t("plan.custom.cta") }}
-    </button>
+    </NuxtLink>
   </div>
 </template>
 
 <script setup lang="ts">
 import { mdiSendOutline } from "@mdi/js";
 
-defineEmits<{ custom: [] }>();
-
 const { t } = useI18n();
+const localePath = useLocalePath();
 </script>

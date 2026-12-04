@@ -13,7 +13,7 @@
         class="shrink-0 text-fg-muted transition-transform duration-200"
         :class="{ '-rotate-180': open }"
       />
-      <span class="flex-1 text-base text-fg">{{ t(group.titleKey) }}</span>
+      <span class="flex-1 text-base text-fg">{{ group.title }}</span>
     </button>
 
     <ul v-show="open" class="mt-2 flex flex-col">
@@ -35,7 +35,7 @@
             <AppIcon v-if="isAll" :path="mdiCheck" :size="12" />
           </span>
           <span class="flex-1 text-sm text-fg">{{ t("tours.all") }}</span>
-          <span class="text-sm text-fg-muted">({{ totalCount }})</span>
+          <span class="text-sm text-fg-muted">({{ group.all }})</span>
         </button>
       </li>
 
@@ -55,7 +55,7 @@
           >
             <AppIcon v-if="isChecked(opt.value)" :path="mdiCheck" :size="12" />
           </span>
-          <span class="flex-1 text-sm text-fg-muted">{{ t(opt.labelKey) }}</span>
+          <span class="flex-1 text-sm text-fg-muted">{{ opt.label }}</span>
           <span class="text-sm text-fg-subtle">({{ opt.count }})</span>
         </button>
       </li>
@@ -67,16 +67,13 @@
 import { mdiChevronDown, mdiCheck } from "@mdi/js";
 import type { FilterGroup } from "~/composables/useToursCatalog";
 
-const props = defineProps<{ group: FilterGroup }>();
+defineProps<{ group: FilterGroup }>();
 const selected = defineModel<string[]>({ required: true });
 
 const { t } = useI18n();
 
 const open = ref(true);
 
-const totalCount = computed(() =>
-  props.group.options.reduce((sum, o) => sum + o.count, 0)
-);
 const isAll = computed(() => selected.value.length === 0);
 
 function isChecked(value: string) {

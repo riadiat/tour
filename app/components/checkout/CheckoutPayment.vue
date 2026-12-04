@@ -47,8 +47,9 @@ const emit = defineEmits<{ "update:selected": [string] }>();
 const { t } = useI18n();
 
 // Order matches the Figma design. Labels/subtitles resolve from i18n so both
-// locales stay in sync (see `checkout.payment.methods.*`).
-const methods = ["applepay", "mada", "card", "tabby", "tamara"] as const;
+// locales stay in sync (see `checkout.payment.methods.*`). Tabby is omitted —
+// the booking API doesn't support it (only apple_pay, mada, card, tamara).
+const methods = ["applepay", "mada", "card", "tamara"] as const;
 
 const gift = ref(false);
 </script>

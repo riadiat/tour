@@ -32,14 +32,14 @@
       />
     </div>
 
-    <PlanCustomRequest @custom="$emit('custom')" />
+    <PlanCustomRequest />
   </section>
 </template>
 
 <script setup lang="ts">
 import { mdiPencilOutline } from "@mdi/js";
 
-defineEmits<{ edit: []; custom: [] }>();
+defineEmits<{ edit: [] }>();
 
 const { t } = useI18n();
 const { suggestions } = usePlanner();

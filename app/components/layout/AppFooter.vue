@@ -191,11 +191,11 @@ const columns = computed(() => [
   {
     title: t("footer.travelers.title"),
     links: [
-      { label: t("footer.travelers.custom"), to: localePath("/plan") },
+      { label: t("footer.travelers.custom"), to: localePath("/request") },
       { label: t("footer.travelers.budget"), to: localePath("/plan") },
       { label: t("footer.travelers.bookings"), to: "#" },
-      { label: t("footer.travelers.faq"), to: "#" },
-      { label: t("footer.travelers.refund"), to: "#" },
+      { label: t("footer.travelers.faq"), to: localePath("/faq") },
+      { label: t("footer.travelers.refund"), to: localePath("/refund") },
     ],
   },
   {

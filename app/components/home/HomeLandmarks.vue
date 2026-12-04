@@ -260,7 +260,9 @@ function mapItem(h: HighlightItem) {
     price: h.price != null ? String(h.price) : "",
     priceUnit: t("place.per_person"),
     currency: t("place.currency"),
-    to: localePath(`/tours/${h.id}`),
+    // A landmark card opens the city it belongs to (/cities/[id]); fall back to
+    // the currently selected region when the item doesn't carry its own.
+    to: localePath(`/cities/${h.region_id ?? activeRegion.value}`),
   };
 }
 
@@ -293,7 +295,7 @@ const cards = computed(() => {
     price: "380",
     priceUnit: t("place.per_person"),
     currency: t("place.currency"),
-    to: localePath("/tours"),
+    to: localePath(`/cities/${activeRegion.value}`),
   }));
 });
 </script>
