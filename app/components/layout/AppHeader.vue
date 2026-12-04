@@ -133,6 +133,19 @@
               <div
                 class="invisible absolute end-0 top-full min-w-44 rounded-surface border border-border bg-surface p-1.5 opacity-0 shadow-dropdown transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
               >
+                <NuxtLink
+                  v-for="link in accountLinks"
+                  :key="link.to"
+                  :to="link.to"
+                  class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-fg-muted transition hover:bg-primary/10 hover:text-primary-deep"
+                  :class="isActive(link.to) && 'bg-primary/10 font-bold text-primary-deep'"
+                >
+                  <AppIcon :path="link.icon" :size="18" />
+                  {{ link.label }}
+                </NuxtLink>
+
+                <div class="my-1 h-px bg-border" />
+
                 <button
                   type="button"
                   class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger transition hover:bg-danger/10"
@@ -272,6 +285,17 @@
               />
               <span class="truncate font-semibold text-fg">{{ user?.name }}</span>
             </div>
+            <NuxtLink
+              v-for="link in accountLinks"
+              :key="link.to"
+              :to="link.to"
+              class="flex items-center gap-2 rounded-control px-3 py-2.5 text-fg transition hover:bg-surface-muted"
+              :class="isActive(link.to) && 'bg-primary/10 font-bold text-primary-deep'"
+              @click="drawer = false"
+            >
+              <AppIcon :path="link.icon" :size="18" />
+              {{ link.label }}
+            </NuxtLink>
             <button
               type="button"
               class="flex items-center justify-center gap-2 rounded-control border border-danger py-2.5 text-danger transition hover:bg-danger/10"
@@ -310,6 +334,8 @@ import {
   mdiMenu,
   mdiClose,
   mdiLogout,
+  mdiAccountCircleOutline,
+  mdiViewDashboardOutline,
 } from "@mdi/js";
 
 const { t } = useI18n();
@@ -318,21 +344,22 @@ const route = useRoute();
 const { isAuthenticated, user, logout: doLogout } = useAuth();
 const { isDark } = useTheme();
 
-// Generic tour placeholders — swap the labels/routes for real content.
+// Flat primary nav — every entry points at a real page. Surfaces the two
+// high-intent action pages (plan / request) next to browsing and info.
 const navItems = computed(() => [
   { label: t("nav.home"), to: localePath("/") },
   { label: t("nav.tours"), to: localePath("/tours") },
-  {
-    label: t("nav.destinations"),
-    children: [
-      { label: t("menu.beaches"), to: localePath("/destinations/beaches") },
-      { label: t("menu.mountains"), to: localePath("/destinations/mountains") },
-      { label: t("menu.cities"), to: localePath("/destinations/cities") },
-      { label: t("menu.deserts"), to: localePath("/destinations/deserts") },
-    ],
-  },
+  { label: t("nav.plan"), to: localePath("/plan") },
+  { label: t("nav.request"), to: localePath("/request") },
   { label: t("nav.about"), to: localePath("/about") },
   { label: t("nav.contact"), to: localePath("/contact") },
+]);
+
+// Links shown in the authenticated profile menu (desktop dropdown + mobile
+// drawer). "My profile" → the account page; "Dashboard" → the guide workspace.
+const accountLinks = computed(() => [
+  { label: t("actions.profile"), to: localePath("/profile"), icon: mdiAccountCircleOutline },
+  { label: t("actions.dashboard"), to: localePath("/guide"), icon: mdiViewDashboardOutline },
 ]);
 
 function isActive(to?: string) {

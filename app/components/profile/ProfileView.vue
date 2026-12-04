@@ -11,9 +11,13 @@
 
       <div class="flex min-w-0 flex-1 flex-col gap-6 lg:gap-7">
         <ProfileHeader :name="profile.user.name" />
-        <ProfileNextTrip :trip="profile.nextTrip" />
+        <ProfileNextTrip v-if="profile.nextTrip" :trip="profile.nextTrip" />
         <ProfileStats :stats="profile.stats" />
-        <ProfileBookings :tabs="profile.bookingTabs" :bookings="profile.bookings" />
+        <ProfileBookings
+          :tabs="profile.bookingTabs"
+          :bookings="profile.bookings"
+          @select="setTab"
+        />
         <ProfileCustomRequest :request="profile.customRequest" />
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -31,5 +35,5 @@
 <script setup lang="ts">
 // Composition root for the account dashboard — owns the sample data and lays
 // out the sidebar + content columns; each section is its own component.
-const { profile } = useProfile();
+const { profile, setTab } = useProfile();
 </script>

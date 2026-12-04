@@ -1,17 +1,15 @@
 <template>
   <div>
-    <LegalBreadcrumb :current="t('legal.terms.breadcrumb')" />
     <LegalHero
+      :breadcrumb="t('legal.terms.breadcrumb')"
       :title="t('legal.terms.hero_title')"
       :subtitle="t('legal.terms.hero_subtitle')"
     />
     <LazyLegalContent
-      :intro-title="t('legal.terms.intro_title')"
-      :intro-text="t('legal.terms.intro_text')"
       :description="doc?.description ?? null"
-      :updated-at="doc?.updated_at ?? null"
       :pending="pending"
       :has-error="!!error"
+      active="terms"
       hydrate-on-visible
       @retry="refresh"
     />

@@ -17,7 +17,7 @@ export function useToursHome() {
     `tours-home-${locale.value}`,
     async () => {
       try {
-        const res = await api<{ data: ToursHome }>("api/v1/tours/home");
+        const res = await api<{ data: ToursHome }>("tours/home");
         return res.data ?? null;
       } catch {
         return null;
@@ -44,5 +44,5 @@ export interface HighlightsParams {
 export function useTourHighlights() {
   const api = useApi();
   return (params: HighlightsParams) =>
-    api<Paginated<HighlightItem>>("api/v1/tours/highlights", { params });
+    api<Paginated<HighlightItem>>("tours/highlights", { params });
 }

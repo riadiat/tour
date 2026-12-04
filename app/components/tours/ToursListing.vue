@@ -4,9 +4,6 @@
       <!-- Title + sort + view -->
       <ToursHeader v-model:sort="sort" v-model:view="view" :count="total" />
 
-      <!-- Month quick-filter -->
-      <ToursMonthBar v-model="month" />
-
       <!-- Mobile filter toggle + active filters -->
       <div class="flex flex-wrap items-center gap-3">
         <button
@@ -38,7 +35,7 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col gap-8">
-          <ToursGrid :tours="paged" :view="view" />
+          <ToursGrid :tours="tours" :view="view" :loading="pending" />
           <ToursPagination v-model="page" :total-pages="totalPages" />
         </div>
       </div>
@@ -50,61 +47,30 @@
 import { mdiTune } from "@mdi/js";
 import {
   emptySelection,
-  filterTours,
-  type ActiveChip,
   type FilterGroupKey,
-  type ToursSelection,
 } from "~/composables/useToursCatalog";
 
 const { t } = useI18n();
-const { tours, filterGroups } = useToursCatalog();
 
-const PAGE_SIZE = 6;
+// All listing state (query + results) lives in the composable, which fires one
+// server-side GET tours/schedule keyed by the query. The page just binds to it;
+// filtering/sorting/pagination happen on the backend, including the sidebar
+// counts in `filterGroups`.
+const {
+  selection,
+  search,
+  sort,
+  page,
+  tours,
+  total,
+  totalPages,
+  filterGroups,
+  chips,
+  pending,
+} = useToursCatalog();
 
-const selection = reactive<ToursSelection>(emptySelection());
-const month = ref("all");
-const search = ref("");
-const sort = ref("newest");
 const view = ref<"grid" | "list">("grid");
-const page = ref(1);
 const mobileFiltersOpen = ref(false);
-
-const filtered = computed(() =>
-  filterTours(tours.value, {
-    selection,
-    month: month.value,
-    search: search.value,
-    sort: sort.value,
-  })
-);
-
-const total = computed(() => filtered.value.length);
-const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
-const paged = computed(() =>
-  filtered.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE)
-);
-
-// Any change to the query resets to the first page and keeps it in range.
-watch(
-  () => [JSON.stringify(selection), month.value, search.value, sort.value],
-  () => {
-    page.value = 1;
-  }
-);
-watch(totalPages, (max) => {
-  if (page.value > max) page.value = max;
-});
-
-const chips = computed<ActiveChip[]>(() => {
-  const out: ActiveChip[] = [];
-  for (const group of filterGroups) {
-    for (const value of selection[group.key]) {
-      const opt = group.options.find((o) => o.value === value);
-      if (opt) out.push({ group: group.key, value, label: t(opt.labelKey) });
-    }
-  }
-  return out;
-});
 
 function updateGroup(group: FilterGroupKey, values: string[]) {
   selection[group] = values;
@@ -113,11 +79,11 @@ function removeChip(group: FilterGroupKey, value: string) {
   selection[group] = selection[group].filter((v) => v !== value);
 }
 function resetFilters() {
+  // "Reset" re-requests without country_ids & attendance (+ clears search).
   Object.assign(selection, emptySelection());
   search.value = "";
 }
 function clearAll() {
   resetFilters();
-  month.value = "all";
 }
 </script>

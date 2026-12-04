@@ -44,7 +44,12 @@
         <aside
           class="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0"
         >
-          <TourBookingCard :price="tour.price" :dates="tour.dates" :seats-badge="seatsBadge" />
+          <TourBookingCard
+            :id="tour.id"
+            :price="tour.price"
+            :dates="tour.dates"
+            :seats-badge="seatsBadge"
+          />
           <TourGuideCard :guide="tour.guide" />
         </aside>
       </div>

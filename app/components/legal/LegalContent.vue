@@ -1,58 +1,50 @@
 <template>
-  <div class="bg-surface">
-    <div class="mx-auto flex max-w-container flex-col gap-7 px-4 pb-24 pt-10 md:px-8 lg:px-12">
-      <!-- Last-updated badge -->
-      <span
-        v-if="formattedDate"
-        class="self-start rounded-full border border-primary/20 bg-primary/10 px-4 py-2 text-[0.8125rem] font-semibold text-primary-deep"
-      >
-        {{ t("legal.common.last_updated") }} · {{ formattedDate }}
-      </span>
+  <div class="bg-bg">
+    <div class="mx-auto max-w-container px-4 py-12 md:px-8 lg:px-12 lg:py-16">
+      <div class="flex flex-col gap-8 lg:flex-row lg:gap-10">
+        <!-- Main content (RTL: start / right) -->
+        <div class="min-w-0 flex-1">
+          <!-- Loading skeleton -->
+          <div v-if="pending" class="flex flex-col gap-3.5" aria-hidden="true">
+            <span class="h-8 w-[45%] animate-pulse rounded-lg bg-surface-muted" />
+            <span class="h-4 w-[92%] animate-pulse rounded bg-surface-muted" />
+            <span class="h-4 w-[80%] animate-pulse rounded bg-surface-muted" />
+            <span class="mt-6 h-8 w-[40%] animate-pulse rounded-lg bg-surface-muted" />
+            <span class="h-4 w-[88%] animate-pulse rounded bg-surface-muted" />
+            <span class="h-4 w-[70%] animate-pulse rounded bg-surface-muted" />
+          </div>
 
-      <!-- Intro card -->
-      <article
-        v-if="introTitle || introText"
-        class="rounded-card border border-border bg-surface p-6 shadow-card md:p-10"
-      >
-        <h2 v-if="introTitle" class="mb-4 text-2xl font-bold text-fg md:text-3xl">
-          {{ introTitle }}
-        </h2>
-        <p v-if="introText" class="text-lg leading-8 text-fg-muted">{{ introText }}</p>
-      </article>
-
-      <!-- Body card -->
-      <article class="rounded-card border border-border bg-surface p-6 shadow-card md:p-10">
-        <!-- Loading skeleton -->
-        <div v-if="pending" class="flex flex-col gap-3.5" aria-hidden="true">
-          <span class="h-8 w-[55%] animate-pulse rounded-lg bg-surface-muted" />
-          <span class="h-4 w-[92%] animate-pulse rounded bg-surface-muted" />
-          <span class="h-4 w-[80%] animate-pulse rounded bg-surface-muted" />
-          <span class="h-4 w-[88%] animate-pulse rounded bg-surface-muted" />
-          <span class="mt-4 h-4 w-[60%] animate-pulse rounded bg-surface-muted" />
-          <span class="h-4 w-[84%] animate-pulse rounded bg-surface-muted" />
-        </div>
-
-        <!-- Empty / error fallback -->
-        <div
-          v-else-if="hasError || !cleanDescription"
-          class="flex flex-col items-center gap-4 py-6 text-center"
-          role="alert"
-        >
-          <p class="text-lg text-fg-muted">{{ t("legal.common.load_error") }}</p>
-          <button
-            v-if="hasError"
-            type="button"
-            class="rounded-full bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
-            @click="emit('retry')"
+          <!-- Error fallback (real fetch failure) -->
+          <div
+            v-else-if="hasError"
+            class="flex flex-col items-start gap-4 py-6"
+            role="alert"
           >
-            {{ t("legal.common.retry") }}
-          </button>
+            <p class="text-lg text-fg-muted">{{ t("legal.common.load_error") }}</p>
+            <button
+              type="button"
+              class="rounded-full bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
+              @click="emit('retry')"
+            >
+              {{ t("legal.common.retry") }}
+            </button>
+          </div>
+
+          <!-- Empty fallback (request succeeded, no content yet) -->
+          <div v-else-if="!cleanDescription" class="py-6">
+            <p class="text-lg text-fg-muted">{{ t("legal.common.empty") }}</p>
+          </div>
+
+          <!-- Rich text from the API (sanitized) -->
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <div v-else class="legal-prose" v-html="safeHtml" />
         </div>
 
-        <!-- Rich text from the API (sanitized) -->
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div v-else class="legal-prose" v-html="safeHtml" />
-      </article>
+        <!-- Sidebar (RTL: end / left) -->
+        <div class="w-full shrink-0 lg:w-[300px]">
+          <LegalSidebar :active="active" class="lg:sticky lg:top-24" />
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -61,34 +53,17 @@
 import DOMPurify from "isomorphic-dompurify";
 
 const props = defineProps<{
-  /** Static welcome-card heading. */
-  introTitle?: string;
-  /** Static welcome-card paragraph. */
-  introText?: string;
   /** Rich-text body HTML from the API. */
   description?: string | null;
-  /** ISO timestamp for the "last updated" badge. */
-  updatedAt?: string | null;
   pending?: boolean;
   hasError?: boolean;
+  /** Current page key for the sidebar highlight (e.g. "terms"). */
+  active?: string;
 }>();
 
 const emit = defineEmits<{ retry: [] }>();
 
-const { t, locale } = useI18n();
-
-const formattedDate = computed(() => {
-  if (!props.updatedAt) return "";
-  try {
-    return new Intl.DateTimeFormat(locale.value === "ar" ? "ar-EG" : "en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }).format(new Date(props.updatedAt));
-  } catch {
-    return "";
-  }
-});
+const { t } = useI18n();
 
 // CMS rich text often arrives as a Google-Docs paste with layout-breaking inline
 // styles. Strip the cosmetic declarations (so our prose CSS governs spacing/RTL)
@@ -125,7 +100,7 @@ const safeHtml = computed(() =>
 
 <style scoped lang="postcss">
 /* Prose styling for the API rich text. Uses theme tokens so it adapts to dark
-   mode. Top-level headings get an auto-numbered teal badge. */
+   mode. Top-level headings are auto-numbered ("1. ", "2. ") inline in brand teal. */
 .legal-prose {
   counter-reset: section;
   color: rgb(var(--c-fg-muted));
@@ -137,44 +112,32 @@ const safeHtml = computed(() =>
 
 .legal-prose :deep(h1),
 .legal-prose :deep(h2) {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-weight: 600;
-  font-size: 1.5rem;
-  line-height: 1.5;
-  color: rgb(var(--c-fg));
-  margin: 32px 0 16px;
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  color: rgb(var(--c-brand-deep));
+  margin: 28px 0 12px;
 }
 
 .legal-prose :deep(h1)::before,
 .legal-prose :deep(h2)::before {
   counter-increment: section;
-  content: counter(section);
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgb(var(--c-brand) / 0.12);
-  color: rgb(var(--c-brand-deep));
+  content: counter(section) ". ";
   font-weight: 700;
-  font-size: 1.125rem;
+  color: rgb(var(--c-brand-deep));
 }
 
 .legal-prose :deep(h3),
 .legal-prose :deep(h4) {
   font-weight: 700;
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
   line-height: 1.6;
   color: rgb(var(--c-fg));
-  margin: 24px 0 10px;
+  margin: 20px 0 8px;
 }
 
 .legal-prose :deep(p) {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.9;
   color: rgb(var(--c-fg-muted));
   margin: 0 0 16px;
@@ -187,7 +150,7 @@ const safeHtml = computed(() =>
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .legal-prose :deep(li) {
@@ -230,21 +193,13 @@ const safeHtml = computed(() =>
   margin: 16px 0;
 }
 
-@media (max-width: 599px) {
+@media (min-width: 768px) {
   .legal-prose :deep(h1),
   .legal-prose :deep(h2) {
-    font-size: 1.1875rem;
-    gap: 10px;
-  }
-  .legal-prose :deep(h1)::before,
-  .legal-prose :deep(h2)::before {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 1rem;
+    font-size: 1.625rem;
   }
   .legal-prose :deep(p) {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 }
 </style>

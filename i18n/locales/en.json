@@ -7,15 +7,10 @@
   "nav": {
     "home": "Home",
     "tours": "Tours",
-    "destinations": "Destinations",
+    "plan": "Plan your trip",
+    "request": "Request a trip",
     "about": "About",
     "contact": "Contact"
-  },
-  "menu": {
-    "beaches": "Beaches",
-    "mountains": "Mountains",
-    "cities": "Cities",
-    "deserts": "Deserts"
   },
   "common": {
     "currency_sar": "Saudi Riyal"
@@ -567,12 +562,14 @@
     "currency": "SAR",
     "empty_title": "No matching tours",
     "empty_sub": "Try adjusting or clearing your filters to see more results.",
+    "empty_cta": "Request a trip",
     "pagination": "Pagination",
     "prev": "Previous",
     "next": "Next",
     "sort": {
       "newest": "Newest to oldest",
       "oldest": "Oldest to newest",
+      "soonest": "Starting soonest",
       "price_low": "Price: low to high",
       "price_high": "Price: high to low"
     },
@@ -732,8 +729,25 @@
       "cancellation_title": "Cancellation policy",
       "reviews_title": "Traveller reviews",
       "reviews_out_of": "out of {count} reviews",
+      "seats_value": "{count} seats left",
+      "seats_unlimited": "Seats available",
       "faq_title": "Questions about this tour",
       "seo_title": "{title} — Tour details"
+    }
+  },
+  "guides": {
+    "detail": {
+      "breadcrumb": "Guides",
+      "reviews_count": "({count} reviews)",
+      "license": "License no. {no}",
+      "book_private": "Book private guiding",
+      "message_guide": "Message the guide",
+      "choose_date": "Choose a date",
+      "book_now": "Book now",
+      "about_title": "About {name}",
+      "tours_title": "{name}'s tours",
+      "reviews_title": "What they said about {name}",
+      "seo_title": "{name} — Guide profile"
     }
   },
   "checkout": {
@@ -758,7 +772,10 @@
       "cancellation_title": "Cancellation policy: Moderate",
       "cancellation_detail": "Free before 7 days · 50% before 3–6 days · no refund within 48 hours",
       "cta_locked": "Verify your phone first",
-      "cta_pay": "Pay SAR 1,000",
+      "cta_pay": "Pay {total}",
+      "cta_paying": "Processing…",
+      "discount": "Discount",
+      "pay_error": "Couldn't start the payment. Please try again.",
       "secure_note": "🔒 Secure, encrypted payment. By pressing “Pay” you agree to the terms and cancellation policy."
     },
     "account": {
@@ -894,6 +911,19 @@
     "help_text": "The Jawla team replies within minutes, 8 AM – 11 PM.",
     "help_cta": "Contact us on WhatsApp"
   },
+  "guide": {
+    "seo_title": "Guide dashboard | Jawla",
+    "brand": "Riyadiat",
+    "back_home": "Back to the home page",
+    "search_placeholder": "Search…",
+    "notifications": "Notifications",
+    "greeting": "Hi {name}",
+    "work_modes_title": "Your ways of working on tours",
+    "upcoming_title": "Your upcoming tours",
+    "assignments_title": "New assignment requests",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
   "place": {
     "badge_type_stay": "Accommodation",
     "badge_type_experience": "Experience",
@@ -910,6 +940,8 @@
     "login": "Log in",
     "register": "Join us",
     "logout": "Log out",
+    "profile": "My profile",
+    "dashboard": "Dashboard",
     "search": "Search",
     "search_placeholder": "Search for a tour",
     "toggle_theme": "Toggle dark mode",
@@ -967,7 +999,18 @@
       "breadcrumb_home": "Home",
       "last_updated": "Last updated",
       "load_error": "We couldn't load the content right now. Please try again later.",
-      "retry": "Try again"
+      "empty": "There's no content for this page yet.",
+      "retry": "Try again",
+      "sidebar": {
+        "title": "Pages that matter",
+        "about": "About us",
+        "terms": "Terms & Conditions",
+        "privacy": "Privacy Policy",
+        "refund": "Cancellation & Refund Policy",
+        "faq": "FAQ",
+        "help_title": "Need help?",
+        "help_contact": "WhatsApp 920 000 000 · Daily 9am–11pm"
+      }
     },
     "privacy": {
       "seo_title": "Privacy Policy | Tour",
@@ -986,6 +1029,126 @@
       "hero_subtitle": "Effective from January 2025",
       "intro_title": "Tour's Terms & Conditions",
       "intro_text": "Welcome to Tour, and thank you for your interest and trust in our services. Please read these terms and conditions carefully before using the site. Your agreement to these terms indicates your acceptance of and commitment to all the clauses set out in them. If you do not agree, please refrain from using the site."
+    },
+    "refund": {
+      "seo_title": "Cancellation & Refund Policy | Tour",
+      "seo_description": "Tour's cancellation and refund policy: when you get your money back for single-day tours and multi-day trips, and how to request a cancellation.",
+      "breadcrumb": "Cancellation & Refund Policy",
+      "hero_title": "Cancellation & Refund Policy",
+      "hero_subtitle": "Clear before you book · The same policy written on every tour page",
+      "col_when": "When you cancelled",
+      "col_refund": "What you get back",
+      "oneday": {
+        "title": "If you cancel: single-day tours",
+        "rows": [
+          { "when": "48 hours or more before", "refund": "100% of the amount" },
+          { "when": "Less than 48 hours, or no-show", "refund": "No refund" }
+        ]
+      },
+      "multiday": {
+        "title": "If you cancel: multi-day trips",
+        "rows": [
+          { "when": "7 days or more before", "refund": "100% of the amount" },
+          { "when": "3 to 6 days before", "refund": "50% of the amount" },
+          { "when": "Less than 3 days, or no-show", "refund": "No refund" }
+        ]
+      },
+      "organizer": {
+        "title": "If the organizer cancels",
+        "body": "You get a full 100% refund, or pick another date at no charge."
+      },
+      "weather": {
+        "title": "Weather & emergencies",
+        "body": "If a tour is postponed due to weather or an official decision, we'll offer you an alternative date or a full refund."
+      },
+      "how": {
+        "title": "How to request a cancellation",
+        "steps": [
+          "From \"My account → My bookings\" tap \"Cancel booking\"",
+          "You'll get a confirmation on WhatsApp and email",
+          "The amount is returned to your original payment method within 5–14 business days"
+        ]
+      },
+      "guides": {
+        "title": "Paid guides",
+        "body": "A guide is a digital file, so it isn't refundable after download unless it's faulty and we couldn't fix it."
+      }
+    }
+  },
+  "faq": {
+    "seo_title": "FAQ | Joulat",
+    "seo_description": "Answers to the most common questions about booking tours, payment, cancellation and guides on Joulat.",
+    "breadcrumb": "FAQ",
+    "hero_title": "Frequently asked questions",
+    "hero_subtitle": "Can't find your answer? Message us on WhatsApp.",
+    "categories_label": "FAQ categories",
+    "categories": {
+      "booking": "Booking",
+      "payment": "Payment",
+      "cancellation": "Cancellation",
+      "guides": "Guides"
+    },
+    "items": {
+      "book": {
+        "q": "How do I book a tour?",
+        "a": "Pick the tour, date and number of people, then pay. You'll get the confirmation and ticket on WhatsApp."
+      },
+      "no_account": {
+        "q": "Can I book without an account?",
+        "a": "You can browse tours without an account, but to complete a booking we need your phone number and email so we can send the confirmation and ticket."
+      },
+      "price": {
+        "q": "What's included in the tour price?",
+        "a": "The price covers the guide and the program shown on the tour page. Any optional extras (such as meals or entry tickets) are listed clearly before you pay."
+      },
+      "kids": {
+        "q": "Are the tours suitable for children?",
+        "a": "Most tours are family- and child-friendly. Each tour page shows the suggested age range and any notes about walking level or difficulty."
+      },
+      "private": {
+        "q": "Can I request a private tour for my group?",
+        "a": "Of course — you can request a private tour for your family or group from the \"Plan your trip\" page, and we'll arrange a program and guide to fit you."
+      },
+      "guide": {
+        "q": "How do I contact the guide?",
+        "a": "After your booking is confirmed, we share the guide's WhatsApp contact so you can ask about any details before the tour."
+      },
+      "pay_methods": {
+        "q": "What payment methods are available?",
+        "a": "We accept mada, credit cards and Apple Pay, all through a secure in-platform payment gateway."
+      },
+      "pay_timing": {
+        "q": "When is the booking amount charged?",
+        "a": "The amount is charged when you confirm the booking, and released to the guide after the tour ends to protect your rights."
+      },
+      "pay_invoice": {
+        "q": "Do I get an invoice after paying?",
+        "a": "Yes — an electronic invoice is emailed to you right after the payment is completed."
+      },
+      "cancel_how": {
+        "q": "How do I cancel my booking?",
+        "a": "You can cancel from the \"My bookings\" page in your account, or message us on WhatsApp and we'll help."
+      },
+      "cancel_window": {
+        "q": "How long can I cancel for free?",
+        "a": "Cancellation is free up to 48 hours before the tour. After that, the cancellation policy shown on the tour page applies."
+      },
+      "cancel_refund": {
+        "q": "When will I receive my refund?",
+        "a": "The amount is refunded to the same payment method within 5 to 10 business days, depending on your bank."
+      },
+      "guide_who": {
+        "q": "Who are the guides on Joulat?",
+        "a": "Every guide on Joulat is certified and holds a valid license, and we review their profiles before publishing their tours."
+      },
+      "guide_lang": {
+        "q": "What language is the tour in?",
+        "a": "Most tours are in Arabic, and some guides offer them in English too. Each tour page shows its language."
+      },
+      "guide_rate": {
+        "q": "Can I rate the guide after the tour?",
+        "a": "Yes — after the tour you'll get a rating request to share your experience, which helps other visitors choose."
+      }
     }
   },
   "contact": {
@@ -1020,71 +1183,49 @@
     }
   },
   "about": {
-    "seo_title": "About us | Tour",
-    "seo_description": "Tour is an all-in-one platform to discover destinations and book trips — trusted journeys, local guides, and unforgettable experiences.",
+    "seo_title": "About us | Joulat",
+    "seo_description": "Joulat is a Riadiat platform bringing together tourism and cultural tours across the Kingdom's cities and governorates, with certified guides and licensed trip operators.",
+    "breadcrumb": "About us",
     "hero": {
-      "title": "We craft journeys worth telling",
-      "accent": "you'll never forget",
-      "lede": "At Tour, we turn a passion for travel into real experiences through carefully curated destinations, local guides, and end-to-end services.",
-      "cta_primary": "Start your journey",
-      "cta_secondary": "Learn more about us"
+      "title": "About us",
+      "subtitle": "Joulat by Riadiat: telling the story of every place through its own people"
     },
-    "platform": {
-      "title_leading": "An all-in-one platform",
-      "title_accent": "to explore the world",
-      "lede_1": "Tour is a complete platform for the whole travel experience — from choosing a destination to getting back home — making every trip smooth and enjoyable.",
-      "lede_2": "We bring together standout destinations, local guides, exclusive experiences, and trusted services so you can travel with confidence and peace of mind.",
-      "cta": "Discover our journey"
+    "story": {
+      "title": "Our story",
+      "body": "Joulat is a Riadiat platform that brings together tourism and cultural tours across the Kingdom's cities and governorates. We connect visitors with certified guides and licensed trip operators, and introduce them to the landmarks of each city and the figures who shaped its history."
+    },
+    "what": {
+      "title": "What we do",
+      "item_1": "Ready-made tours with fixed dates across cities and governorates",
+      "item_2": "Private trips tailored to families, companies, and schools",
+      "item_3": "City guides written as one-, two-, and three-day plans",
+      "item_4": "Pages for landmarks and figures, sourced and documented"
     },
     "why": {
-      "title": "Why Tour?",
-      "lede": "We offer a complete travel experience that sets you on the path to adventure",
+      "title": "Why Joulat",
       "items": {
-        "trusted": {
-          "title": "Trusted trips",
-          "body": "Trusted destinations and providers that open up real experiences"
-        },
-        "allinone": {
-          "title": "All in one place",
-          "body": "From planning to booking — everything your trip needs on one platform"
-        },
-        "local": {
-          "title": "Real local expertise",
-          "body": "We travel with you through guides who know every destination up close"
-        }
-      }
-    },
-    "stats": {
-      "title": "Tour in numbers",
-      "labels": {
-        "count_meetings": "Guided tours",
-        "count_courses": "Travel experiences",
-        "count_partners": "Local partners",
-        "count_members": "Happy travelers"
-      }
-    },
-    "services": {
-      "title": "Tour services",
-      "lede": "Complete solutions to help you live your greatest adventures",
-      "cta": "Explore",
-      "items": {
-        "tours": {
-          "title": "Tours",
-          "desc": "Carefully designed tours to suit every taste and budget"
-        },
-        "destinations": {
-          "title": "Destinations",
-          "desc": "Curated destinations around the world with all you need to know"
-        },
         "guides": {
-          "title": "Guides",
-          "desc": "Certified local guides who make your experience richer"
+          "title": "Certified guides",
+          "body": "Every guide holds a valid license, and we review each one before publishing"
         },
-        "experiences": {
-          "title": "Experiences",
-          "desc": "Exclusive experiences that create unforgettable memories"
+        "payment": {
+          "title": "Secure payment",
+          "body": "You pay within the platform, and the amount is released to the guide after the trip"
+        },
+        "content": {
+          "title": "Documented content",
+          "body": "Every detail about landmarks and figures is backed by at least two sources"
         }
       }
+    },
+    "riadiat": {
+      "title": "Part of Riadiat",
+      "body": "Riadiat is a platform that supports women entrepreneurs. At Joulat, we draw on Riadiat's service providers — chefs, photographers, marketers, and event organizers — so every trip supports local businesses."
+    },
+    "sidebar": {
+      "title": "Pages for you",
+      "help_title": "Need help?",
+      "help_text": "WhatsApp: 05X XXX XXXX · Daily 9am–11pm"
     }
   },
   "plan": {
@@ -1130,6 +1271,53 @@
       "title": "Didn't find exactly what suits you?",
       "body": "Send your request as a custom trip, and offers from guides and companies reach you within 24 hours — compare them and choose.",
       "cta": "Send a custom trip request"
+    }
+  },
+  "request": {
+    "seo_title": "Request your trip | Riadiat",
+    "seo_description": "Tell us what you want, and we'll send your request to licensed tourism companies and guides — their offers reach you within 48 hours.",
+    "breadcrumb": "Request your trip",
+    "hero": {
+      "title": "Request a trip or tour made to measure",
+      "subtitle": "Tell us what you want, and we'll send your request to licensed tourism companies and guides — their offers reach you within 48 hours."
+    },
+    "summary": {
+      "title": "Your request summary",
+      "cta": "Send the request",
+      "note": "You can edit or cancel the request before accepting any offer.",
+      "rows": {
+        "type": "Request type",
+        "destination": "Destination",
+        "date": "Date",
+        "people": "Guests",
+        "budget": "Budget per person",
+        "services": "Services"
+      }
+    },
+    "sections": {
+      "type": "What kind of request?",
+      "where": "Where and when?",
+      "budget": "Budget and interests",
+      "services": "Which services do you need?",
+      "contact": "Contact details"
+    },
+    "fields": {
+      "destination": "Destination",
+      "date": "Date",
+      "date_label": "Date:",
+      "adults": "Adults",
+      "children": "Children",
+      "duration": "Duration",
+      "budget_from": "Budget per person from",
+      "budget_to": "to",
+      "interests": "What matters to you on the trip?",
+      "notes": "Additional notes (optional)",
+      "notes_placeholder": "e.g. we have elderly travellers and need little walking; we'd prefer staying at a heritage inn.",
+      "name": "Name",
+      "name_placeholder": "Sara Mohammed",
+      "phone": "Mobile number",
+      "phone_placeholder": "05X XXX XXXX",
+      "contact_label": "Prefer to be contacted via:"
     }
   },
   "no_items": "No items",

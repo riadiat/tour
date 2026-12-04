@@ -10,7 +10,7 @@
         :modules="[SwiperAutoplay, SwiperEffectFade]"
         effect="fade"
         :fade-effect="{ crossFade: true }"
-        :loop="true"
+        :rewind="true"
         :allow-touch-move="false"
         :autoplay="autoplay"
         :speed="1200"
@@ -211,8 +211,11 @@
 
 <script setup lang="ts">
 import { mdiMagnify, mdiMapMarker, mdiStar, mdiArrowRight } from "@mdi/js";
+import { Swiper, SwiperSlide } from "swiper/vue";
 import { Autoplay as SwiperAutoplay, EffectFade as SwiperEffectFade } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
+import "swiper/css";
+import "swiper/css/effect-fade";
 
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
@@ -326,6 +329,14 @@ const autoplay = computed(() =>
 }
 :deep(.swiper-fade .swiper-slide-active) {
   pointer-events: auto;
+}
+/* `swiper/css` ships `.swiper { position: relative }`, which overrides the
+   `absolute inset-0` utilities on the slider and collapses it to 0×0 (so the
+   images load but render at zero size). Re-assert absolute fill here — scoped
+   `:deep` out-specifies the library rule. */
+:deep(.swiper) {
+  position: absolute;
+  inset: 0;
 }
 :deep(.swiper),
 :deep(.swiper-wrapper),

@@ -48,6 +48,8 @@ export interface NextTrip {
 }
 
 export interface BookingTab {
+  /** `upcoming` | `past` | `cancelled` — the `tab` query the list is fetched with. */
+  value?: string;
   label: string;
   active?: boolean;
 }
@@ -99,7 +101,8 @@ export interface ProfileData {
   user: ProfileUser;
   stats: ProfileStat[];
   nav: ProfileNavItem[];
-  nextTrip: NextTrip;
+  /** `null` when the account has no upcoming trip (hide the hero). */
+  nextTrip: NextTrip | null;
   bookingTabs: BookingTab[];
   bookings: Booking[];
   customRequest: CustomRequest;
@@ -108,13 +111,91 @@ export interface ProfileData {
   favoritesCount: number;
 }
 
+/* ── GET tours/my/dashboard + tours/my/bookings response shapes ─────────────
+ * The dashboard header, stats, next-trip hero and tab counts come from
+ * /dashboard; the paginated list comes from /bookings?tab=. The design's
+ * custom-requests / favorites / notifications sections have no server backing
+ * yet (per the collection), so those keep the localized sample. Both endpoints
+ * need a bearer token — an anonymous 401 is caught and falls back to sample.
+ * ------------------------------------------------------------------------- */
+interface ApiBooking {
+  id: number;
+  code: string;
+  status?: { value: string; label: string };
+  display_status?: { value: string; label: string };
+  tour?: { id: number; title: string; image: string };
+  trip_date?: string | null;
+  starts_at?: string | null;
+  participants?: { adults: number; children: number; total: number };
+  total?: number | string | null;
+  action?: string | null;
+}
+interface ApiBookingsResponse {
+  data: ApiBooking[];
+  meta?: unknown;
+}
+interface ApiNextTrip {
+  code: string;
+  days_until?: number;
+  tour?: { id: number; title: string; image: string };
+  trip_date?: string | null;
+  starts_at?: string | null;
+  participants?: { adults: number; children: number; total: number };
+  before_trip?: {
+    meeting_point?: { name: string } | null;
+    guide?: { name: string; photo?: string; phone?: string } | null;
+  };
+}
+interface ApiDashboard {
+  user?: { name: string; phone: string; image?: string | null };
+  next_trip?: ApiNextTrip | null;
+  stats?: { completed_trips: number; cities_visited: number; reviews_written: number };
+  tabs?: { upcoming: number; past: number; cancelled: number };
+}
+
+export type BookingTabKey = "upcoming" | "past" | "cancelled";
+
 export function useProfile() {
+  const api = useApi();
   const { locale } = useI18n();
+
+  const activeTab = ref<BookingTabKey>("upcoming");
+  function setTab(value: string) {
+    if (value === "upcoming" || value === "past" || value === "cancelled") {
+      activeTab.value = value;
+    }
+  }
+
+  const { data: dashboard } = useAsyncData<ApiDashboard | null>(
+    "my-dashboard",
+    async () => {
+      try {
+        return (await api<{ data: ApiDashboard }>("tours/my/dashboard")).data ?? null;
+      } catch {
+        return null;
+      }
+    },
+    { watch: [locale] }
+  );
+
+  const { data: bookingsRes } = useAsyncData<ApiBookingsResponse | null>(
+    "my-bookings",
+    async () => {
+      try {
+        return await api<ApiBookingsResponse>("tours/my/bookings", {
+          params: { tab: activeTab.value, per_page: 10 },
+        });
+      } catch {
+        return null;
+      }
+    },
+    { watch: [activeTab, locale] }
+  );
 
   const profile = computed<ProfileData>(() => {
     const ar = locale.value === "ar";
 
-    return {
+    const sample: ProfileData = {
       user: {
         name: ar ? "سارة العتيبي" : "Sara Al-Otaibi",
         phone: "055 ••• 4821",
@@ -303,7 +384,116 @@ export function useProfile() {
       ],
       favoritesCount: 8,
     };
+
+    const dash = dashboard.value;
+    const bookingsData = bookingsRes.value;
+
+    // --- local formatters (capture `ar`/locale; match the sample's style) ---
+    const money = (v: number | string | null | undefined) => {
+      const s = (Number(v) || 0).toLocaleString("en-US");
+      return ar ? `${s} ر.س` : `SAR ${s}`;
+    };
+    const when = (iso?: string | null, dateOnly = false) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const loc = locale.value === "en" ? "en-US" : "ar-SA";
+      const date = new Intl.DateTimeFormat(loc, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(d);
+      if (dateOnly) return date;
+      const time = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit" }).format(d);
+      return `${date} · ${time}`;
+    };
+    const people = (n: number) =>
+      ar ? `${n} أشخاص` : `${n} ${n === 1 ? "person" : "people"}`;
+    const tabLabel = (v: BookingTabKey) =>
+      (ar
+        ? { upcoming: "القادمة", past: "السابقة", cancelled: "الملغاة" }
+        : { upcoming: "Upcoming", past: "Past", cancelled: "Cancelled" })[v];
+
+    const mapBooking = (b: ApiBooking): Booking => {
+      const code = b.display_status?.value;
+      const tone: BookingStatusTone =
+        code === "confirmed" ? "confirmed" : code === "pending_payment" ? "pending" : "neutral";
+      const actions: Record<string, string> = {
+        view_ticket: ar ? "عرض التذكرة" : "View ticket",
+        complete_payment: ar ? "أكمل الدفع" : "Complete payment",
+        rate: ar ? "قيّم رحلتك" : "Rate your trip",
+      };
+      return {
+        id: b.code,
+        title: b.tour?.title ?? "",
+        status: b.display_status?.label ?? b.status?.label ?? "",
+        statusTone: tone,
+        meta: [b.starts_at ? when(b.starts_at) : when(b.trip_date, true), people(b.participants?.total ?? 0)]
+          .filter(Boolean)
+          .join(" · "),
+        price: money(b.total),
+        image: b.tour?.image ?? "",
+        actionLabel: (b.action && actions[b.action]) || "",
+        actionPrimary: b.action === "complete_payment",
+      };
+    };
+
+    const mapNextTrip = (n: ApiNextTrip): NextTrip => {
+      const facts: string[] = [];
+      if (n.participants?.total) facts.push(`👥 ${people(n.participants.total)}`);
+      const mp = n.before_trip?.meeting_point?.name;
+      if (mp) facts.push(`📍 ${mp}`);
+      const w = n.starts_at ? when(n.starts_at) : when(n.trip_date, true);
+      if (w) facts.push(`📅 ${w}`);
+      const guide = n.before_trip?.guide?.name;
+      return {
+        countdown: ar
+          ? `⏳ رحلتك الجاية بعد ${n.days_until ?? 0} يوم`
+          : `⏳ Your next trip is in ${n.days_until ?? 0} days`,
+        title: n.tour?.title ?? "",
+        facts,
+        booking: [
+          guide ? (ar ? `المرشدة: ${guide}` : `Guide: ${guide}`) : null,
+          ar ? `رقم الحجز ${n.code}` : `Booking no. ${n.code}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        image: n.tour?.image ?? "",
+        // The hero's buttons aren't functional yet, so reuse the sample labels.
+        actions: sample.nextTrip?.actions ?? [],
+      };
+    };
+
+    const result: ProfileData = { ...sample };
+
+    if (dash) {
+      result.user = {
+        name: dash.user?.name ?? sample.user.name,
+        phone: dash.user?.phone ?? sample.user.phone,
+        badge: sample.user.badge,
+      };
+      result.stats = [
+        { value: String(dash.stats?.completed_trips ?? 0), label: sample.stats[0]?.label ?? "" },
+        { value: String(dash.stats?.cities_visited ?? 0), label: sample.stats[1]?.label ?? "" },
+        { value: String(dash.stats?.reviews_written ?? 0), label: sample.stats[2]?.label ?? "" },
+        // 4th card ("open custom request") has no server backing — keep sample.
+        ...(sample.stats[3] ? [sample.stats[3]] : []),
+      ];
+      const counts = dash.tabs ?? { upcoming: 0, past: 0, cancelled: 0 };
+      result.bookingTabs = (["upcoming", "past", "cancelled"] as const).map((v) => ({
+        value: v,
+        label: `${tabLabel(v)} (${counts[v] ?? 0})`,
+        active: activeTab.value === v,
+      }));
+      result.nextTrip = dash.next_trip ? mapNextTrip(dash.next_trip) : null;
+    }
+
+    if (bookingsData) {
+      result.bookings = bookingsData.data.map(mapBooking);
+    }
+
+    return result;
   });
 
-  return { profile };
+  return { profile, activeTab, setTab };
 }
