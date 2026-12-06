@@ -21,9 +21,11 @@
 <script setup lang="ts">
 import type { CityDetail } from "~/composables/useCityDetail";
 
-defineProps<{ city: CityDetail }>();
+const props = defineProps<{ city: CityDetail }>();
+const localePath = useLocalePath();
 
-// No commerce flow wired yet — the guide purchase is a placeholder hook so the
-// hero and CTA buttons share one handler when the backend lands.
-function onBuyGuide() {}
+// The hero and CTA buttons share one handler: open the city's guide sales page.
+function onBuyGuide() {
+  navigateTo(localePath(`/cities/${props.city.id}/guide`));
+}
 </script>

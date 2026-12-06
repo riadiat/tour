@@ -33,7 +33,7 @@
 
       <div class="mt-10 flex justify-center">
         <NuxtLink
-          :to="localePath('/experiences')"
+          :to="localePath(`/cities/${cityId}/experiences`)"
           class="inline-flex items-center gap-2 rounded-control border border-primary px-6 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("cities.experiences.more", { city: name }) }}
@@ -51,6 +51,8 @@ import type { CityDetail } from "~/composables/useCityDetail";
 const props = defineProps<{ experiences: CityDetail["experiences"]; name: string }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
+const route = useRoute();
+const cityId = computed(() => String(route.params.id));
 
 const selected = ref("all");
 

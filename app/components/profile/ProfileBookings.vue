@@ -58,19 +58,28 @@
         >
           <span class="font-bold text-fg">{{ booking.price }}</span>
           <button
+            v-if="booking.actionLabel"
             type="button"
-            class="whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold transition"
+            :disabled="busy === booking.id"
+            class="whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-60"
             :class="
               booking.actionPrimary
                 ? 'bg-accent font-bold text-white hover:brightness-105'
                 : 'border border-primary text-primary-deep hover:bg-primary/10'
             "
+            @click="onAction(booking)"
           >
             {{ booking.actionLabel }}
           </button>
         </div>
       </li>
     </ul>
+
+    <p v-if="!bookings.length" class="py-6 text-center text-sm text-fg-muted">
+      {{ t("profile.bookings_empty") }}
+    </p>
+
+    <p v-if="error" role="alert" class="pt-2 text-sm text-accent">{{ error }}</p>
   </section>
 </template>
 
@@ -82,6 +91,33 @@ defineProps<{ tabs: BookingTab[]; bookings: Booking[] }>();
 const emit = defineEmits<{ select: [value: string] }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
+const { resumePayment } = useBooking();
+
+// Row actions from GET tours/my/bookings (`action`):
+//  view_ticket      → the booking page (GET tours/bookings/{code})
+//  complete_payment → POST tours/bookings/{code}/pay, then the gateway
+//  rate             → the tour's reviews section (POST tours/{id}/reviews)
+const busy = ref<string | null>(null);
+const error = ref<string | null>(null);
+
+async function onAction(b: Booking) {
+  error.value = null;
+  if (b.action === "view_ticket") {
+    await navigateTo(localePath(`/checkout/confirmed?code=${b.id}`));
+  } else if (b.action === "rate" && b.tourId) {
+    await navigateTo(localePath(`/tours/${b.tourId}`) + "#tour-reviews");
+  } else if (b.action === "complete_payment") {
+    busy.value = b.id;
+    try {
+      await resumePayment(b.id);
+    } catch (e) {
+      error.value = parseAuthError(e).message ?? t("checkout.summary.pay_error");
+    } finally {
+      busy.value = null;
+    }
+  }
+}
 
 function statusClass(tone: BookingStatusTone) {
   return {

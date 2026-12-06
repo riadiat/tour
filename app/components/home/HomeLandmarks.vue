@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-bg py-14 md:py-20" aria-labelledby="home-landmarks-title">
+  <section v-if="regions.length" class="bg-bg py-14 md:py-20" aria-labelledby="home-landmarks-title">
     <div class="mx-auto max-w-container px-4 md:px-8">
       <!-- Header: title + subtitle on the start side (right in RTL), "more"
            link on the end side (left in RTL). Wraps on narrow screens. -->
@@ -113,42 +113,20 @@ const localePath = useLocalePath();
 
 // Live "explore cities" data from GET /api/v1/tours/home (`city_highlights`).
 // The initial grid ships inside that payload; changing region/kind/category
-// re-queries GET /api/v1/tours/highlights. Falls back to the localized sample
-// set (below) when the endpoint is unavailable.
+// re-queries GET /api/v1/tours/highlights. The section hides when there are
+// no regions.
 const { data: home } = useToursHome();
 const ch = computed(() => home.value?.city_highlights);
 
-// --- Fallback copy (localized) when the API is unavailable --------------
-// The active option leads each array so it renders on the start edge (right
-// in RTL), matching the Figma. Arrays are NOT reversed — natural flow handles
-// direction.
-const REGION_KEYS = [
-  "riyadh", "makkah", "madinah", "qassim", "eastern", "asir", "hail",
-  "tabuk", "jouf", "northern", "jazan", "najran", "bahah",
-] as const;
-
-const TYPE_KEYS = [
-  "all", "historic", "heritage", "cultural", "religious", "entertainment", "natural",
-] as const;
-
 // --- Filter state -------------------------------------------------------
-// Holds the API `region_id` (as string) / kind / category values; defaults to
-// the fallback keys until the payload arrives.
-const activeRegion = ref("riyadh");
+// Holds the API `region_id` (as string) / kind / category values.
+const activeRegion = ref("");
 const activeMode = ref<string>("landmark");
 const activeType = ref<string>("all");
 
-const regions = computed(() => {
-  const r = ch.value?.regions;
-  if (r?.length) {
-    return r.map((x) => ({ key: String(x.id), label: x.name, counts: x.counts }));
-  }
-  return REGION_KEYS.map((key) => ({
-    key,
-    label: t(`home.landmarks.regions.${key}`),
-    counts: undefined as { landmark: number; figure: number } | undefined,
-  }));
-});
+const regions = computed(() =>
+  (ch.value?.regions ?? []).map((x) => ({ key: String(x.id), label: x.name, counts: x.counts }))
+);
 
 // Label of the currently selected region — used by the "explore city" link
 // that opens that city's full details page (/cities/[id]).
@@ -161,35 +139,20 @@ const activeCityLabel = computed(
 
 const modes = computed(() => {
   const region = regions.value.find((r) => r.key === activeRegion.value);
-  const countFor = (v: string) =>
-    region?.counts?.[v as "landmark" | "figure"] ?? 0;
+  const countFor = (v: string) => region?.counts?.[v as "landmark" | "figure"] ?? 0;
   const iconFor = (v: string) => (v === "figure" ? mdiAccountOutline : mdiBankOutline);
-
-  const kinds = ch.value?.kinds;
-  if (kinds?.length) {
-    return kinds.map((k) => ({
-      key: k.value,
-      label: k.label,
-      count: countFor(k.value),
-      icon: iconFor(k.value),
-    }));
-  }
-  return [
-    { key: "landmark", label: t("home.landmarks.modes.landmarks"), count: 86, icon: mdiBankOutline },
-    { key: "figure", label: t("home.landmarks.modes.figures"), count: 24, icon: mdiAccountOutline },
-  ];
+  return (ch.value?.kinds ?? []).map((k) => ({
+    key: k.value,
+    label: k.label,
+    count: countFor(k.value),
+    icon: iconFor(k.value),
+  }));
 });
 
-const types = computed(() => {
-  const cats = ch.value?.categories;
-  if (cats?.length) {
-    return [
-      { key: "all", label: t("home.landmarks.types.all") },
-      ...cats.map((c) => ({ key: c.value, label: c.label })),
-    ];
-  }
-  return TYPE_KEYS.map((key) => ({ key, label: t(`home.landmarks.types.${key}`) }));
-});
+const types = computed(() => [
+  { key: "all", label: t("home.landmarks.types.all") },
+  ...(ch.value?.categories ?? []).map((c) => ({ key: c.value, label: c.label })),
+]);
 
 // Adopt the API's preselected region once the payload lands.
 watch(
@@ -199,7 +162,7 @@ watch(
     activeRegion.value =
       val.selected_region_id != null
         ? String(val.selected_region_id)
-        : (regions.value[0]?.key ?? activeRegion.value);
+        : (regions.value[0]?.key ?? "");
   },
   { immediate: true }
 );
@@ -212,7 +175,7 @@ const fetched = ref<HighlightItem[] | null>(null);
 const loading = ref(false);
 
 async function loadHighlights() {
-  if (!ch.value) return; // No live data → keep the localized fallback grid.
+  if (!activeRegion.value) return;
   loading.value = true;
   try {
     const res = await highlights({
@@ -230,12 +193,16 @@ async function loadHighlights() {
 }
 
 // Refetch on any filter change (the initial render uses the payload grid).
-watch([activeRegion, activeMode, activeType], loadHighlights);
+watch([activeRegion, activeMode, activeType], (_, old) => {
+  // Skip the region being adopted from the payload on first load.
+  if (old[0] === "" && fetched.value === null) return;
+  loadHighlights();
+});
 
 function formatDay(value?: string | null) {
-  if (!value) return { day: 18, month: t("home.landmarks.month") };
+  if (!value) return { day: undefined, month: undefined };
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return { day: 18, month: t("home.landmarks.month") };
+  if (Number.isNaN(d.getTime())) return { day: undefined, month: undefined };
   return {
     day: d.getDate(),
     month: new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
@@ -254,8 +221,8 @@ function mapItem(h: HighlightItem) {
     type: h.category?.label ?? "",
     title: h.title,
     rating: h.rating != null ? String(h.rating) : "",
-    hostImage: h.guide?.photo ?? "/guides/guide-1.png",
-    hostName: h.guide?.name ?? t("home.landmarks.host_name"),
+    hostImage: h.guide?.photo ?? "",
+    hostName: h.guide?.name ?? "",
     hostLabel: t("home.landmarks.host_label"),
     price: h.price != null ? String(h.price) : "",
     priceUnit: t("place.per_person"),
@@ -266,38 +233,9 @@ function mapItem(h: HighlightItem) {
   };
 }
 
-// Localized sample grid — reuses hero imagery and a guide avatar as placeholders.
-const FALLBACK = [
-  { key: "riyadh", image: "/hero/riyadh.png", type: "historic" },
-  { key: "almajmaah", image: "/hero/abha.png", type: "heritage" },
-  { key: "aldawadmi_palaces", image: "/hero/diriyah.png", type: "historic" },
-  { key: "aldawadmi_saja", image: "/hero/hegra.png", type: "natural" },
-] as const;
-
-const cards = computed(() => {
-  // Once the user has filtered, show exactly what `/highlights` returned (even
-  // if empty — that's a real result). Otherwise show the payload's initial
-  // grid, falling back to the localized sample set when it's empty/absent.
-  if (fetched.value) return fetched.value.map(mapItem);
-  const items = ch.value?.items;
-  if (items?.length) return items.map(mapItem);
-  return FALLBACK.map((s) => ({
-    key: s.key,
-    image: s.image,
-    day: 18,
-    month: t("home.landmarks.month"),
-    type: t(`home.landmarks.types.${s.type}`),
-    title: t(`home.landmarks.items.${s.key}.title`),
-    rating: "4.3",
-    hostImage: "/guides/guide-1.png",
-    hostName: t("home.landmarks.host_name"),
-    hostLabel: t("home.landmarks.host_label"),
-    price: "380",
-    priceUnit: t("place.per_person"),
-    currency: t("place.currency"),
-    to: localePath(`/cities/${activeRegion.value}`),
-  }));
-});
+// Once the user has filtered, show exactly what `/highlights` returned (even
+// if empty — that's a real result); otherwise the payload's initial grid.
+const cards = computed(() => (fetched.value ?? ch.value?.items ?? []).map(mapItem));
 </script>
 
 <style scoped>

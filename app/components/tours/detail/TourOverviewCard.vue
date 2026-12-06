@@ -27,10 +27,10 @@
       <h2 class="text-xl font-bold text-fg md:text-2xl">
         {{ t("tours.detail.about_title") }}
       </h2>
-      <p class="mt-3 leading-relaxed text-fg-muted">{{ about }}</p>
+      <p v-if="about" class="mt-3 leading-relaxed text-fg-muted">{{ about }}</p>
 
       <!-- "Why choose this trip" — brand-tinted callout with check bullets. -->
-      <div class="mt-5 rounded-card border border-primary/20 bg-primary/5 p-5">
+      <div v-if="highlights.length" class="mt-5 rounded-card border border-primary/20 bg-primary/5 p-5">
         <h3 class="text-base font-bold text-fg">{{ t("tours.detail.why_title") }}</h3>
         <ul class="mt-3 flex flex-col gap-2.5">
           <li

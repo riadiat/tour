@@ -1,12 +1,23 @@
 /**
- * Sample data powering the city-details page (`/cities/[id]`).
+ * Data powering the city-details page (`/cities/[id]`). The route id is the
+ * region id used by the "explore cities" section of the home page.
  *
- * Mirrors `useTourDetail`: there is no live city endpoint yet, so the localized
- * demo content (picked with `locale.value`, the project convention) is
- * co-located here. The returned shape is API-ready, so swapping in a
- * `useAsyncData` fetch later is a drop-in change. Reusable UI chrome lives in
- * i18n under `cities.*`; only this city's proper nouns and prose live here.
+ * Live parts (Riadiat_Tours collection):
+ *  - name           ← `GET tours/home` → `city_highlights.regions[]`
+ *  - landmarks      ← `GET tours/highlights?region_id=&kind=landmark`
+ *  - figures        ← `GET tours/highlights?region_id=&kind=figure`
+ *  - tours          ← `GET tours/schedule?search=<city name>`
+ *
+ * The live parts never fall back to sample content: a failed or empty
+ * response renders that section empty (hidden). `found` is false when the id
+ * isn't one of the API's regions — the page turns that into a 404.
+ *
+ * There is no city endpoint for the hero copy, about, map, experiences or
+ * guides, so those stay on the localized sample content below (picked with
+ * `locale.value`, the project convention). Reusable UI chrome lives in i18n
+ * under `cities.*`.
  */
+import type { HighlightItem, Paginated, TourCardData } from "~/types";
 
 /** A `{ key, label }` filter chip. The first chip (`all`) clears the filter. */
 export interface CityFilter {
@@ -87,6 +98,8 @@ export interface CityTour {
   date: string;
   /** Per-person price, numeric so the card can format it. */
   price: number;
+  /** Tour details route (already locale-prefixed). */
+  to?: string;
 }
 
 /** A guide card in the "specialist guides" row. */
@@ -138,9 +151,11 @@ export interface CityDetail {
 }
 
 export function useCityDetail(id: string) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
+  const localePath = useLocalePath();
+  const api = useApi();
 
-  const city = computed<CityDetail>(() => {
+  const sample = computed<CityDetail>(() => {
     const ar = locale.value === "ar";
 
     return {
@@ -655,5 +670,146 @@ export function useCityDetail(id: string) {
     };
   });
 
-  return { city };
+  // --- Live data ------------------------------------------------------------
+  // Region name comes from the shared home payload (deduped by its key).
+  const homeReq = useToursHome();
+  const home = homeReq.data;
+  const regionName = computed(
+    () => home.value?.city_highlights?.regions?.find((r) => String(r.id) === id)?.name
+  );
+
+  const highlights = (kind: "landmark" | "figure") =>
+    api<Paginated<HighlightItem>>("tours/highlights", {
+      params: { region_id: id, kind, paginate: 50 },
+    })
+      .then((r) => r.data ?? [])
+      .catch(() => [] as HighlightItem[]);
+
+  const liveReq = useAsyncData(
+    `city-${id}-${locale.value}`,
+    async () => {
+      const [landmarks, figures] = await Promise.all([
+        highlights("landmark"),
+        highlights("figure"),
+      ]);
+      return { landmarks, figures };
+    },
+    { watch: [locale] }
+  );
+  const live = liveReq.data;
+
+  // Tours need the city name for the search, so they wait for the home payload.
+  const toursReq = useAsyncData(
+    `city-${id}-tours-${locale.value}`,
+    async () => {
+      await homeReq;
+      if (!regionName.value) return null;
+      try {
+        return await api<Paginated<TourCardData>>("tours/schedule", {
+          params: { search: regionName.value, sort: "soonest", per_page: 6 },
+        });
+      } catch {
+        return null;
+      }
+    },
+    { watch: [locale] }
+  );
+  const liveTours = toursReq.data;
+
+  function formatDate(value?: string | null) {
+    if (!value) return "";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return value;
+    return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(d);
+  }
+
+  /** "All" chip + one chip per category present in the items, in API order. */
+  function chipsFor(items: HighlightItem[]): CityFilter[] {
+    const seen = new Map<string, string>();
+    for (const i of items) {
+      if (i.category && !seen.has(i.category.value)) seen.set(i.category.value, i.category.label);
+    }
+    return [
+      { key: "all", label: t("home.landmarks.types.all") },
+      ...[...seen].map(([key, label]) => ({ key, label })),
+    ];
+  }
+
+  const city = computed<CityDetail>(() => {
+    const base = sample.value;
+    const name = regionName.value ?? "";
+    const landmarks = live.value?.landmarks ?? [];
+    const figures = live.value?.figures ?? [];
+    const tours = liveTours.value;
+
+    return {
+      ...base,
+      name,
+      region: name,
+      hero: {
+        ...base.hero,
+        // First chip = live tour count (or dropped); the rest are sample copy.
+        chips: [
+          ...(tours?.meta?.total ? [t("cities.tours_available", { count: tours.meta.total })] : []),
+          ...base.hero.chips.slice(1),
+        ],
+      },
+      landmarks: landmarks.length
+        ? {
+            filters: chipsFor(landmarks),
+            items: landmarks.map((h) => ({
+              id: String(h.id),
+              categoryKey: h.category?.value ?? "",
+              category: h.category?.label ?? "",
+              title: h.title,
+              description: h.description ?? "",
+              meta: h.guide?.name ?? name,
+              image: h.image,
+            })),
+          }
+        : { filters: [], items: [] },
+      figures: figures.length
+        ? {
+            filters: chipsFor(figures),
+            items: figures.map((h) => ({
+              id: String(h.id),
+              categoryKey: h.category?.value ?? "",
+              initial: h.title.trim().charAt(0),
+              name: h.title,
+              category: h.category?.label ?? "",
+              description: h.description ?? "",
+              linkedTo: name,
+            })),
+          }
+        : { filters: [], items: [] },
+      tours: (tours?.data ?? []).map((tour) => ({
+        id: String(tour.id),
+        image: tour.image,
+        status:
+          tour.seats_remaining != null
+            ? t("tours.detail.seats_value", { count: tour.seats_remaining })
+            : t("tours.detail.seats_unlimited"),
+        title: tour.title,
+        subtitle: [
+          tour.duration,
+          typeof tour.category === "string" ? tour.category : tour.category?.label,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        date: formatDate(tour.date_from),
+        price: Number(tour.price ?? 0),
+        to: localePath(`/tours/${tour.id}`),
+        })),
+    };
+  });
+
+  /** The home payload (with the regions list) and the highlights have loaded. */
+  const ready = Promise.all([homeReq, liveReq, toursReq]).then(() => undefined);
+  const found = computed(() => !!regionName.value);
+
+  return { city, ready, found };
 }

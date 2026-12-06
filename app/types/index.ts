@@ -83,6 +83,19 @@ export interface ContactPayload {
   message: string;
 }
 
+/** POST partner-requests — "Be a partner" lead form (see pages/partner.vue). */
+export interface PartnerPayload {
+  type: string;
+  company: string;
+  city: string;
+  commercial_register: string;
+  phone: string;
+  manager: string;
+  website?: string;
+  email: string;
+  about?: string;
+}
+
 /* ─────────────────────────── Auth ────────────────────────────────────────
  * Shapes for the auth/registration endpoints in the Riadiat tours API
  * (see Riadiat_Tours.postman_collection.json). All paths live under the
@@ -364,6 +377,25 @@ export interface HomeJoinCard {
   registration?: string | null;
 }
 
+/** `footer` section of GET /api/v1/tours/home. `null` values = hide the item. */
+export interface HomeFooter {
+  contact?: {
+    phone?: string | null;
+    whatsapp?: string | null;
+    email?: string | null;
+    working_hours?: string | null;
+    tourism_license_number?: string | null;
+    app_store_url?: string | null;
+    google_play_url?: string | null;
+  } | null;
+  /** Either a `{ platform: url }` map or a list of links. */
+  social?:
+    | Record<string, string | null>
+    | { platform?: string; name?: string; url?: string | null; link?: string | null }[]
+    | null;
+  newsletter?: unknown;
+}
+
 /** Full payload of GET /api/v1/tours/home (`data`). */
 export interface ToursHome {
   hero?: HomeHero;
@@ -375,4 +407,67 @@ export interface ToursHome {
   testimonials?: HomeTestimonial[];
   faq?: HomeFaqItem[];
   join?: HomeJoinCard[];
+  footer?: HomeFooter | null;
+}
+
+// --- Tour related content (GET /api/v1/tours/{id}/related) ----------------
+// Every list is scoped to the tour's city and capped at 8 items; an empty list
+// means "hide that section". `accommodations` reuse the network workspace card
+// and `exhibitions` the network exhibition card — neither shape is documented
+// in the collection, so both are typed loosely and mapped defensively.
+
+/** A workspace / accommodation card as the network endpoints return it. */
+export interface ApiWorkspaceCard {
+  id: number;
+  name?: string | null;
+  title?: string | null;
+  image?: string | null;
+  images?: (string | { id?: number; image: string })[] | null;
+  location?: string | null;
+  address?: string | null;
+  city?: string | { id: number; name: string } | null;
+  price?: number | string | null;
+  type?: string | Labeled | null;
+  services?: (string | { id?: number; name: string })[] | null;
+  [key: string]: unknown;
+}
+
+/** An exhibition card as the network endpoints return it. */
+export interface ApiExhibitionCard {
+  id: number;
+  name?: string | null;
+  title?: string | null;
+  description?: string | null;
+  desc?: string | null;
+  bio?: string | null;
+  image?: string | null;
+  location?: string | null;
+  city?: string | { id: number; name: string } | null;
+  price?: number | string | null;
+  type?: string | Labeled | null;
+  category?: string | Labeled | null;
+  [key: string]: unknown;
+}
+
+export interface TourRelated {
+  city: { id: number; name: string } | null;
+  guides: HomeGuide[];
+  accommodations: ApiWorkspaceCard[];
+  city_tours: TourCardData[];
+  exhibitions: ApiExhibitionCard[];
+}
+
+/** One review as GET/POST tours/{id}/reviews return it. */
+export interface TourReviewItem {
+  id: number;
+  rating: number;
+  comment?: string | null;
+  created_at: string;
+  user?: { id: number; name: string; image?: string | null };
+}
+
+export interface TourReviewSummary {
+  average: number | null;
+  count: number;
+  distribution?: Record<string, number>;
 }

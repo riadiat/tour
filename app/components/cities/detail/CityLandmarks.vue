@@ -1,5 +1,5 @@
 <template>
-  <section class="mx-auto max-w-container px-4 py-12 md:px-8 md:py-16">
+  <section v-if="landmarks.items.length" class="mx-auto max-w-container px-4 py-12 md:px-8 md:py-16">
     <CitySectionHeader
       :title="t('cities.landmarks.title', { city: name })"
       :subtitle="t('cities.landmarks.subtitle')"

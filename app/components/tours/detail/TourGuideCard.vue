@@ -9,6 +9,7 @@
         <p class="mt-0.5 text-xs text-fg-muted">{{ guide.meta }}</p>
       </div>
       <NuxtImg
+        v-if="guide.image"
         :src="guide.image"
         :alt="guide.name"
         width="56"

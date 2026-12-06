@@ -30,6 +30,7 @@
               ? 'bg-accent font-bold text-white hover:brightness-105'
               : 'border border-white/50 bg-white/15 text-white hover:bg-white/25'
           "
+          @click="onAction(action.key)"
         >
           {{ action.label }}
         </button>
@@ -49,5 +50,21 @@
 <script setup lang="ts">
 import type { NextTrip } from "~/composables/useProfile";
 
-defineProps<{ trip: NextTrip }>();
+const props = defineProps<{ trip: NextTrip }>();
+const localePath = useLocalePath();
+const { downloadCalendar } = useBooking();
+
+// Ticket and cancel both live on the booking page (GET tours/bookings/{code});
+// calendar downloads the .ics; guide dials the number (only sent once paid).
+function onAction(key?: string) {
+  const code = props.trip.code;
+  if (!code) return; // Sample data — nothing to act on.
+  const page = localePath(`/checkout/confirmed?code=${code}`);
+  if (key === "ticket") navigateTo(page);
+  else if (key === "cancel") navigateTo(`${page}#booking-cancel`);
+  else if (key === "calendar") downloadCalendar(code).catch(() => {});
+  else if (key === "guide" && props.trip.guidePhone && !import.meta.server) {
+    window.open(`tel:${props.trip.guidePhone}`, "_self");
+  }
+}
 </script>

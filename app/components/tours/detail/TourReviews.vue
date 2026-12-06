@@ -49,6 +49,64 @@
         </li>
       </ul>
     </div>
+
+    <!-- Rate the service (POST tours/{id}/reviews). Signed-in users get the
+         form; the API decides eligibility (paid booking, tour started) and we
+         surface its message. Guests get a sign-in prompt. -->
+    <div class="mt-6 rounded-card border border-border bg-surface p-5 text-start">
+      <h3 class="text-lg font-bold text-fg">{{ t("tours.detail.review_form.title") }}</h3>
+
+      <form v-if="isAuthenticated" class="mt-4 flex flex-col gap-4" @submit.prevent="onSubmit">
+        <div
+          class="flex gap-1"
+          role="radiogroup"
+          :aria-label="t('tours.detail.review_form.rating')"
+        >
+          <button
+            v-for="i in 5"
+            :key="i"
+            type="button"
+            role="radio"
+            :aria-checked="rating === i"
+            :aria-label="t('tours.detail.review_form.stars', { count: i })"
+            class="rounded-control p-0.5 text-warning transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            @click="rating = i"
+          >
+            <AppIcon :path="i <= rating ? mdiStar : mdiStarOutline" :size="28" />
+          </button>
+        </div>
+
+        <textarea
+          v-model="comment"
+          rows="3"
+          maxlength="1000"
+          :placeholder="t('tours.detail.review_form.comment')"
+          class="w-full rounded-control border border-border bg-bg px-4 py-3 text-sm text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+        />
+
+        <p v-if="error" class="text-sm text-danger" role="alert">
+          {{ error === "generic" ? t("tours.detail.review_form.error") : error }}
+        </p>
+        <p v-else-if="success" class="text-sm text-success" role="status">
+          {{ t("tours.detail.review_form.success") }}
+        </p>
+
+        <button
+          type="submit"
+          :disabled="!rating || pending"
+          class="self-start rounded-control bg-primary px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ pending ? t("tours.detail.review_form.sending") : t("tours.detail.review_form.submit") }}
+        </button>
+      </form>
+
+      <p v-else class="mt-2 text-sm text-fg-muted">
+        {{ t("tours.detail.review_form.login_hint") }}
+        <NuxtLink :to="localePath('/login')" class="font-semibold text-primary hover:underline">
+          {{ t("actions.login") }}
+        </NuxtLink>
+      </p>
+    </div>
   </section>
 </template>
 
@@ -56,7 +114,19 @@
 import { mdiStar, mdiStarOutline } from "@mdi/js";
 import type { TourDetail } from "~/composables/useTourDetail";
 
-defineProps<{ reviews: TourDetail["reviews"] }>();
+const props = defineProps<{ tourId: string; reviews: TourDetail["reviews"] }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
+const { isAuthenticated } = useAuth();
+const { submit, pending, error, success } = useTourReview(props.tourId);
+
+const rating = ref(0);
+const comment = ref("");
+
+async function onSubmit() {
+  if (!rating.value) return;
+  const ok = await submit({ rating: rating.value, comment: comment.value.trim() });
+  if (ok) comment.value = "";
+}
 </script>

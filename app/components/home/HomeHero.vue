@@ -89,7 +89,7 @@
         </p>
 
         <!-- Stats — read right→left in RTL: rating, travelers, guides, destinations -->
-        <div class="mt-3 flex flex-wrap items-end gap-x-8 gap-y-4 sm:gap-x-12">
+        <div v-if="stats.length" class="mt-3 flex flex-wrap items-end gap-x-8 gap-y-4 sm:gap-x-12">
           <div v-for="s in stats" :key="s.key" class="flex flex-col items-start">
             <span class="flex items-center gap-1 text-2xl font-bold sm:text-[26px]">
               {{ s.value }}
@@ -221,8 +221,8 @@ const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
 // Live hero from GET /api/v1/tours/home (`hero`): rotating slides + headline
-// stats. Falls back to the local Saudi-landmark set / sample figures when the
-// endpoint is unavailable.
+// stats. The local Saudi-landmark photos are only a decorative background until
+// slides arrive; stats render only from the API (hidden when absent).
 const { data: home } = useToursHome();
 
 // Six Saudi landmarks — images live in app/assets/images/hero, served at /hero.
@@ -266,14 +266,9 @@ const stats = computed(() => {
       out.push({ key: "guides", value: fmt(s.guides), label: t("home.hero.stats.guides") });
     if (s.destinations != null)
       out.push({ key: "destinations", value: fmt(s.destinations), label: t("home.hero.stats.destinations") });
-    if (out.length) return out;
+    return out;
   }
-  return [
-    { key: "rating", value: "4.8", star: true, label: t("home.hero.stats.rating") },
-    { key: "travelers", value: "+1,200", label: t("home.hero.stats.travelers") },
-    { key: "guides", value: "32", label: t("home.hero.stats.guides") },
-    { key: "destinations", value: "14", label: t("home.hero.stats.destinations") },
-  ];
+  return [];
 });
 
 const tabs = ["trips", "experiences", "explore"] as const;

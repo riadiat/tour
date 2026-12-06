@@ -11,8 +11,9 @@
     <!-- Phone leads on the start edge (right in RTL), name on the end edge. -->
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <CheckoutDisplayField
+        v-if="phone"
         :label="t('checkout.account.phone_label')"
-        :model-value="t('checkout.account.sample_phone')"
+        :model-value="phone"
         readonly
       >
         <template #suffix>
@@ -21,8 +22,9 @@
       </CheckoutDisplayField>
 
       <CheckoutDisplayField
+        v-if="name"
         :label="t('checkout.account.name_label')"
-        :model-value="t('checkout.account.sample_name')"
+        :model-value="name"
         readonly
       />
     </div>
@@ -30,5 +32,10 @@
 </template>
 
 <script setup lang="ts">
+const props = defineProps<{ phone?: string | null }>();
 const { t } = useI18n();
+const { user } = useAuth();
+
+const name = computed(() => user.value?.name ?? "");
+const phone = computed(() => props.phone ?? "");
 </script>

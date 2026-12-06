@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-bg py-14 md:py-20" aria-labelledby="home-tours-title">
+  <section v-if="tours.length" class="bg-bg py-14 md:py-20" aria-labelledby="home-tours-title">
     <div class="mx-auto max-w-container px-4 md:px-8">
       <h2
         id="home-tours-title"
@@ -64,8 +64,8 @@ import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
-// Live "featured tours" from GET /api/v1/tours/home (`featured_tours`), falling
-// back to the localized sample set when the endpoint is unavailable.
+// Live "featured tours" from GET /api/v1/tours/home (`featured_tours`); the
+// section hides when there are none.
 const { data: home } = useToursHome();
 
 // Format a date the API may send as an ISO string ("2026-12-15") into the
@@ -81,47 +81,23 @@ function formatDate(value?: string | null) {
   }).format(d);
 }
 
-const SOURCE = [
-  { key: "kuwait", image: "/tours/kuwait.png", attendees: 557878 },
-  { key: "cairo", image: "/tours/cairo.png", attendees: 557878 },
-  { key: "riyadh", image: "/tours/riyadh.png", attendees: 557878 },
-] as const;
-
-const tours = computed(() => {
-  const featured = home.value?.featured_tours;
-  if (featured?.length) {
-    return featured.map((tour) => ({
-      key: String(tour.id),
-      image: tour.image,
-      badge: tour.attendance?.label ?? undefined,
-      title: tour.title,
-      subtitle: tour.subtitle ?? undefined,
-      date: formatDate(tour.date_from),
-      location: tour.location ?? undefined,
-      attendees:
-        tour.attendees_count != null
-          ? t("home.tours.attendees", { count: tour.attendees_count.toLocaleString("en-US") })
-          : undefined,
-      description: tour.description ?? undefined,
-      to: localePath(`/tours/${tour.id}`),
-    }));
-  }
-
-  return SOURCE.map((s) => ({
-    key: s.key,
-    image: s.image,
-    badge: t("home.tours.badge_inperson"),
-    title: t(`home.tours.items.${s.key}.title`),
-    subtitle: t(`home.tours.items.${s.key}.subtitle`),
-    date: t(`home.tours.items.${s.key}.date`),
-    location: t(`home.tours.items.${s.key}.location`),
-    attendees: t("home.tours.attendees", {
-      count: s.attendees.toLocaleString("en-US"),
-    }),
-    description: t(`home.tours.items.${s.key}.description`),
-    to: localePath(`/tours/${s.key}`),
-  }));
-});
+const tours = computed(() =>
+  (home.value?.featured_tours ?? []).map((tour) => ({
+    key: String(tour.id),
+    image: tour.image,
+    badge: tour.attendance?.label ?? undefined,
+    title: tour.title,
+    subtitle: tour.subtitle ?? undefined,
+    date: formatDate(tour.date_from),
+    location: tour.location ?? undefined,
+    attendees:
+      tour.attendees_count != null
+        ? t("home.tours.attendees", { count: tour.attendees_count.toLocaleString("en-US") })
+        : undefined,
+    description: tour.description ?? undefined,
+    to: localePath(`/tours/${tour.id}`),
+  }))
+);
 
 const track = ref<HTMLElement | null>(null);
 

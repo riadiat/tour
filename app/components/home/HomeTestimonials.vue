@@ -3,7 +3,7 @@
        to Tailwind + swiper/vue. Same breakpoints (599/959/1279px), centered
        slides, faded/scaled neighbours and a scaled-up active card. Logical
        utilities + mdi paths keep it correct in RTL (default) and LTR. -->
-  <section class="overflow-hidden py-8 min-[600px]:py-12 min-[960px]:py-[100px]" aria-labelledby="testimonials-title">
+  <section v-if="testimonials.length" class="overflow-hidden py-8 min-[600px]:py-12 min-[960px]:py-[100px]" aria-labelledby="testimonials-title">
     <div class="mx-auto max-w-container px-4 md:px-8">
       <!-- Header: title + prev/next arrows -->
       <div class="mb-6 flex items-center justify-between min-[600px]:mb-10">
@@ -104,7 +104,7 @@ import { Autoplay as SwiperAutoplay } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 
 // Keep the swiper instance out of the deep reactive proxy (it holds DOM nodes).
 const swiperInstance = shallowRef<SwiperType>();
@@ -133,54 +133,19 @@ const autoplay = computed(() =>
   reduceMotion.value ? false : { delay: 5000, disableOnInteraction: false }
 );
 
-// Live testimonials from GET /api/v1/tours/home (`testimonials`), falling back
-// to the localized sample content when the endpoint is unavailable.
+// Live testimonials from GET /api/v1/tours/home (`testimonials`); the section
+// hides when there are none.
 const { data: home } = useToursHome();
 
-const testimonials = computed(() => {
-  const api = home.value?.testimonials;
-  if (api?.length) {
-    return api.map((item, i) => ({
-      id: i + 1,
-      image: item.image,
-      name: item.name,
-      job: item.role ?? "",
-      text: item.text,
-    }));
-  }
-
-  const ar = locale.value === "ar";
-  return [
-    {
-      id: 1,
-      image: "/guides/guide-1.png",
-      name: ar ? "فرح الدمرداش" : "Farah El-Damardash",
-      job: ar ? "رائدة أعمال" : "Entrepreneur",
-      text: t("home.testimonials.items.1"),
-    },
-    {
-      id: 2,
-      image: "/guides/guide-2.jpg",
-      name: ar ? "رهف مطر" : "Rahaf Matar",
-      job: ar ? "مصممة منتجات" : "Product designer",
-      text: t("home.testimonials.items.2"),
-    },
-    {
-      id: 3,
-      image: "/guides/guide-3.jpg",
-      name: ar ? "سارة العتيبي" : "Sara Al-Otaibi",
-      job: ar ? "مديرة تسويق" : "Marketing manager",
-      text: t("home.testimonials.items.3"),
-    },
-    {
-      id: 4,
-      image: "/guides/guide-4.png",
-      name: ar ? "لمياء الحربي" : "Lamia Al-Harbi",
-      job: ar ? "مؤسِّسة شركة ناشئة" : "Startup founder",
-      text: t("home.testimonials.items.4"),
-    },
-  ];
-});
+const testimonials = computed(() =>
+  (home.value?.testimonials ?? []).map((item, i) => ({
+    id: i + 1,
+    image: item.image,
+    name: item.name,
+    job: item.role ?? "",
+    text: item.text,
+  }))
+);
 </script>
 
 <style scoped>

@@ -38,12 +38,12 @@
           <span class="text-[11px] text-fg-muted">{{ t("tours.price_from") }}</span>
           <span class="text-base font-bold text-fg">{{ priceLabel }}</span>
         </div>
-        <button
-          type="button"
+        <NuxtLink
+          :to="tour.to ?? localePath('/tours')"
           class="inline-flex items-center rounded-control bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           {{ t("tours.book") }}
-        </button>
+        </NuxtLink>
       </div>
     </div>
   </article>
@@ -55,6 +55,7 @@ import type { CityTour } from "~/composables/useCityDetail";
 
 const props = defineProps<{ tour: CityTour }>();
 const { t } = useI18n();
+const localePath = useLocalePath();
 
 const priceLabel = computed(
   () =>

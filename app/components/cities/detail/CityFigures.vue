@@ -1,6 +1,6 @@
 <template>
   <!-- Tinted band to set the "figures" section apart (matches the design). -->
-  <section class="bg-accent/5">
+  <section v-if="figures.items.length" class="bg-accent/5">
     <div class="mx-auto max-w-container px-4 py-12 md:px-8 md:py-16">
       <CitySectionHeader
         :title="t('cities.figures.title', { city: name })"

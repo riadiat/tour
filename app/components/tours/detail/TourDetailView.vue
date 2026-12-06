@@ -12,19 +12,19 @@
         </nav>
 
         <h1 class="text-2xl font-bold text-fg md:text-3xl lg:text-4xl">{{ tour.title }}</h1>
-        <p class="text-fg-muted">{{ tour.subtitle }}</p>
+        <p v-if="tour.subtitle" class="text-fg-muted">{{ tour.subtitle }}</p>
 
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-fg-muted">
-          <span class="flex items-center gap-1.5">
+          <span v-if="tour.reviews.count" class="flex items-center gap-1.5">
             <AppIcon :path="mdiStar" :size="16" class="text-warning" />
             <span class="font-bold text-fg">{{ tour.reviews.average.toFixed(1) }}</span>
             ({{ tour.reviews.count }})
           </span>
-          <span class="flex items-center gap-1.5">
+          <span v-if="destination" class="flex items-center gap-1.5">
             <AppIcon :path="mdiMapMarkerOutline" :size="16" />
             {{ destination }}
           </span>
-          <span class="flex items-center gap-1.5">
+          <span v-if="duration" class="flex items-center gap-1.5">
             <AppIcon :path="mdiClockOutline" :size="16" />
             {{ duration }}
           </span>
@@ -50,11 +50,11 @@
             :dates="tour.dates"
             :seats-badge="seatsBadge"
           />
-          <TourGuideCard :guide="tour.guide" />
+          <TourGuideCard v-if="tour.guide" :guide="tour.guide" />
         </aside>
       </div>
 
-      <TourPlaces :stops="tour.stops" />
+      <TourPlaces v-if="tour.stops.length" :stops="tour.stops" />
       <TourBeforeBooking
         :stay="tour.stay"
         :transport="tour.transport"
@@ -64,14 +64,13 @@
         :meeting="tour.meeting"
         :cancellation="tour.cancellation"
       />
-      <TourReviews :reviews="tour.reviews" />
-      <TourFaq :faqs="tour.faqs" />
+      <TourReviews :tour-id="tour.id" :reviews="tour.reviews" />
+      <TourFaq v-if="tour.faqs.length" :faqs="tour.faqs" />
     </div>
 
-    <!-- Related content (full-bleed sections reused from the home page). -->
-    <HomeGuides />
-    <HomePlaces />
-    <HomeExperiences />
+    <!-- Related content scoped to the tour's city (GET tours/{id}/related);
+         each full-bleed section hides itself when its list is empty. -->
+    <TourRelated :tour-id="tour.id" />
   </div>
 </template>
 

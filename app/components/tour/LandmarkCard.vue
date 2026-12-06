@@ -20,6 +20,7 @@
         />
       </div>
       <div
+        v-if="day"
         class="absolute bottom-3 end-3 flex flex-col items-center rounded-[10px] bg-surface px-3 py-2 text-center shadow-card"
       >
         <span class="text-sm font-bold leading-none text-fg">{{ day }}</span>
@@ -40,7 +41,7 @@
       <h3 class="text-sm font-bold leading-snug text-fg">{{ title }}</h3>
 
       <!-- Rating -->
-      <div class="flex items-center gap-2">
+      <div v-if="rating" class="flex items-center gap-2">
         <span class="text-sm font-semibold text-fg-muted">{{ rating }}</span>
         <div class="flex items-center gap-1">
           <AppIcon
@@ -55,9 +56,10 @@
 
       <!-- Host + price footer: host on the start edge, price on the end edge -->
       <div class="mt-auto flex items-center justify-between gap-2 pt-1">
-        <div class="flex items-center gap-2">
+        <div v-if="hostName" class="flex items-center gap-2">
           <span class="size-9 shrink-0 overflow-hidden rounded-full ring-2 ring-primary/30">
             <NuxtImg
+              v-if="hostImage"
               :src="hostImage"
               :alt="hostName"
               width="36"
@@ -71,7 +73,7 @@
           </div>
         </div>
 
-        <div class="flex items-baseline gap-1">
+        <div v-if="price" class="flex items-baseline gap-1">
           <span class="text-xs text-fg-subtle">{{ priceUnit }}</span>
           <span class="text-base font-bold text-primary">{{ price }}</span>
           <span class="text-sm text-primary">{{ currency }}</span>
@@ -93,15 +95,15 @@ defineProps<{
   image: string;
   imageAlt?: string;
   /** Day number + localized month for the floating date badge. */
-  day: string | number;
-  month: string;
+  day?: string | number;
+  month?: string;
   /** Localized type label, e.g. "تاريخية". */
   type: string;
   title: string;
   /** Display-ready rating, e.g. "4.3". */
-  rating: string;
-  hostImage: string;
-  hostName: string;
+  rating?: string;
+  hostImage?: string;
+  hostName?: string;
   /** Caption under the host name, e.g. "تقييم". */
   hostLabel: string;
   /** Display-ready price + its unit/currency. */

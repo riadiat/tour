@@ -34,8 +34,10 @@
 const emit = defineEmits<{ change: [] }>();
 const { t } = useI18n();
 
-// Seeded from the signed-in account; editable before paying.
-const name = ref(t("checkout.account.sample_name"));
-const phone = ref(t("checkout.account.sample_phone_local"));
-const email = ref(t("checkout.account.sample_email"));
+// Seeded from the signed-in account (useAuth); editable before paying. The
+// stored user has no phone, so that field starts empty.
+const { user } = useAuth();
+const name = ref(user.value?.name ?? "");
+const phone = ref("");
+const email = ref(user.value?.email ?? "");
 </script>

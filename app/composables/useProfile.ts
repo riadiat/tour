@@ -1,12 +1,15 @@
 /**
- * Sample data powering the account dashboard (`/profile`).
+ * Data for the account dashboard (`/profile`).
  *
- * Mirrors `useTourDetail`: there is no live account endpoint yet, so the
- * localized demo content lives here (locale picked with `locale.value`, the
- * project convention). The returned shape is API-ready, so swapping in a
- * `useAsyncData` fetch later is a drop-in change. Reusable UI chrome (section
- * titles, generic buttons) lives in i18n under `profile.*`; only this member's
- * demo content lives here.
+ * Live (from the collection): the greeting, stats, next-trip hero and booking
+ * tab counts (GET tours/my/dashboard) and the bookings list (GET
+ * tours/my/bookings?tab=). Nothing there falls back to sample content — an
+ * empty or failed response renders empty.
+ *
+ * Custom requests, favorites and notification preferences have no endpoint yet
+ * (the collection says so explicitly), so those sections still use the
+ * localized demo content below. Reusable UI chrome lives in i18n under
+ * `profile.*`.
  */
 
 export interface ProfileUser {
@@ -32,6 +35,8 @@ export interface ProfileNavItem {
 }
 
 export interface NextTripAction {
+  /** `cancel` | `guide` | `calendar` | `ticket` — what the button does. */
+  key?: string;
   label: string;
   /** The filled accent CTA; the rest render as translucent outlines. */
   primary?: boolean;
@@ -45,6 +50,10 @@ export interface NextTrip {
   booking: string;
   image: string;
   actions: NextTripAction[];
+  /** Booking code (live data only) — the actions need it. */
+  code?: string;
+  /** Guide phone, shown by the API only once payment is confirmed. */
+  guidePhone?: string | null;
 }
 
 export interface BookingTab {
@@ -67,6 +76,10 @@ export interface Booking {
   actionLabel: string;
   /** Orange filled CTA (e.g. "complete payment") vs teal outline. */
   actionPrimary?: boolean;
+  /** API row action: `view_ticket` | `complete_payment` | `rate` | null. */
+  action?: string | null;
+  /** Tour id — used by the `rate` action to open the tour's reviews. */
+  tourId?: number;
 }
 
 export interface CustomOffer {
@@ -116,7 +129,7 @@ export interface ProfileData {
  * /dashboard; the paginated list comes from /bookings?tab=. The design's
  * custom-requests / favorites / notifications sections have no server backing
  * yet (per the collection), so those keep the localized sample. Both endpoints
- * need a bearer token — an anonymous 401 is caught and falls back to sample.
+ * need a bearer token — the page sends signed-out visitors to /login.
  * ------------------------------------------------------------------------- */
 interface ApiBooking {
   id: number;
@@ -158,6 +171,7 @@ export type BookingTabKey = "upcoming" | "past" | "cancelled";
 export function useProfile() {
   const api = useApi();
   const { locale } = useI18n();
+  const { user } = useAuth();
 
   const activeTab = ref<BookingTabKey>("upcoming");
   function setTab(value: string) {
@@ -196,38 +210,23 @@ export function useProfile() {
     const ar = locale.value === "ar";
 
     const sample: ProfileData = {
-      user: {
-        name: ar ? "سارة العتيبي" : "Sara Al-Otaibi",
-        phone: "055 ••• 4821",
-        badge: ar ? "🔗 حساب رياديات موحّد" : "🔗 Unified Riyadiat account",
-      },
-
-      stats: [
-        { value: "6", label: ar ? "رحلات مكتملة" : "Completed trips" },
-        { value: "3", label: ar ? "مدن زرتها" : "Cities visited" },
-        { value: "5", label: ar ? "تقييمات كتبتها" : "Reviews written" },
-        { value: "1", label: ar ? "طلب مخصص مفتوح" : "Open custom request" },
-      ],
+      user: { name: "", phone: "", badge: ar ? "🔗 حساب رياديات موحّد" : "🔗 Unified Riyadiat account" },
+      stats: [],
 
       nav: [
         {
           icon: "🎫",
           label: ar ? "حجوزاتي" : "My bookings",
-          badge: "2",
           badgeTone: "teal",
           active: true,
         },
         {
           icon: "✍️",
           label: ar ? "طلباتي المخصصة" : "Custom requests",
-          badge: ar ? "3 عروض" : "3 offers",
-          badgeTone: "orange",
         },
         {
           icon: "❤️",
           label: ar ? "المفضلة" : "Favorites",
-          badge: "8",
-          badgeTone: "orange",
         },
         { icon: "🧾", label: ar ? "المدفوعات والفواتير" : "Payments & invoices" },
         { icon: "🔔", label: ar ? "التنبيهات" : "Notifications" },
@@ -240,75 +239,9 @@ export function useProfile() {
         },
       ],
 
-      nextTrip: {
-        countdown: ar
-          ? "⏳ رحلتك الجاية بعد 16 يوم"
-          : "⏳ Your next trip is in 16 days",
-        title: ar
-          ? "جولة الدرعية التاريخية مع رواد ورائدات الطريف"
-          : "Historic Diriyah tour with the pioneers of At-Turaif",
-        facts: ar
-          ? ["👥 2 بالغين + 1 طفل", "📍 بوابة حي الطريف", "📅 السبت 12 ديسمبر · 9:00 ص"]
-          : [
-              "👥 2 adults + 1 child",
-              "📍 At-Turaif gate",
-              "📅 Sat 12 Dec · 9:00 AM",
-            ],
-        booking: ar
-          ? "المرشدة: رهف محمد · رقم الحجز 8F3K"
-          : "Guide: Rahaf Mohammed · Booking no. 8F3K",
-        image: "/hero/diriyah.png",
-        actions: [
-          { label: ar ? "إلغاء أو تغيير" : "Cancel or change" },
-          { label: ar ? "تواصل مع المرشدة" : "Contact the guide" },
-          { label: ar ? "إضافة للتقويم" : "Add to calendar" },
-          { label: ar ? "عرض التذكرة" : "View ticket", primary: true },
-        ],
-      },
-
-      bookingTabs: [
-        { label: ar ? "القادمة (2)" : "Upcoming (2)", active: true },
-        { label: ar ? "السابقة (6)" : "Past (6)" },
-        { label: ar ? "الملغاة (1)" : "Cancelled (1)" },
-      ],
-
-      bookings: [
-        {
-          id: "8F3K",
-          title: ar ? "جولة الدرعية التاريخية" : "Historic Diriyah tour",
-          status: ar ? "مؤكد" : "Confirmed",
-          statusTone: "confirmed",
-          meta: ar
-            ? "السبت 12 ديسمبر · 9:00 ص · 3 أشخاص"
-            : "Sat 12 Dec · 9:00 AM · 3 people",
-          price: ar ? "2,125 ر.س" : "SAR 2,125",
-          image: "/hero/diriyah.png",
-          actionLabel: ar ? "عرض التذكرة" : "View ticket",
-        },
-        {
-          id: "9A2L",
-          title: ar ? "رحلة العُلا — يومين" : "AlUla trip — 2 days",
-          status: ar ? "بانتظار الدفع الثاني" : "Second payment due",
-          statusTone: "pending",
-          meta: ar
-            ? "الخميس 8 يناير – الجمعة 9 يناير · شخصين"
-            : "Thu 8 Jan – Fri 9 Jan · 2 people",
-          price: ar ? "3,400 ر.س" : "SAR 3,400",
-          image: "/hero/alula.png",
-          actionLabel: ar ? "أكمل الدفع" : "Complete payment",
-          actionPrimary: true,
-        },
-        {
-          id: "7C1D",
-          title: ar ? "جدة التاريخية — البلد" : "Historic Jeddah — Al-Balad",
-          status: ar ? "مكتملة" : "Completed",
-          statusTone: "neutral",
-          meta: ar ? "الجمعة 14 نوفمبر · شخص واحد" : "Fri 14 Nov · 1 person",
-          price: ar ? "350 ر.س" : "SAR 350",
-          image: "/hero/jeddah.png",
-          actionLabel: ar ? "قيّم رحلتك" : "Rate your trip",
-        },
-      ],
+      nextTrip: null,
+      bookingTabs: [],
+      bookings: [],
 
       customRequest: {
         countdown: ar ? "🎉 3 عروض وصلت" : "🎉 3 offers arrived",
@@ -435,6 +368,8 @@ export function useProfile() {
         image: b.tour?.image ?? "",
         actionLabel: (b.action && actions[b.action]) || "",
         actionPrimary: b.action === "complete_payment",
+        action: b.action ?? null,
+        tourId: b.tour?.id,
       };
     };
 
@@ -459,40 +394,50 @@ export function useProfile() {
           .filter(Boolean)
           .join(" · "),
         image: n.tour?.image ?? "",
-        // The hero's buttons aren't functional yet, so reuse the sample labels.
-        actions: sample.nextTrip?.actions ?? [],
+        actions: [
+          { key: "cancel", label: ar ? "إلغاء أو تغيير" : "Cancel or change" },
+          ...(n.before_trip?.guide?.phone
+            ? [{ key: "guide", label: ar ? "تواصل مع المرشدة" : "Contact the guide" }]
+            : []),
+          { key: "calendar", label: ar ? "إضافة للتقويم" : "Add to calendar" },
+          { key: "ticket", label: ar ? "عرض التذكرة" : "View ticket", primary: true },
+        ],
+        code: n.code,
+        guidePhone: n.before_trip?.guide?.phone ?? null,
       };
     };
 
-    const result: ProfileData = { ...sample };
+    const counts = dash?.tabs;
+    const s = dash?.stats;
+    const authUser = user.value;
 
-    if (dash) {
-      result.user = {
-        name: dash.user?.name ?? sample.user.name,
-        phone: dash.user?.phone ?? sample.user.phone,
+    return {
+      ...sample,
+      user: {
+        name: dash?.user?.name ?? authUser?.name ?? "",
+        phone: dash?.user?.phone ?? "",
         badge: sample.user.badge,
-      };
-      result.stats = [
-        { value: String(dash.stats?.completed_trips ?? 0), label: sample.stats[0]?.label ?? "" },
-        { value: String(dash.stats?.cities_visited ?? 0), label: sample.stats[1]?.label ?? "" },
-        { value: String(dash.stats?.reviews_written ?? 0), label: sample.stats[2]?.label ?? "" },
-        // 4th card ("open custom request") has no server backing — keep sample.
-        ...(sample.stats[3] ? [sample.stats[3]] : []),
-      ];
-      const counts = dash.tabs ?? { upcoming: 0, past: 0, cancelled: 0 };
-      result.bookingTabs = (["upcoming", "past", "cancelled"] as const).map((v) => ({
+      },
+      // "Open custom request" has no server backing, so only the three live stats.
+      stats: s
+        ? [
+            { value: String(s.completed_trips ?? 0), label: ar ? "رحلات مكتملة" : "Completed trips" },
+            { value: String(s.cities_visited ?? 0), label: ar ? "مدن زرتها" : "Cities visited" },
+            { value: String(s.reviews_written ?? 0), label: ar ? "تقييمات كتبتها" : "Reviews written" },
+          ]
+        : [],
+      // My-bookings nav badge = live upcoming count.
+      nav: sample.nav.map((item, i) =>
+        i === 0 && counts?.upcoming ? { ...item, badge: String(counts.upcoming) } : item
+      ),
+      bookingTabs: (["upcoming", "past", "cancelled"] as const).map((v) => ({
         value: v,
-        label: `${tabLabel(v)} (${counts[v] ?? 0})`,
+        label: counts ? `${tabLabel(v)} (${counts[v] ?? 0})` : tabLabel(v),
         active: activeTab.value === v,
-      }));
-      result.nextTrip = dash.next_trip ? mapNextTrip(dash.next_trip) : null;
-    }
-
-    if (bookingsData) {
-      result.bookings = bookingsData.data.map(mapBooking);
-    }
-
-    return result;
+      })),
+      nextTrip: dash?.next_trip ? mapNextTrip(dash.next_trip) : null,
+      bookings: (bookingsData?.data ?? []).map(mapBooking),
+    };
   });
 
   return { profile, activeTab, setTab };
