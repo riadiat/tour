@@ -14,12 +14,20 @@
       class="relative size-28 shrink-0 overflow-hidden rounded-full ring-[3px] ring-surface shadow-[0_0_16px_0_rgba(0,0,0,0.18)]"
     >
       <NuxtImg
+        v-if="guide.image"
         :src="guide.image"
         :alt="guide.name"
         width="224"
         height="224"
         class="h-full w-full object-cover transition duration-500 ease-state group-hover:scale-[1.04]"
       />
+      <span
+        v-else
+        aria-hidden="true"
+        class="flex h-full w-full items-center justify-center bg-primary/10 text-4xl font-bold text-primary-deep"
+      >
+        {{ guide.name.trim().charAt(0) }}
+      </span>
     </div>
 
     <!-- Name + role -->

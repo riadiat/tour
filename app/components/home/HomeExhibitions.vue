@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-bg" aria-labelledby="home-exhibitions-title">
+  <section v-if="exhibitions.length" class="bg-bg" aria-labelledby="home-exhibitions-title">
     <div class="mx-auto max-w-container px-4 py-14 md:px-8 md:py-20">
       <!-- Header: title + subtitle on the start side, "more" link on the end. -->
       <header class="flex items-start justify-between gap-4">
@@ -41,23 +41,22 @@
 import { mdiChevronLeft } from "@mdi/js";
 import type { Exhibition } from "~/types";
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const localePath = useLocalePath();
 
-// Sample data — swap for a `useExhibitions()` composable (built on `useApi()`)
-// once the endpoint exists. Copy is localized so the section stays bilingual.
-const exhibitions = computed<Exhibition[]>(() => {
-  const ar = locale.value === "ar";
-  return Array.from({ length: 4 }, (_, i) => ({
-    id: i + 1,
-    category: ar ? "سياحة" : "Tourism",
-    title: ar ? "معرض الخدمات السياحية" : "Tourism Services Expo",
-    description: ar
-      ? "معرض مخصص للخدمات السياحية شركات محلية و عالمية تهدف الى تقديم احدث الوسائل للزوار"
-      : "An expo dedicated to tourism services — local and global companies presenting the latest offerings to visitors.",
-    city: ar ? "جدة" : "Jeddah",
-    image: "/exhibitions/exhibition-1.jpg",
-    price: 20,
-  }));
-});
+// Live events from GET /api/v1/upcoming-event-tour; the section hides when
+// there are none.
+const { data: events } = useUpcomingEvents(4);
+
+const exhibitions = computed<Exhibition[]>(() =>
+  (events.value ?? []).map((e) => ({
+    id: e.id,
+    category: (typeof e.type === "string" ? e.type : e.type?.name) ?? "",
+    title: e.name,
+    description: e.description ?? e.bio ?? "",
+    city: e.location ?? "",
+    image: e.image || "",
+    price: Number(e.price ?? 0),
+  }))
+);
 </script>

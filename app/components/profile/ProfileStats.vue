@@ -1,5 +1,5 @@
 <template>
-  <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <section v-if="stats.length" class="grid grid-cols-2 gap-4 lg:grid-cols-3">
     <div
       v-for="(stat, i) in stats"
       :key="i"

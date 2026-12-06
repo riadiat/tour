@@ -1,5 +1,5 @@
 <template>
-  <section id="city-tours" class="scroll-mt-24 bg-bg">
+  <section v-if="tours.length" id="city-tours" class="scroll-mt-24 bg-bg">
     <div class="mx-auto max-w-container px-4 py-12 md:px-8 md:py-16">
       <CitySectionHeader
         :title="t('cities.tours.title', { city: name })"

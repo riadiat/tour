@@ -1,12 +1,16 @@
 <template>
-  <section class="scroll-mt-24">
+  <section v-if="hasContent" class="scroll-mt-24">
     <h2 class="text-2xl font-bold text-fg md:text-3xl">
       {{ t("tours.detail.before_title") }}
     </h2>
 
     <!-- Logistics: stay / transport / meals in one card, split into columns on
          md+ with a logical inline-start divider so it mirrors in RTL. -->
-    <div class="mt-5 grid grid-cols-1 gap-6 rounded-card border border-border bg-surface p-5 md:grid-cols-3 md:gap-0">
+    <div
+      v-if="logistics.length"
+      class="mt-5 grid grid-cols-1 gap-6 rounded-card border border-border bg-surface p-5"
+      :class="['md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3'][logistics.length - 1] + ' md:gap-0'"
+    >
       <div
         v-for="(group, i) in logistics"
         :key="group.key"
@@ -24,7 +28,7 @@
     </div>
 
     <!-- Includes / excludes -->
-    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+    <div v-if="includes.length || excludes.length" class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
       <TourInfoList
         :title="t('tours.detail.includes_title')"
         :items="includes"
@@ -40,7 +44,7 @@
     </div>
 
     <!-- Meeting point / cancellation policy -->
-    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+    <div v-if="meeting.length || cancellation.length" class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
       <TourInfoList
         :title="t('tours.detail.meeting_title')"
         :items="meeting"
@@ -76,5 +80,11 @@ const logistics = computed(() => [
   { key: "stay", icon: mdiBedOutline, title: t("tours.detail.stay_title"), lines: props.stay },
   { key: "transport", icon: mdiBusMultiple, title: t("tours.detail.transport_title"), lines: props.transport },
   { key: "meals", icon: mdiSilverwareForkKnife, title: t("tours.detail.meals_title"), lines: props.meals },
-]);
+].filter((g) => g.lines.length));
+
+const hasContent = computed(
+  () =>
+    logistics.value.length > 0 ||
+    [props.includes, props.excludes, props.meeting, props.cancellation].some((l) => l.length)
+);
 </script>

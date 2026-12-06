@@ -4,14 +4,14 @@
     <div class="mx-auto max-w-container px-4 pb-7 pt-12 sm:px-6 md:px-8 md:pt-14 lg:px-12">
       <!-- Newsletter -->
       <div
-        class="flex flex-col gap-5 rounded-[20px] bg-white/[0.06] px-5 py-5 sm:px-7 sm:py-6 md:flex-row md:items-center md:justify-between"
+        class="flex flex-col gap-5 rounded-[20px] bg-white/[0.06] px-5 py-5 sm:px-7 sm:py-6 md:flex-row md:flex-wrap md:items-center md:justify-between"
       >
         <div class="flex flex-col gap-1 text-start">
           <p class="flex items-center gap-2 text-lg font-bold md:text-xl">
-            {{ t("footer.newsletter.title") }}
+            {{ newsletterCopy.title }}
             <AppIcon :path="mdiEmailFastOutline" :size="22" class="text-[#7ee3dd]" />
           </p>
-          <p class="text-sm text-white/75">{{ t("footer.newsletter.subtitle") }}</p>
+          <p class="text-sm text-white/75">{{ newsletterCopy.subtitle }}</p>
         </div>
 
         <form
@@ -27,11 +27,20 @@
           />
           <button
             type="submit"
-            class="h-11 shrink-0 rounded-[12px] bg-[#f47b2b] px-5 text-sm font-bold text-white transition hover:bg-[#e06d20]"
+            :disabled="subscribing"
+            class="h-11 shrink-0 rounded-[12px] bg-[#f47b2b] px-5 text-sm font-bold text-white transition hover:bg-[#e06d20] disabled:opacity-60"
           >
             {{ t("footer.newsletter.submit") }}
           </button>
         </form>
+        <p
+          v-if="subscribeStatus"
+          role="status"
+          class="text-sm md:basis-full md:text-end"
+          :class="subscribeStatus === 'success' ? 'text-[#7ee3dd]' : 'text-[#ffb4a2]'"
+        >
+          {{ t(`footer.newsletter.${subscribeStatus}`) }}
+        </p>
       </div>
 
       <!-- Columns -->
@@ -52,17 +61,22 @@
             {{ t("footer.brand_desc") }}
           </p>
 
-          <div class="inline-flex w-fit items-center gap-2 rounded-[10px] bg-white/[0.08] px-3 py-2">
+          <div
+            v-if="licenseText"
+            class="inline-flex w-fit items-center gap-2 rounded-[10px] bg-white/[0.08] px-3 py-2"
+          >
             <AppIcon :path="mdiCheckCircle" :size="16" class="shrink-0 text-[#7ee3dd]" />
-            <span class="text-[13px] font-semibold">{{ t("footer.license") }}</span>
+            <span class="text-[13px] font-semibold">{{ licenseText }}</span>
           </div>
 
           <div class="flex flex-wrap gap-2">
             <a
               v-for="store in stores"
               :key="store.name"
-              href="#"
+              :href="store.href"
               :aria-label="store.name"
+              target="_blank"
+              rel="noopener"
               class="inline-flex items-center gap-2 rounded-[10px] border border-white/40 px-3.5 py-2 text-[13px] font-semibold transition hover:bg-white/10"
             >
               <AppIcon :path="store.icon" :size="18" />
@@ -87,7 +101,7 @@
           </div>
 
           <!-- Contact (leftmost in RTL) -->
-          <div class="flex flex-col gap-3">
+          <div v-if="contactItems.length" class="flex flex-col gap-3">
             <h4 class="text-base font-bold text-[#7ee3dd]">{{ t("footer.contact.title") }}</h4>
             <component
               :is="item.href ? 'a' : 'span'"
@@ -162,18 +176,83 @@ const localePath = useLocalePath();
 
 const year = new Date().getFullYear();
 
-const email = ref("");
-function onSubscribe() {
-  // Placeholder — wire to the newsletter endpoint via useApi() when available.
-  email.value = "";
+// Contact details, store links and socials come only from the `footer` section
+// of GET /api/v1/tours/home (shared, deduped fetch). A missing or `null` field
+// hides that item.
+const { data: home } = useToursHome();
+const footer = computed(() => home.value?.footer ?? null);
+const contact = computed(() => footer.value?.contact ?? null);
+
+function pick(key: keyof NonNullable<typeof contact.value>) {
+  return contact.value?.[key] || null;
 }
 
-const contactItems = computed(() => [
-  { key: "phone", icon: mdiPhone, text: t("footer.contact.phone"), href: "tel:920000000" },
-  { key: "whatsapp", icon: mdiWhatsapp, text: t("footer.contact.whatsapp"), href: "#" },
-  { key: "email", icon: mdiEmailOutline, text: t("footer.contact.email"), href: "mailto:tours@riadiat.sa" },
-  { key: "hours", icon: mdiClockOutline, text: t("footer.contact.hours"), href: null as string | null },
-]);
+const licenseText = computed(() => {
+  const no = pick("tourism_license_number");
+  return no ? t("footer.license_no", { no }) : null;
+});
+
+// Newsletter. The payload names its endpoint (`footer.newsletter.endpoint`,
+// currently "/api/newsletter" — outside /api/v1), so resolve it against the API
+// origin; an absolute URL makes ofetch skip the `/api/v1` baseURL.
+interface NewsletterInfo {
+  title?: string | null;
+  subtitle?: string | null;
+  endpoint?: string | null;
+}
+const newsletter = computed(() => (footer.value?.newsletter ?? null) as NewsletterInfo | null);
+const newsletterCopy = computed(() => ({
+  title: newsletter.value?.title || t("footer.newsletter.title"),
+  subtitle: newsletter.value?.subtitle || t("footer.newsletter.subtitle"),
+}));
+const apiBase = useRuntimeConfig().public.apiBaseURL as string;
+const newsletterUrl = computed(() => {
+  const path = newsletter.value?.endpoint || "/api/newsletter";
+  try {
+    return new URL(path, apiBase).href;
+  } catch {
+    return path; // No/relative API base configured — let ofetch resolve it.
+  }
+});
+
+// POST { email }.
+const api = useApi();
+const email = ref("");
+const subscribing = ref(false);
+const subscribeStatus = ref<"success" | "error" | null>(null);
+async function onSubscribe() {
+  if (!email.value || subscribing.value) return;
+  subscribing.value = true;
+  subscribeStatus.value = null;
+  try {
+    await api(newsletterUrl.value, { method: "POST", body: { email: email.value } });
+    subscribeStatus.value = "success";
+    email.value = "";
+  } catch {
+    subscribeStatus.value = "error";
+  } finally {
+    subscribing.value = false;
+  }
+}
+
+const contactItems = computed(() => {
+  const phone = pick("phone");
+  const whatsapp = pick("whatsapp");
+  const mail = pick("email");
+  const hours = pick("working_hours");
+  const digits = (v: string) => v.replace(/[^\d+]/g, "");
+  return [
+    phone && { key: "phone", icon: mdiPhone, text: phone, href: `tel:${digits(phone)}` },
+    whatsapp && {
+      key: "whatsapp",
+      icon: mdiWhatsapp,
+      text: whatsapp,
+      href: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
+    },
+    mail && { key: "email", icon: mdiEmailOutline, text: mail, href: `mailto:${mail}` },
+    hours && { key: "hours", icon: mdiClockOutline, text: hours, href: null as string | null },
+  ].filter(Boolean) as { key: string; icon: string; text: string; href: string | null }[];
+});
 
 // Order follows the design right-to-left: brand, then explore, travelers,
 // partners, with the contact column rendered last (leftmost in RTL).
@@ -209,16 +288,35 @@ const columns = computed(() => [
   },
 ]);
 
-const stores = [
-  { name: "Google Play", icon: mdiGooglePlay },
-  { name: "App Store", icon: mdiApple },
-];
+const stores = computed(() =>
+  [
+    { name: "Google Play", icon: mdiGooglePlay, href: pick("google_play_url") },
+    { name: "App Store", icon: mdiApple, href: pick("app_store_url") },
+  ].filter((s): s is { name: string; icon: string; href: string } => !!s.href)
+);
 
-const socials = [
-  { label: "X", href: "#" },
-  { label: "in", href: "#" },
-  { label: "IG", href: "#" },
-  { label: "TikTok", href: "#" },
-  { label: "YT", href: "#" },
-];
+// Short labels for known platforms; anything else shows its own name.
+const SOCIAL_LABELS: Record<string, string> = {
+  x: "X",
+  twitter: "X",
+  linkedin: "in",
+  instagram: "IG",
+  tiktok: "TikTok",
+  youtube: "YT",
+  snapchat: "Snap",
+  facebook: "f",
+};
+const socials = computed(() => {
+  const raw = footer.value?.social;
+  if (!raw) return [];
+  const entries: [string, string | null | undefined][] = Array.isArray(raw)
+    ? raw.map((s) => [s.platform ?? s.name ?? "", s.url ?? s.link])
+    : Object.entries(raw);
+  return entries
+    .filter(([, href]) => !!href)
+    .map(([key, href]) => ({
+      label: SOCIAL_LABELS[key.toLowerCase()] ?? key,
+      href: href as string,
+    }));
+});
 </script>

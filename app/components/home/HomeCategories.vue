@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-bg py-14 md:py-20" aria-labelledby="home-categories-title">
+  <section v-if="categories.length" class="bg-bg py-14 md:py-20" aria-labelledby="home-categories-title">
     <div class="mx-auto max-w-container px-4 md:px-8">
       <!-- Header: title + subtitle on the start side (right in RTL), "view all"
            link on the end side (left in RTL). Wraps on narrow screens. -->
@@ -61,8 +61,7 @@ const localePath = useLocalePath();
 
 // Per-category pastel tile + accent (the Figma palette). Keyed by the category
 // `value` the API returns so live items pick up the right colour; a rotating
-// fallback covers any value we don't have a swatch for. Counts for the local
-// fallback sum to 80 (see subtitle).
+// swatch covers any value we don't have a colour for.
 const SWATCHES = [
   { bg: "#f4ebff", accent: "#6941c6" },
   { bg: "#ecfdf3", accent: "#067647" },
@@ -85,19 +84,8 @@ const PALETTE: Record<string, (typeof SWATCHES)[number]> = {
   food: SWATCHES[7],
 };
 
-const FALLBACK = [
-  { key: "culture", count: 9 },
-  { key: "nature", count: 11 },
-  { key: "business", count: 16 },
-  { key: "heritage", count: 18 },
-  { key: "wellness", count: 5 },
-  { key: "religious", count: 8 },
-  { key: "shopping", count: 6 },
-  { key: "food", count: 7 },
-] as const;
-
-// Live categories from GET /api/v1/tours/home (`categories.items`), falling back
-// to the localized local set when the endpoint is unavailable.
+// Live categories from GET /api/v1/tours/home (`categories.items`); the section
+// hides when there are none.
 const { data: home } = useToursHome();
 
 function tile(key: string, label: string, count: number, i: number) {
@@ -113,13 +101,9 @@ function tile(key: string, label: string, count: number, i: number) {
   };
 }
 
-const categories = computed(() => {
-  const api = home.value?.categories?.items;
-  if (api?.length) {
-    return api.map((c, i) => tile(c.value, c.label, c.tours_count, i));
-  }
-  return FALLBACK.map((s, i) => tile(s.key, t(`home.categories.items.${s.key}`), s.count, i));
-});
+const categories = computed(() =>
+  (home.value?.categories?.items ?? []).map((c, i) => tile(c.value, c.label, c.tours_count, i))
+);
 </script>
 
 <style scoped>

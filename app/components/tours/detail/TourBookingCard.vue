@@ -10,6 +10,7 @@
         </p>
       </div>
       <span
+        v-if="seatsBadge"
         class="shrink-0 rounded-surface bg-accent/10 px-2.5 py-1 text-xs font-bold text-accent-deep"
       >
         {{ seatsBadge }}
@@ -17,28 +18,30 @@
     </div>
 
     <!-- Date picker -->
-    <p class="mt-5 text-sm font-bold text-fg">{{ t("tours.detail.choose_date") }}</p>
-    <div class="mt-2.5 flex flex-col gap-2.5">
-      <button
-        v-for="d in dates"
-        :key="d.id"
-        type="button"
-        class="flex items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition"
-        :class="
-          selectedDate === d.id
-            ? 'border-primary bg-primary/5 ring-1 ring-primary'
-            : 'border-border hover:border-primary/40'
-        "
-        @click="selectedDate = d.id"
-      >
-        <span class="text-sm font-semibold text-fg">{{ d.label }}</span>
-        <span
-          class="text-xs font-semibold"
-          :class="d.scarce ? 'text-accent-deep' : 'text-fg-muted'"
-          >{{ d.seats }}</span
+    <template v-if="dates.length">
+      <p class="mt-5 text-sm font-bold text-fg">{{ t("tours.detail.choose_date") }}</p>
+      <div class="mt-2.5 flex flex-col gap-2.5">
+        <button
+          v-for="d in dates"
+          :key="d.id"
+          type="button"
+          class="flex items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition"
+          :class="
+            selectedDate === d.id
+              ? 'border-primary bg-primary/5 ring-1 ring-primary'
+              : 'border-border hover:border-primary/40'
+          "
+          @click="selectedDate = d.id"
         >
-      </button>
-    </div>
+          <span class="text-sm font-semibold text-fg">{{ d.label }}</span>
+          <span
+            class="text-xs font-semibold"
+            :class="d.scarce ? 'text-accent-deep' : 'text-fg-muted'"
+            >{{ d.seats }}</span
+          >
+        </button>
+      </div>
+    </template>
 
     <!-- Travellers stepper -->
     <div class="mt-5 flex items-center justify-between gap-3">

@@ -119,6 +119,7 @@ export interface BookingDetail {
 
 export function useBooking() {
   const api = useApi();
+  const localePath = useLocalePath();
 
   /** Fetch a token-protected file (PDF/ICS) as a Blob and trigger a download. */
   async function downloadFile(path: string, filename: string) {
@@ -164,6 +165,24 @@ export function useBooking() {
         `tours/bookings/${code}/pay`,
         { method: "POST", body: body ?? {} }
       );
+    },
+
+    /**
+     * "Complete payment" for a `pending_payment` booking: reopens payment and
+     * hands off to the gateway when it returns a URL, otherwise (inline / free)
+     * opens the booking's confirmation page.
+     */
+    async resumePayment(code: string, body?: { payment_method?: string }) {
+      const res = await api<{ data: BookingDetail; payment: PaymentHandoff | null }>(
+        `tours/bookings/${code}/pay`,
+        { method: "POST", body: body ?? {} }
+      );
+      if (res.payment?.url) {
+        if (!import.meta.server) window.location.href = res.payment.url;
+        return res;
+      }
+      await navigateTo(localePath(`/checkout/confirmed?code=${res.data.code}`));
+      return res;
     },
 
     /** POST tours/bookings/{code}/cancel — frees seats, records any refund. */

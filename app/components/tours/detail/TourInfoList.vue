@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-card border border-border bg-surface p-5 text-start">
+  <div v-if="items.length" class="rounded-card border border-border bg-surface p-5 text-start">
     <h3 class="text-base font-bold" :class="toneText">{{ title }}</h3>
     <ul class="mt-3 flex flex-col gap-2.5">
       <li v-for="(item, i) in items" :key="i" class="flex items-start gap-2.5 text-sm text-fg">

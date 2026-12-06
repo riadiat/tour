@@ -1,5 +1,6 @@
 <template>
   <section
+    v-if="items.length"
     class="bg-primary/10 py-14 md:py-20"
     aria-labelledby="home-faq-title"
   >
@@ -67,23 +68,13 @@ import { mdiChevronDown } from "@mdi/js";
 
 const { t } = useI18n();
 
-// Live FAQ from GET /api/v1/tours/home (`faq`), falling back to the localized
-// copy baked into the locale files when the endpoint is unavailable.
+// Live FAQ from GET /api/v1/tours/home (`faq`); the section hides when there
+// are no questions.
 const { data: home } = useToursHome();
 
-const KEYS = ["contract", "market", "online", "global", "feedback"] as const;
-
-const items = computed(() => {
-  const faq = home.value?.faq;
-  if (faq?.length) {
-    return faq.map((item, i) => ({ key: `api-${i}`, q: item.question, a: item.answer }));
-  }
-  return KEYS.map((key) => ({
-    key,
-    q: t(`home.faq.items.${key}.q`),
-    a: t(`home.faq.items.${key}.a`),
-  }));
-});
+const items = computed(() =>
+  (home.value?.faq ?? []).map((item, i) => ({ key: `faq-${i}`, q: item.question, a: item.answer }))
+);
 
 // Single-open accordion; click an open item again to collapse it.
 const open = ref<number | null>(0);

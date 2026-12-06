@@ -10,6 +10,7 @@
     <!-- Cover -->
     <div class="aspect-[3/2] overflow-hidden rounded bg-surface-muted">
       <NuxtImg
+        v-if="exhibition.image"
         :src="exhibition.image"
         :alt="exhibition.title"
         width="303"
