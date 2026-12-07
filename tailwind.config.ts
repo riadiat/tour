@@ -14,15 +14,35 @@ export default <Partial<Config>>{
           DEFAULT: "rgb(var(--c-brand) / <alpha-value>)",
           deep: "rgb(var(--c-brand-deep) / <alpha-value>)",
           darkest: "rgb(var(--c-brand-darkest) / <alpha-value>)",
+          // AA-safe solid fill under white text (constant in light & dark).
+          fill: "rgb(var(--c-brand-fill) / <alpha-value>)",
+          "fill-hover": "rgb(var(--c-brand-fill-hover) / <alpha-value>)",
+          // Teal for text/icons on dark-teal surfaces (footer, dark promos).
+          light: "rgb(var(--c-brand-light) / <alpha-value>)",
         },
         accent: {
           DEFAULT: "rgb(var(--c-accent) / <alpha-value>)",
           deep: "rgb(var(--c-accent-deep) / <alpha-value>)",
+          // Constant ember under white text (badges). Never a button.
+          fill: "rgb(var(--c-accent-fill) / <alpha-value>)",
         },
-        success: "rgb(var(--c-success) / <alpha-value>)",
-        warning: "rgb(var(--c-warning) / <alpha-value>)",
-        danger: "rgb(var(--c-danger) / <alpha-value>)",
-        info: "rgb(var(--c-info) / <alpha-value>)",
+        // Status: DEFAULT = bright hue for fills/tints/dots; deep = text-safe ink.
+        success: {
+          DEFAULT: "rgb(var(--c-success) / <alpha-value>)",
+          deep: "rgb(var(--c-success-deep) / <alpha-value>)",
+        },
+        warning: {
+          DEFAULT: "rgb(var(--c-warning) / <alpha-value>)",
+          deep: "rgb(var(--c-warning-deep) / <alpha-value>)",
+        },
+        danger: {
+          DEFAULT: "rgb(var(--c-danger) / <alpha-value>)",
+          deep: "rgb(var(--c-danger-deep) / <alpha-value>)",
+        },
+        info: {
+          DEFAULT: "rgb(var(--c-info) / <alpha-value>)",
+          deep: "rgb(var(--c-info-deep) / <alpha-value>)",
+        },
 
         // Theme-dependent neutrals (flip in .dark)
         bg: "rgb(var(--c-bg) / <alpha-value>)",
@@ -36,6 +56,18 @@ export default <Partial<Config>>{
           subtle: "rgb(var(--c-fg-subtle) / <alpha-value>)",
         },
         border: "rgb(var(--c-border) / <alpha-value>)",
+
+        // Fixed light ramp for always-light surfaces (auth flow). Never flips.
+        ink: {
+          DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",
+          body: "rgb(var(--c-ink-body) / <alpha-value>)",
+          muted: "rgb(var(--c-ink-muted) / <alpha-value>)",
+          subtle: "rgb(var(--c-ink-subtle) / <alpha-value>)",
+          line: "rgb(var(--c-ink-line) / <alpha-value>)",
+          divider: "rgb(var(--c-ink-divider) / <alpha-value>)",
+          faint: "rgb(var(--c-ink-faint) / <alpha-value>)",
+          wash: "rgb(var(--c-ink-wash) / <alpha-value>)",
+        },
       },
       fontFamily: {
         sans: ["Cairo", "system-ui", "sans-serif"],

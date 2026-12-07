@@ -6,7 +6,7 @@
   <section v-if="testimonials.length" class="overflow-hidden py-8 min-[600px]:py-12 min-[960px]:py-[100px]" aria-labelledby="testimonials-title">
     <div class="mx-auto max-w-container px-4 md:px-8">
       <!-- Header: title + prev/next arrows -->
-      <div class="mb-6 flex items-center justify-between min-[600px]:mb-10">
+      <div data-reveal="self" class="mb-6 flex items-center justify-between min-[600px]:mb-10">
         <h2
           id="testimonials-title"
           class="text-2xl font-bold leading-[40px] text-fg min-[600px]:text-[2rem] min-[600px]:leading-[56px]"
@@ -35,7 +35,7 @@
       </div>
 
       <!-- Carousel -->
-      <div class="testimonials-carousel">
+      <div data-reveal="self" class="testimonials-carousel">
         <Swiper
           :modules="[SwiperAutoplay]"
           :slides-per-view="1"
@@ -69,6 +69,7 @@
                         :alt="item.name"
                         width="60"
                         height="60"
+                        format="webp"
                         loading="lazy"
                         class="h-full w-full object-cover"
                       />

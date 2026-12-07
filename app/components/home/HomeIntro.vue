@@ -40,6 +40,8 @@
             :alt="t('home.intro.image_alt')"
             width="379"
             height="467"
+            format="webp"
+            loading="lazy"
             sizes="320px lg:379px"
             class="relative h-auto w-full max-w-[379px] object-contain"
           />

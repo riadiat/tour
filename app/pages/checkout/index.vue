@@ -79,7 +79,7 @@ const adults = computed(() => Math.max(1, Number(route.query.adults) || 1));
 const children = computed(() => Math.max(0, Number(route.query.children) || 0));
 
 // Live price box — recomputed whenever the tour / party size changes.
-const { data: quote } = await useAsyncData(
+const quoteReq = useAsyncData(
   () => `checkout-quote-${tourId.value}-${adults.value}-${children.value}`,
   async () => {
     if (!tourId.value) return null;
@@ -93,7 +93,7 @@ const { data: quote } = await useAsyncData(
 );
 
 // Minimal tour fetch for the summary header (title / image / meta lines).
-const { data: tourHeader } = await useAsyncData(
+const tourHeaderReq = useAsyncData(
   () => `checkout-tour-${tourId.value}`,
   async () => {
     if (!tourId.value) return null;
@@ -119,6 +119,9 @@ const { data: tourHeader } = await useAsyncData(
   },
   { watch: [tourId] }
 );
+
+// The quote and the header are independent: run both requests concurrently.
+const [{ data: quote }, { data: tourHeader }] = await Promise.all([quoteReq, tourHeaderReq]);
 
 // CheckoutPayment uses frontend ids; the API expects these snake_case values.
 const METHOD_MAP: Record<string, string> = {

@@ -24,6 +24,8 @@
         :alt="guide.name"
         width="128"
         height="128"
+        format="webp"
+        loading="lazy"
         class="h-full w-full object-cover"
       />
     </div>

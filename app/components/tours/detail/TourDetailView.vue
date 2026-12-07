@@ -11,6 +11,29 @@
           <span class="truncate text-fg">{{ tour.title }}</span>
         </nav>
 
+        <!-- Category (links to the listing filtered by it) + attendance. -->
+        <div v-if="tour.category || tour.attendance" class="flex flex-wrap items-center gap-2">
+          <NuxtLink
+            v-if="tour.category"
+            :to="localePath({ path: '/tours', query: { category: tour.category.value } })"
+            class="inline-flex items-center gap-1.5 rounded-surface bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary-deep transition hover:bg-primary/20"
+          >
+            <AppIcon :path="mdiTagOutline" :size="14" />
+            {{ tour.category.label }}
+          </NuxtLink>
+          <span
+            v-if="tour.attendance"
+            class="inline-flex items-center rounded-surface px-3 py-1.5 text-xs font-bold"
+            :class="
+              tour.attendance.value === 'online'
+                ? 'bg-warning/15 text-warning'
+                : 'bg-surface-muted text-fg-muted'
+            "
+          >
+            {{ tour.attendance.label }}
+          </span>
+        </div>
+
         <h1 class="text-2xl font-bold text-fg md:text-3xl lg:text-4xl">{{ tour.title }}</h1>
         <p v-if="tour.subtitle" class="text-fg-muted">{{ tour.subtitle }}</p>
 
@@ -38,7 +61,7 @@
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div id="tour-overview" class="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-6">
           <TourQuickFacts :items="tour.facts" />
-          <TourOverviewCard :about="tour.about" :highlights="tour.highlights" />
+          <TourOverviewCard :about="tour.about" :highlights="tour.highlights" :program="tour.program" />
         </div>
 
         <aside
@@ -54,28 +77,31 @@
         </aside>
       </div>
 
-      <TourPlaces v-if="tour.stops.length" :stops="tour.stops" />
-      <TourBeforeBooking
+      <LazyTourPlaces hydrate-on-visible v-if="tour.stops.length" :stops="tour.stops" />
+      <LazyTourBeforeBooking
+        hydrate-on-visible
         :stay="tour.stay"
         :transport="tour.transport"
         :meals="tour.meals"
         :includes="tour.includes"
         :excludes="tour.excludes"
         :meeting="tour.meeting"
+        :meeting-link="tour.meetingLink"
         :cancellation="tour.cancellation"
+        :requirements="tour.requirements"
       />
-      <TourReviews :tour-id="tour.id" :reviews="tour.reviews" />
-      <TourFaq v-if="tour.faqs.length" :faqs="tour.faqs" />
+      <LazyTourReviews hydrate-on-visible :tour-id="tour.id" :reviews="tour.reviews" />
+      <LazyTourFaq hydrate-on-visible v-if="tour.faqs.length" :faqs="tour.faqs" />
     </div>
 
     <!-- Related content scoped to the tour's city (GET tours/{id}/related);
          each full-bleed section hides itself when its list is empty. -->
-    <TourRelated :tour-id="tour.id" />
+    <LazyTourRelated hydrate-on-visible :tour-id="tour.id" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiChevronLeft, mdiStar, mdiMapMarkerOutline, mdiClockOutline } from "@mdi/js";
+import { mdiChevronLeft, mdiStar, mdiMapMarkerOutline, mdiClockOutline, mdiTagOutline } from "@mdi/js";
 import type { TourDetail } from "~/composables/useTourDetail";
 
 const props = defineProps<{ tour: TourDetail }>();

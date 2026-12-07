@@ -21,6 +21,16 @@ export function useTourRelated(id: string) {
         return null;
       }
     },
-    { watch: [locale] }
+    {
+      watch: [locale],
+      // TourRelated is lazy-hydrated (hydrate-on-visible), so it hydrates after
+      // the app's initial hydration — when Nuxt's default only reads the SSR
+      // payload while `isHydrating`. Reuse the payload on the initial load so it
+      // doesn't refetch (and mismatch the server HTML); locale changes still refetch.
+      getCachedData: (key, nuxtApp, ctx) =>
+        ctx.cause === "initial"
+          ? (nuxtApp.payload.data[key] ?? nuxtApp.static.data[key])
+          : undefined,
+    }
   );
 }

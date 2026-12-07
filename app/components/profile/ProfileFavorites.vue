@@ -26,6 +26,8 @@
           :alt="item.title"
           width="130"
           height="110"
+          format="webp"
+          loading="lazy"
           class="h-24 w-full rounded-[14px] object-cover sm:h-28"
         />
         <p class="w-full truncate text-sm font-bold text-fg">{{ item.title }}</p>

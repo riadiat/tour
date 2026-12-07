@@ -1,60 +1,60 @@
 <template>
-  <!-- Renders as a link when `to` is passed, otherwise a plain card. Reused
-       across tour listings, so it stays purely presentational and direction-
-       agnostic (logical `text-start` + logical flow flip correctly RTL/LTR). -->
+  <!-- Renders as a link when `to` is passed, otherwise a plain card. Purely
+       presentational and direction-agnostic: natural flow + `text-start` put
+       icons and text on the logical start edge in both RTL and LTR. -->
   <component
     :is="to ? NuxtLink : 'article'"
     :to="to"
-    class="group block overflow-hidden rounded-card bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group flex h-full flex-col gap-4 overflow-hidden rounded-[12px] bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
-    <!-- Cover: full-bleed at the top, flush to the card edges (design crops to a
-         fixed height so the carousel arrows can center on it reliably). -->
-    <div class="relative h-[200px] w-full overflow-hidden">
+    <!-- Cover: fixed height so the carousel arrows can center on it reliably. -->
+    <div class="relative h-[220px] w-full shrink-0 overflow-hidden rounded-t-[12px]">
       <NuxtImg
         :src="image"
         :alt="imageAlt ?? title"
         width="380"
         height="220"
+        format="webp"
+        loading="lazy"
         sizes="90vw sm:45vw lg:360px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
     </div>
 
-    <div class="flex flex-col gap-2 px-4 pt-4">
-      <!-- Badge (tour type, e.g. in-person) -->
+    <div class="flex flex-1 flex-col gap-2 px-4">
+      <!-- Badge (tour type) -->
       <span
         v-if="badge"
-        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold text-accent-deep"
+        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold capitalize leading-none text-danger"
       >
         {{ badge }}
       </span>
 
-      <!-- Title + subtitle -->
-      <div class="text-base leading-relaxed">
-        <h3 class="font-bold text-fg">{{ title }}</h3>
-        <p v-if="subtitle" class="font-normal text-fg-muted">{{ subtitle }}</p>
-      </div>
+      <h3 class="text-base font-bold capitalize leading-[26.4px] text-fg">{{ title }}</h3>
 
-      <!-- Meta rows: value sits on the start edge, icon leads on its end side
-           (mirrors the design in RTL and stays symmetric in LTR). -->
-      <ul class="flex flex-col gap-1 text-sm text-fg-muted">
+      <!-- Meta rows: icon leads on the start edge, value follows. -->
+      <ul class="flex flex-col gap-1 text-sm leading-4 text-fg-muted">
         <li v-if="date" class="flex items-center gap-2">
+          <AppIcon :path="mdiCalendarBlankOutline" :size="20" class="shrink-0" />
           <span>{{ date }}</span>
-          <AppIcon :path="mdiCalendarBlankOutline" :size="18" class="shrink-0 text-fg-subtle" />
         </li>
-        <li v-if="location" class="flex items-center gap-2">
+        <li v-if="location" class="flex items-center gap-2.5">
+          <AppIcon :path="mdiMapMarkerOutline" :size="20" class="shrink-0" />
           <span>{{ location }}</span>
-          <AppIcon :path="mdiMapMarkerOutline" :size="18" class="shrink-0 text-fg-subtle" />
         </li>
-        <li v-if="attendees" class="flex items-center gap-2">
-          <span>{{ attendees }}</span>
-          <AppIcon :path="mdiAccountGroupOutline" :size="18" class="shrink-0 text-fg-subtle" />
+        <li v-if="seats" class="flex items-center gap-2.5">
+          <AppIcon :path="mdiAccountGroupOutline" :size="20" class="shrink-0" />
+          <span>{{ seats }}</span>
         </li>
       </ul>
 
-      <!-- Description -->
-      <p v-if="description" class="text-sm leading-relaxed text-fg-muted">
-        {{ description }}
+      <!-- Guide / rating line -->
+      <p v-if="host" class="text-sm leading-[22px] text-fg">{{ host }}</p>
+
+      <!-- Price -->
+      <p v-if="price" class="mt-auto font-bold capitalize leading-[26.4px] text-fg">
+        <span class="text-xl">{{ price }}</span>
+        <span v-if="priceUnit" class="text-[13px] text-fg-muted"> / {{ priceUnit }}</span>
       </p>
     </div>
   </component>
@@ -72,15 +72,19 @@ defineProps<{
   /** Cover image (public path or remote URL). */
   image: string;
   imageAlt?: string;
-  /** Type tag shown above the title, e.g. "حضورية" (in-person). */
+  /** Type tag shown above the title, e.g. "جولة". */
   badge?: string;
   title: string;
-  subtitle?: string;
   /** Localized, display-ready strings for the meta rows. */
   date?: string;
+  /** Location, optionally joined with the duration ("العلا · يوم واحد"). */
   location?: string;
-  attendees?: string;
-  description?: string;
+  seats?: string;
+  /** Guide + rating line, e.g. "مع المرشدة العنود · ★ 4.8 (64)". */
+  host?: string;
+  /** Display-ready price incl. currency ("950 ر.س") + its unit ("للشخص"). */
+  price?: string;
+  priceUnit?: string;
   /** When set, the whole card becomes a link to this route. */
   to?: string;
 }>();

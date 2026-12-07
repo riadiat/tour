@@ -36,6 +36,8 @@
         :alt="imageAlt || title"
         width="480"
         height="600"
+        format="webp"
+        loading="lazy"
         sizes="100vw sm:220px lg:260px"
         class="absolute inset-0 h-full w-full object-cover transition duration-500 ease-state group-hover:scale-105"
       />

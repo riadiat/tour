@@ -15,6 +15,8 @@
         <span>{{ item }}</span>
       </li>
     </ul>
+    <!-- Optional footer (e.g. a map link under the meeting point). -->
+    <slot />
   </div>
 </template>
 

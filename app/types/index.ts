@@ -284,8 +284,14 @@ export interface HomeHeroStats {
   rating: number | null;
 }
 
+/** A destination city in the hero search (`hero.search.destinations[]`). */
+export interface HomeSearchCity {
+  id: number;
+  name: string;
+}
+
 export interface HomeHeroSearch {
-  destinations?: Labeled[];
+  destinations?: HomeSearchCity[];
   categories?: Labeled[];
   attendance?: Labeled[];
   max_price?: number | null;
@@ -397,8 +403,15 @@ export interface HomeFooter {
 }
 
 /** Full payload of GET /api/v1/tours/home (`data`). */
+/** Only the part of `planner` the home page reads: city → region lookup. */
+export interface HomePlannerDestinations {
+  regions?: { id: number; name: string }[];
+  cities?: { id: number; name: string; region_id: number }[];
+}
+
 export interface ToursHome {
   hero?: HomeHero;
+  planner?: { destinations?: HomePlannerDestinations; [key: string]: unknown };
   categories?: HomeCategories;
   featured_tours?: TourCardData[];
   city_highlights?: HomeCityHighlights;
@@ -441,6 +454,9 @@ export interface ApiExhibitionCard {
   desc?: string | null;
   bio?: string | null;
   image?: string | null;
+  /** Human-readable venue, e.g. "مركز جدة للمعارض والفعاليات". */
+  address?: string | null;
+  /** Often a Google Maps URL, not a name — see placeLabel(). */
   location?: string | null;
   city?: string | { id: number; name: string } | null;
   price?: number | string | null;

@@ -2,7 +2,7 @@
   <!-- DOM order [brand, form]: on mobile (flex-col) the brand band sits on top;
        on desktop (lg:flex-row) it falls to the start side (right in RTL) with the
        form on the end side — the natural RTL order, nothing reversed. -->
-  <div class="flex min-h-screen flex-col lg:flex-row">
+  <div class="flex min-h-dvh flex-col lg:flex-row">
     <AuthBrandPanel :variant="variant" class="lg:w-[46%] lg:max-w-[580px]" />
 
     <div class="flex flex-1 flex-col px-5 py-6 sm:px-8 lg:px-12 lg:py-10">

@@ -10,6 +10,7 @@
         :alt="guide.name"
         width="88"
         height="88"
+        format="webp"
         class="h-20 w-20 shrink-0 rounded-full object-cover md:h-[88px] md:w-[88px]"
       />
 

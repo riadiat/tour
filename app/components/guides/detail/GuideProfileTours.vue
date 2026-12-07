@@ -18,6 +18,8 @@
             :alt="tour.title"
             width="280"
             height="130"
+            format="webp"
+            loading="lazy"
             sizes="100vw sm:50vw lg:280px"
             class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />

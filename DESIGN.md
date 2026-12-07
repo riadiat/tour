@@ -4,10 +4,18 @@ description: A refined, bilingual tours and travel booking platform.
 colors:
   calm-teal: "#1fb9b3"
   calm-teal-deep: "#0a716d"
+  calm-teal-fill: "#0b7b76"
+  calm-teal-fill-hover: "#085c59"
+  calm-teal-light: "#7ee3dd"
   atelier-ember: "#f2631c"
   atelier-ember-deep: "#9a3818"
+  atelier-ember-fill: "#9a3818"
   success: "#17954f"
   warning: "#e6ab08"
+  warning-deep: "#b54708"
+  danger-deep: "#c0262d"
+  success-deep: "#137a41"
+  info-deep: "#1565c0"
   danger: "#f55157"
   info: "#2196f3"
   page-bg: "#f5f5f5"
@@ -62,12 +70,12 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.calm-teal}"
+    backgroundColor: "{colors.calm-teal-fill}"
     textColor: "{colors.surface}"
     rounded: "{rounded.control}"
     padding: "10px 20px"
   button-primary-hover:
-    backgroundColor: "{colors.calm-teal-deep}"
+    backgroundColor: "{colors.calm-teal-fill-hover}"
     textColor: "{colors.surface}"
   button-secondary:
     textColor: "{colors.calm-teal-deep}"
@@ -118,14 +126,18 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 
 ### Primary
 - **Calm Teal** (`#1fb9b3`): the system's single interactive voice. Primary buttons, active nav, focus rings, the hero kicker rule, progress indicators, selected states. When something is actionable or selected, it is teal.
-- **Calm Teal Deep** (`#0a716d`): the text-safe teal, for teal-colored text and links on light surfaces, and for the primary button hover. In dark mode this token lightens to `#2dc7c1` so teal text keeps AA contrast on dark surfaces.
+- **Calm Teal Deep** (`#0a716d`): the text-safe teal, for all teal-colored text, links and meaningful icons on light surfaces. In dark mode this token lightens to `#2dc7c1` so teal text keeps AA contrast on dark surfaces. Bright Calm Teal is only 2.4:1 on white, so it is never used for text except on dark-teal panels.
+- **Calm Teal Light** (`#7ee3dd`, `text-primary-light`): teal for text and icons on dark-teal surfaces (the footer, dark promo cards), 8.2:1 on Calm Teal Darkest. On those surfaces the primary action is a bright Calm Teal button with Calm Teal Darkest text (5.1:1), hovering to Calm Teal Light.
+- **Calm Teal Fill** (`#0b7b76`, hover `#085c59`): the solid teal under white text (primary buttons, active chips, selected steps). Constant in light and dark; white on it is 5.1:1 (7.8:1 on hover). Bright Calm Teal is reserved for tints (`teal/10`), rings, indicators and decoration, never under white text.
 
 ### Secondary
 - **Atelier Ember** (`#f2631c`): the rare warm spark. Used sparingly, chiefly as a soft tint behind badges and the occasional highlight. It is never a second button color competing with teal.
-- **Atelier Ember Deep** (`#9a3818`): the text-safe ember, for ember-toned text where it appears.
+- **Atelier Ember Deep** (`#9a3818`, `#ff9a66` in dark): the text-safe ember, for ember-toned text and borders. It lightens in dark mode so it keeps AA on dark surfaces.
+- **Atelier Ember Fill** (`#9a3818`, constant): the solid ember under white text, for badges only (7.1:1). Ember is never a button: actions are teal, and destructive actions use the Danger outline.
 
 ### Tertiary
 - **Status set**, for feedback only, never decoration: **Success** (`#17954f`), **Warning** (`#e6ab08`), **Danger** (`#f55157`), **Info** (`#2196f3`). Danger doubles as the destructive-action and form-error color.
+- **Status inks** (`text-danger-deep` `#c0262d`, `text-success-deep` `#137a41`, `text-info-deep` `#1565c0`, `text-warning-deep` `#b54708`): the bright status hues are fills, tints and dots only; as text they are 2.1 to 3.9:1 on white. Any status-colored text (form errors, badges, notices, inline confirmations) uses the `-deep` ink, which clears 4.5:1 on white, the page and its own tint, and lightens in dark mode. The one exception is star-rating glyphs, which stay bright Warning as decoration beside a printed rating.
 
 ### Neutral
 - **Page Background** (`#f5f5f5` light / `#121212` dark): the base canvas behind everything.
@@ -135,13 +147,16 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 - **Ink Muted** (`#666666` light / `#a3a3a3` dark): secondary text, nav labels, meta rows.
 - **Ink Subtle** (`#a6a6a6` light / `#737373` dark): placeholders, disabled text, leading icons on meta rows.
 - **Hairline** (`#eceff0` light / `#2d2d30` dark): borders and dividers, always thin.
+- **Fixed ink ramp** (`ink`, `ink-body`, `ink-muted`, `ink-subtle`, `ink-line`, `ink-divider`, `ink-faint`, `ink-wash`): a light ramp that never flips, for always-light surfaces (the auth flow, white controls on dark sections). `ink-subtle` is for placeholders only; readable secondary text is `ink-muted` (4.8:1).
+
+**The Always-Light Rule.** A surface that stays white in dark mode (the auth layout, the hero search card) carries the `theme-light` class, which pins the light values of every semantic token in that subtree. Without it, `text-primary-deep` and `text-fg` flip to their dark-mode values and vanish on white.
 
 ### Named Rules
 **The One Teal Voice Rule.** Teal is the only color that means "interactive." Do not introduce a second accent for buttons or links. If two things are both teal, they are both actionable; if something is teal and not actionable, it is a bug.
 
 **The Ember Rationing Rule.** Atelier Ember appears on well under 10% of any screen. Its rarity is the point. The moment ember is doing structural work (backgrounds, multiple buttons, borders), it has been overused.
 
-**The Constant-Hue Rule.** Brand hues (teal, ember, status) are identical in light and dark. Only the neutral ramp flips. Never re-tint the brand for dark mode; the one exception is Calm Teal Deep lightening to `#2dc7c1` so teal text stays legible.
+**The Constant-Hue Rule.** Brand hues (teal, ember, status) and the solid `-fill` tokens are identical in light and dark. Only the neutral ramp and the text inks flip: every `-deep` token (Calm Teal Deep, Ember Deep, and the four status inks) lightens in dark mode so colored text stays legible. A token used under white text is a `-fill` and never flips; a token used as text is a `-deep` and always does.
 
 ## 3. Typography
 
@@ -182,8 +197,8 @@ Flat by default, teal-tinted lift on interaction. At rest, surfaces sit almost f
 
 ### Buttons
 - **Shape:** gently rounded (`7px`, the control radius). Hero-scale CTAs step up to the surface radius (`8px`).
-- **Primary:** solid Calm Teal (`#1fb9b3`) with white text, medium weight, `10px 20px` padding. The default and most common action.
-- **Hover / Focus:** background deepens to Calm Teal Deep (`#0a716d`) on a ~200ms `ease-state` transition. Focus shows a visible ring; on photography, a white ring with an offset.
+- **Primary:** solid Calm Teal Fill (`#0b7b76`, `bg-primary-fill`) with white text, medium weight, `10px 20px` padding. The default and most common action.
+- **Hover / Focus:** background deepens to Calm Teal Fill Hover (`#085c59`, `hover:bg-primary-fill-hover`) on a ~200ms `ease-state` transition. Focus shows a visible ring; on photography, a white ring with an offset.
 - **Secondary / Ghost:** Secondary is a hairline outline in Calm Teal with Calm Teal Deep text, filling to `teal/10` on hover. Ghost drops the border entirely: Calm Teal Deep text on a `teal/10` hover wash. Destructive actions mirror the ghost/outline pattern in Danger.
 
 ### Chips / Badges

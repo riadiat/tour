@@ -13,6 +13,8 @@
         :alt="title"
         width="360"
         height="220"
+        format="webp"
+        loading="lazy"
         sizes="100vw sm:50vw lg:320px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
@@ -61,7 +63,7 @@
       <!-- Footer: price on the start edge, book CTA on the end edge. -->
       <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
         <div class="flex flex-col text-start leading-tight">
-          <span class="text-[11px] text-fg-muted">{{ t("tours.price_from") }}</span>
+          <span class="text-xs text-fg-muted">{{ t("tours.price_from") }}</span>
           <span class="text-base font-bold text-fg">
             {{ priceLabel }}
           </span>

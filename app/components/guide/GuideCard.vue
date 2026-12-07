@@ -19,6 +19,8 @@
         :alt="guide.name"
         width="224"
         height="224"
+        format="webp"
+        loading="lazy"
         class="h-full w-full object-cover transition duration-500 ease-state group-hover:scale-[1.04]"
       />
       <span

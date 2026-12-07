@@ -1,8 +1,8 @@
 /**
  * Data for the tour-details page (`/tours/[id]`) — GET tours/{id} plus the
  * first page of GET tours/{id}/reviews. Everything shown comes from the API;
- * sections the payload doesn't carry (stay / transport / meals / FAQs) are
- * empty and hidden by the view. `tour` is `null` when the tour can't be loaded
+ * sections the payload leaves empty (stay / transport / meals / FAQs /
+ * program…) are hidden by the view. `tour` is `null` when the tour can't be loaded
  * (the page turns that into a 404). Reusable UI labels live in i18n under
  * `tours.detail.*`.
  */
@@ -37,6 +37,8 @@ export interface TourStop {
   tags: string[];
   desc: string;
   image: string;
+  /** Google Maps link from the API (`places[].map_link`), if any. */
+  mapLink?: string;
 }
 
 export interface TourReview {
@@ -55,6 +57,10 @@ export interface TourDetail {
   id: string;
   title: string;
   subtitle: string;
+  /** Tour category, e.g. { value: "shopping", label: "تسوق" }. */
+  category: { value: string; label: string } | null;
+  /** In-person / online. */
+  attendance: { value: string; label: string } | null;
   /** gallery[0] is the hero (large) image; the rest are the thumbnail grid. */
   gallery: string[];
   totalPhotos: number;
@@ -71,7 +77,13 @@ export interface TourDetail {
   includes: string[];
   excludes: string[];
   meeting: string[];
+  /** Google Maps link for the meeting point, if any. */
+  meetingLink: string;
   cancellation: string[];
+  /** What travellers must bring / meet (ID, shoes…). */
+  requirements: string[];
+  /** Timed program lines, e.g. "17:30 بيت نصيف". */
+  program: string[];
   stops: TourStop[];
   reviews: { average: number; count: number; items: TourReview[] };
   faqs: TourFaq[];
@@ -88,29 +100,57 @@ interface ApiPresenter {
   title?: string | null;
   city?: string | null;
   photo: string;
+  languages?: string[];
+  license_number?: string | null;
+  rating?: number | null;
+  reviews_count?: number | null;
 }
+/** before_booking entries: plain strings or small objects. */
+type ApiListItem = string | { name?: string; title?: string; label?: string; description?: string };
 interface ApiTourDetail {
   id: number;
   title: string;
   subtitle?: string | null;
   image: string;
   gallery?: string[];
+  category?: { value: string; label: string } | null;
+  attendance?: { value: string; label: string } | null;
   date_from?: string | null;
   duration?: string | null;
   seats?: { capacity: number | null; remaining: number | null } | null;
   destination?: string | null;
   location?: string | null;
   price?: number | string | null;
+  date_to?: string | null;
+  departures?: {
+    id: number | null;
+    date_from: string;
+    date_to?: string | null;
+    capacity?: number | null;
+    seats_remaining?: number | null;
+  }[];
   presenters?: { count: number; items: ApiPresenter[] };
+  program?: { text?: string | null; days?: { title: string; details: string }[] } | null;
+  before_booking?: {
+    accommodation?: ApiListItem[];
+    transport?: ApiListItem[];
+    meals?: ApiListItem[];
+  } | null;
+  faqs?: { question?: string; answer?: string; q?: string; a?: string }[];
   rating?: { average: number | null; count: number };
   overview?: { description?: string; why_choose?: string[] };
   details?: { included?: string[]; excluded?: string[]; requirements?: string[] };
   places?: {
     id: number;
     location_name: string;
-    image: string;
+    image?: string | null;
     description?: string | null;
+    day_label?: string | null;
+    area?: string | null;
+    duration?: string | null;
     map_link?: string | null;
+    lat?: string | number | null;
+    lng?: string | number | null;
   }[];
   start_time?: string | null;
   meeting_point?: { name: string; map_link?: string | null } | null;
@@ -180,6 +220,24 @@ export function useTourDetail(id: string) {
       : t("tours.detail.seats_value", { count: remaining });
   }
 
+  /** "15 ديسمبر 2026" or "15 – 17 ديسمبر 2026" for multi-day departures. */
+  function formatRange(from: string, to?: string | null) {
+    if (!to || to === from) return formatDate(from);
+    const a = new Date(from);
+    const b = new Date(to);
+    if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return formatDate(from);
+    const fmt = new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    return fmt.formatRange(a, b);
+  }
+
+  const itemText = (i: ApiListItem) =>
+    typeof i === "string" ? i : [i.name || i.title || i.label, i.description].filter(Boolean).join(" — ");
+  const list = (items?: ApiListItem[]) => (items ?? []).map(itemText).filter(Boolean);
+
   const detail = detailReq.data;
   const reviewsRes = reviewsReq.data;
 
@@ -187,15 +245,28 @@ export function useTourDetail(id: string) {
     const d = detail.value;
     if (!d) return null;
 
-    const gallery = (d.gallery?.length ? d.gallery : [d.image]).filter(Boolean) as string[];
+    // Cover image first, then the extra gallery shots (deduped).
+    const gallery = [...new Set([d.image, ...(d.gallery ?? [])].filter(Boolean))] as string[];
     const presenter = d.presenters?.items?.[0];
-    const meeting = [d.meeting_point?.name, d.start_time].filter(Boolean) as string[];
+    const meeting = [
+      d.meeting_point?.name,
+      d.start_time && t("tours.detail.start_time", { time: d.start_time }),
+    ].filter(Boolean) as string[];
+
+    // Every scheduled departure (the base date comes back with id null).
+    const departures = d.departures?.length
+      ? d.departures
+      : d.date_from
+        ? [{ id: null, date_from: d.date_from, date_to: d.date_to, seats_remaining: d.seats?.remaining }]
+        : [];
     const rv = reviewsRes.value;
 
     return {
       id: String(d.id ?? id),
       title: d.title,
       subtitle: d.subtitle ?? "",
+      category: d.category?.label ? d.category : null,
+      attendance: d.attendance?.label ? d.attendance : null,
       gallery,
       totalPhotos: gallery.length,
       price: Number(d.price) || 0,
@@ -203,44 +274,54 @@ export function useTourDetail(id: string) {
         { key: "destination" as const, value: d.destination ?? d.location ?? "" },
         { key: "seats" as const, value: seatsValue(d.seats?.remaining) },
         { key: "duration" as const, value: d.duration ?? "" },
-        { key: "startDate" as const, value: formatDate(d.date_from) },
+        { key: "startDate" as const, value: formatRange(d.date_from ?? "", d.date_to) },
       ].filter((f) => f.value),
       about: d.overview?.description ?? "",
       highlights: d.overview?.why_choose ?? [],
-      dates: d.date_from
-        ? [
-            {
-              id: "api",
-              label: formatDate(d.date_from),
-              seats: seatsValue(d.seats?.remaining),
-              scarce: d.seats?.remaining != null && d.seats.remaining <= 6,
-            },
-          ]
-        : [],
+      dates: departures.map((dep, i) => ({
+        id: dep.id != null ? String(dep.id) : `base-${i}`,
+        label: formatRange(dep.date_from, dep.date_to),
+        seats: seatsValue(dep.seats_remaining),
+        scarce: dep.seats_remaining != null && dep.seats_remaining <= 6,
+      })),
       guide: presenter
         ? {
             name: presenter.name,
-            meta: presenter.title || presenter.city || "",
-            rating: d.rating?.average ?? 0,
-            reviews: d.rating?.count ?? 0,
-            license: "",
+            meta: [presenter.title || presenter.city, presenter.languages?.join("، ")]
+              .filter(Boolean)
+              .join(" · "),
+            rating: presenter.rating ?? d.rating?.average ?? 0,
+            reviews: presenter.reviews_count ?? d.rating?.count ?? 0,
+            license: presenter.license_number ?? "",
             image: presenter.photo || "",
           }
         : null,
-      // Not in the tours/{id} payload — the view hides empty sections.
-      stay: [],
-      transport: [],
-      meals: [],
-      faqs: [],
+      stay: list(d.before_booking?.accommodation),
+      transport: list(d.before_booking?.transport),
+      meals: list(d.before_booking?.meals),
+      faqs: (d.faqs ?? [])
+        .map((f) => ({ q: f.question ?? f.q ?? "", a: f.answer ?? f.a ?? "" }))
+        .filter((f) => f.q),
+      // `program.days` is split on ":" server-side (17 / "00 التجمع…"), so the
+      // raw text lines are the reliable source.
+      program: (d.program?.text ?? "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean),
+      requirements: d.details?.requirements ?? [],
       includes: d.details?.included ?? [],
       excludes: d.details?.excluded ?? [],
       meeting,
+      meetingLink: d.meeting_point?.map_link ?? "",
       cancellation: d.cancellation_policy?.summary ? [d.cancellation_policy.summary] : [],
       stops: (d.places ?? []).map((p) => ({
         title: p.location_name,
-        tags: [],
+        tags: [p.day_label, p.area, p.duration].filter(Boolean) as string[],
         desc: p.description ?? "",
-        image: p.image,
+        image: p.image ?? "",
+        mapLink:
+          p.map_link ||
+          (p.lat != null && p.lng != null ? `https://www.google.com/maps?q=${p.lat},${p.lng}` : ""),
       })),
       reviews: {
         average: rv?.summary?.average ?? d.rating?.average ?? 0,

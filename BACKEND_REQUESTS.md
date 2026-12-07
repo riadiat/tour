@@ -1,0 +1,239 @@
+# Frontend → Backend: what the website still needs
+
+Date: 2026-12-06. This follows up your reply (`tours-website-frontend.md`). Everything in that reply is now wired on the website. This file lists what is still missing, checked against the code on `origin/main`.
+
+The conventions are the same as before:
+- `{ success, code, message, data }`, with `meta` on lists.
+- `{ value, label }` enums, and `null` means "hide it".
+- `422` with `data.reason` for a refusal.
+
+Each request says **what** we need, **why** the website needs it, and **the shape** we expect. Paths are under `/api/v1`, and 🔒 means a token is required.
+
+Priority:
+- **P1**: something is broken or blocked today.
+- **P2**: works, but with a workaround we'd like to remove.
+- **P3**: features we show as "coming soon".
+
+---
+
+## P1 — broken or blocked
+
+### 1. Partner request form: `POST partner-requests` 🆕
+**Why:** the website's `/partner` page ("become a partner") posts to `partner-requests`, which doesn't exist, so every submission fails. Your reply said "tell us what the form should store", and the fields are below.
+
+**Request** (public, no token; please throttle it like `contact-us`):
+```json
+{
+  "name": "string, required",
+  "company_name": "string, required",
+  "email": "email, required",
+  "phone_code": "string, required, e.g. \"966\"",
+  "phone": "string, required",
+  "partner_type": "string, required: one of the values below",
+  "city_id": "int, optional",
+  "website": "url, optional",
+  "message": "string, optional, max 2000"
+}
+```
+**Response:** `201` with `message`. `data` can be empty.
+
+**Also wanted:** the `partner_type` options as `{ value, label }[]`, either inside `GET partners` or at `GET partner-requests/options`. The admin should see these requests in a list.
+
+### 2. Company experiences: `POST company/experiences` 🆕 🔒
+**Why:** the company dashboard has an "Add experience" form, but its submit button is disabled because the endpoint doesn't exist. Your reply said experiences don't exist yet. We need to know whether they will, and when.
+
+**If you build it,** the form currently collects:
+- title
+- description
+- type
+- city_id
+- address
+- map link
+- price per person
+- capacity
+- duration
+- schedule (dates or weekdays plus a time)
+- includes[]
+- host name and bio
+- images[]
+
+It is multipart, the same style as `network/tour-operator`. We'd also need list, show, update and delete, mirroring the tours endpoints.
+
+### 3. City guide: where the payment gateway returns the buyer
+**Why:** after `POST tours/regions/{id}/city-guide/purchase`, the buyer pays on `payment.url`. Nothing tells the gateway to send them back to the website's success page. Today we keep the order number in a cookie as a fallback, but a buyer who pays on another device never lands on the success page.
+
+**Needed:** after payment, the gateway should redirect to
+`{site}/cities/{region_id}/guide/success?order={order_number}`
+(or `{site}/en/...` when the user's locale is `en`).
+
+If the return URL has to be passed in, accept `return_url` in the purchase body and we'll send it.
+
+**Same question for tour bookings:** please confirm where `POST tours/bookings/{code}/pay` returns to. We use `/checkout/confirmed?code={code}`.
+
+### 4. Bookings require `name` and `phone` even for a signed-in user
+**Why:** `TourBookingRequest` has `name` and `phone` as `required`. The website now sends them, but when they're missing a signed-in user is refused for no reason.
+
+**Needed:** when they're missing, default `name` and `phone` to the token user's own, as `TripRequestRequest` already does with `contact_name`/`contact_phone`.
+
+### 5. Guest checkout: `user/auth/register` requires an email
+**Why:** guest checkout (9.1) is "name + phone → code → book". `RegisterRequest` requires a unique `email`, so we had to add an email field to checkout. That adds friction, and it fails when the email already belongs to another account. Your reply also said phone-only accounts exist (`email` is `null` for them).
+
+**Needed (pick one):**
+- make `email` optional (`nullable|email|unique`) on `user/auth/register`, **or**
+- add `POST user/auth/quick-register { name, phone_code, phone }`, which creates a visitor account with no password and texts the code. `verify-code-phone` then returns the token as it does now.
+
+### 6. A wrong phone code returns `401`
+**Why:** `verify-code-phone` answers a wrong code with `401`. On the website a `401` means "your session expired". It works today only because a guest has no token yet, but it would log out a signed-in user who verifies a new phone.
+
+**Needed:** answer a wrong or expired code with `422` and `data.reason = "invalid_code"` (or `"code_expired"`).
+
+---
+
+## P2 — working, but with a workaround
+
+### 7. Guide dashboard account: add the guide's public `id`
+**Endpoint:** `GET tours/guide/account` 🔒
+**Why:** the dashboard shows the guide's reviews from `GET tours/guides/{id}/reviews`, which needs the public guide id. The account response doesn't include it, so today we search `tours/guides?search=<name>` and take the exact name match. That breaks when two guides share a name.
+
+**Needed:** add `id` (the same id as `tours/guides/{id}`) to the response.
+
+### 8. Guide dashboard account: `rating` and `reviews` are always `null`
+**Endpoint:** `GET tours/guide/account` 🔒
+**Why:** the keys are there, but they're never filled. Today we read them from the reviews summary instead.
+
+**Needed:** fill `rating` with the average and `reviews` with the count, from the new guide reviews, the same numbers as `GET tours/guides/{id}/reviews → summary`.
+
+### 9. A single client request for the guide: `GET tours/guide/requests/{id}` 🆕 🔒
+**Why:** the "send offer" page opens one request. There's no endpoint for one, so we load the whole `tours/guide/requests` list and find it there. A deep link to a request that has left the list just shows "closed".
+
+**Needed:** the same item shape as one row of `tours/guide/requests`. Return `404` if it isn't open to this guide, or `422 reason=already_offered` if the guide already sent an offer.
+
+### 10. Guide mode: the response envelope and 403 `reason`
+**Endpoints:** everything under `tours/guide/*`
+**Why:**
+- These endpoints return a bare `{ data }`, with no `success`, `code` or `message`. Every other website endpoint has the envelope.
+- The `403` for "not an approved guide" has only `message`, so the website can't tell "not a guide" apart from "guide pending approval" or "suspended".
+
+**Needed:**
+- the standard envelope;
+- on `403`, a `data.reason` of `not_guide`, `pending_approval` or `suspended`.
+
+### 11. Company tour edit: return everything the create form sends
+**Endpoint:** `GET network/tour-operator/{id}` 🔒
+**Why:** the edit form needs the saved values, but the response has no `departures`, `children_price` or `tour_transportation_id`.
+- We read departures from the public `GET tours/{id}` instead, and it returns `404` for a draft tour, so a draft's dates can't be edited.
+- Saving departures can also delete past departures that have no bookings.
+
+**Needed:**
+- add `departures[] { id, date_from, date_to, capacity }`, `children_price` and `tour_transportation_id` (plus anything else the create body accepts);
+- on update, change only the departures that are sent with an `id`, add the ones without one, and never delete a departure that isn't sent unless `departures_replace: true` is set.
+
+### 12. Company tours: let the operator set the category
+**Endpoint:** `POST network/tour-operator` (create and update)
+**Why:** `type` is free text and `category` can't be set by an operator. But the tours list filters by `categories[]` (8.2), so a company's tours never show under a category filter.
+
+**Needed:** accept `category` (a `value` from `tours/home → categories`), validated against the enum.
+
+### 13. Favorite state on tour cards
+**Endpoints:** `GET tours/schedule`, `tours/home` (`featured_tours`), `tours/{id}/related`, `tours/my/favorites`
+**Why:** the tour page has `is_favorite`, but tour cards don't. To fill the hearts on cards, we page through `tours/my/favorites`. It's fixed at 12 a page and ignores `per_page`, so that takes many calls, and we stop after 20 pages.
+
+**Needed (either one):**
+- add `is_favorite` (boolean, `false` for guests) to the tour card resource when a token is sent, **or**
+- add `GET tours/my/favorites/ids` 🔒 → `{ data: [12, 40, 57] }`.
+
+Also, please honour `per_page` on `tours/my/favorites` (max 50).
+
+### 14. Guides directory: return its own filter options
+**Endpoint:** `GET tours/guides`
+**Why:** the list takes `specialty` and `language`, but doesn't say which values are valid. Today we use `tours/home → categories` for specialties and a hard-coded `ar/en/fr/es/zh` list for languages.
+
+**Needed:** add to the response
+```json
+"filters": {
+  "regions":     [{ "value": 1, "label": "الرياض", "count": 4 }],
+  "specialties": [{ "value": "heritage", "label": "تراث", "count": 7 }],
+  "languages":   [{ "value": "en", "label": "English", "count": 9 }]
+}
+```
+
+### 15. Schedule: a region filter with counts
+**Endpoint:** `GET tours/schedule`
+**Why:** `region_ids[]` is accepted (8.2), but `filters` has no list of regions, so the tours page has no region picker. Region ids only arrive through a URL.
+
+**Needed:** `filters.regions { all, options[] { value, label, count } }`, the same shape as `filters.categories`.
+
+### 16. Company reports: revenue totals don't match
+**Endpoint:** `GET company/reports`
+**Why:** `totals.revenue` counts confirmed bookings only, while `top_tours[].revenue` counts every paid booking. So the top tours can add up to more than the total, and their shares go over 100%. We currently cap the shares at 100%.
+
+**Needed:** use the same rule for both. We suggest paid and not refunded. Please tell us which rule you pick so the label on the page says it.
+
+### 17. Experiences per city: `per_page` is capped at 50
+**Endpoint:** `GET tours/regions/{id}/experiences`
+**Why:** the experiences page loads every experience and filters and sorts in the browser. A city with more than 50 experiences shows only the first 50.
+
+**Needed:** either accept `type`, `domain` and `sort` (and `search`) as query parameters so we can page on the server, or raise the cap to 200.
+
+### 18. City guide download link
+**Endpoint:** `GET tours/city-guide-orders/{order_number}`
+**Why:** `download_url` points to `tours/my/guidebooks/{code}/download`, but your reply documents `tours/city-guide-orders/{code}/download`. Both work, but `download_url` is a full URL that needs the token, so it can't be used as a plain link.
+
+**Needed (either one):**
+- make `download_url` a **signed** link (like `ticket.qr_image_url`) that works without a token, **or**
+- remove it and keep the documented path.
+
+### 18a. Home hero search → schedule filters
+**Endpoint:** `GET tours/schedule` (fed by `tours/home → hero.search`)
+**Why:** the hero's search sends the user to the tours list with its choices. `categories[]`, `price_min` and `price_max` already filter correctly, but they are not in the collection docs. Three things are missing:
+- **City:** `hero.search.destinations` are **city** ids, but the list has no city filter. We send the city's region (`region_ids[]`, looked up in `planner.destinations.cities`), so choosing الرياض also shows الدرعية tours.
+- **Date:** `date_from=Y-m-d` is validated but filters nothing (`2027-01-01` still returns every tour). `date_to` does filter.
+- **Arabic search:** `search=الرياض` / `search=ورشة` return 0 results, while `search=Riyadh` matches. The search seems to only check the English text.
+
+**Needed:** add `city_ids[]` (we already send `city` in the URL and will switch to it), make `date_from` return tours that start on or after the date, make `search` match the Arabic text, and document `categories[]` / `price_min` / `price_max`.
+
+---
+
+## P3 — features shown as "coming soon"
+
+Each item below is a screen or button that already exists on the website and is disabled or hidden until the endpoint exists.
+
+### 19. Guide dashboard
+| Screen | Endpoint we'd call | What we need |
+|---|---|---|
+| My tours | `GET tours/guide/tours` 🔒 | The tours the guide leads (tour card shape) plus `role` (lead or assistant) and the upcoming date. |
+| Earnings history | `GET tours/guide/earnings?from=&to=` 🔒 | `totals { gross, platform_fee, net }`, `by_month[]`, and rows `{ date, tour_title, booking_code, gross, fee, net, status }`. |
+| Payouts | `GET tours/guide/payouts` 🔒, `POST tours/guide/payouts` 🔒 | A list of `{ id, amount, status {value,label}, requested_at, paid_at }`, plus a request for an amount up to `available_balance`. |
+| Edit profile | `POST tours/guide/account` 🔒 (multipart) | The editable fields: bio, languages[], specialties[], cities[], image. |
+| Licence renewal | `POST tours/guide/licence` 🔒 (multipart) | A new licence file and expiry date. It goes to admin review, and the response has `status { value, label }`. |
+| Settings | `GET/PUT tours/guide/settings` 🔒 | Notification preferences in the same `{ settings: [{ key, enabled }] }` shape as travellers. |
+
+### 20. Company dashboard
+| Action | Endpoint we'd call | What we need |
+|---|---|---|
+| Cancel a booking | `POST company/bookings/{code}/cancel` 🔒 | Body `{ reason }`. Applies the refund rules. Refusals as `422 reason`. |
+| Message or remind a customer | `POST company/bookings/{code}/messages` 🔒 | Body `{ channel: "sms" \| "whatsapp" \| "email", text }`, or a fixed `template` such as `payment_reminder`. |
+| Payouts | `GET company/payouts`, `POST company/payouts` 🔒 | The same shape as the guide payouts. Also fill `platform_fee` and `payout_status` in `GET company/payments`, which are always `null` today. |
+
+### 21. Experiences
+- **Booking:** `POST tours/experiences/{id}/bookings` 🔒, with the same flow as tours (quote, book, pay).
+- **Other types:** any experience type other than exhibitions.
+- **Missing fields:** `domain` and `rating` are always `null`, and `filters.domains` is empty. Please fill them in.
+
+### 22. City guide extras
+- **Gifting:** accept `gift_to { name, phone_code, phone, message? }` in `POST tours/regions/{id}/city-guide/purchase`, so the guide is sent to someone else.
+- **Discount:** `discount` is always `null`. When a guide comes with a tour discount, send `{ percent, code }`.
+- **Coupons:** please say whether coupons will ever apply to guides. If not, we'll remove the coupon field for guides for good.
+
+### 23. Message a guide
+**Why:** the guide profile had a "Message the guide" button. We removed it because there's no endpoint.
+
+**Needed:** `POST tours/guides/{id}/messages` 🔒, body `{ text }`, plus a place for the guide to read and reply. If messaging isn't planned, tell us and we'll drop it from the design.
+
+---
+
+## Questions
+
+1. **`GET riadiat-tours`:** what is it for? No website screen matches it.
+2. **Older endpoints:** can we treat `tours/cities/*` (including `nominations` and `guidebook`), `network/tours`, `operator-upcoming-tours`, `operator-completed-tours`, `tour-statistics` and `network/sign-as-tour` as replaced by the newer ones? The website doesn't call them.
+3. **Event detail and magazines:** `GET upcoming-event-tour/{id}` and `GET tour-magazines` exist, but there are no pages for them yet. Are those pages planned? If so, which fields should they show?

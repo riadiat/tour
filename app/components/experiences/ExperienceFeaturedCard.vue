@@ -10,6 +10,8 @@
         :alt="item.title"
         width="365"
         height="205"
+        format="webp"
+        loading="lazy"
         sizes="90vw sm:360px lg:380px"
         class="h-full w-full object-cover"
       />

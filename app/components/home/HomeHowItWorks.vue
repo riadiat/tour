@@ -2,7 +2,7 @@
   <section class="bg-primary/5 py-14 md:py-20" aria-labelledby="home-how-title">
     <div class="mx-auto flex max-w-container flex-col gap-9 px-4 md:px-8">
       <!-- Header: title + subtitle on the start side (right in RTL). -->
-      <div class="flex flex-col gap-1.5 text-start">
+      <div data-reveal="self" class="flex flex-col gap-1.5 text-start">
         <h2
           id="home-how-title"
           class="text-2xl font-bold text-fg sm:text-3xl md:text-[2.125rem]"
@@ -17,7 +17,7 @@
       <!-- Steps: one column on mobile, three from md up. Cards flow naturally in
            the document direction, so step 1 sits on the start side (right in
            RTL) — no manual reversing. -->
-      <ol class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <ol data-reveal="stagger" class="grid grid-cols-1 gap-6 md:grid-cols-3">
         <li
           v-for="step in steps"
           :key="step.n"
@@ -40,7 +40,7 @@
 
       <!-- CTAs: primary first (start/right in RTL), outline after. Stacks on
            small screens, inline from sm up. -->
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div data-reveal="self" class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <NuxtLink
           :to="localePath('/tours')"
           class="inline-flex items-center justify-center rounded-[12px] bg-primary px-7 py-3.5 font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"

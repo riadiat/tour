@@ -7,9 +7,12 @@
     <NuxtImg
       :src="hero.image"
       :alt="name"
-      width="1440"
-      height="560"
-      sizes="100vw"
+      width="1920"
+      height="1080"
+      format="webp"
+      preload
+      loading="eager"
+      fetchpriority="high"
       class="absolute inset-0 -z-10 h-full w-full object-cover"
     />
     <div

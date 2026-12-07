@@ -11,6 +11,8 @@
         :alt="alt"
         width="720"
         height="512"
+        format="webp"
+        fetchpriority="high"
         class="h-full w-full object-cover"
       />
       <button type="button" class="gallery-all" @click="$emit('viewAll')">
@@ -27,6 +29,8 @@
           :alt="alt"
           width="640"
           height="460"
+          format="webp"
+          fetchpriority="high"
           class="h-full w-full object-cover"
         />
       </div>
@@ -41,6 +45,7 @@
           :alt="alt"
           width="330"
           height="224"
+          format="webp"
           class="h-full w-full object-cover"
         />
         <!-- Last thumbnail carries the "+N photos" overlay / view-all action. -->

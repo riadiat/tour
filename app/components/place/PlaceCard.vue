@@ -3,13 +3,13 @@
        presentational + direction-agnostic: relies on RTL/LTR document flow and
        logical utilities, never physical left/right. -->
   <article
-    class="flex h-full w-full flex-col gap-4 rounded-3xl border border-border bg-surface p-4 shadow-[0_8px_16px_-6px_rgba(0,0,0,0.16)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.22)]"
+    class="flex h-full w-full min-w-0 flex-col gap-4 rounded-3xl border border-border bg-surface p-4 shadow-[0_8px_16px_-6px_rgba(0,0,0,0.16)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-8px_rgba(0,0,0,0.22)]"
   >
     <!-- Gallery -->
-    <div class="relative h-52 shrink-0 overflow-hidden rounded-2xl bg-surface-muted">
+    <div class="relative h-52 w-full min-w-0 shrink-0 overflow-hidden rounded-2xl bg-surface-muted">
       <div
         ref="galleryTrack"
-        class="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        class="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
         @scroll="onScroll"
       >
         <NuxtImg
@@ -19,8 +19,10 @@
           :alt="i === 0 ? title : ''"
           width="380"
           height="208"
+          format="webp"
+          loading="lazy"
           sizes="90vw sm:340px lg:380px"
-          class="h-full w-full shrink-0 snap-center object-cover"
+          class="h-full w-full min-w-full shrink-0 snap-center object-cover"
         />
       </div>
 
@@ -79,7 +81,7 @@
         </span>
       </div>
 
-      <h3 class="text-xl font-bold leading-snug text-fg">{{ title }}</h3>
+      <h3 class="break-words text-xl font-bold leading-snug text-fg">{{ title }}</h3>
 
       <div v-if="location" class="flex items-center gap-1.5 text-xs text-fg-muted">
         <AppIcon :path="mdiMapMarkerOutline" :size="16" class="shrink-0 text-fg-subtle" />

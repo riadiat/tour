@@ -1,27 +1,28 @@
 <template>
   <section v-if="regions.length" class="bg-bg py-14 md:py-20" aria-labelledby="home-landmarks-title">
-    <div class="mx-auto max-w-container px-4 md:px-8">
-      <!-- Header: title + subtitle on the start side (right in RTL), "more"
-           link on the end side (left in RTL). Wraps on narrow screens. -->
-      <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div class="flex flex-1 flex-col gap-2 text-start">
+    <div class="mx-auto max-w-container px-4 md:px-8 lg:px-20">
+      <!-- Header: centered title + subtitle block, "more" link on the end side
+           (left in RTL). -->
+      <div data-reveal="self" class="flex items-start gap-4">
+        <div class="flex min-w-0 flex-1 flex-col gap-2 text-center">
           <h2
             id="home-landmarks-title"
-            class="text-2xl font-bold capitalize text-fg sm:text-3xl md:text-[2.5rem] md:leading-tight"
+            class="text-2xl font-bold capitalize text-fg sm:text-3xl md:text-[2.5rem] md:leading-[56px]"
           >
             {{ t("home.landmarks.title") }}
           </h2>
-          <p class="max-w-3xl text-base text-fg-muted sm:text-lg md:text-xl">
+          <p class="text-base text-fg-muted sm:text-lg md:text-2xl md:leading-10">
             {{ t("home.landmarks.subtitle") }}
           </p>
         </div>
 
         <NuxtLink
           :to="localePath(`/cities/${activeRegion}`)"
-          class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          :aria-label="t('home.landmarks.explore_city', { city: activeCityLabel })"
+          class="inline-flex shrink-0 items-center gap-3 px-2 py-1 text-base font-semibold capitalize text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:gap-6 md:text-xl md:leading-8"
         >
-          <span>{{ t("home.landmarks.explore_city", { city: activeCityLabel }) }}</span>
-          <AppIcon :path="mdiChevronLeft" :size="18" class="ltr:rotate-180" />
+          <span>{{ t("home.landmarks.more") }}</span>
+          <AppIcon :path="mdiChevronLeft" :size="24" class="ltr:rotate-180" />
         </NuxtLink>
       </div>
 
@@ -29,16 +30,16 @@
            it lands on the start/right edge). Scrollable on small screens, wraps
            and centers from large up. -->
       <ul
-        class="no-scrollbar mt-8 flex gap-2 overflow-x-auto pb-1 md:mt-10 md:flex-wrap md:justify-center md:overflow-visible"
+        class="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
       >
         <li v-for="r in regions" :key="r.key" class="shrink-0">
           <button
             type="button"
-            class="rounded-[18px] border px-3.5 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="whitespace-nowrap rounded-[18px] border px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="
               activeRegion === r.key
-                ? 'border-transparent bg-primary text-white'
-                : 'border-border bg-surface text-fg hover:border-primary/40'
+                ? 'border-transparent bg-primary font-bold text-white'
+                : 'border-border bg-surface font-semibold text-fg hover:border-primary/40'
             "
             :aria-pressed="activeRegion === r.key"
             @click="activeRegion = r.key"
@@ -49,15 +50,17 @@
       </ul>
 
       <!-- Landmarks / figures toggle (segmented control, centered). -->
-      <div class="mt-5 flex justify-center">
+      <div class="mt-6 flex justify-center">
         <div class="inline-flex items-center gap-1 rounded-[26px] bg-primary/[0.08] p-1">
           <button
             v-for="m in modes"
             :key="m.key"
             type="button"
-            class="inline-flex items-center gap-2 rounded-[22px] px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-5 sm:text-base"
+            class="inline-flex items-center gap-2 rounded-[22px] px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-[22px] sm:text-base"
             :class="
-              activeMode === m.key ? 'bg-primary-darkest text-white' : 'text-fg-muted'
+              activeMode === m.key
+                ? 'bg-primary-darkest font-bold text-white'
+                : 'font-semibold text-fg hover:text-primary-deep'
             "
             :aria-pressed="activeMode === m.key"
             @click="activeMode = m.key"
@@ -70,16 +73,16 @@
 
       <!-- Type filters. Active ("all") first so it sits on the start/right edge. -->
       <ul
-        class="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
+        class="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible"
       >
         <li v-for="ty in types" :key="ty.key" class="shrink-0">
           <button
             type="button"
-            class="rounded-[10px] px-3.5 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="whitespace-nowrap rounded-[10px] px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="
               activeType === ty.key
-                ? 'bg-primary-darkest text-white'
-                : 'bg-surface-muted text-fg hover:bg-border'
+                ? 'bg-primary-darkest font-bold text-white'
+                : 'bg-border font-semibold text-fg hover:bg-primary/10'
             "
             :aria-pressed="activeType === ty.key"
             @click="activeType = ty.key"
@@ -89,9 +92,9 @@
         </li>
       </ul>
 
-      <!-- Cards: 1 col on mobile, 2 on small, 4 from large up. Natural document
-           flow keeps the first card on the start side (right in RTL). -->
-      <ul class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 md:mt-10 lg:grid-cols-4">
+      <!-- Cards: 1 col on mobile → 5 across on wide screens (per design).
+           Natural document flow keeps the first card on the start side. -->
+      <ul data-reveal="stagger" class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <li v-for="c in cards" :key="c.key">
           <LandmarkCard v-bind="c" />
         </li>
@@ -120,7 +123,19 @@ const ch = computed(() => home.value?.city_highlights);
 
 // --- Filter state -------------------------------------------------------
 // Holds the API `region_id` (as string) / kind / category values.
-const activeRegion = ref("");
+// The region defaults to the API's preselected one and is *derived* (not set
+// in a watcher) so the server renders the same selection as the client: an
+// SSR watcher runs before the home payload lands and never re-runs, which
+// rendered "(0)" counts and a broken /cities/ link → hydration mismatch.
+const pickedRegion = ref("");
+const activeRegion = computed({
+  get: () =>
+    pickedRegion.value ||
+    (ch.value?.selected_region_id != null
+      ? String(ch.value.selected_region_id)
+      : (regions.value[0]?.key ?? "")),
+  set: (v: string) => (pickedRegion.value = v),
+});
 const activeMode = ref<string>("landmark");
 const activeType = ref<string>("all");
 
@@ -154,18 +169,8 @@ const types = computed(() => [
   ...(ch.value?.categories ?? []).map((c) => ({ key: c.value, label: c.label })),
 ]);
 
-// Adopt the API's preselected region once the payload lands.
-watch(
-  ch,
-  (val) => {
-    if (!val) return;
-    activeRegion.value =
-      val.selected_region_id != null
-        ? String(val.selected_region_id)
-        : (regions.value[0]?.key ?? "");
-  },
-  { immediate: true }
-);
+// A new payload (e.g. locale switch) resets to the API's preselected region.
+watch(ch, () => (pickedRegion.value = ""));
 
 // --- Cards --------------------------------------------------------------
 const highlights = useTourHighlights();
@@ -182,7 +187,7 @@ async function loadHighlights() {
       region_id: Number(activeRegion.value) || undefined,
       kind: activeMode.value,
       category: activeType.value === "all" ? undefined : activeType.value,
-      paginate: 8,
+      paginate: 10,
     });
     fetched.value = res.data;
   } catch {

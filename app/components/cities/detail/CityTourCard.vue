@@ -12,6 +12,8 @@
         :alt="tour.title"
         width="420"
         height="240"
+        format="webp"
+        loading="lazy"
         sizes="100vw sm:50vw lg:420px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
@@ -35,7 +37,7 @@
       <!-- Footer: price on the start edge, book CTA on the end edge. -->
       <div class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-3">
         <div class="flex flex-col leading-tight">
-          <span class="text-[11px] text-fg-muted">{{ t("tours.price_from") }}</span>
+          <span class="text-xs text-fg-muted">{{ t("tours.price_from") }}</span>
           <span class="text-base font-bold text-fg">{{ priceLabel }}</span>
         </div>
         <NuxtLink

@@ -3,7 +3,7 @@
     <div class="mx-auto max-w-container px-4 py-14 md:px-8 md:py-20">
       <!-- Header: title on the start side (right in RTL), "more" link on the
            end side. justify-between keeps them apart at every breakpoint. -->
-      <header class="flex items-center justify-between gap-4">
+      <header data-reveal="self" class="flex items-center justify-between gap-4">
         <h2
           id="home-guides-title"
           class="text-2xl font-bold capitalize leading-tight text-fg md:text-3xl lg:text-[40px]"
@@ -21,7 +21,7 @@
       </header>
 
       <!-- Card grid: 1 → 2 → 4 columns as the viewport widens. -->
-      <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-10">
+      <div data-reveal="stagger" class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 md:mt-10">
         <GuideCard
           v-for="guide in guides"
           :key="guide.id"

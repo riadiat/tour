@@ -75,7 +75,7 @@
       </div>
 
       <!-- Riadiat account -->
-      <div class="flex flex-col items-end gap-2 rounded-xl bg-[#f4ebff] p-4 text-right">
+      <div class="flex flex-col items-start gap-2 rounded-xl bg-[#f4ebff] p-4 text-start">
         <p class="text-sm font-bold text-[#6941c6]">{{ t("auth.select.riadiat_q") }}</p>
         <p class="text-[12px] text-[#7a5af8]">{{ t("auth.select.riadiat_sub") }}</p>
         <button

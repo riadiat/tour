@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen flex-col bg-bg">
+  <div class="flex min-h-dvh flex-col bg-bg">
     <GuideTopbar :user="dashboard.user" />
 
     <div class="mx-auto w-full max-w-container flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">

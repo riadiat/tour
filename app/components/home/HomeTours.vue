@@ -3,6 +3,7 @@
     <div class="mx-auto max-w-container px-4 md:px-8">
       <h2
         id="home-tours-title"
+        data-reveal="self"
         class="text-center text-3xl font-extrabold capitalize text-fg md:text-4xl"
       >
         {{ t("home.tours.title") }}
@@ -25,6 +26,7 @@
 
         <ul
           ref="track"
+          data-reveal="stagger"
           class="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2"
         >
           <li
@@ -74,29 +76,39 @@ function formatDate(value?: string | null) {
   if (!value) return undefined;
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
+  // Design shows "18 ديسمبر" — day + month, no year.
   return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
     day: "numeric",
     month: "long",
-    year: "numeric",
   }).format(d);
 }
 
 const tours = computed(() =>
-  (home.value?.featured_tours ?? []).map((tour) => ({
-    key: String(tour.id),
-    image: tour.image,
-    badge: tour.attendance?.label ?? undefined,
-    title: tour.title,
-    subtitle: tour.subtitle ?? undefined,
-    date: formatDate(tour.date_from),
-    location: tour.location ?? undefined,
-    attendees:
-      tour.attendees_count != null
-        ? t("home.tours.attendees", { count: tour.attendees_count.toLocaleString("en-US") })
-        : undefined,
-    description: tour.description ?? undefined,
-    to: localePath(`/tours/${tour.id}`),
-  }))
+  (home.value?.featured_tours ?? []).map((tour) => {
+    const date = formatDate(tour.date_from);
+    const price = tour.price != null && tour.price !== "" ? Number(tour.price) : null;
+    return {
+      key: String(tour.id),
+      image: tour.image,
+      badge:
+        (typeof tour.category === "string" ? tour.category : tour.category?.label) ??
+        tour.attendance?.label ??
+        undefined,
+      title: tour.title,
+      date: date ? t("home.tours.earliest", { date }) : undefined,
+      location: [tour.location, tour.duration].filter(Boolean).join(" · ") || undefined,
+      seats:
+        tour.seats_remaining != null
+          ? t("tours.detail.seats_value", { count: tour.seats_remaining })
+          : undefined,
+      price:
+        price != null && !Number.isNaN(price)
+          ? `${price.toLocaleString("en-US")} ${t("tours.currency")}`
+          : undefined,
+      priceUnit: t("tours.per_person"),
+      to: localePath(`/tours/${tour.id}`),
+    };
+  })
 );
 
 const track = ref<HTMLElement | null>(null);

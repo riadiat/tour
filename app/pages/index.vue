@@ -5,19 +5,19 @@
 
 
     <!-- Browse tours by category/type -->
-    <HomeCategories />
+    <LazyHomeCategories hydrate-on-visible />
 
     <!-- Explore cities: landmarks & notable figures -->
-    <HomeLandmarks />
+    <LazyHomeLandmarks hydrate-on-visible />
 
     <!-- Selected tours carousel -->
-    <HomeTours />
+    <LazyHomeTours hydrate-on-visible />
 
     <!-- How booking works: 3 steps + CTAs -->
-    <HomeHowItWorks />
+    <LazyHomeHowItWorks hydrate-on-visible />
 
     <!-- Top tour guides -->
-    <HomeGuides />
+    <LazyHomeGuides hydrate-on-visible />
 
     <!-- Top exhibitions -->
     <!-- <HomeExhibitions /> -->
@@ -29,16 +29,16 @@
     <!-- <HomeExperiences /> -->
 
     <!-- Join us / register CTAs -->
-    <HomeJoin />
+    <LazyHomeJoin hydrate-on-visible />
 
     <!-- Download the app -->
     <!-- <HomeDownloadBanner /> -->
 
     <!-- Testimonials carousel -->
-    <HomeTestimonials />
+    <LazyHomeTestimonials hydrate-on-visible />
 
     <!-- Frequently asked questions -->
-    <HomeFaq />
+    <LazyHomeFaq hydrate-on-visible />
   </div>
 </template>
 

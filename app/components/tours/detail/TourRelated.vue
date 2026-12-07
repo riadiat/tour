@@ -32,7 +32,7 @@
           {{ t("tours.detail.related.accommodations") }}
         </h2>
         <ul class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="place in accommodations" :key="place.id">
+          <li v-for="place in accommodations" :key="place.id" class="min-w-0">
             <PlaceCard
               v-bind="place.props"
               :detail-label="t('place.view_details')"
@@ -56,7 +56,7 @@
           {{ heading("tours") }}
         </h2>
         <ul class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <li v-for="tour in cityTours" :key="tour.key">
+          <li v-for="tour in cityTours" :key="tour.key" class="min-w-0">
             <TourScheduleCard v-bind="tour.props" />
           </li>
         </ul>
@@ -147,7 +147,7 @@ const accommodations = computed(() =>
       props: {
         images,
         title: w.name || w.title || "",
-        location: w.location || w.address || cityOf(w.city),
+        location: placeLabel(w.location, w.address, cityOf(w.city)),
         price: w.price != null && w.price !== "" ? String(w.price) : undefined,
         priceUnit: t("place.per_night"),
         currency: t("place.currency"),
@@ -186,9 +186,9 @@ const exhibitions = computed<Exhibition[]>(() =>
   (related.value?.exhibitions ?? []).map((e: ApiExhibitionCard) => ({
     id: e.id,
     title: e.title || e.name || "",
-    category: labelOf(e.category) || labelOf(e.type),
+    category: labelOf(e.category) || labelOf(e.type) || String(e.categoryName ?? ""),
     description: e.description || e.desc || e.bio || "",
-    city: e.location || cityOf(e.city),
+    city: placeLabel(e.address, e.location, cityOf(e.city)),
     image: e.image || "/exhibitions/exhibition-1.jpg",
     price: Number(e.price) || 0,
   }))

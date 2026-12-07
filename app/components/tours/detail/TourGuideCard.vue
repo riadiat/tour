@@ -14,6 +14,8 @@
         :alt="guide.name"
         width="56"
         height="56"
+        format="webp"
+        loading="lazy"
         class="h-14 w-14 shrink-0 rounded-full object-cover"
       />
     </div>

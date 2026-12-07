@@ -1,4 +1,18 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+// Logged-in / transactional sections that must not be indexed. robots.txt
+// matches by prefix, so the guide dashboard is written as "/guide$" + "/guide/"
+// to avoid also blocking the public /guides/:id profiles.
+const PRIVATE_ROUTES = [
+  "/company",
+  "/guide$",
+  "/guide/",
+  "/profile",
+  "/checkout",
+  "/login",
+  "/register",
+];
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
@@ -29,8 +43,30 @@ export default defineNuxtConfig({
     "@nuxtjs/i18n",
     "@nuxt/image",
     "@nuxt/fonts",
-    "nuxt-swiper",
+    "@nuxtjs/robots",
+    "@nuxtjs/sitemap",
   ],
+
+  // Canonical origin for sitemap/robots/canonical URLs. Set NUXT_SITE_URL in
+  // .env (e.g. https://example.com) — nuxt-site-config reads it automatically.
+  site: {
+    name: "Riadiat Tours",
+  },
+
+  // Private / transactional areas: keep them out of search results (robots
+  // adds `X-Robots-Tag: noindex` + a robots.txt Disallow, and the sitemap
+  // skips them). The module adds the /en-prefixed variants itself via i18n.
+  robots: {
+    disallow: PRIVATE_ROUTES,
+  },
+
+  // No routeRules caching for HTML on purpose: the header varies by the auth
+  // cookie, so a cached page could leak one user's header to another.
+
+  nitro: {
+    // Ship pre-compressed gzip/brotli copies of public assets.
+    compressPublicAssets: { gzip: true, brotli: true },
+  },
 
   // Point the Tailwind module at our single CSS entry (holds the @tailwind
   // directives + the light/dark theme tokens) so it isn't injected twice.
@@ -65,6 +101,17 @@ export default defineNuxtConfig({
     // `dir` is resolved against srcDir (app/), and its contents are served at the
     // root path — so a src of "/hero/tour-1.jpg" maps to app/assets/images/hero/tour-1.jpg.
     dir: "assets/images",
+    // API-hosted images (tours, guides, cities…) must be listed here, otherwise
+    // <NuxtImg> passes them through untouched: no resize, no WebP, full bytes.
+    domains: ["api.riadiat.sa"],
+    // Browser cache for optimized images (default is 60–300s). The URL encodes
+    // size/format, and API uploads get a new storage id when replaced, so a
+    // month is safe. ignoreCacheControl: don't inherit the API's short max-age.
+    ipx: {
+      maxAge: 2592000,
+      fs: { maxAge: 2592000 },
+      http: { maxAge: 2592000, ignoreCacheControl: true },
+    },
     format: ["avif", "webp"],
     quality: 70,
   },

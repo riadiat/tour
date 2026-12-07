@@ -42,6 +42,7 @@
       :alt="trip.title"
       width="340"
       height="300"
+      format="webp"
       class="h-48 w-full shrink-0 object-cover sm:h-auto sm:w-[280px] lg:w-[340px]"
     />
   </section>

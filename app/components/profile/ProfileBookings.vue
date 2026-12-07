@@ -35,6 +35,7 @@
           :alt="booking.title"
           width="96"
           height="72"
+          format="webp"
           class="h-16 w-20 shrink-0 rounded-xl object-cover sm:h-[72px] sm:w-24"
         />
 
