@@ -3,18 +3,25 @@
     <!-- Title + count (start edge = right in RTL) -->
     <div class="text-start">
       <h1 class="text-3xl font-bold text-fg md:text-4xl">{{ t("tours.title") }}</h1>
-      <p class="mt-1 text-lg text-fg-muted">{{ t("tours.count", { count }) }}</p>
+      <span
+        v-if="loading"
+        class="mt-2.5 block h-5 w-40 animate-pulse rounded bg-surface-muted"
+        aria-hidden="true"
+      />
+      <p v-else class="mt-1 text-lg text-fg-muted" aria-live="polite">
+        {{ t("tours.count", { count }) }}
+      </p>
     </div>
 
     <!-- Sort + view controls (end edge on desktop = left in RTL) -->
-    <div class="flex items-center gap-3">
+    <div class="hero-in hero-in-1 flex items-center gap-3">
       <!-- View toggle -->
       <div class="flex items-center gap-1 rounded-control border border-border p-1">
         <button
           v-for="opt in views"
           :key="opt.value"
           type="button"
-          class="flex h-8 w-8 items-center justify-center rounded-[5px] transition"
+          class="flex h-10 w-10 items-center justify-center rounded-[5px] transition md:h-8 md:w-8"
           :class="
             view === opt.value
               ? 'bg-primary text-white'
@@ -55,7 +62,7 @@
 import { mdiChevronDown, mdiViewGridOutline, mdiFormatListBulletedSquare } from "@mdi/js";
 import { SORT_OPTIONS } from "~/composables/useToursCatalog";
 
-defineProps<{ count: number }>();
+withDefaults(defineProps<{ count: number; loading?: boolean }>(), { loading: false });
 
 const sort = defineModel<string>("sort", { required: true });
 const view = defineModel<"grid" | "list">("view", { required: true });

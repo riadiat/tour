@@ -8,13 +8,14 @@
       <!-- Title (teal, centered) -->
       <h2
         id="home-faq-title"
+        data-reveal="self"
         class="text-center text-3xl font-semibold capitalize leading-tight text-primary md:text-4xl lg:text-5xl"
       >
         {{ t("home.faq.title") }}
       </h2>
 
       <!-- Accordion -->
-      <ul class="mx-auto mt-10 flex max-w-3xl flex-col gap-4 md:mt-16 md:max-w-4xl lg:max-w-6xl">
+      <ul data-reveal="stagger" class="mx-auto mt-10 flex max-w-3xl flex-col gap-4 md:mt-16 md:max-w-4xl lg:max-w-6xl">
         <li
           v-for="(item, i) in items"
           :key="item.key"

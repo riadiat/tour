@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen flex-col items-center bg-[#f3f7ff] px-5 py-10">
+  <div class="flex min-h-dvh flex-col items-center bg-[#f3f7ff] px-5 py-10">
     <img src="/brand/logo.svg" :alt="t('brand')" class="h-12 w-auto" width="301" height="156" />
 
     <div class="mt-8 w-full max-w-[560px]">

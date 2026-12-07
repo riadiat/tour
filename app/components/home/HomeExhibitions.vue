@@ -54,7 +54,7 @@ const exhibitions = computed<Exhibition[]>(() =>
     category: (typeof e.type === "string" ? e.type : e.type?.name) ?? "",
     title: e.name,
     description: e.description ?? e.bio ?? "",
-    city: e.location ?? "",
+    city: placeLabel(e.location),
     image: e.image || "",
     price: Number(e.price ?? 0),
   }))

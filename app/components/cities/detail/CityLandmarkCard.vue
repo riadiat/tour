@@ -11,6 +11,8 @@
         :alt="landmark.title"
         width="340"
         height="220"
+        format="webp"
+        loading="lazy"
         sizes="100vw sm:50vw lg:320px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />

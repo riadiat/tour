@@ -53,6 +53,7 @@
               :alt="t('footer.logo_alt')"
               width="176"
               height="64"
+              loading="lazy"
               class="h-14 w-auto"
             />
           </NuxtLink>
@@ -94,7 +95,7 @@
               v-for="link in col.links"
               :key="link.label"
               :to="link.to"
-              class="text-sm text-white/85 transition hover:text-white"
+              class="-my-1.5 py-1.5 text-sm text-white/85 transition hover:text-white"
             >
               {{ link.label }}
             </NuxtLink>
@@ -108,7 +109,7 @@
               v-for="item in contactItems"
               :key="item.key"
               :href="item.href || undefined"
-              class="inline-flex items-center gap-2 text-sm text-white/85"
+              class="-my-1.5 inline-flex items-center gap-2 py-1.5 text-sm text-white/85"
               :class="item.href ? 'transition hover:text-white' : ''"
             >
               <AppIcon :path="item.icon" :size="16" class="shrink-0 text-[#7ee3dd]" />
@@ -128,13 +129,13 @@
         <p class="order-last text-white/75 md:order-none">{{ t("footer.copyright", { year }) }}</p>
 
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-white/75">
-          <NuxtLink :to="localePath('/terms')" class="transition hover:text-white">
+          <NuxtLink :to="localePath('/terms')" class="-my-1 py-1 transition hover:text-white">
             {{ t("footer.terms") }}
           </NuxtLink>
-          <NuxtLink :to="localePath('/privacy')" class="transition hover:text-white">
+          <NuxtLink :to="localePath('/privacy')" class="-my-1 py-1 transition hover:text-white">
             {{ t("footer.privacy") }}
           </NuxtLink>
-          <a href="#" class="inline-flex items-center gap-1 transition hover:text-white">
+          <a href="#" class="-my-1 inline-flex items-center gap-1 py-1 transition hover:text-white">
             {{ t("footer.platform") }}
             <AppIcon :path="mdiArrowTopRight" :size="14" />
           </a>

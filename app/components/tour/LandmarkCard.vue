@@ -15,6 +15,8 @@
           :alt="imageAlt ?? title"
           width="305"
           height="220"
+          format="webp"
+          loading="lazy"
           sizes="90vw sm:45vw lg:305px"
           class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
@@ -24,7 +26,7 @@
         class="absolute bottom-3 end-3 flex flex-col items-center rounded-[10px] bg-surface px-3 py-2 text-center shadow-card"
       >
         <span class="text-sm font-bold leading-none text-fg">{{ day }}</span>
-        <span class="mt-1 text-[10px] leading-none text-fg-subtle">{{ month }}</span>
+        <span class="mt-1 text-xs leading-none text-fg-subtle">{{ month }}</span>
       </div>
     </div>
 
@@ -32,7 +34,7 @@
     <div class="flex flex-1 flex-col gap-3 px-2 pb-2 pt-3">
       <!-- Type pill -->
       <span
-        class="inline-flex w-fit items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-deep"
+        class="inline-flex w-fit items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary-deep"
       >
         {{ type }}
       </span>
@@ -64,19 +66,22 @@
               :alt="hostName"
               width="36"
               height="36"
+              format="webp"
+              loading="lazy"
               class="h-full w-full object-cover"
             />
           </span>
           <div class="flex flex-col leading-tight">
             <span class="text-xs font-bold text-fg">{{ hostName }}</span>
-            <span class="text-[10px] font-semibold text-fg-subtle">{{ hostLabel }}</span>
+            <span class="text-xs font-semibold text-fg-subtle">{{ hostLabel }}</span>
           </div>
         </div>
 
-        <div v-if="price" class="flex items-baseline gap-1">
-          <span class="text-xs text-fg-subtle">{{ priceUnit }}</span>
+        <!-- `ms-auto` keeps the price on the end edge even when there's no host. -->
+        <div v-if="price" class="ms-auto flex items-baseline gap-1">
           <span class="text-base font-bold text-primary">{{ price }}</span>
           <span class="text-sm text-primary">{{ currency }}</span>
+          <span class="text-xs text-fg-subtle">{{ priceUnit }}</span>
         </div>
       </div>
     </div>

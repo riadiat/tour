@@ -2,7 +2,7 @@
   <section class="bg-bg" aria-labelledby="home-join-title">
     <div class="mx-auto max-w-container px-4 py-14 md:px-8 md:py-20">
       <h2 id="home-join-title" class="sr-only">{{ t("home.join.heading") }}</h2>
-      <div class="grid gap-6 lg:grid-cols-2 lg:gap-8">
+      <div data-reveal="stagger" class="grid gap-6 lg:grid-cols-2 lg:gap-8">
         <!-- Each CTA is a self-contained, theme-independent brand card: the first is
              always dark (teal accents), the second always light mint (ember accents),
              matching the Figma design regardless of light/dark mode. Content is

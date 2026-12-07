@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-bg">
+  <div class="min-h-dvh bg-bg">
     <CompanyTopbar :user="user" @toggle-nav="navOpen = !navOpen" />
 
     <!-- Natural RTL flow: the sidebar leads the DOM, so it sits on the start

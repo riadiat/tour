@@ -153,6 +153,6 @@ const trustPoints = computed(() => [
 
 <style scoped>
 .step-btn {
-  @apply inline-flex h-8 w-8 items-center justify-center rounded-control border border-border text-fg transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg;
+  @apply inline-flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-control border border-border text-fg transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg;
 }
 </style>

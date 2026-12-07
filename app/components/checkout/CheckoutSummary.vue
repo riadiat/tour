@@ -7,6 +7,7 @@
       :alt="t('checkout.summary.image_alt')"
       width="420"
       height="170"
+      format="webp"
       class="h-[170px] w-full object-cover"
     />
 

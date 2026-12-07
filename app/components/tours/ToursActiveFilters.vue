@@ -26,12 +26,12 @@
 
 <script setup lang="ts">
 import { mdiClose } from "@mdi/js";
-import type { ActiveChip, FilterGroupKey } from "~/composables/useToursCatalog";
+import type { ActiveChip, ChipKey } from "~/composables/useToursCatalog";
 
 defineProps<{ chips: ActiveChip[] }>();
 
 const emit = defineEmits<{
-  remove: [group: FilterGroupKey, value: string];
+  remove: [group: ChipKey, value: string];
   clear: [];
 }>();
 

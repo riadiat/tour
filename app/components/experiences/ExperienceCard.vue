@@ -12,6 +12,8 @@
         :alt="item.title"
         width="320"
         height="200"
+        format="webp"
+        loading="lazy"
         sizes="90vw sm:320px lg:300px"
         class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
       />
@@ -20,7 +22,7 @@
         class="absolute start-3 top-3 flex w-11 flex-col items-center rounded-[10px] bg-surface/95 px-2 py-1.5 text-center shadow-card backdrop-blur"
       >
         <span class="text-lg font-bold leading-none text-fg">{{ item.date.day }}</span>
-        <span class="mt-0.5 text-[11px] leading-none text-fg-muted">{{ item.date.month }}</span>
+        <span class="mt-0.5 text-xs leading-none text-fg-muted">{{ item.date.month }}</span>
       </div>
     </div>
 
@@ -30,12 +32,12 @@
       <div class="flex flex-wrap items-center gap-2">
         <span
           v-if="item.city"
-          class="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-fg-muted"
+          class="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium text-fg-muted"
         >
           {{ item.city }}
         </span>
         <span
-          class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary-deep"
+          class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary-deep"
         >
           {{ item.pill }}
         </span>
@@ -67,11 +69,13 @@
             :alt="item.host.name"
             width="36"
             height="36"
+            format="webp"
+            loading="lazy"
             class="size-9 shrink-0 rounded-full object-cover"
           />
           <div class="flex min-w-0 flex-col text-start">
             <span class="truncate text-xs font-bold text-fg">{{ item.host.name }}</span>
-            <span class="truncate text-[11px] text-fg-muted">{{ item.host.role }}</span>
+            <span class="truncate text-xs text-fg-muted">{{ item.host.role }}</span>
           </div>
         </div>
 
@@ -79,7 +83,7 @@
           <span class="text-sm font-extrabold text-primary" dir="ltr">
             {{ item.price }} {{ currency }}
           </span>
-          <span class="text-[11px] text-fg-muted">{{ perPerson }}</span>
+          <span class="text-xs text-fg-muted">{{ perPerson }}</span>
         </div>
       </div>
     </div>

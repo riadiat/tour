@@ -4,7 +4,7 @@
       <!-- Booking summary -->
       <div class="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-[#f0fbfa] px-4 py-3">
         <span class="text-sm font-bold text-primary-deep" dir="ltr">{{ t("auth.visitor.summary_price") }}</span>
-        <div class="min-w-0 text-right">
+        <div class="min-w-0 text-start">
           <p class="truncate text-sm font-bold text-[#101828]">{{ t("auth.visitor.summary_title") }}</p>
           <p class="truncate text-xs text-[#6a7282]">
             {{ t("auth.visitor.summary_date") }} · {{ t("auth.visitor.summary_pax") }}
@@ -113,11 +113,11 @@
         <!-- Riadiat account -->
         <NuxtLink
           :to="localePath('/login')"
-          class="flex w-full items-center justify-between rounded-xl border border-[#d0d5dd] bg-white px-4 py-3 text-right transition hover:border-primary/50"
+          class="flex w-full items-center justify-between rounded-xl border border-[#d0d5dd] bg-white px-4 py-3 text-start transition hover:border-primary/50"
         >
           <AppIcon :path="mdiChevronLeft" :size="18" class="shrink-0 text-[#98a2b3] ltr:-scale-x-100" />
           <span class="flex items-center gap-2.5">
-            <span class="flex flex-col items-end">
+            <span class="flex flex-col items-start">
               <span class="text-sm font-bold text-[#101828]">{{ t("auth.visitor.riadiat_q") }}</span>
               <span class="text-xs text-[#6a7282]">{{ t("auth.visitor.riadiat_sub") }}</span>
             </span>

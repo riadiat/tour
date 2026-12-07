@@ -9,6 +9,8 @@
         :alt="suggestion.title"
         width="400"
         height="200"
+        format="webp"
+        loading="lazy"
         sizes="100vw sm:50vw lg:400px"
         class="h-full w-full object-cover"
       />

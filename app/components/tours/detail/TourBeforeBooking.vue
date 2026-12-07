@@ -50,7 +50,18 @@
         :items="meeting"
         icon="dot"
         tone="success"
-      />
+      >
+        <a
+          v-if="meetingLink"
+          :href="meetingLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-deep underline-offset-4 hover:underline"
+        >
+          <AppIcon :path="mdiMapMarkerOutline" :size="16" />
+          {{ t("tours.detail.meeting_map") }}
+        </a>
+      </TourInfoList>
       <TourInfoList
         :title="t('tours.detail.cancellation_title')"
         :items="cancellation"
@@ -58,21 +69,33 @@
         tone="danger"
       />
     </div>
+
+    <!-- Requirements (ID, comfortable shoes…) -->
+    <TourInfoList
+      v-if="requirements.length"
+      class="mt-5"
+      :title="t('tours.detail.requirements_title')"
+      :items="requirements"
+      icon="dot"
+      tone="success"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-import { mdiBedOutline, mdiBusMultiple, mdiSilverwareForkKnife } from "@mdi/js";
+import { mdiBedOutline, mdiBusMultiple, mdiMapMarkerOutline, mdiSilverwareForkKnife } from "@mdi/js";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   stay: string[];
   transport: string[];
   meals: string[];
   includes: string[];
   excludes: string[];
   meeting: string[];
+  meetingLink?: string;
   cancellation: string[];
-}>();
+  requirements?: string[];
+}>(), { meetingLink: "", requirements: () => [] });
 
 const { t } = useI18n();
 
@@ -85,6 +108,8 @@ const logistics = computed(() => [
 const hasContent = computed(
   () =>
     logistics.value.length > 0 ||
-    [props.includes, props.excludes, props.meeting, props.cancellation].some((l) => l.length)
+    [props.includes, props.excludes, props.meeting, props.cancellation, props.requirements ?? []].some(
+      (l) => l.length
+    )
 );
 </script>

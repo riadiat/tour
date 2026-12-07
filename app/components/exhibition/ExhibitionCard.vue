@@ -15,6 +15,8 @@
         :alt="exhibition.title"
         width="303"
         height="205"
+        format="webp"
+        loading="lazy"
         sizes="sm:100vw md:50vw lg:300px"
         class="h-full w-full object-cover transition duration-500 ease-state group-hover:scale-[1.03]"
       />
@@ -38,8 +40,8 @@
       <div class="flex flex-col gap-2">
         <!-- Location: city then pin (pin sits toward the end side). -->
         <p class="inline-flex items-center gap-1 text-sm text-fg-subtle">
-          <span>{{ exhibition.city }}</span>
           <AppIcon :path="mdiMapMarkerOutline" :size="20" />
+          <span>{{ exhibition.city }}</span>
         </p>
 
         <!-- Price: number then the Saudi Riyal glyph. -->

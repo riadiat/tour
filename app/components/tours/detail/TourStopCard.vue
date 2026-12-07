@@ -14,26 +14,29 @@
     <div class="flex min-w-0 flex-1 flex-col gap-2 text-start">
       <h3 class="text-sm font-bold text-fg sm:text-base">{{ stop.title }}</h3>
 
-      <ul class="flex flex-wrap gap-1.5">
+      <ul v-if="stop.tags.length" class="flex flex-wrap gap-1.5">
         <li
           v-for="(tag, i) in stop.tags"
           :key="i"
-          class="rounded-surface bg-surface-muted px-2 py-0.5 text-[11px] font-semibold text-fg-muted"
+          class="rounded-surface bg-surface-muted px-2 py-0.5 text-xs font-semibold text-fg-muted"
         >
           {{ tag }}
         </li>
       </ul>
 
-      <p class="line-clamp-2 text-xs leading-relaxed text-fg-muted sm:text-sm">
+      <p v-if="stop.desc" class="line-clamp-2 text-xs leading-relaxed text-fg-muted sm:text-sm">
         {{ stop.desc }}
       </p>
     </div>
 
     <NuxtImg
+      v-if="stop.image"
       :src="stop.image"
       :alt="stop.title"
       width="160"
       height="120"
+      format="webp"
+      loading="lazy"
       class="h-20 w-24 shrink-0 rounded-surface object-cover sm:h-28 sm:w-36"
     />
   </article>

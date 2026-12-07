@@ -27,7 +27,7 @@
       />
     </div>
 
-    <div class="relative z-10 flex w-full max-w-[420px] flex-col items-center gap-6 lg:items-end lg:gap-[72px]">
+    <div class="relative z-10 flex w-full max-w-[420px] flex-col items-center gap-6 lg:items-start lg:gap-[72px]">
       <img
         src="/brand/logo.svg"
         :alt="t('brand')"
@@ -37,7 +37,7 @@
       />
 
       <!-- Headline + benefits only on desktop (the mobile band stays slim) -->
-      <div class="hidden w-full flex-col items-end gap-2 text-right lg:flex">
+      <div class="hidden w-full flex-col items-start gap-2 text-start lg:flex">
         <h2 class="text-[28px] font-bold leading-tight text-[#2cb7b3] xl:text-[32px]">
           {{ t(`auth.brand.${variant}.title`) }}
         </h2>
@@ -47,7 +47,7 @@
       </div>
 
       <ul
-        class="hidden w-full flex-col items-end gap-2.5 rounded-2xl bg-white/95 px-5 py-4 text-right text-sm font-semibold text-[#0b3b38] shadow-sm lg:flex"
+        class="hidden w-full flex-col items-start gap-2.5 rounded-2xl bg-white/95 px-5 py-4 text-start text-sm font-semibold text-[#0b3b38] shadow-sm lg:flex"
       >
         <li v-for="(b, i) in benefits" :key="i" class="flex items-center gap-2">
           <span v-if="hasGlyph(b)" class="shrink-0 text-base leading-none">{{ glyph(b) }}</span>

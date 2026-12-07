@@ -2,14 +2,15 @@
   <div class="bg-bg">
     <CityHero :hero="city.hero" :name="city.name" @buy-guide="onBuyGuide" />
 
-    <CityAbout :about="city.about" :name="city.name" />
-    <CityLandmarks :landmarks="city.landmarks" :name="city.name" />
-    <CityMap :map="city.map" />
-    <CityFigures :figures="city.figures" :name="city.name" />
-    <CityExperiences :experiences="city.experiences" :name="city.name" />
-    <CityTours :tours="city.tours" :name="city.name" />
-    <CityGuides :guides="city.guides" />
-    <CityGuideCta
+    <LazyCityAbout hydrate-on-visible :about="city.about" :name="city.name" />
+    <LazyCityLandmarks hydrate-on-visible :landmarks="city.landmarks" :name="city.name" />
+    <LazyCityMap hydrate-on-visible :map="city.map" />
+    <LazyCityFigures hydrate-on-visible :figures="city.figures" :name="city.name" />
+    <LazyCityExperiences hydrate-on-visible :experiences="city.experiences" :name="city.name" />
+    <LazyCityTours hydrate-on-visible :tours="city.tours" :name="city.name" />
+    <LazyCityGuides hydrate-on-visible :guides="city.guides" />
+    <LazyCityGuideCta
+      hydrate-on-visible
       :benefits="city.guideBenefits"
       :price="city.hero.guidePrice"
       :name="city.name"

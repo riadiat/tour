@@ -13,6 +13,8 @@
             :alt="item.title"
             width="220"
             height="90"
+            format="webp"
+            loading="lazy"
             class="h-[90px] w-full rounded-surface object-cover"
           />
           <p class="text-[13px] font-bold text-fg">{{ item.title }}</p>

@@ -2,7 +2,7 @@
   "brand": "Tour",
   "seo": {
     "title": "Tour | Discover & book the best tours",
-    "description": "Tour is your platform to discover the finest destinations and book your next trip with ease — day trips, multi-day journeys, and private tours."
+    "description": "Tour is your platform to discover the finest destinations and book your next trip with ease: day trips, multi-day journeys, and private tours."
   },
   "nav": {
     "home": "Home",
@@ -36,13 +36,13 @@
     "nafath_btn": "Sign up with Nafath",
     "upload_cta": "Choose from your device",
     "upload_drag": "Drag the file here or",
-    "upload_formats": "PDF, JPG or PNG — up to 5 MB",
+    "upload_formats": "PDF, JPG or PNG (up to 5 MB)",
     "upload_done": "Uploaded successfully",
     "upload_remove": "Remove file",
     "brand": {
       "login": {
         "title": "Welcome back",
-        "subtitle": "Visitors, guides and companies — one sign-in for everyone",
+        "subtitle": "Visitors, guides and companies: one sign-in for everyone",
         "benefits": ["Your tickets & bookings in one place", "Offers tailored to your trip", "Secure payment & clear refunds"]
       },
       "select": {
@@ -68,7 +68,7 @@
     },
     "login": {
       "title": "Sign in",
-      "subtitle": "Sign in the way that suits you — we detect your account type automatically",
+      "subtitle": "Sign in the way that suits you. We detect your account type automatically",
       "m_nafath_t": "Sign in with Nafath",
       "m_nafath_s": "The fastest and most secure",
       "m_otp_t": "Phone verification code",
@@ -117,11 +117,13 @@
       "phone_ph": "5X XXX XXXX",
       "name": "Name (shown on the ticket)",
       "name_ph": "Sara Mohammed",
+      "email": "Email",
+      "email_ph": "name{'@'}email.com",
       "submit": "Send verification code",
       "or": "or",
       "riadiat_q": "Have a Riadiat account?",
       "riadiat_sub": "Sign in and complete your booking",
-      "notes": ["No password — you always sign in with a code on your phone", "Email is optional, for sending the invoice"],
+      "notes": ["No password: you always sign in with a code on your phone", "We send the invoice to your email"],
       "note_terms": "By continuing you agree to the Terms and Privacy Policy"
     },
     "otp": {
@@ -166,10 +168,10 @@
       "f_exp": "Years of experience",
       "exp": ["Less than a year", "1 - 3 years", "4 - 7 years", "More than 7 years"],
       "f_spec": "Tour specialties",
-      "f_spec_hint": "Choose up to 3 specialties — they help customers find you",
+      "f_spec_hint": "Choose up to 3 specialties. They help customers find you",
       "spec": ["Historical & heritage", "Cultural & artistic", "Entrepreneurship", "Nature & adventure", "Food & cuisine", "Shopping", "Wellness tourism", "Religious"],
       "f_coverage": "Coverage cities",
-      "f_coverage_hint": "Cities you can guide in — we send you requests based on them",
+      "f_coverage_hint": "Cities you can guide in. We send you requests based on them",
       "coverage": ["Riyadh", "Diriyah", "AlUla", "Taif", "Jeddah", "Al Majma'ah", "Abha", "+ Another city"],
       "f_bio": "About you",
       "f_bio_ph": "Write a short note about your experience and guiding style…",
@@ -186,7 +188,7 @@
       "f_id": "National ID / Iqama number",
       "f_id_ph": "Enter your 10-digit ID number",
       "f_photo": "Personal photo",
-      "f_photo_formats": "JPG or PNG — a clear photo of your face shown to customers on your page",
+      "f_photo_formats": "JPG or PNG: a clear photo of your face, shown to customers on your page",
       "submit": "Submit application",
       "review": {
         "title": "Your application was received",
@@ -200,7 +202,7 @@
         ],
         "wait_title": "⏱ Review usually takes one business day",
         "wait_lead": "While you wait you can:",
-        "wait": ["🏦 Add your bank account (IBAN) — required before your first booking", "🗺 Prepare your first tour as a draft", "📸 Complete your public profile and photos"],
+        "wait": ["🏦 Add your bank account (IBAN), required before your first booking", "🗺 Prepare your first tour as a draft", "📸 Complete your public profile and photos"],
         "cta": "Go to dashboard",
         "back_home": "Back to home"
       }
@@ -252,10 +254,10 @@
       "f_cr_file": "Commercial registration copy",
       "f_license_file": "Tourism activity operating license",
       "f_logo": "Company logo",
-      "f_logo_formats": "PNG or SVG with a transparent background — shown on your packages",
+      "f_logo_formats": "PNG or SVG with a transparent background, shown on your packages",
       "f_tax": "Tax number",
       "f_tax_ph": "Enter the 15-digit tax number",
-      "f_tax_hint": "Optional — required to issue tax invoices",
+      "f_tax_hint": "Optional, but required to issue tax invoices",
       "submit": "Submit application",
       "review": {
         "title": "Your company's application was received",
@@ -269,7 +271,7 @@
         ],
         "wait_title": "⏱ Review usually takes one business day",
         "wait_lead": "While you wait you can:",
-        "wait": ["🏦 Add the company bank account (IBAN) — required before the first booking", "🗺 Prepare your packages and tours as drafts", "👥 Add your affiliated guides"],
+        "wait": ["🏦 Add the company bank account (IBAN), required before the first booking", "🗺 Prepare your packages and tours as drafts", "👥 Add your affiliated guides"],
         "cta": "Go to company dashboard",
         "back_home": "Back to home"
       }
@@ -279,7 +281,7 @@
     "hero": {
       "title": "Tours",
       "region": "Hero",
-      "badge": "Tours — 80+ tours across 14 destinations",
+      "badge": "Tours · 80+ tours across 14 destinations",
       "title_line1": "Discover Saudi Arabia & the Gulf",
       "title_line2": "with inspiring tours & unforgettable experiences",
       "subtitle": "Cultural, leisure and business tours with certified guides. Pick your destination, or let us plan your trip to your budget.",
@@ -287,6 +289,7 @@
       "planner": "Not sure where to go? Plan your trip by budget",
       "gallery_alt": "Riyadh skyline at golden hour",
       "stats": {
+        "tours": "Tours",
         "destinations": "Destinations",
         "guides": "Certified guides",
         "travelers": "Travelers",
@@ -298,31 +301,31 @@
         "explore": { "title": "Explore", "sub": "Cities, places & landmarks" }
       },
       "fields": {
-        "destination": { "label": "Destination", "value": "Riyadh, AlUla, Manama…" },
+        "destination": { "label": "Destination", "value": "Riyadh, AlUla, Manama…", "any": "All destinations" },
         "date": { "label": "Date", "value": "Any time" },
         "type": { "label": "Tour type", "value": "All" },
-        "budget": { "label": "Budget / person", "value": "Up to 3,000 SAR" }
+        "budget": { "label": "Budget / person", "value": "Up to 3,000 SAR", "any": "Any budget", "up_to": "Up to {price} SAR" }
       },
       "goto_slide": "Go to {place}",
       "slides": {
-        "riyadh": "Riyadh — Kingdom Tower",
-        "alula": "AlUla — Elephant Rock",
-        "hegra": "Hegra (Madain Salih) — AlUla",
-        "diriyah": "Diriyah — At-Turaif",
-        "jeddah": "Historic Jeddah — Al-Balad",
-        "abha": "Abha — Jabal Sawda"
+        "riyadh": "Riyadh · Kingdom Tower",
+        "alula": "AlUla · Elephant Rock",
+        "hegra": "Hegra (Madain Salih) · AlUla",
+        "diriyah": "Diriyah · At-Turaif",
+        "jeddah": "Historic Jeddah · Al-Balad",
+        "abha": "Abha · Jabal Sawda"
       }
     },
     "intro": {
       "title": "Inspiring trips and unforgettable experiences.",
-      "para1": "Riadiat organizes a series of trips and visits that blend learning with real experience — including meetups, workshops, and cultural and touristic events inside the Kingdom and abroad. Through them we create space to connect and build relationships, host influential figures, and explore inspiring entrepreneurship stories.",
+      "para1": "Riadiat organizes a series of trips and visits that blend learning with real experience, including meetups, workshops, and cultural and touristic events inside the Kingdom and abroad. Through them we create space to connect and build relationships, host influential figures, and explore inspiring entrepreneurship stories.",
       "para2": "We aim to boost engagement, widen networks, and support women entrepreneurs in discovering new opportunities for growth and development.",
       "cta": "Explore cities & trips",
       "image_alt": "A smiling businesswoman"
     },
     "categories": {
       "title": "Browse by tour type",
-      "subtitle": "80 tours sorted by your interests — in-person or online",
+      "subtitle": "80 tours sorted by your interests, in-person or online",
       "more": "View all tours",
       "count": "{count} tours",
       "items": {
@@ -338,7 +341,7 @@
     },
     "landmarks": {
       "title": "Explore cities: landmarks & notable figures",
-      "subtitle": "Historic, heritage, cultural, religious and natural landmarks — and the figures tied to them — across every region of the Kingdom.",
+      "subtitle": "Historic, heritage, cultural, religious and natural landmarks (and the figures tied to them) across every region of the Kingdom.",
       "more": "View all",
       "explore_city": "Explore {city}",
       "month": "October",
@@ -386,6 +389,7 @@
       "next": "Next tour",
       "badge_inperson": "In-person",
       "attendees": "{count} joined",
+      "earliest": "Next date {date}",
       "items": {
         "kuwait": {
           "title": "Kuwait Tour",
@@ -461,7 +465,7 @@
     },
     "experiences": {
       "title": "Experiences from places around the world",
-      "subtitle": "Discover Riadiat experiences in different places around the world — across the Arab countries and also in Europe, Asia and beyond.",
+      "subtitle": "Discover Riadiat experiences in different places around the world: across the Arab countries and also in Europe, Asia and beyond.",
       "more": "More",
       "items": {
         "tunis": {
@@ -509,10 +513,10 @@
       "prev": "Previous",
       "next": "Next",
       "items": {
-        "1": "An unforgettable experience — the organization was flawless and the tour opened doors I never imagined for my business.",
+        "1": "An unforgettable experience. The organization was flawless and the tour opened doors I never imagined for my business.",
         "2": "Meeting entrepreneurs from across the region reshaped how I think about growth. Highly recommended.",
         "3": "Every detail was thoughtfully handled, from the workshops to the venues. I left inspired and full of new ideas.",
-        "4": "The network I built during the tour is priceless. It's more than a trip — it's a launchpad."
+        "4": "The network I built during the tour is priceless. It's more than a trip: it's a launchpad."
       }
     },
     "faq": {
@@ -520,7 +524,7 @@
       "items": {
         "contract": {
           "q": "When can I review and sign the contract?",
-          "a": "You can review the contract right after confirming your booking — we email you a digital copy to sign whenever it suits you, before the tour begins."
+          "a": "You can review the contract right after confirming your booking. We email you a digital copy to sign whenever it suits you, before the tour begins."
         },
         "market": {
           "q": "How can I identify the target market for my products and services?",
@@ -528,7 +532,7 @@
         },
         "online": {
           "q": "Are there specific strategies for marketing my products and services online?",
-          "a": "Yes — we provide guidance and workshops on digital marketing, content management, and social media to help you reach your customers effectively."
+          "a": "Yes, we provide guidance and workshops on digital marketing, content management, and social media to help you reach your customers effectively."
         },
         "global": {
           "q": "How can I expand my business into international markets?",
@@ -543,7 +547,7 @@
   },
   "tours": {
     "seo_title": "Tour dates | Tour",
-    "seo_description": "Browse all upcoming tour dates and book your tour — filter by tour type, budget, destination, duration and attendance.",
+    "seo_description": "Browse all upcoming tour dates and book your tour. Filter by tour type, budget, destination, duration and attendance.",
     "title": "Tour dates",
     "count": "{count} tours available",
     "search_placeholder": "Search for a tour",
@@ -552,17 +556,30 @@
     "view_grid": "Grid view",
     "view_list": "List view",
     "filters_label": "Filters",
+    "show_results": "Show {count} tours",
+    "close_filters": "Close filters",
     "all_dates": "All dates",
     "active_label": "Filters:",
     "clear_all": "Clear all",
     "all": "All",
     "book": "Book",
     "price_from": "From",
+    "favorite_add": "Add to favorites",
+    "favorite_remove": "Remove from favorites",
     "per_person": "per person",
     "currency": "SAR",
     "empty_title": "No matching tours",
     "empty_sub": "Try adjusting or clearing your filters to see more results.",
     "empty_cta": "Request a trip",
+    "empty_clear": "Clear filters",
+    "empty_none_title": "No tours scheduled yet",
+    "empty_none_sub": "New dates are added regularly. Meanwhile, tell us where you'd like to go and we'll plan it for you.",
+    "error_title": "We couldn't load the tours",
+    "error_sub": "Check your connection and try again.",
+    "error_inline": "Couldn't refresh the results. Showing the last ones loaded.",
+    "retry": "Try again",
+    "loading": "Loading tours…",
+    "search_clear": "Clear search",
     "pagination": "Pagination",
     "prev": "Previous",
     "next": "Next",
@@ -580,14 +597,21 @@
       "jan27": "January 2027",
       "dec26": "December 2026"
     },
+    "chips": {
+      "destination": "Selected destination",
+      "from_date": "From {date}",
+      "price_max": "Up to {price} SAR"
+    },
     "groups": {
       "type": "Tour type",
       "budget": "Budget per person",
       "location": "Tour location",
       "provider": "Tour provider",
       "duration": "Duration",
-      "attendance": "Attendance"
+      "attendance": "Attendance",
+      "dates": "Travel dates"
     },
+    "range": { "from": "From", "to": "To", "min": "Min", "max": "Max", "apply": "Apply" },
     "options": {
       "type": {
         "heritage": "History & heritage",
@@ -703,6 +727,7 @@
       "guide_title": "Tour guide",
       "guide_contact": "Contact the guide",
       "guide_license": "License no. {no}",
+      "stop_includes": "Includes:",
       "guide_reviews": "({count} reviews)",
       "tab_overview": "Overview",
       "tab_details": "Details",
@@ -718,7 +743,9 @@
       "places_title": "Tour places",
       "places_subtitle": "Every stop on the tour, from start to finish, with a photo of each place",
       "route_title": "Trip route",
-      "view_on_maps": "View the route on Google Maps",
+      "view_on_maps": "Open in Google Maps",
+      "map_of": "Map of {place}",
+      "map_hint": "Pick a stop to see it on the map",
       "before_title": "Before you book",
       "stay_title": "Accommodation",
       "transport_title": "Transport",
@@ -727,12 +754,16 @@
       "excludes_title": "Not included",
       "meeting_title": "Meeting point & time",
       "cancellation_title": "Cancellation policy",
+      "requirements_title": "Requirements",
+      "program_title": "Tour program",
+      "start_time": "Starts at {time}",
+      "meeting_map": "Meeting point on the map",
       "reviews_title": "Traveller reviews",
       "reviews_out_of": "out of {count} reviews",
       "seats_value": "{count} seats left",
       "seats_unlimited": "Seats available",
       "faq_title": "Questions about this tour",
-      "seo_title": "{title} — Tour details",
+      "seo_title": "{title} · Tour details",
       "related": {
         "guides": "Top tour guides",
         "guides_in": "Top tour guides in {city}",
@@ -767,12 +798,40 @@
       "about_title": "About {name}",
       "tours_title": "{name}'s tours",
       "reviews_title": "What they said about {name}",
-      "seo_title": "{name} — Guide profile"
+      "seo_title": "{name} · Guide profile",
+      "max_people": "Up to {count} people",
+      "people": "Number of people",
+      "reviews_empty": "No reviews yet.",
+      "reviews_more": "More reviews",
+      "review_form_title": "Rate this guide",
+      "review_rating": "Your rating",
+      "review_placeholder": "Tell others about your trip (optional)",
+      "review_submit": "Send review",
+      "review_thanks": "Thanks for your review",
+      "review_error": "We couldn't save your review. Please try again.",
+      "review_login": "Sign in to rate this guide"
+    },
+    "list": {
+      "seo_title": "Tour guides | Tours",
+      "title": "Tour guides",
+      "subtitle": "Certified guides who know their cities. Pick one and book a private tour.",
+      "search": "Search",
+      "search_placeholder": "Guide name",
+      "region": "Region",
+      "specialty": "Specialty",
+      "language": "Language",
+      "all": "All",
+      "loading": "Loading…",
+      "empty": "No guides match these filters.",
+      "pages": "Pages",
+      "prev": "Previous",
+      "next": "Next",
+      "languages": { "ar": "Arabic", "en": "English", "fr": "French", "es": "Spanish", "zh": "Chinese" }
     }
   },
   "checkout": {
     "seo_title": "Checkout | Tour",
-    "seo_description": "Complete your tour booking securely — verify your phone number and choose a payment method.",
+    "seo_description": "Complete your tour booking securely: verify your phone number and choose a payment method.",
     "notice": "🔒 Verify your phone number to choose a payment method",
     "summary": {
       "title_label": "Booking summary",
@@ -796,11 +855,12 @@
       "cta_paying": "Processing…",
       "discount": "Discount",
       "pay_error": "Couldn't start the payment. Please try again.",
+      "contact_required": "Enter the lead traveler's name and phone first.",
       "secure_note": "🔒 Secure, encrypted payment. By pressing “Pay” you agree to the terms and cancellation policy."
     },
     "account": {
       "title": "Create your account & finish booking",
-      "subtitle": "Less than a minute — we need it to send your ticket and track your booking.",
+      "subtitle": "Less than a minute. We need it to send your ticket and track your booking.",
       "have_account": "Have an account? ← Sign in",
       "apple": "Apple",
       "google": "Google",
@@ -809,10 +869,14 @@
       "phone_ph": "+966 5X XXX 4821",
       "resend": "Resend",
       "resend_in": "Resend ({time})",
+      "send_code": "Send code",
+      "code_sent": "We texted a 4-digit code to your phone",
+      "err_fields": "Enter your name, phone and email, and accept the terms first",
+      "err_code": "The code is invalid or expired",
       "otp_label": "The verification code sent to your phone",
       "name_label": "Full name",
       "name_ph": "Type your name",
-      "email_label": "Email (optional)",
+      "email_label": "Email",
       "email_ph": "For the invoice",
       "agree": "I agree to the terms and privacy policy",
       "marketing": "I'd like to receive new tour offers (optional)",
@@ -821,7 +885,7 @@
       "verified_badge": "✓ Verified",
       "ready_banner": "🎉 Your account is ready. After payment you'll find your ticket in “My account ← My bookings”, and we'll reach you on WhatsApp.",
       "member_title": "Lead traveler details",
-      "member_banner": "✓ Signed in with your Riadiat account — we filled your details",
+      "member_banner": "✓ Signed in with your Riadiat account. We filled in your details",
       "change_account": "Change account",
       "member_note": "We'll collect the other travelers' names after payment from the booking page, or the guide completes them on the trip day.",
       "email_invoice_label": "Email (for the invoice)",
@@ -851,12 +915,12 @@
         "tabby": {
           "chip": "Tabby",
           "title": "Tabby",
-          "sub": "Split into 4 payments — SAR 250/month, interest-free"
+          "sub": "Split into 4 payments of SAR 250/month, interest-free"
         },
         "tamara": {
           "chip": "Tamara",
           "title": "Tamara",
-          "sub": "Split into 3 payments — SAR 333.33/month, interest-free"
+          "sub": "Split into 3 payments of SAR 333.33/month, interest-free"
         }
       },
       "discount_ph": "Discount code",
@@ -945,26 +1009,184 @@
     "bookings_title": "My bookings",
     "bookings_empty": "No bookings here yet.",
     "notifications_title": "Notifications",
-    "notifications_note": "🔒 Booking & payment messages stay on — they concern your booking.",
+    "notifications_note": "🔒 Booking & payment messages stay on, since they concern your booking.",
     "favorites_title": "Favorites",
     "view_all": "View all ({count})",
     "compare_offers": "Compare offers",
     "help_title": "Need help?",
     "help_text": "The Jawla team replies within minutes, 8 AM – 11 PM.",
-    "help_cta": "Contact us on WhatsApp"
+    "help_cta": "Contact us on WhatsApp",
+    "requests_empty": "You have no open custom requests.",
+    "requests_new": "Request a custom trip",
+    "hide_offers": "Hide details",
+    "offer_valid_until": "Valid until {date}",
+    "accept_offer": "Accept offer",
+    "accept_confirm": "Accept this offer? The other offers will be declined, and our team will contact you to arrange the deposit.",
+    "action_error": "Something went wrong, please try again.",
+    "request_edit": "Edit request",
+    "request_cancel": "Cancel request",
+    "request_cancelling": "Cancelling…",
+    "request_cancel_confirm": "Cancel this request? Any offers you haven't answered will be declined.",
+    "favorites_empty": "You haven't saved any tours yet.",
+    "favorite_remove": "Remove from favorites",
+    "payments_title": "Payments & invoices",
+    "payments_empty": "No payments yet.",
+    "invoice": "Invoice",
+    "guidebooks_title": "City guides",
+    "downloads_left": "{count} downloads left",
+    "download": "Download",
+    "details_title": "My details",
+    "details_photo": "Change photo",
+    "details_name": "Name",
+    "details_email": "Email",
+    "details_phone": "Mobile number",
+    "details_save": "Save",
+    "details_saved": "Your details were saved"
   },
   "guide": {
     "seo_title": "Guide dashboard | Jawla",
     "brand": "Riyadiat",
     "back_home": "Back to the home page",
-    "search_placeholder": "Search…",
-    "notifications": "Notifications",
     "greeting": "Hi {name}",
     "work_modes_title": "Your ways of working on tours",
-    "upcoming_title": "Your upcoming tours",
+    "upcoming_title": "Your tours this week",
+    "upcoming_empty": "No tours this week",
     "assignments_title": "New assignment requests",
     "accept": "Accept",
-    "decline": "Decline"
+    "decline": "Decline",
+    "loading": "Loading…",
+    "view_all": "View all",
+    "available_label": "Available to book",
+    "available_on": "Available to book now",
+    "available_off": "Currently unavailable",
+    "subtitle_next": "Your next tour: {title} · {date}",
+    "subtitle_none": "No tours in the next 30 days",
+    "nav": {
+      "home": "Home",
+      "assignments": "Assignment requests",
+      "requests": "Client requests",
+      "tours": "My tours",
+      "calendar": "Calendar & availability",
+      "earnings": "Earnings",
+      "account": "Profile & license",
+      "settings": "Settings",
+      "help": "Help"
+    },
+    "stats": {
+      "earnings": "This month's earnings (before platform fee)",
+      "week_tours": "Tours this week",
+      "requests": "Client requests matching you",
+      "assignments": "New assignment requests"
+    },
+    "next_tour": {
+      "title": "Your next tour",
+      "travelers": "{n} travellers",
+      "meeting_point": "Meeting point: {place}",
+      "live": "Live now"
+    },
+    "modes": {
+      "assignments_t": "Company assignment",
+      "assignments_d": "A tour company requests you for a ready tour. Accept or decline.",
+      "requests_t": "Client requests",
+      "requests_d": "Clients request a trip. Send them an offer directly.",
+      "tours_t": "Your own tours",
+      "tours_d": "Publish your tour with your own dates and price.",
+      "private_t": "Private guiding",
+      "private_d": "Clients book you for a private run of your published tours.",
+      "badge_new": "{n} new",
+      "badge_match": "{n} match you",
+      "badge_none": "Nothing new",
+      "soon": "Coming soon"
+    },
+    "assignments": {
+      "page_title": "Assignment requests",
+      "page_subtitle": "Tour companies request you for ready tours. Accept or decline before the deadline.",
+      "empty": "No assignment requests right now",
+      "hours": "{n} hours",
+      "reply_before": "Reply before {date}",
+      "section_pending": "Awaiting your reply",
+      "section_accepted": "Accepted",
+      "section_past": "Past or expired",
+      "status": { "pending": "Awaiting reply", "accepted": "Accepted", "past": "Closed" }
+    },
+    "requests": {
+      "title": "Client requests",
+      "subtitle": "Open requests in your cities. Send your offer before the deadline.",
+      "empty": "No open requests in your cities right now",
+      "people": "{n} people",
+      "budget_range": "Budget: {from} – {to}",
+      "budget_from": "Budget: from {from}",
+      "budget_to": "Budget: up to {to}",
+      "deadline": "Offers close: {date}",
+      "send_offer": "Send an offer",
+      "back": "Back to client requests"
+    },
+    "offer": {
+      "title": "Send your offer",
+      "not_found": "This request is closed or you've already sent an offer on it",
+      "template": "Start from a published tour",
+      "template_none": "No template",
+      "price": "Price per person (SAR)",
+      "duration": "Duration",
+      "duration_ph": "e.g. full day",
+      "stops": "Programme",
+      "stop_time": "Time",
+      "stop_title": "Stop",
+      "add_stop": "Add a stop",
+      "remove_stop": "Remove stop",
+      "commission": "Platform fee {n}%",
+      "valid": "Your offer stays open for {n} hours",
+      "total": "Total for the group: {total}",
+      "submit": "Send offer",
+      "sent_title": "Your offer was sent",
+      "sent_body": "We'll let you know if the client accepts it.",
+      "err_price": "Enter a valid price per person"
+    },
+    "calendar": {
+      "title": "Calendar & availability",
+      "subtitle": "Tap any upcoming day to mark it unavailable; tap again to undo.",
+      "prev": "Previous month",
+      "next": "Next month",
+      "legend_booked": "Tour or assignment",
+      "legend_off": "Unavailable",
+      "legend_free": "Available",
+      "earnings_title": "This month's earnings (gross)",
+      "own": "Your tours",
+      "assignments": "Assignments",
+      "private": "Private guiding",
+      "total": "Total"
+    },
+    "account": {
+      "title": "Profile & license",
+      "verified": "Verified guide",
+      "license": "License",
+      "license_number": "License number",
+      "license_expiry": "Expires on",
+      "category": "Experience",
+      "languages": "Languages",
+      "cities": "Cities",
+      "specialties": "Specialties",
+      "view_only": "To change your details or renew your license, contact the Jawla team.",
+      "contact": "Contact us",
+      "reviews_title": "Client reviews",
+      "reviews_empty": "No reviews yet",
+      "reviews_count": "{n} reviews",
+      "anonymous": "Client"
+    },
+    "soon": {
+      "title": "Coming soon",
+      "body": "This section is being prepared and will be available soon.",
+      "cta": "Back to home"
+    },
+    "forbidden": {
+      "title": "This dashboard is for approved guides",
+      "body": "Your account isn't an approved guide account, or your registration is still under review.",
+      "register": "Register as a guide",
+      "home": "Home page"
+    },
+    "errors": {
+      "generic": "Something went wrong, please try again"
+    }
   },
   "place": {
     "badge_type_stay": "Accommodation",
@@ -989,6 +1211,7 @@
     "toggle_theme": "Toggle dark mode",
     "open_menu": "Open menu",
     "close_menu": "Close menu",
+    "menu": "Menu",
     "home": "Home"
   },
   "footer": {
@@ -997,7 +1220,7 @@
       "subtitle": "New dates, group deals, and a city guide every month",
       "placeholder": "Your email address",
       "submit": "Subscribe",
-      "success": "Subscribed — thank you!",
+      "success": "Subscribed. Thank you!",
       "error": "Couldn't subscribe. Please try again."
     },
     "contact": {
@@ -1152,7 +1375,7 @@
       },
       "private": {
         "q": "Can I request a private tour for my group?",
-        "a": "Of course — you can request a private tour for your family or group from the \"Plan your trip\" page, and we'll arrange a program and guide to fit you."
+        "a": "Of course! You can request a private tour for your family or group from the \"Plan your trip\" page, and we'll arrange a program and guide to fit you."
       },
       "guide": {
         "q": "How do I contact the guide?",
@@ -1168,7 +1391,7 @@
       },
       "pay_invoice": {
         "q": "Do I get an invoice after paying?",
-        "a": "Yes — an electronic invoice is emailed to you right after the payment is completed."
+        "a": "Yes, an electronic invoice is emailed to you right after the payment is completed."
       },
       "cancel_how": {
         "q": "How do I cancel my booking?",
@@ -1192,7 +1415,7 @@
       },
       "guide_rate": {
         "q": "Can I rate the guide after the tour?",
-        "a": "Yes — after the tour you'll get a rating request to share your experience, which helps other visitors choose."
+        "a": "Yes. After the tour you'll get a rating request to share your experience, which helps other visitors choose."
       }
     }
   },
@@ -1213,7 +1436,7 @@
     "submit": "Send message",
     "server_error": "Something went wrong while sending. Please try again.",
     "success_title": "Sent successfully",
-    "success_body": "Thanks for reaching out — our team will get back to you as soon as possible.",
+    "success_body": "Thanks for reaching out. Our team will get back to you as soon as possible.",
     "success_again": "Send another message",
     "info_title": "We're here for you",
     "info_body": "Whether you'd like to learn more about our tours or need help planning your trip, our team is ready to listen.",
@@ -1265,7 +1488,7 @@
     },
     "riadiat": {
       "title": "Part of Riadiat",
-      "body": "Riadiat is a platform that supports women entrepreneurs. At Joulat, we draw on Riadiat's service providers — chefs, photographers, marketers, and event organizers — so every trip supports local businesses."
+      "body": "Riadiat is a platform that supports women entrepreneurs. At Joulat, we draw on Riadiat's service providers (chefs, photographers, marketers, and event organizers) so every trip supports local businesses."
     },
     "sidebar": {
       "title": "Pages for you",
@@ -1286,7 +1509,7 @@
     },
     "who": {
       "title": "Who can be a partner?",
-      "subtitle": "Nine partnership types — each one appears to the traveler at the right point in their trip.",
+      "subtitle": "Nine partnership types, each one appearing to the traveler at the right point in their trip.",
       "items": {
         "hotels": {
           "title": "Hotels & stays",
@@ -1392,7 +1615,7 @@
       "agree": "I agree to the partnership terms and privacy policy",
       "submit": "Send partnership request",
       "success_title": "We received your request",
-      "success_body": "Thank you — the partnerships team will reach out within two business days.",
+      "success_body": "Thank you! The partnerships team will reach out within two business days.",
       "success_again": "Submit another request",
       "server_error": "Something went wrong while sending. Please try again.",
       "errors": {
@@ -1418,7 +1641,7 @@
     },
     "form": {
       "prompt_label": "What do you have in mind?",
-      "prompt_placeholder": "e.g. a two-day trip for me and my friends in AlUla — we'd like a heritage experience and a meetup with women entrepreneurs from the region, budget around SAR 1,500 per person.",
+      "prompt_placeholder": "e.g. a two-day trip for me and my friends in AlUla. We'd like a heritage experience and a meetup with women entrepreneurs from the region, budget around SAR 1,500 per person.",
       "try_label": "Try:"
     },
     "fields": {
@@ -1445,25 +1668,28 @@
       "request_label": "Your request:",
       "match": "{percent}% match",
       "order": "Request this trip",
+      "empty": "No tours match all your choices. Try a wider budget or destination, or request a custom trip.",
       "price_note": "per person • final price after confirmation"
     },
     "custom": {
       "title": "Didn't find exactly what suits you?",
-      "body": "Send your request as a custom trip, and offers from guides and companies reach you within 24 hours — compare them and choose.",
+      "body": "Send your request as a custom trip, and offers from guides and companies reach you within 24 hours. Compare them and choose.",
       "cta": "Send a custom trip request"
     }
   },
   "request": {
     "seo_title": "Request your trip | Riadiat",
-    "seo_description": "Tell us what you want, and we'll send your request to licensed tourism companies and guides — their offers reach you within 48 hours.",
+    "seo_description": "Tell us what you want, and we'll send your request to licensed tourism companies and guides. Their offers reach you within 48 hours.",
     "breadcrumb": "Request your trip",
     "hero": {
       "title": "Request a trip or tour made to measure",
-      "subtitle": "Tell us what you want, and we'll send your request to licensed tourism companies and guides — their offers reach you within 48 hours."
+      "subtitle": "Tell us what you want, and we'll send your request to licensed tourism companies and guides. Their offers reach you within 48 hours."
     },
     "summary": {
       "title": "Your request summary",
       "cta": "Send the request",
+      "cta_login": "Sign in and send the request",
+      "sending": "Sending…",
       "note": "You can edit or cancel the request before accepting any offer.",
       "rows": {
         "type": "Request type",
@@ -1498,17 +1724,38 @@
       "phone": "Mobile number",
       "phone_placeholder": "05X XXX XXXX",
       "contact_label": "Prefer to be contacted via:"
+    },
+    "errors": {
+      "destination": "Choose a destination or describe your trip idea in the notes.",
+      "generic": "We couldn't send the request, please try again."
+    },
+    "edit": {
+      "banner": "You're editing request {reference}. Saving replaces the whole request.",
+      "loading": "Loading your request…",
+      "back": "Cancel editing",
+      "new": "New request",
+      "save": "Save changes",
+      "locked": "This request can't be edited: it has offers or is closed.",
+      "not_found": "We couldn't find this request in your account."
+    },
+    "success": {
+      "title": "We received your request 🎉",
+      "body": "Your request number is {reference}. We sent it to licensed companies and guides, and their offers will reach your account.",
+      "deadline": "Receiving offers until {date}",
+      "to_profile": "Follow it in my account",
+      "another": "New request"
     }
   },
   "no_items": "No items",
   "cities": {
-    "seo_title": "{city} — Explore the city",
+    "seo_title": "{city} · Explore the city",
     "breadcrumb_cities": "Explore cities",
     "view_all": "View all",
     "tours_available": "{count} tours available",
     "empty": "Nothing matches this filter.",
     "hero": {
-      "guide_cta": "{city} guide — SAR {price}",
+      "tag": "Explore cities · {region}",
+      "guide_cta": "{city} guide · SAR {price}",
       "tours_cta": "See {city} tours"
     },
     "about": {
@@ -1527,9 +1774,22 @@
       "subtitle": "Scholars, writers and historians tied to the city",
       "linked_prefix": "Linked to",
       "read_bio": "Read the biography",
-      "suggest_title": "Pioneers",
-      "suggest_body": "A place for the city's figures in education, business and community — nominated by locals and reviewed by our team.",
-      "suggest_cta": "+ Suggest a figure"
+      "suggest_title": "Know a landmark or a figure?",
+      "suggest_body": "A place for the city's figures in education, business and community, nominated by locals and reviewed by our team.",
+      "suggest_cta": "+ Suggest a landmark or figure"
+    },
+    "suggest": {
+      "title": "Suggest a landmark or figure in {city}",
+      "close": "Close",
+      "kind": "What are you suggesting?",
+      "kinds": { "figure": "A figure", "landmark": "A landmark" },
+      "name": "Name",
+      "description": "Why should we add it? Tell us about it",
+      "image": "Photo (optional)",
+      "submit": "Send suggestion",
+      "sending": "Sending…",
+      "done": "We got your suggestion. The content team reviews it before publishing.",
+      "failed": "We couldn't send your suggestion. Please try again."
     },
     "experiences": {
       "title": "Discover {city} experiences",
@@ -1545,9 +1805,15 @@
       "certified": "Certified guide"
     },
     "guide_cta": {
+      "benefits": {
+        "b1": "A step-by-step one and two-day plan",
+        "b2": "Landmarks, visiting times and distances",
+        "b3": "Places to eat, drink coffee and stay",
+        "b4": "Stories of {city}'s figures and their places"
+      },
       "eyebrow": "Planning it yourself?",
       "title": "The complete {city} guide",
-      "button": "Buy the guide — SAR {price}",
+      "button": "Buy the guide · SAR {price}",
       "caption": "An in-app copy that works offline + PDF"
     },
     "guide": {
@@ -1557,6 +1823,7 @@
       "subtitle": "Ready-made one, two and three-day plans, written by guides who know the city. It covers the places, restaurants, the right times and the routes between them.",
       "rating": "★ {rating} ({count} buyers)",
       "rating_note": "For visitors from inside and outside the kingdom",
+      "buyers": "{count} buyers",
       "cover_meta": "{year} · {pages} pages",
       "format": "PDF + in-app copy",
       "price": "SAR {price}",
@@ -1567,12 +1834,21 @@
         "discount": "{percent}% off {city} tours"
       },
       "buy": "Buy the guide",
+      "method": "Payment method",
+      "methods": { "apple_pay": "Apple Pay", "mada": "mada", "card": "Credit card", "tamara": "Tamara" },
+      "buying": "Taking you to payment…",
       "gift": "Gift it to someone",
-      "payment": "Payment: mada · Apple Pay · Visa · Tabby",
+      "payment": "Payment: mada · Apple Pay · Visa · Tamara",
       "contents_title": "What's inside the guide",
       "preview_title": "Free preview",
       "preview_cta": "Download the first 5 pages free",
       "success": {
+        "not_found": "We couldn't find this order in your account",
+        "back": "Back to the guide page",
+        "pending_title": "Confirming your payment…",
+        "pending_body": "We're waiting for the payment gateway to confirm. This page updates by itself in a few seconds.",
+        "download_limit": "You've used all the downloads available for this guide.",
+        "download_failed": "We couldn't download the guide. Please try again.",
         "seo_title": "Your {city} guide is ready | Jawla",
         "title": "The guide is now yours 🎉",
         "subtitle": "We've sent the download link over WhatsApp and email, and it stays in “My account → My guides”.",
@@ -1587,7 +1863,8 @@
     }
   },
   "experiences": {
-    "seo_title": "All {city} experiences — Jawla",
+    "all_domains": "All domains",
+    "seo_title": "All {city} experiences · Jawla",
     "seo_description": "Courses, meetups, visits, evenings, services and exhibitions from local hosts in {city}, all in one place.",
     "breadcrumb_all": "All experiences",
     "title_lead": "Discover",
@@ -1610,7 +1887,7 @@
     "empty": "No experiences match your search.",
     "featured": {
       "title": "Featured local experiences",
-      "subtitle": "Known names, limited seats — found only on Jawla",
+      "subtitle": "Known names, limited seats. Found only on Jawla",
       "seats": "Only {count} seats"
     }
   },
@@ -1635,7 +1912,7 @@
     },
     "soon": {
       "title": "Coming soon",
-      "body": "We're working on this page — it will be available soon.",
+      "body": "We're working on this page. It will be available soon.",
       "cta": "Go to requests"
     },
     "common": {
@@ -1643,72 +1920,58 @@
       "remove": "Remove",
       "delete": "Delete",
       "change": "Change",
-      "export_excel": "Export Excel"
+      "export_excel": "Export Excel",
+      "loading": "Loading…",
+      "load_error": "We couldn't load this right now. Please try again.",
+      "load_more": "Load more",
+      "error": "Something went wrong. Please try again."
     },
     "requests": {
       "title": "Customer requests",
-      "subtitle": "Requests that match your destinations and services. Send your offer before the request expires.",
-      "matching_settings": "Matching settings",
+      "subtitle": "Open trip requests in your destination cities. Send your offer before the request closes.",
       "stats": {
-        "new": "New requests",
-        "offered": "Offers sent",
-        "accepted": "Offers accepted",
-        "rate": "Acceptance rate"
-      },
-      "filters": {
-        "all": "All",
-        "new": "New",
-        "offered": "Offer sent",
-        "accepted": "Accepted",
-        "closed": "Closed"
-      },
-      "status": {
-        "new": "New",
-        "offered": "Offer sent",
-        "accepted": "Accepted",
-        "closed": "Closed"
+        "open": "Open requests"
       },
       "search": "Search by request number or destination",
       "hours_left": "{count}h left",
-      "match": "{value}% match",
       "send_offer": "Send offer",
-      "details": "Details",
       "empty": "No requests match your search.",
-      "note": "You only see requests that match your destinations, services and budget. The customer sees your company name and rating with the offer."
+      "note": "You see open requests in your destination cities and requests with no city. A request leaves this list once you've sent your offer; the customer is notified right away.",
+      "none": "No open requests right now.",
+      "people": "{count} people",
+      "any_destination": "Any destination",
+      "flexible_dates": "Flexible dates",
+      "budget_range": "SAR {min}–{max} per person",
+      "budget_single": "SAR {value} per person",
+      "budget_open": "Open budget"
     },
     "offer": {
       "title": "Create offer: {title}",
-      "crumb": "Create offer",
+      "crumb": "Send offer",
       "request_title": "Customer request",
       "preview_title": "What the customer sees",
       "per_person": "Price per person",
       "total": "Total",
-      "commission": "Platform commission ({rate}%)",
-      "net": "Your net",
       "send": "Send offer to customer",
-      "save_draft": "Save as draft",
       "sections": {
-        "price": "Price & duration",
+        "price": "Price & validity",
         "program": "Day-by-day program",
-        "stay": "Stay & services",
-        "policy": "Cancellation & message"
+        "includes": "What the offer includes",
+        "message": "Note to the customer"
       },
       "fields": {
         "price": "Price per person (incl. VAT)",
-        "dates": "Proposed dates",
-        "validity": "Offer valid",
-        "deposit": "Required deposit",
-        "cancellation": "Cancellation policy",
-        "refund": "Refund after that",
-        "message": "Message to the customer"
+        "validity": "Offer valid until",
+        "message": "Short summary for the customer (up to 255 characters)"
       },
       "errors": {
         "price": "Enter a valid price",
-        "deposit": "Must be between 0 and 100"
+        "expires": "Pick today or a later date",
+        "program": "Add at least one day to the program",
+        "message": "Keep it under 255 characters"
       },
       "day": "Day {n}",
       "add_day": "+ Add day",
-      "stay_label": "Stay (from Riadiat venues in AlUla)",
       "includes_label": "The offer includes",
       "includes": {
         "stay": "Accommodation",
@@ -1718,136 +1981,125 @@
         "breakfast": "Two meals a day",
         "flights": "Flights"
       },
-      "services_label": "Riadiat platform services (optional)",
-      "included": "Included"
+      "unavailable": "This request is closed or you've already sent an offer on it.",
+      "travelers": "Travelers"
     },
     "booking": {
-      "status_awaiting_travelers": "Awaiting traveler list",
-      "edit_program": "Edit program",
-      "message_customer": "Message customer",
-      "cancel": "Cancel booking",
       "steps_label": "Booking stages",
       "steps": {
-        "accepted": "Offer accepted",
-        "deposit": "Deposit paid",
-        "travelers": "Traveler list",
-        "final": "Final payment",
         "trip": "Trip",
-        "done": "Completed & review"
+        "done": "Completed",
+        "booked": "Booked",
+        "paid": "Paid"
       },
-      "tasks_title": "Your pre-trip tasks",
-      "task_done": "Done",
-      "task_action": "Action",
-      "program_title": "Agreed program",
       "amounts_title": "Amount summary",
       "amounts": {
         "total": "Booking total",
-        "deposit": "Deposit paid ({rate}%)",
-        "remaining": "Remaining from customer",
-        "commission": "Platform commission ({rate}%)",
-        "net": "Your net after the trip"
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "tax": "VAT",
+        "method": "Payment method",
+        "refund": "Refunded"
       },
-      "amounts_note": "The amount is held by the platform and moves to your account 48 hours after the trip ends.",
       "customer_title": "Customer",
       "customer": {
         "name": "Name",
         "phone": "Mobile",
-        "contact": "Preferred contact"
-      }
+        "email": "Email"
+      },
+      "travelers_cta": "Traveler list",
+      "call_customer": "Call customer",
+      "people": "{count} travelers",
+      "private": "Private tour",
+      "pay_by": "Pay by {date}",
+      "cancelled_on": "This booking was cancelled on {date}",
+      "not_found": "We couldn't find this booking.",
+      "trip_title": "Trip details",
+      "trip": {
+        "date": "Date",
+        "people": "Travelers",
+        "people_split": "{adults} adults · {children} children",
+        "location": "Location",
+        "meeting_point": "Meeting point",
+        "guide": "Guide",
+        "policy": "Cancellation policy"
+      },
+      "travelers_title": "Travelers ({count})",
+      "no_travelers": "The customer hasn't added traveler names yet."
     },
     "travelers": {
-      "title": "Traveler list ({done} of {total})",
+      "title": "Traveler list ({count})",
       "crumb": "Travelers",
-      "subtitle": "The customer fills the details in the app, and you see them here as they arrive.",
-      "remind": "Remind customer to complete the list",
-      "rooms": "Room allocation",
+      "subtitle": "The customer adds companion names in their booking; they show here as they arrive.",
       "cols": {
         "name": "Name",
-        "category": "Category",
-        "id": "ID/Passport",
         "phone": "Mobile",
-        "needs": "Special needs",
-        "room": "Room",
-        "status": "Status"
+        "role": "Role",
+        "email": "Email"
       },
-      "uploaded": "Uploaded",
-      "complete": "Complete",
-      "incomplete": "Missing",
-      "privacy": "ID data is used for bookings only and is deleted 30 days after the trip ends."
+      "privacy": "Traveler details are for running this trip only. Don't share them outside your team.",
+      "booker": "Booker",
+      "companion": "Companion",
+      "emergency": "Emergency contact",
+      "checked_in": "Checked in · {date}",
+      "not_checked_in": "Not checked in yet"
     },
     "payments": {
       "title": "Payments",
-      "request_payout": "Request payout",
-      "bank_account": "Bank account",
-      "stats": {
-        "held": "Held by platform",
-        "held_caption": "For bookings whose trips haven't started",
-        "available": "Available for payout",
-        "available_caption": "Trips that ended 48h+ ago",
-        "transferred": "Transferred to you",
-        "transferred_caption": "Since the start of the year",
-        "commission": "Platform commission",
-        "commission_caption": "Per completed booking"
-      },
-      "transactions": "Transactions",
-      "deposit": "deposit",
       "cols": {
         "date": "Date",
         "booking": "Booking",
         "customer": "Customer",
         "amount": "Amount",
-        "commission": "Commission",
-        "net": "Net",
-        "status": "Status"
+        "commission": "Platform fee",
+        "status": "Status",
+        "method": "Method",
+        "refund": "Refund",
+        "payout": "Payout"
       },
-      "status": {
-        "held": "Held until trip",
-        "available": "Available",
-        "refunded": "Refunded",
-        "transferred": "Transferred"
-      },
-      "note": "Customer funds stay held by the platform until the trip ends, and become available 48 hours later if there's no complaint. Bank transfers take up to 3 business days."
+      "note": "Payouts to your bank account are arranged with the Riadiat team; payout status will show here once it's recorded.",
+      "subtitle": "Payments received for your bookings, newest first.",
+      "empty": "No payments yet."
     },
     "reports": {
       "title": "Performance reports",
       "periods": {
         "30d": "Last 30 days",
         "quarter": "This quarter",
-        "year": "This year"
+        "year": "This year",
+        "6m": "Last 6 months"
       },
       "stats": {
         "bookings": "Bookings",
-        "bookings_caption": "↑ 12% vs. previous period",
         "revenue": "Revenue",
-        "revenue_caption": "After platform commission",
-        "occupancy": "Avg. occupancy",
-        "occupancy_caption": "For completed tours",
-        "rating": "Avg. rating",
-        "rating_caption": "From {count} reviews"
+        "revenue_caption": "Confirmed bookings",
+        "travelers": "Travelers",
+        "cancelled": "Cancellations"
       },
       "cols": {
         "tour": "Tour",
         "bookings": "Bookings",
-        "occupancy": "Occupancy",
         "revenue": "Revenue",
-        "rating": "Rating",
-        "cancellations": "Cancellations"
+        "month": "Month",
+        "travelers": "Travelers",
+        "share": "Share of revenue"
       },
-      "details": "View details",
-      "best": "Top tour",
-      "attention": "Needs attention"
+      "details": "Bookings",
+      "subtitle": "{from} – {to} · by booking date",
+      "by_month": "By month",
+      "top_tours": "Top tours",
+      "empty": "No bookings in this period."
     },
     "listing": {
       "crumb": "Add tour or experience",
       "submit": "Submit for review",
-      "preview": "Preview",
       "steps_label": "Form sections",
       "steps_media": "Photos & policies",
       "picker_title": "What would you like to add?",
       "kinds": {
         "tour": {
           "title": "Tour",
-          "body": "Move between several places with a licensed guide — a route, stops and a meeting point."
+          "body": "Move between several places with a licensed guide: a route, stops and a meeting point."
         },
         "experience": {
           "title": "Experience",
@@ -1860,20 +2112,21 @@
         "duration": "Duration"
       },
       "errors": {
-        "pick_one": "Pick at least one option"
+        "pick_one": "Pick at least one option",
+        "date": "Add at least one date",
+        "price": "Enter a valid price"
       },
       "readiness": {
         "title": "{kind} publish readiness",
         "percent": "{value}% complete",
-        "photos": "Photos (at least 5)",
-        "policy": "Cancellation policy & meeting point",
-        "license": "Escort guide license",
-        "note": "After you submit, the Riadiat team reviews the {kind} within one business day and verifies licenses before publishing."
+        "photos": "Photos",
+        "note": "Your {kind} is published once the Riadiat team reviews it."
       },
       "media": {
         "cta": "Drop photos here or browse your device",
-        "hint": "At least 5 high-quality photos",
-        "count": "{count} photos selected"
+        "hint": "JPG or PNG, up to 2 MB each. The first photo is the cover.",
+        "count": "{count} photos selected",
+        "replace_hint": "Picking new photos replaces the current ones."
       },
       "tour": {
         "title": "Add a tour or experience",
@@ -1885,34 +2138,30 @@
         },
         "fields": {
           "name": "Tour name",
-          "attendance": "Attendance",
-          "language": "Tour language",
-          "types": "Tour type (official taxonomy)",
-          "audience": "Suitable for",
-          "group_price": "Group price (10+)",
+          "types": "Tour type",
           "child_price": "Child price",
           "hotel": "Hotel or venue name",
           "stars": "Rating",
           "nights": "Nights",
           "room_type": "Room type",
-          "pickup": "Where transport starts"
+          "pickup": "Where transport starts",
+          "adult_price": "Price per adult"
         },
-        "program_hint": "Link each stop to a place from “Explore cities” so your tour appears automatically on that place and city page",
-        "add_place": "Place from Explore cities",
-        "add_platform_service": "Riadiat platform service",
+        "program_hint": "One line per stop: an optional time and the place.",
+        "add_place": "Add stop",
         "date": "Date",
         "seats": "seats",
         "add_date": "Add date",
-        "services_hint": "What you write here appears to the customer under “Price includes”. You can find verified providers on Riadiat.",
+        "services_hint": "What you write here appears to the customer under “Price includes”.",
         "stay": "Accommodation",
-        "find_stay": "Find a hotel or venue on Riadiat",
         "transport": "Transport",
-        "find_transport": "Find a transport provider",
         "meals": "Meals",
-        "find_chef": "Find a chef or catering",
-        "platform_services": "Riadiat provider services in this tour",
-        "add_service": "Add service",
-        "services_note": "Requests are confirmed automatically when you add a service — it shows under “Includes”, and the arrangement with providers at this stage is between you and them."
+        "edit_title": "Edit tour",
+        "not_found": "We couldn't find this tour.",
+        "stop_time": "Time",
+        "stop_name": "Place or activity",
+        "dates_hint": "The earliest date is the tour's date; the others are extra departures.",
+        "nights_count": "{count} nights"
       },
       "experience": {
         "title": "Add a new experience",
@@ -1948,7 +2197,106 @@
         "links_title": "Link to tours (optional)",
         "linked_hint": "After a customer books the tour, this experience appears under “Complete your trip”.",
         "pick_tour": "Pick a tour",
-        "featured_hint": "The team reviews applications. Featured experiences have a known name and limited seats."
+        "featured_hint": "The team reviews applications. Featured experiences have a known name and limited seats.",
+        "unavailable": "Adding experiences isn't available yet. You can add tours for now."
+      },
+      "save": "Save changes",
+      "edit_crumb": "Edit tour"
+    },
+    "forbidden": {
+      "title": "For approved tourism companies only",
+      "body": "This dashboard opens once your company registration is approved. If you've just registered, we'll let you know as soon as the review is done."
+    },
+    "home": {
+      "welcome": "Welcome, {name}",
+      "subtitle": "Your month at a glance: revenue, bookings, upcoming tours and open requests.",
+      "stats": {
+        "month_revenue": "Revenue this month",
+        "month_bookings": "Bookings this month",
+        "upcoming_tours": "Upcoming tours",
+        "open_requests": "Open requests"
+      },
+      "latest_bookings": "Latest bookings",
+      "view_all": "View all",
+      "upcoming": "Upcoming tours",
+      "no_upcoming": "No upcoming tours yet."
+    },
+    "bookings": {
+      "subtitle": "Every booking on your tours. Filter by tour, status or trip date.",
+      "empty": "No bookings match these filters.",
+      "filters": {
+        "tour": "Tour",
+        "status": "Status",
+        "from": "Trip date from",
+        "to": "Trip date to",
+        "all": "All"
+      },
+      "status": {
+        "pending_payment": "Awaiting payment",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled"
+      },
+      "cols": {
+        "code": "Booking",
+        "tour": "Tour",
+        "customer": "Customer",
+        "trip_date": "Trip date",
+        "people": "Travelers",
+        "amount": "Amount",
+        "status": "Status"
+      }
+    },
+    "customers": {
+      "subtitle": "Customers with a paid booking on your tours.",
+      "empty": "No customers yet.",
+      "cols": {
+        "name": "Name",
+        "phone": "Mobile",
+        "bookings": "Bookings",
+        "total": "Total spent",
+        "last_trip": "Last trip"
+      }
+    },
+    "reviews": {
+      "subtitle": "What travelers said about your tours.",
+      "empty": "No reviews yet.",
+      "average": "Average rating",
+      "count": "Reviews",
+      "rating": "{value} out of 5"
+    },
+    "tours": {
+      "title": "Your tours",
+      "subtitle": "Tours your company created. Edit them or add a new one.",
+      "add": "Add tour",
+      "edit": "Edit",
+      "empty": "You haven't added any tours yet.",
+      "confirm_delete": "Delete “{title}”? This can't be undone."
+    },
+    "settings": {
+      "save": "Save changes",
+      "saved": "Your changes were saved.",
+      "change_logo": "Change logo",
+      "sections": {
+        "profile": "Company profile",
+        "destinations": "Destination cities",
+        "license": "Licences"
+      },
+      "destinations_hint": "{count} cities selected. Requests in these cities reach you.",
+      "fields": {
+        "website": "Website",
+        "job_title": "Your job title",
+        "services": "Services you offer",
+        "country": "Country"
+      },
+      "pick_country": "Pick a country to show its cities",
+      "license": {
+        "tourism": "Tourism licence",
+        "cr": "Commercial registration",
+        "expires": "Licence expires"
+      },
+      "license_note": "Licence details are managed by the Riadiat team. Contact us to update them.",
+      "errors": {
+        "website": "Enter a full link, e.g. https://example.com"
       }
     }
   }

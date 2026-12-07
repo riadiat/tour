@@ -43,6 +43,28 @@
           </li>
         </ul>
       </div>
+
+      <!-- Program: timed lines ("17:30 بيت نصيف") as a simple timeline. The
+           time (first token) is pulled out so it can sit in its own column. -->
+      <div v-if="program.length" class="mt-5">
+        <h3 class="text-base font-bold text-fg">{{ t("tours.detail.program_title") }}</h3>
+        <ol class="mt-3 flex flex-col">
+          <li
+            v-for="(line, i) in programRows"
+            :key="i"
+            class="relative flex gap-3 pb-4 text-sm last:pb-0"
+          >
+            <span
+              v-if="i < programRows.length - 1"
+              aria-hidden="true"
+              class="absolute start-[5px] top-3 h-full w-px bg-border"
+            />
+            <span class="relative mt-1.5 size-[11px] shrink-0 rounded-full border-2 border-primary bg-surface" />
+            <span v-if="line.time" dir="ltr" class="w-12 shrink-0 font-bold text-fg">{{ line.time }}</span>
+            <span class="text-fg-muted">{{ line.text }}</span>
+          </li>
+        </ol>
+      </div>
     </div>
   </div>
 </template>
@@ -50,7 +72,19 @@
 <script setup lang="ts">
 import { mdiCheck } from "@mdi/js";
 
-defineProps<{ about: string; highlights: string[] }>();
+const props = withDefaults(
+  defineProps<{ about: string; highlights: string[]; program?: string[] }>(),
+  { program: () => [] }
+);
+
+// "17:30 بيت نصيف" → { time: "17:30", text: "بيت نصيف" }; lines without a
+// leading time render as plain text.
+const programRows = computed(() =>
+  props.program.map((line) => {
+    const m = line.match(/^(\d{1,2}[:.]\d{2})\s+(.*)$/);
+    return m ? { time: m[1], text: m[2] } : { time: "", text: line };
+  })
+);
 
 const { t } = useI18n();
 

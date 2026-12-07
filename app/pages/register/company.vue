@@ -60,7 +60,7 @@
           <p class="text-sm text-[#6a7282]">{{ t("auth.company.s1_subtitle") }}</p>
         </div>
 
-        <div class="flex flex-col gap-2 rounded-xl bg-[#0b3b38] p-4 text-right text-white">
+        <div class="flex flex-col gap-2 rounded-xl bg-[#0b3b38] p-4 text-start text-white">
           <p class="text-sm font-bold">{{ t("auth.nafath_title") }}</p>
           <p class="text-xs text-white/75">{{ t("auth.nafath_sub") }}</p>
           <button type="button" class="mt-1 rounded-lg bg-white/15 py-2.5 text-sm font-bold text-white transition hover:bg-white/25">
@@ -262,8 +262,11 @@ const form = reactive({
 const errors = reactive<Record<string, string | undefined>>({});
 
 // ── Company-step option lists, loaded from the API (public endpoints). ──────
-const { data: options } = await useAsyncData("company-options", () => authApi.companyOptions());
-const { data: countryList } = await useAsyncData("countries", () => authApi.countries(), { default: () => [] });
+// Independent lookups: fetch in parallel instead of awaiting one after the other.
+const [{ data: options }, { data: countryList }] = await Promise.all([
+  useAsyncData("company-options", () => authApi.companyOptions()),
+  useAsyncData("countries", () => authApi.countries(), { default: () => [] }),
+]);
 const cityList = ref<{ id: number; name: string }[]>([]);
 
 const specializationOptions = computed<Option[]>(() => options.value?.specializations ?? []);

@@ -25,7 +25,7 @@
 
     <button
       type="button"
-      class="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary transition hover:text-primary-deep"
+      class="-my-2 inline-flex w-fit items-center gap-1 py-2 text-sm font-semibold text-primary transition hover:text-primary-deep"
     >
       {{ t("cities.figures.read_bio") }}
       <AppIcon :path="mdiArrowLeft" :size="16" class="ltr:rotate-180" />
