@@ -20,8 +20,7 @@
           <tr
             v-for="(row, i) in rows"
             :key="rowKey ? String(row[rowKey]) : i"
-            class="even:bg-surface-muted/60"
-            :class="divided && 'border-t border-border'"
+            :class="[striped && 'even:bg-surface-muted/60', divided && 'border-t border-border']"
           >
             <td
               v-for="col in columns"
@@ -36,6 +35,10 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <!-- Optional bar under the rows (pagination, totals). -->
+    <div v-if="$slots.footer" class="border-t border-border px-5 py-3">
+      <slot name="footer" />
     </div>
   </div>
 </template>
@@ -62,7 +65,9 @@ withDefaults(
     minWidth?: string;
     /** Hairline between rows (reports) instead of zebra only. */
     divided?: boolean;
+    /** Zebra rows (default); off for tables that only use dividers. */
+    striped?: boolean;
   }>(),
-  { minWidth: "760px", divided: false }
+  { minWidth: "760px", divided: false, striped: true }
 );
 </script>

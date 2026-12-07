@@ -217,12 +217,14 @@ definePageMeta({ layout: "auth" });
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
 const authApi = useAuthApi();
-const { setToken, setUser } = useAuth();
+const { setToken, setUser, isAuthenticated } = useAuth();
 
 useHead({ title: () => `${t("auth.guide.s1_title")} | ${t("brand")}` });
 
 type Phase = "account" | "otp" | "profile" | "docs" | "review";
-const phase = ref<Phase>("account");
+// A signed-in user (e.g. back from "Sign in with Riadiat") already has an
+// account: skip account creation + email code and start at the profile step.
+const phase = ref<Phase>(isAuthenticated.value ? "profile" : "account");
 const pending = ref(false);
 const formError = ref<string | null>(null);
 const requestNumber = ref<string | undefined>();

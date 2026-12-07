@@ -93,18 +93,18 @@
           <h2 class="mb-3 text-xl font-bold">{{ t("contact.info_title") }}</h2>
           <p class="mb-8 text-sm leading-7 text-white/90">{{ t("contact.info_body") }}</p>
 
-          <div class="flex flex-col gap-5">
-            <a
-              :href="`mailto:${t('contact.info_email')}`"
-              class="flex items-center gap-3 text-sm transition hover:opacity-85"
-            >
+          <!-- Official channels only (site settings via useContactInfo); each
+               row hides until the admin sets it. -->
+          <div v-if="hasAny" class="flex flex-col gap-5">
+            <a v-if="contact.email" :href="contactLinks.email!" class="flex items-center gap-3 text-sm transition hover:opacity-85">
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-surface bg-white/15">
                 <AppIcon :path="mdiEmailOutline" :size="18" />
               </span>
-              <span dir="ltr">{{ t("contact.info_email") }}</span>
+              <span dir="ltr">{{ contact.email }}</span>
             </a>
             <a
-              :href="`https://wa.me/${t('contact.info_phone').replace(/[^\d]/g, '')}`"
+              v-if="contact.whatsapp"
+              :href="contactLinks.whatsapp!"
               target="_blank"
               rel="noopener"
               class="flex items-center gap-3 text-sm transition hover:opacity-85"
@@ -112,13 +112,19 @@
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-surface bg-white/15">
                 <AppIcon :path="mdiWhatsapp" :size="18" />
               </span>
-              <span dir="ltr">{{ t("contact.info_phone") }}</span>
+              <span dir="ltr">{{ contact.whatsapp }}</span>
             </a>
-            <div class="flex items-center gap-3 text-sm">
+            <a v-if="contact.phone" :href="contactLinks.phone!" class="flex items-center gap-3 text-sm transition hover:opacity-85">
               <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-surface bg-white/15">
-                <AppIcon :path="mdiMapMarker" :size="18" />
+                <AppIcon :path="mdiPhone" :size="18" />
               </span>
-              <span>{{ t("contact.info_address") }}</span>
+              <span dir="ltr">{{ contact.phone }}</span>
+            </a>
+            <div v-if="contact.hours" class="flex items-center gap-3 text-sm">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-surface bg-white/15">
+                <AppIcon :path="mdiClockOutline" :size="18" />
+              </span>
+              <span>{{ contact.hours }}</span>
             </div>
           </div>
 
@@ -139,7 +145,8 @@ import {
   mdiCompassOutline,
   mdiEmailOutline,
   mdiWhatsapp,
-  mdiMapMarker,
+  mdiPhone,
+  mdiClockOutline,
 } from "@mdi/js";
 
 const { t } = useI18n();
@@ -148,27 +155,66 @@ const { loading, submit } = useContact();
 const submitted = ref(false);
 const serverError = ref("");
 
-// Localized schema — errors follow the active language.
-const schema = computed(() =>
-  toTypedSchema(
-    z.object({
-      name: z.string().min(2, t("contact.errors.name")),
-      email: z.string().regex(/.+@.+\..+/, t("contact.errors.email")),
-      phone: z.string().min(6, t("contact.errors.phone")),
-      message: z.string().min(10, t("contact.errors.message")),
-    })
-  )
-);
+const { info: contact, links: contactLinks, hasAny } = useContactInfo();
 
-const { handleSubmit, resetForm } = useForm({ validationSchema: schema });
+// Localized schema — every rule carries its own message so no English zod
+// default ("Invalid input") can reach the UI. `error` on z.string() covers a
+// field that was never touched (undefined), which is what an empty submit sends.
+const NAME_MAX = 100;
+const MESSAGE_MAX = 2000;
+const schema = computed(() => {
+  const required = t("contact.errors.required");
+  return toTypedSchema(
+    z.object({
+      name: z
+        .string({ error: required })
+        .trim()
+        .min(1, required)
+        .min(2, t("contact.errors.name"))
+        .max(NAME_MAX, t("contact.errors.name_max", { max: NAME_MAX })),
+      email: z
+        .string({ error: required })
+        .trim()
+        .min(1, required)
+        .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, t("contact.errors.email")),
+      phone: z
+        .string({ error: required })
+        .trim()
+        .min(1, required)
+        .regex(/^\+?[\d\s-]{7,20}$/, t("contact.errors.phone")),
+      message: z
+        .string({ error: required })
+        .trim()
+        .min(1, required)
+        .min(10, t("contact.errors.message"))
+        .max(MESSAGE_MAX, t("contact.errors.message_max", { max: MESSAGE_MAX })),
+    })
+  );
+});
+
+const { handleSubmit, resetForm, setFieldError } = useForm({ validationSchema: schema });
+
+const FIELDS = ["name", "email", "phone", "message"] as const;
 
 const onSubmit = handleSubmit(async (values) => {
   serverError.value = "";
   try {
     await submit(values);
     submitted.value = true;
-  } catch {
-    serverError.value = t("contact.server_error");
+  } catch (err) {
+    // Map Laravel's `errors` bag onto the matching fields; anything else is a
+    // generic failure message.
+    const { status, fields, message } = parseAuthError(err);
+    let mapped = false;
+    for (const key of FIELDS) {
+      if (fields[key]) {
+        setFieldError(key, fields[key]);
+        mapped = true;
+      }
+    }
+    if (!mapped) {
+      serverError.value = status === 422 && message ? message : t("contact.server_error");
+    }
   }
 });
 

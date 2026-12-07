@@ -4,7 +4,9 @@
       {{ t("guide.upcoming_title") }}
     </h2>
 
-    <ul class="divide-y divide-border">
+    <p v-if="!tours.length" class="py-4 text-sm text-fg-muted">{{ t("guide.upcoming_empty") }}</p>
+
+    <ul v-else class="divide-y divide-border">
       <li
         v-for="(tour, i) in tours"
         :key="i"

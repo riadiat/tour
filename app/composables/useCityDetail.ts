@@ -754,7 +754,7 @@ export function useCityDetail(id: string) {
         ...base.hero,
         // First chip = live tour count (or dropped); the rest are sample copy.
         chips: [
-          ...(tours?.meta?.total ? [t("cities.tours_available", { count: tours.meta.total })] : []),
+          ...(tours?.meta?.total ? [t("cities.tours_available", { count: tours.meta.total }, tours.meta.total)] : []),
           ...base.hero.chips.slice(1),
         ],
       },
@@ -791,7 +791,7 @@ export function useCityDetail(id: string) {
         image: tour.image,
         status:
           tour.seats_remaining != null
-            ? t("tours.detail.seats_value", { count: tour.seats_remaining })
+            ? t("tours.detail.seats_value", { count: tour.seats_remaining }, tour.seats_remaining)
             : t("tours.detail.seats_unlimited"),
         title: tour.title,
         subtitle: [

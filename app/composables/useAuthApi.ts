@@ -28,6 +28,15 @@ import type {
 export function useAuthApi() {
   const api = useApi();
 
+  /**
+   * Whether the visitor sign-up endpoint exists. BACKEND DEPENDENCY: it does
+   * not yet (see BACKEND_REQUESTS.md, "Visitor sign-up"). While `false` the
+   * visitor page shows a "sign-up unavailable" notice and never claims a code
+   * was sent. Flip to `true` once the backend ships `requestVisitorCode`'s
+   * endpoint (and adjust its path/body if the shipped contract differs).
+   */
+  const visitorSignupAvailable: boolean = false;
+
   /** Pull the token + user out of a login/verify response whatever key it uses. */
   function normalizeSession(data: AuthSession): { token: string | null; user: User | null } {
     return {
@@ -57,8 +66,8 @@ export function useAuthApi() {
      * user_subscription_id, iban, bank_id` (user_type is an enum, and
      * iban/bank_id/user_subscription_id are required for every user_type).
      *
-     * The visitor booking screen (phone + name only) cannot satisfy this, so it
-     * is intentionally NOT wired to this method — see the note in visitor.vue.
+     * The visitor sign-up screen (email + name only) cannot satisfy this, so it
+     * uses `requestVisitorCode` below instead.
      */
     async register(body: {
       name: string;
@@ -100,6 +109,22 @@ export function useAuthApi() {
         body,
       });
       return res.data;
+    },
+
+    /* ── Visitor sign-up (email + name, no password) ─────────────────────── */
+    visitorSignupAvailable,
+
+    /**
+     * POST user/auth/visitor/request-code — PROPOSED contract: creates (or
+     * reuses an unverified) visitor account and emails a 4-digit code.
+     *   → 200
+     *   → 422 errors.email / errors.name (e.g. email already taken)
+     *   → 429 too many requests (optional Retry-After header)
+     * `verify-code` ({ email, pin_code }) then returns the bearer token.
+     */
+    async requestVisitorCode(body: { email: string; name: string }) {
+      if (!visitorSignupAvailable) throw new VisitorSignupUnavailableError();
+      return api<ApiResponse<unknown>>("user/auth/visitor/request-code", { method: "POST", body });
     },
 
     /** POST user/auth/resend-code — re-sends the email/phone code. */
@@ -188,6 +213,20 @@ export function useAuthApi() {
       return res.data;
     },
   };
+}
+
+/** Thrown by `requestVisitorCode` while the backend endpoint doesn't exist. */
+export class VisitorSignupUnavailableError extends Error {
+  constructor() {
+    super("visitor_signup_unavailable");
+  }
+}
+
+/** Seconds from a 429's `Retry-After` header, or null when absent/unparseable. */
+export function retryAfterSeconds(err: unknown): number | null {
+  const raw = (err as FetchError)?.response?.headers?.get("retry-after");
+  const n = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 /** Field-level validation errors keyed by field name (Laravel `errors` bag). */

@@ -50,8 +50,8 @@
 import { parseAuthError } from "~/composables/useAuthApi";
 
 // The checkout has three account states:
-//   guest    → create account + verify phone (payment locked)
-//   verified → account just created, phone verified (payment unlocked)
+//   guest    → create account + verify email (payment locked)
+//   verified → account just created, email verified (payment unlocked)
 //   member   → signed-in Riadiat account, details pre-filled (payment unlocked)
 // A `?state=` query previews any of them; otherwise a signed-in visitor starts
 // as `member`, everyone else as `guest`. The summary + payment unlock when the
@@ -140,7 +140,7 @@ async function onPay() {
   paying.value = true;
   payError.value = null;
   try {
-    // name/phone are optional — the backend fills them from the signed-in
+    // name/email are optional — the backend fills them from the signed-in
     // account; email is only needed for the invoice.
     const res = await create(tourId.value, {
       adults: adults.value,

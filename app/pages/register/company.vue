@@ -235,12 +235,14 @@ definePageMeta({ layout: "auth" });
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
 const authApi = useAuthApi();
-const { setToken, setUser } = useAuth();
+const { setToken, setUser, isAuthenticated } = useAuth();
 
 useHead({ title: () => `${t("auth.company.s1_title")} | ${t("brand")}` });
 
 type Phase = "admin" | "otp" | "company" | "licenses" | "review";
-const phase = ref<Phase>("admin");
+// A signed-in user (e.g. back from "Sign in with Riadiat") already has an
+// account: skip admin-account creation + email code and start at company details.
+const phase = ref<Phase>(isAuthenticated.value ? "company" : "admin");
 const pending = ref(false);
 const formError = ref<string | null>(null);
 const requestNumber = ref<string | undefined>();

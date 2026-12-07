@@ -18,11 +18,20 @@ export interface Paginated<T> {
   };
 }
 
+/** Account role, as returned by login/verify and `GET user/me` (`type`). */
+export type UserRole = "visitor" | "guide" | "company";
+
 export interface User {
   id: number;
   name: string;
-  email: string;
+  /** `null` for phone-only accounts. */
+  email: string | null;
   image?: string | null;
+  phone_code?: string | null;
+  phone?: string | null;
+  locale?: string | null;
+  /** Account role — drives access to the /company and /guide dashboards. */
+  type?: UserRole | string | null;
 }
 
 /** A CMS legal document (privacy policy / terms), `description` is rich HTML. */
@@ -71,8 +80,10 @@ export interface Exhibition {
   city: string;
   /** Cover image (public path or absolute URL). */
   image: string;
-  /** Entry price in SAR. */
+  /** Entry price in SAR; 0 means free entry. */
   price: number;
+  /** ISO start date-time, when known. */
+  startsAt?: string | null;
 }
 
 /** Body posted to POST /contact. */
@@ -486,4 +497,23 @@ export interface TourReviewSummary {
   average: number | null;
   count: number;
   distribution?: Record<string, number>;
+}
+
+/** Business sector a platform partner belongs to (home "partners" section). */
+export type PartnerCategory =
+  | "hotels"
+  | "transport"
+  | "aviation"
+  | "travel_agencies"
+  | "camping_gear"
+  | "caravans"
+  | "local_gifts";
+
+/** A partner brand shown in the home "partners" logo wall. */
+export interface Partner {
+  id: string;
+  /** Brand name, used as the logo's alt text. */
+  name: { ar: string; en: string };
+  category: PartnerCategory;
+  logo: string;
 }

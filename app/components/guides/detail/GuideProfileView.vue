@@ -11,20 +11,21 @@
         <span class="truncate text-fg">{{ guide.name }}</span>
       </nav>
 
-      <GuideProfileHeader :guide="guide" />
+      <GuideProfileHeader :guide="guide" :can-book="hasBooking" />
 
       <!-- Main content leads on the start edge (right in RTL); the booking
            sidebar trails on the end edge and sticks on large screens — the same
-           layout as the tour-details page. -->
+           layout as the tour-details page. It only exists when the guide
+           offers private guiding (`booking` is null otherwise). -->
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div class="flex min-w-0 flex-1 flex-col gap-6">
-          <GuideProfileAbout :guide="guide" />
-          <GuideProfileTours :guide="guide" />
-          <GuideProfileReviews :guide="guide" />
+          <GuideProfileAbout :guide="guide" :first-name="firstName" />
+          <GuideProfileTours :tours="guide.tours" :first-name="firstName" />
+          <GuideProfileReviews :reviews="reviews" :first-name="firstName" />
         </div>
 
-        <aside class="w-full lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0">
-          <GuideProfileBooking :guide="guide" />
+        <aside v-if="hasBooking" id="guide-booking" class="w-full scroll-mt-24 lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0">
+          <GuideProfileBooking :options="guide.booking!.options" />
         </aside>
       </div>
     </div>
@@ -33,10 +34,14 @@
 
 <script setup lang="ts">
 import { mdiChevronLeft } from "@mdi/js";
-import type { GuideProfile } from "~/composables/useGuideProfile";
+import type { ApiGuideProfile, GuideReviewsResponse } from "~/composables/useGuideProfile";
 
-defineProps<{ guide: GuideProfile }>();
+const props = defineProps<{ guide: ApiGuideProfile; reviews: GuideReviewsResponse | null }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+
+/** First name for the "عن لمى" / "جولات لمى" headings. */
+const firstName = computed(() => props.guide.name.trim().split(/\s+/)[0] ?? props.guide.name);
+const hasBooking = computed(() => !!props.guide.booking?.options?.length);
 </script>

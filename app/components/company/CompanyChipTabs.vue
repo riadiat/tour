@@ -4,12 +4,13 @@
       v-for="opt in options"
       :key="opt.value"
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition"
-      :class="
+      class="inline-flex items-center gap-1.5 py-2 text-sm font-semibold transition"
+      :class="[
+        shape === 'rounded' ? 'rounded-[10px] px-3.5' : 'rounded-full px-4',
         opt.value === modelValue
           ? 'bg-primary-darkest text-white'
-          : 'border border-border bg-surface text-fg hover:border-primary hover:text-primary-deep'
-      "
+          : 'border border-border bg-surface text-fg hover:border-primary hover:text-primary-deep',
+      ]"
       @click="emit('update:modelValue', opt.value)"
     >
       {{ opt.label }}
@@ -34,10 +35,15 @@ export interface ChipTab<V extends string = string> {
   badge?: string | number;
 }
 
-defineProps<{
-  modelValue: T;
-  options: ChipTab<T>[];
-}>();
+withDefaults(
+  defineProps<{
+    modelValue: T;
+    options: ChipTab<T>[];
+    /** `pill` (default) or `rounded` (10px corners, e.g. guide assignments). */
+    shape?: "pill" | "rounded";
+  }>(),
+  { shape: "pill" }
+);
 
 const emit = defineEmits<{ "update:modelValue": [value: T] }>();
 </script>

@@ -34,8 +34,17 @@
         <AppIcon :path="mdiLifebuoy" :size="18" class="text-primary-deep" />
         {{ t("legal.common.sidebar.help_title") }}
       </p>
-      <p class="mt-2 text-sm leading-6 text-fg-muted">
-        {{ t("legal.common.sidebar.help_contact") }}
+      <!-- Official channels from the site settings only (useContactInfo); when
+           none are set yet, point to the contact form instead. -->
+      <p class="mt-2 flex flex-col gap-1 text-sm leading-6 text-fg-muted">
+        <a v-if="contact.whatsapp" :href="contactLinks.whatsapp!" target="_blank" rel="noopener" class="hover:text-primary">
+          {{ t("legal.common.sidebar.help_whatsapp") }} <span dir="ltr">{{ contact.whatsapp }}</span>
+        </a>
+        <a v-if="contact.email" :href="contactLinks.email!" class="hover:text-primary" dir="ltr">{{ contact.email }}</a>
+        <span v-if="contact.hours">{{ contact.hours }}</span>
+        <NuxtLink v-if="!hasAny" :to="localePath('/contact')" class="font-semibold text-primary hover:underline">
+          {{ t("legal.common.sidebar.help_contact") }}
+        </NuxtLink>
       </p>
     </div>
   </aside>
@@ -51,6 +60,7 @@ defineProps<{
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { info: contact, links: contactLinks, hasAny } = useContactInfo();
 
 // `to: null` → route not published yet; rendered as plain (non-clickable) text.
 const links = computed(() => [

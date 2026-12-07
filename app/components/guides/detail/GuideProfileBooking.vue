@@ -1,12 +1,12 @@
 <template>
   <div class="rounded-card border border-border bg-surface p-5 shadow-card">
-    <h2 class="text-start text-xl font-bold text-fg">{{ guide.bookingTitle }}</h2>
+    <h2 class="text-start text-xl font-bold text-fg">{{ t("guides.detail.booking_title") }}</h2>
 
-    <!-- Selectable guiding options: what it covers leads on the start edge,
-         price trails on the end. -->
+    <!-- Private-guiding options from `booking.options[]`: what it covers leads
+         on the start edge, the whole-group price trails on the end. -->
     <div class="mt-4 flex flex-col gap-2.5">
       <button
-        v-for="opt in guide.options"
+        v-for="opt in options"
         :key="opt.id"
         type="button"
         class="flex items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition"
@@ -15,43 +15,48 @@
             ? 'border-primary bg-primary/5 ring-1 ring-primary'
             : 'border-border hover:border-primary/40'
         "
+        :aria-pressed="selected === opt.id"
         @click="selected = opt.id"
       >
-        <span class="text-sm font-semibold text-fg">{{ opt.label }}</span>
-        <span class="shrink-0 text-sm font-bold text-fg">{{ opt.priceLabel }}</span>
+        <span class="flex flex-col">
+          <span class="text-sm font-semibold text-fg">{{ opt.label }}</span>
+          <span v-if="opt.max_people" class="text-xs text-fg-muted">
+            {{ t("guides.detail.max_people", { count: opt.max_people }) }}
+          </span>
+        </span>
+        <span v-if="opt.price != null" class="shrink-0 text-sm font-bold text-fg">{{ priceOf(opt) }}</span>
       </button>
     </div>
 
-    <!-- Date picker -->
+    <!-- Direct private booking (POST tours/{id}/bookings with is_private,
+         trip_date, guide_id) isn't built into checkout yet, so the action is
+         shown as coming soon rather than a button that does nothing. -->
     <button
       type="button"
-      class="mt-3 flex w-full items-center gap-2 rounded-control border border-border px-4 py-3 text-start text-sm text-fg-muted transition hover:border-primary/40"
+      disabled
+      class="mt-4 w-full cursor-not-allowed rounded-control bg-primary/40 py-3.5 text-sm font-bold text-white"
     >
-      <AppIcon :path="mdiCalendarBlankOutline" :size="18" class="shrink-0 text-fg-subtle" />
-      <span>{{ t("guides.detail.choose_date") }} — {{ guide.availability }}</span>
-    </button>
-
-    <button
-      type="button"
-      class="mt-3 w-full rounded-control bg-primary py-3.5 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-    >
-      {{ t("guides.detail.book_now") }}
+      {{ t("guides.detail.book_soon") }}
     </button>
 
     <p class="mt-4 text-center text-xs leading-relaxed text-fg-muted">
-      {{ guide.priceNote }}
+      {{ t("guides.detail.price_note") }}
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiCalendarBlankOutline } from "@mdi/js";
-import type { GuideProfile } from "~/composables/useGuideProfile";
+import type { ApiGuideBookingOption } from "~/composables/useGuideProfile";
 
-const props = defineProps<{ guide: GuideProfile }>();
+const props = defineProps<{ options: ApiGuideBookingOption[] }>();
 
 const { t } = useI18n();
+const { number } = useMoney();
 
-// Default to the full-day option (the pre-selected one in the design).
-const selected = ref(props.guide.options[1]?.id ?? props.guide.options[0]?.id ?? "");
+const selected = ref(props.options[0]?.id ?? null);
+
+function priceOf(opt: ApiGuideBookingOption) {
+  const currency = !opt.currency || opt.currency === "SAR" ? t("tours.currency") : opt.currency;
+  return `${number(Number(opt.price))} ${currency}`;
+}
 </script>

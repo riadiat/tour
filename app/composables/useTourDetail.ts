@@ -217,7 +217,7 @@ export function useTourDetail(id: string) {
   function seatsValue(remaining?: number | null) {
     return remaining == null
       ? t("tours.detail.seats_unlimited")
-      : t("tours.detail.seats_value", { count: remaining });
+      : t("tours.detail.seats_value", { count: remaining }, remaining);
   }
 
   /** "15 ديسمبر 2026" or "15 – 17 ديسمبر 2026" for multi-day departures. */

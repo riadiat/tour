@@ -29,6 +29,7 @@ const TONES: Record<BadgeTone, string> = {
   info: "bg-info/10 text-info",
   accent: "bg-accent/10 text-accent-deep",
   teal: "bg-primary/10 text-primary-deep",
+  purple: "bg-[#6941c6]/10 text-[#6941c6] dark:text-[#b4a1ee]",
   neutral: "bg-surface-muted text-fg",
 };
 

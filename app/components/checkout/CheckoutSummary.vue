@@ -40,7 +40,10 @@
 
       <!-- Cancellation policy -->
       <div v-if="cancellationDetail" class="rounded-surface bg-surface-muted p-3">
-        <p class="text-sm font-semibold text-fg">{{ t("checkout.summary.cancellation_title") }}</p>
+        <!-- Policy name and text both come from the quote (per-tour policy). -->
+        <p class="text-sm font-semibold text-fg">
+          {{ cancellationLabel ? t("checkout.summary.cancellation_named", { label: cancellationLabel }) : t("tours.detail.cancellation_title") }}
+        </p>
         <p class="mt-1 text-xs leading-relaxed text-fg-muted">{{ cancellationDetail }}</p>
       </div>
 
@@ -116,6 +119,7 @@ const totalValue = computed(() =>
   props.quote ? money(props.quote.total, props.quote.currency) : "—"
 );
 const cancellationDetail = computed(() => props.quote?.cancellation_policy?.summary ?? "");
+const cancellationLabel = computed(() => props.quote?.cancellation_policy?.label ?? "");
 
 // Payable once the account is ready and the live quote says the tour is bookable.
 const canPay = computed(() => props.ready && !!props.quote?.bookable);

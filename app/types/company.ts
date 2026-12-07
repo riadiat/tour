@@ -3,7 +3,7 @@
 // real endpoint later only swaps the data source, never the components.
 
 /** Tint of a soft status pill. */
-export type BadgeTone = "success" | "danger" | "warning" | "info" | "accent" | "teal" | "neutral";
+export type BadgeTone = "success" | "danger" | "warning" | "info" | "accent" | "teal" | "purple" | "neutral";
 
 /** Color of a KPI value. */
 export type StatTone = "teal" | "purple" | "success" | "info" | "accent" | "default";

@@ -99,7 +99,7 @@ const tours = computed(() =>
       location: [tour.location, tour.duration].filter(Boolean).join(" · ") || undefined,
       seats:
         tour.seats_remaining != null
-          ? t("tours.detail.seats_value", { count: tour.seats_remaining })
+          ? t("tours.detail.seats_value", { count: tour.seats_remaining }, tour.seats_remaining)
           : undefined,
       price:
         price != null && !Number.isNaN(price)

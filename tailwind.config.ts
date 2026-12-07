@@ -70,7 +70,8 @@ export default <Partial<Config>>{
         },
       },
       fontFamily: {
-        sans: ["Cairo", "system-ui", "sans-serif"],
+        // Self-hosted Somar (app/assets/css/fonts.css) + its metric-matched fallback.
+        sans: ["Somar", "Somar Fallback", "Arial", "sans-serif"],
       },
       borderRadius: {
         control: "7px",

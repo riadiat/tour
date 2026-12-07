@@ -2,7 +2,7 @@
   <section class="rounded-card bg-surface p-5 shadow-card ring-1 ring-black/5 md:p-6">
     <h2 class="text-lg font-bold text-fg">{{ t("checkout.payment.title") }}</h2>
 
-    <!-- Until the phone is verified the whole list is dimmed and inert; the page
+    <!-- Until the email is verified the whole list is dimmed and inert; the page
          shows a CheckoutNotice explaining why. -->
     <div
       class="mt-5 flex flex-col gap-3 transition"

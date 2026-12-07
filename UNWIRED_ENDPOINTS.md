@@ -37,8 +37,9 @@ Aliases that do the same job as an endpoint the site already calls (no change ne
 These screens show "coming soon" or are hidden:
 
 - **Guide dashboard:**
-  - "My tours".
-  - Earnings history and payouts.
+  - "My tours": the page is built on `GET tours/guide/tours` and shows "coming soon" while it returns 404. Adding, editing, completing and activating a private tour are disabled.
+  - "My account": `/guide/account` reads `GET tours/guide/account` and saves with `POST tours/guide/account` (multipart). Until that POST exists, saving shows "not available yet". Licence renewal and certificate upload buttons are disabled. The public link and "Preview public profile" need the guide's public `id` (#7).
+  - Earnings: the page is built on `GET tours/guide/earnings` (+ `GET/POST tours/guide/payouts`) and shows "coming soon" while it returns 404.
   - Licence renewal, editing the profile, and settings.
 - **Company dashboard:**
   - Payouts: `platform_fee` and `payout_status` are always `null`, so those columns are hidden.

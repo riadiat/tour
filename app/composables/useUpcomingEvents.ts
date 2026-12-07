@@ -20,6 +20,9 @@ export interface UpcomingEvent {
   goals?: string | null;
   description?: string | null;
   image?: string | null;
+  /** ISO start date-time, e.g. "2026-12-26T17:00:00+03:00". */
+  starts_at?: string | null;
+  city?: { id: number; name: string } | null;
   created_at?: string | null;
 }
 

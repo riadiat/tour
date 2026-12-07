@@ -7,7 +7,7 @@
           {{ t("plan.suggestions.heading") }}
         </h2>
         <p class="max-w-xl text-sm text-fg-muted md:text-base">
-          {{ t("plan.suggestions.found", { count: suggestions.length }) }}
+          {{ t("plan.suggestions.found", { count: suggestions.length }, suggestions.length) }}
         </p>
       </div>
 

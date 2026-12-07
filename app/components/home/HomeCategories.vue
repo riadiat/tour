@@ -12,7 +12,7 @@
             {{ t("home.categories.title") }}
           </h2>
           <p class="text-sm text-fg-muted sm:text-base md:text-lg">
-            {{ t("home.categories.subtitle") }}
+            {{ subtitle }}
           </p>
         </div>
 
@@ -75,7 +75,7 @@ import {
   mdiShoppingOutline,
 } from "@mdi/js";
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const localePath = useLocalePath();
 
 // Per-category icon, keyed by the tour category `value` from
@@ -105,8 +105,22 @@ const categories = computed(() =>
     iconSrc: ICON_SRC[c.value],
     icon: ICONS[c.value] ?? mdiShapeOutline,
     title: c.label,
-    count: t("home.categories.count", { count: c.tours_count }),
+    count: t("home.categories.count", { count: c.tours_count ?? 0 }, c.tours_count ?? 0),
     to: localePath({ path: "/tours", query: { category: c.value } }),
   }))
 );
+
+// Total tours for the subtitle: the API's `categories.total`, then the hero's
+// `hero.stats.tours`, then the sum of category counts; no number at all when
+// none is known. Pluralized via the count argument (Arabic has 6 forms).
+const subtitle = computed(() => {
+  const items = home.value?.categories?.items ?? [];
+  const total =
+    home.value?.categories?.total ??
+    home.value?.hero?.stats?.tours ??
+    (items.length ? items.reduce((sum, c) => sum + (c.tours_count ?? 0), 0) : null);
+  if (!total) return t("home.categories.subtitle_no_count");
+  const count = total.toLocaleString(locale.value === "en" ? "en-US" : "ar-SA");
+  return t("home.categories.subtitle", { count }, total);
+});
 </script>

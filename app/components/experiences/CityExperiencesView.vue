@@ -52,8 +52,8 @@
         :aria-label="t('experiences.title_lead')"
       />
 
-      <!-- Domain chips (active = teal outline) -->
-      <ul class="flex flex-wrap gap-2.5" role="tablist">
+      <!-- Domain chips (active = teal outline) — only when the API sends domains. -->
+      <ul v-if="data.domains.length" class="flex flex-wrap gap-2.5" role="tablist">
         <li v-for="d in data.domains" :key="d.key">
           <button
             type="button"
@@ -72,16 +72,9 @@
         </li>
       </ul>
 
-      <!-- Toolbar: date (start) + search with nearby (end) -->
+      <!-- Toolbar: search. (Date and "near me" filters aren't supported by
+           the experiences endpoint, so they aren't offered.) -->
       <div class="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          class="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-4 py-3 text-fg-muted transition hover:border-primary sm:w-56"
-        >
-          <AppIcon :path="mdiCalendarBlankOutline" :size="20" class="shrink-0 text-fg-subtle" />
-          <span>{{ t("experiences.pick_date") }}</span>
-        </button>
-
         <div
           class="flex flex-1 items-center gap-2 rounded-control border border-border bg-surface px-4 focus-within:border-primary focus-within:shadow-focus-teal"
         >
@@ -92,20 +85,13 @@
             :placeholder="t('experiences.search_placeholder')"
             class="w-full bg-transparent py-3 text-fg outline-none placeholder:text-fg-subtle"
           />
-          <button
-            type="button"
-            class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-primary underline-offset-4 transition hover:underline"
-          >
-            <AppIcon :path="mdiMapMarkerOutline" :size="16" class="shrink-0" />
-            {{ t("experiences.nearby") }}
-          </button>
         </div>
       </div>
 
       <!-- Results count (start) + sort (end) -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-bold text-fg md:text-xl">
-          {{ t("experiences.count", { count: filtered.length, city: data.name }) }}
+          {{ t("experiences.count", { count: filtered.length, city: data.name }, filtered.length) }}
         </h2>
 
         <label
@@ -122,8 +108,9 @@
         </label>
       </div>
 
-      <!-- Featured strip -->
+      <!-- Featured strip (hidden until the API serves featured experiences) -->
       <section
+        v-if="data.featured.length"
         class="rounded-card bg-primary-darkest px-5 py-8 text-white md:px-10 md:py-10"
       >
         <div class="text-start">
@@ -201,14 +188,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  mdiChevronLeft,
-  mdiChevronRight,
-  mdiCalendarBlankOutline,
-  mdiMagnify,
-  mdiMapMarkerOutline,
-  mdiSortVariant,
-} from "@mdi/js";
+import { mdiChevronLeft, mdiChevronRight, mdiMagnify, mdiSortVariant } from "@mdi/js";
 import type { CityExperiences } from "~/composables/useCityExperiences";
 
 const props = defineProps<{ data: CityExperiences }>();
@@ -235,24 +215,24 @@ const filtered = computed(() => {
   const list = props.data.items.filter((item) => {
     if (selectedType.value !== "all" && item.typeKey !== selectedType.value) return false;
     if (selectedDomain.value !== "all" && item.domainKey !== selectedDomain.value) return false;
-    if (q && !item.title.toLowerCase().includes(q) && !item.host.name.toLowerCase().includes(q))
+    if (q && !item.title.toLowerCase().includes(q) && !item.host?.name.toLowerCase().includes(q))
       return false;
     return true;
   });
 
   return [...list].sort((a, b) => {
     switch (sort.value) {
+      // Missing values (null rating / price / date) always sort last.
       case "top_rated":
-        return b.rating - a.rating;
+        return (b.rating ?? -1) - (a.rating ?? -1);
       case "price_low":
-        return a.price - b.price;
+        return (a.price ?? Infinity) - (b.price ?? Infinity);
       case "price_high":
-        return b.price - a.price;
+        return (b.price ?? -Infinity) - (a.price ?? -Infinity);
       case "soonest":
       default: {
-        // Dated experiences first (by day), undated ones after.
-        const da = a.date ? Number(a.date.day) : Infinity;
-        const db = b.date ? Number(b.date.day) : Infinity;
+        const da = a.startsAt ? Date.parse(a.startsAt) : Infinity;
+        const db = b.startsAt ? Date.parse(b.startsAt) : Infinity;
         return da - db;
       }
     }

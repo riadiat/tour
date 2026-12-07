@@ -11,11 +11,15 @@ export default defineNuxtPlugin((nuxtApp) => {
   // the app instance captured here (per-request on the server) and re-enter its
   // context explicitly, so useCookie/navigateTo never run context-less (E1001)
   // and the locale/token headers are never silently dropped.
-  const authToken = () => nuxtApp.runWithContext(() => useCookie("auth_token").value);
+  // NOTE: `runWithContext` returns a Promise here, so the token MUST be awaited.
+  // Using it synchronously sent `Authorization: Bearer [object Promise]` on every
+  // request (even anonymous ones), which the backend answers with a 500.
+  const authToken = async () =>
+    (await nuxtApp.runWithContext(() => useCookie<string | null>("auth_token").value)) || null;
 
   const api = $fetch.create({
     baseURL: config.public.apiBaseURL as string,
-    onRequest({ options }) {
+    async onRequest({ options }) {
       // Tell the API we expect JSON so an unauthenticated request returns a
       // clean 401 instead of an HTML login redirect that would fail to parse.
       options.headers.set("Accept", "application/json");
@@ -32,16 +36,16 @@ export default defineNuxtPlugin((nuxtApp) => {
         options.headers.set("x-localization", lang);
       }
 
-      const token = authToken();
+      const token = await authToken();
       if (token) {
         options.headers.set("Authorization", `Bearer ${token}`);
       }
     },
-    onResponseError({ response }) {
+    async onResponseError({ response }) {
       // Only redirect when we actually sent a token and it was rejected (an
       // expired/invalid session). An anonymous 401 (public page hitting a gated
       // endpoint) must not hijack navigation.
-      if (response.status === 401 && authToken()) {
+      if (response.status === 401 && (await authToken())) {
         nuxtApp.runWithContext(() => navigateTo("/login"));
       }
     },

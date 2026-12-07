@@ -44,7 +44,7 @@
 
       <!-- Rating -->
       <div v-if="rating" class="flex items-center gap-2">
-        <span class="text-sm font-semibold text-fg-muted">{{ rating }}</span>
+ 
         <div class="flex items-center gap-1">
           <AppIcon
             v-for="n in 5"
@@ -53,7 +53,7 @@
             :size="16"
             class="text-warning"
           />
-        </div>
+        </div>       <span class="text-sm font-semibold text-fg-muted">({{ rating }})</span>
       </div>
 
       <!-- Host + price footer: host on the start edge, price on the end edge -->

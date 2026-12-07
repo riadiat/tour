@@ -1,13 +1,18 @@
 <template>
   <article
-    class="flex flex-col gap-3 rounded-[20px] border bg-surface p-5 text-start"
-    :class="
-      mode.tone === 'featured'
-        ? 'border-primary bg-primary/5'
-        : 'border-border'
-    "
+    class="relative flex flex-col gap-3 rounded-[20px] border bg-surface p-5 text-start transition"
+    :class="[
+      mode.tone === 'featured' ? 'border-primary bg-primary/5' : 'border-border',
+      mode.to && 'hover:border-primary focus-within:border-primary',
+    ]"
   >
-    <h3 class="font-bold text-primary-darkest">{{ mode.title }}</h3>
+    <h3 class="font-bold text-primary-darkest">
+      <!-- Stretched link: the whole card is the hit area. -->
+      <NuxtLink v-if="mode.to" :to="mode.to" class="outline-none after:absolute after:inset-0 after:rounded-[20px]">
+        {{ mode.title }}
+      </NuxtLink>
+      <template v-else>{{ mode.title }}</template>
+    </h3>
     <p class="flex-1 text-sm leading-relaxed text-fg-muted">{{ mode.description }}</p>
 
     <!-- Featured card shows CTAs; plain cards show only the status pill. -->
@@ -28,7 +33,7 @@
     </div>
 
     <span
-      v-else
+      v-else-if="mode.badge"
       class="inline-flex w-fit items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-deep"
     >
       {{ mode.badge }}

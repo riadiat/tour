@@ -60,7 +60,7 @@
 
       <!-- Continue -->
       <NuxtLink
-        :to="localePath(role === 'guide' ? '/register/guide' : '/register/company')"
+        :to="registerPath"
         class="w-full rounded-xl bg-primary py-3.5 text-center text-base font-bold text-white transition hover:bg-primary-deep"
       >
         {{ role === "guide" ? t("auth.select.continue_guide") : t("auth.select.continue_company") }}
@@ -78,12 +78,12 @@
       <div class="flex flex-col items-start gap-2 rounded-xl bg-[#f4ebff] p-4 text-start">
         <p class="text-sm font-bold text-[#6941c6]">{{ t("auth.select.riadiat_q") }}</p>
         <p class="text-[12px] text-[#7a5af8]">{{ t("auth.select.riadiat_sub") }}</p>
-        <button
-          type="button"
-          class="mt-1 w-full rounded-lg bg-[#7a5af8] py-2.5 text-sm font-bold text-white transition hover:bg-[#6941c6]"
+        <NuxtLink
+          :to="riadiatLink"
+          class="mt-1 w-full rounded-lg bg-[#7a5af8] py-2.5 text-center text-sm font-bold text-white transition hover:bg-[#6941c6]"
         >
           {{ t("auth.select.riadiat_btn") }}
-        </button>
+        </NuxtLink>
       </div>
 
       <div class="flex items-center gap-2.5">
@@ -110,7 +110,22 @@ const localePath = useLocalePath();
 
 useHead({ title: () => `${t("auth.select.title")} | ${t("brand")}` });
 
-const role = ref<"guide" | "company">("guide");
+// `?as=guide|company` (footer "join as a guide" / "register a company" links)
+// preselects the role; anything else keeps the default.
+const route = useRoute();
+const role = ref<"guide" | "company">(route.query.as === "company" ? "company" : "guide");
+
+// "Sign in with Riadiat": a Riadiat account is the same account, so sign in on
+// /login (Riadiat method preselected) and come back to the chosen role's
+// sign-up, which skips the account step for a signed-in user. Already signed
+// in → go straight there.
+const { isAuthenticated } = useAuth();
+const registerPath = computed(() => localePath(role.value === "guide" ? "/register/guide" : "/register/company"));
+const riadiatLink = computed(() =>
+  isAuthenticated.value
+    ? registerPath.value
+    : { path: localePath("/login"), query: { method: "riadiat", redirect: registerPath.value } }
+);
 
 const roles = [
   {

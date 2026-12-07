@@ -22,7 +22,7 @@
             <span>{{ t("cities.breadcrumb_cities") }}</span>
             <AppIcon :path="mdiChevronLeft" :size="15" class="shrink-0 ltr:rotate-180" />
             <NuxtLink
-              :to="localePath(`/cities/${guide.id}`)"
+              :to="localePath(`/cities/${guide.regionId}`)"
               class="transition hover:text-primary"
             >
               {{ guide.name }}
@@ -32,16 +32,20 @@
           </nav>
 
           <h1 class="mt-1 text-3xl font-bold leading-tight text-fg md:text-5xl">
-            {{ t("cities.guide.title", { city: guide.name }) }}
+            {{ guide.title || t("cities.guide.title", { city: guide.name }) }}
           </h1>
 
           <p class="max-w-2xl text-base leading-relaxed text-fg-muted md:text-lg">
             {{ t("cities.guide.subtitle") }}
           </p>
 
+          <!-- Rating/buyers only when the API has them (rating is null for now). -->
           <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span class="font-semibold text-warning">
-              {{ t("cities.guide.rating", { rating: guide.rating, count: guide.buyers }) }}
+            <span v-if="guide.rating != null" class="font-semibold text-warning">
+              {{ t("cities.guide.rating", { rating: Number(guide.rating).toFixed(1), count: guide.buyers_count ?? 0 }) }}
+            </span>
+            <span v-else-if="guide.buyers_count" class="font-semibold text-fg">
+              {{ t("cities.guide.buyers", { count: guide.buyers_count }, guide.buyers_count) }}
             </span>
             <span class="text-fg-muted">{{ t("cities.guide.rating_note") }}</span>
           </div>
@@ -59,51 +63,62 @@
               class="flex h-[200px] flex-col justify-between rounded-[14px] bg-primary-darkest p-5 text-end"
             >
               <h2 class="text-[26px] font-bold leading-snug text-white">
-                {{ t("cities.guide.title", { city: guide.name }) }}
+                {{ guide.title || t("cities.guide.title", { city: guide.name }) }}
               </h2>
-              <p class="text-[13px] text-primary">
-                {{ t("cities.guide.cover_meta", { year: guide.year, pages: guide.pages }) }}
-              </p>
+              <p v-if="coverMeta" class="text-[13px] text-primary">{{ coverMeta }}</p>
             </div>
 
             <!-- Price row -->
             <div class="flex items-center justify-between">
               <span class="text-[13px] text-fg-muted">{{ t("cities.guide.format") }}</span>
-              <span class="text-[28px] font-bold text-fg">
-                {{ t("cities.guide.price", { price: guide.price }) }}
+              <span v-if="guide.price != null" class="text-[28px] font-bold text-fg">
+                {{ priceLabel }}
               </span>
             </div>
 
             <!-- Checklist -->
-            <ul class="flex flex-col gap-2 text-end">
+            <ul class="flex flex-col gap-2 ">
               <li
                 v-for="(item, i) in checklist"
                 :key="i"
-                class="flex items-center justify-end gap-2 text-sm text-primary"
+                class="flex items-center  gap-2 text-sm text-primary"
               >
-                <span>{{ item }}</span>
                 <AppIcon :path="mdiCheck" :size="16" class="shrink-0" />
+                <span>{{ item }}</span>
               </li>
             </ul>
 
-            <!-- CTAs -->
-            <NuxtLink
-              :to="localePath(`/cities/${guide.id}/guide/success`)"
-              class="mt-1 inline-flex w-full items-center justify-center rounded-control bg-accent px-6 py-3.5 text-base font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-            >
-              {{ t("cities.guide.buy") }}
-            </NuxtLink>
-            <button
-              type="button"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-control border border-border bg-surface px-6 py-3.5 text-base font-bold text-fg transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-            >
-              <span>{{ t("cities.guide.gift") }}</span>
-              <span aria-hidden="true">🎁</span>
-            </button>
+            <!-- Payment method → POST …/city-guide/purchase → gateway.
+                 Gifting has no endpoint yet (BACKEND_REQUESTS.md #22). -->
+            <fieldset v-if="guide.price != null" class="mt-1 flex flex-col gap-2">
+              <legend class="mb-2 text-[13px] font-semibold text-fg">
+                {{ t("cities.guide.method") }}
+              </legend>
+              <div class="grid grid-cols-2 gap-2">
+                <label
+                  v-for="m in CITY_GUIDE_PAYMENT_METHODS"
+                  :key="m"
+                  class="flex cursor-pointer items-center justify-center rounded-control border px-3 py-2.5 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
+                  :class="method === m
+                    ? 'border-primary bg-primary/10 text-primary'
+                    : 'border-border text-fg hover:border-primary'"
+                >
+                  <input v-model="method" type="radio" name="guide-payment-method" :value="m" class="sr-only">
+                  {{ t(`cities.guide.methods.${m}`) }}
+                </label>
+              </div>
+            </fieldset>
 
-            <p class="text-center text-xs text-fg-subtle">
-              {{ t("cities.guide.payment") }}
-            </p>
+            <button
+              v-if="guide.price != null"
+              type="button"
+              :disabled="buying"
+              class="mt-1 inline-flex w-full items-center justify-center rounded-control bg-accent px-6 py-3.5 text-base font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
+              @click="onBuy"
+            >
+              {{ buying ? t("cities.guide.buying") : t("cities.guide.buy") }}
+            </button>
+            <p v-if="buyError" role="alert" class="text-sm text-danger">{{ buyError }}</p>
           </div>
         </aside>
 
@@ -118,7 +133,8 @@
               {{ t("cities.guide.contents_title") }}
             </h2>
 
-            <ol class="flex flex-col gap-3">
+            <p v-if="!guide.contents.length" class="text-sm text-fg-muted">{{ t("cities.guide.contents_empty") }}</p>
+            <ol v-else class="flex flex-col gap-3">
               <li
                 v-for="(item, i) in guide.contents"
                 :key="i"
@@ -131,47 +147,39 @@
                 </span>
                 <div class="min-w-0 text-start">
                   <h3 class="font-bold text-fg">{{ item.title }}</h3>
-                  <p class="text-sm leading-relaxed text-fg-muted">{{ item.desc }}</p>
+                  <p v-if="item.desc" class="text-sm leading-relaxed text-fg-muted">{{ item.desc }}</p>
                 </div>
               </li>
             </ol>
           </section>
 
-          <!-- Free preview -->
-          <section class="flex flex-col gap-3" aria-labelledby="guide-preview-title">
+          <!-- Preview pages from the API (`preview_images`); hidden when none. -->
+          <section
+            v-if="guide.preview_images.length"
+            class="flex flex-col gap-3"
+            aria-labelledby="guide-preview-title"
+          >
             <h2 id="guide-preview-title" class="text-xl font-bold text-fg md:text-2xl">
               {{ t("cities.guide.preview_title") }}
             </h2>
 
-            <ul class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <li
-                v-for="(label, i) in guide.preview"
-                :key="i"
-                class="relative h-[260px] overflow-hidden rounded-xl border border-border bg-surface p-4"
+                v-for="(src, i) in guide.preview_images"
+                :key="src"
+                class="relative h-[220px] overflow-hidden rounded-xl border border-border bg-surface-muted"
               >
-                <span class="text-sm font-semibold text-fg-muted">{{ label }}</span>
-                <!-- Faint "page" lines, decorative -->
-                <div
-                  aria-hidden="true"
-                  class="absolute inset-x-4 bottom-4 top-12 flex flex-col gap-2.5"
-                >
-                  <span
-                    v-for="n in 7"
-                    :key="n"
-                    class="h-2 rounded-full bg-border"
-                    :class="n % 3 === 0 ? 'w-1/2' : 'w-full'"
-                  />
-                </div>
+                <NuxtImg
+                  :src="src"
+                  :alt="`${guide.title} — ${i + 1}`"
+                  width="320"
+                  height="220"
+                  format="webp"
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                />
               </li>
             </ul>
-
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 self-start text-[15px] font-semibold text-primary transition hover:text-primary-deep"
-            >
-              <span>{{ t("cities.guide.preview_cta") }}</span>
-              <AppIcon :path="mdiArrowLeft" :size="18" class="shrink-0 ltr:rotate-180" />
-            </button>
           </section>
         </div>
       </div>
@@ -180,22 +188,63 @@
 </template>
 
 <script setup lang="ts">
-import { mdiChevronLeft, mdiCheck, mdiArrowLeft } from "@mdi/js";
-import type { CityGuide } from "~/composables/useCityGuide";
+import { mdiCheck, mdiChevronLeft } from "@mdi/js";
+import {
+  CITY_GUIDE_PAYMENT_METHODS,
+  type CityGuide,
+  type CityGuidePaymentMethod,
+} from "~/composables/useCityGuide";
 
 const props = defineProps<{ guide: CityGuide }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
+const route = useRoute();
+const { number } = useMoney();
+const { isAuthenticated } = useAuth();
+const { purchase } = useCityGuidePurchase(() => props.guide.regionId);
 
-// The checklist is reusable chrome; the last line interpolates this city's name
-// and discount so it reads "10% off Riyadh tours" without extra data.
+const method = ref<CityGuidePaymentMethod>("card");
+const buying = ref(false);
+const buyError = ref<string | null>(null);
+
+async function onBuy() {
+  if (buying.value) return;
+  // Purchasing needs an account: sign in, then come back here.
+  if (!isAuthenticated.value) {
+    await navigateTo(localePath({ path: "/login", query: { redirect: route.fullPath } }));
+    return;
+  }
+  buying.value = true;
+  buyError.value = null;
+  try {
+    await purchase(method.value);
+    // On success the browser is leaving for the gateway; keep the button busy.
+  } catch (e) {
+    buyError.value = parseAuthError(e).message ?? t("cities.guide.buy_error");
+    buying.value = false;
+  }
+}
+
+/** "2026 · 86 صفحة", or just the year while `pages` is null. */
+const coverMeta = computed(() => {
+  const { year, pages } = props.guide;
+  if (year && pages) return t("cities.guide.cover_meta", { year, pages });
+  return year ? String(year) : "";
+});
+
+const priceLabel = computed(() => {
+  const currency = !props.guide.currency || props.guide.currency === "SAR" ? t("tours.currency") : props.guide.currency;
+  return `${number(Number(props.guide.price))} ${currency}`;
+});
+
+// Reusable chrome; the discount line only when the API sends a discount
+// (it's null for now — never a made-up percentage).
 const checklist = computed(() => [
   t("cities.guide.checklist.instant"),
   t("cities.guide.checklist.updates"),
   t("cities.guide.checklist.offline"),
-  t("cities.guide.checklist.discount", {
-    percent: props.guide.discountPercent,
-    city: props.guide.name,
-  }),
+  ...(props.guide.discount?.percent
+    ? [t("cities.guide.checklist.discount", { percent: props.guide.discount.percent, city: props.guide.name })]
+    : []),
 ]);
 </script>

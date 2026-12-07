@@ -16,6 +16,7 @@
 
         <form
           class="flex items-center gap-2"
+          novalidate
           @submit.prevent="onSubscribe"
         >
           <input
@@ -39,7 +40,7 @@
           class="text-sm md:basis-full md:text-end"
           :class="subscribeStatus === 'success' ? 'text-[#7ee3dd]' : 'text-[#ffb4a2]'"
         >
-          {{ t(`footer.newsletter.${subscribeStatus}`) }}
+          {{ subscribeMessage || t(`footer.newsletter.${subscribeStatus}`) }}
         </p>
       </div>
 
@@ -135,7 +136,12 @@
           <NuxtLink :to="localePath('/privacy')" class="-my-1 py-1 transition hover:text-white">
             {{ t("footer.privacy") }}
           </NuxtLink>
-          <a href="#" class="-my-1 inline-flex items-center gap-1 py-1 transition hover:text-white">
+          <a
+            href="https://riadiat.sa"
+            target="_blank"
+            rel="noopener"
+            class="-my-1 inline-flex items-center gap-1 py-1 transition hover:text-white"
+          >
             {{ t("footer.platform") }}
             <AppIcon :path="mdiArrowTopRight" :size="14" />
           </a>
@@ -193,79 +199,87 @@ const licenseText = computed(() => {
   return no ? t("footer.license_no", { no }) : null;
 });
 
-// Newsletter. The payload names its endpoint (`footer.newsletter.endpoint`,
-// currently "/api/newsletter" — outside /api/v1), so resolve it against the API
-// origin; an absolute URL makes ofetch skip the `/api/v1` baseURL.
+// Newsletter: POST /api/v1/newsletter { email }. The backend confirmed the
+// versioned path (`tours-website-frontend.md` §9) and the unversioned
+// `/api/newsletter` that `footer.newsletter.endpoint` still advertises answers
+// 404, so the request goes through the shared client (baseURL = /api/v1) and
+// the payload's `endpoint` is ignored. Only the copy comes from the payload.
 interface NewsletterInfo {
   title?: string | null;
   subtitle?: string | null;
-  endpoint?: string | null;
 }
 const newsletter = computed(() => (footer.value?.newsletter ?? null) as NewsletterInfo | null);
 const newsletterCopy = computed(() => ({
   title: newsletter.value?.title || t("footer.newsletter.title"),
   subtitle: newsletter.value?.subtitle || t("footer.newsletter.subtitle"),
 }));
-const apiBase = useRuntimeConfig().public.apiBaseURL as string;
-const newsletterUrl = computed(() => {
-  const path = newsletter.value?.endpoint || "/api/newsletter";
-  try {
-    return new URL(path, apiBase).href;
-  } catch {
-    return path; // No/relative API base configured — let ofetch resolve it.
-  }
-});
 
-// POST { email }.
 const api = useApi();
 const email = ref("");
 const subscribing = ref(false);
-const subscribeStatus = ref<"success" | "error" | null>(null);
+type SubscribeStatus = "success" | "invalid" | "duplicate" | "error";
+const subscribeStatus = ref<SubscribeStatus | null>(null);
+/** The backend's own (localized) validation message, when it sends one. */
+const subscribeMessage = ref<string | null>(null);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 async function onSubscribe() {
-  if (!email.value || subscribing.value) return;
+  if (subscribing.value) return;
+  subscribeMessage.value = null;
+  const value = email.value.trim();
+  if (!EMAIL_RE.test(value)) {
+    subscribeStatus.value = "invalid";
+    return;
+  }
   subscribing.value = true;
   subscribeStatus.value = null;
   try {
-    await api(newsletterUrl.value, { method: "POST", body: { email: email.value } });
+    await api("newsletter", { method: "POST", body: { email: value } });
     subscribeStatus.value = "success";
     email.value = "";
-  } catch {
-    subscribeStatus.value = "error";
+  } catch (err) {
+    const { status, fields } = parseAuthError(err);
+    if (status === 409) {
+      subscribeStatus.value = "duplicate";
+    } else if (status === 422) {
+      // Laravel validation: invalid format or already subscribed (unique
+      // rule) — both arrive as `errors.email`; show the server's wording.
+      subscribeStatus.value = "invalid";
+      subscribeMessage.value = fields.email || null;
+    } else {
+      subscribeStatus.value = "error";
+    }
   } finally {
     subscribing.value = false;
   }
 }
 
+// Same source as /contact and the legal help box (useContactInfo).
+const { info: contactInfo, links: contactLinks } = useContactInfo();
 const contactItems = computed(() => {
-  const phone = pick("phone");
-  const whatsapp = pick("whatsapp");
-  const mail = pick("email");
-  const hours = pick("working_hours");
-  const digits = (v: string) => v.replace(/[^\d+]/g, "");
+  const c = contactInfo.value;
+  const l = contactLinks.value;
   return [
-    phone && { key: "phone", icon: mdiPhone, text: phone, href: `tel:${digits(phone)}` },
-    whatsapp && {
-      key: "whatsapp",
-      icon: mdiWhatsapp,
-      text: whatsapp,
-      href: `https://wa.me/${digits(whatsapp).replace(/^\+/, "")}`,
-    },
-    mail && { key: "email", icon: mdiEmailOutline, text: mail, href: `mailto:${mail}` },
-    hours && { key: "hours", icon: mdiClockOutline, text: hours, href: null as string | null },
+    c.phone && { key: "phone", icon: mdiPhone, text: c.phone, href: l.phone },
+    c.whatsapp && { key: "whatsapp", icon: mdiWhatsapp, text: c.whatsapp, href: l.whatsapp },
+    c.email && { key: "email", icon: mdiEmailOutline, text: c.email, href: l.email },
+    c.hours && { key: "hours", icon: mdiClockOutline, text: c.hours, href: null as string | null },
   ].filter(Boolean) as { key: string; icon: string; text: string; href: string | null }[];
 });
 
 // Order follows the design right-to-left: brand, then explore, travelers,
 // partners, with the contact column rendered last (leftmost in RTL).
-const columns = computed(() => [
+// Only pages that exist are linked. City experiences / city guides live under
+// /cities/:id/… with no site-wide index yet, so they're left out until one ships.
+const columns = computed<{ title: string; links: { label: string; to: string }[] }[]>(() => [
   {
     title: t("footer.explore.title"),
     links: [
-      { label: t("footer.explore.schedule"), to: "#" },
-      { label: t("footer.explore.experiences"), to: "#" },
-      { label: t("footer.explore.cities"), to: "#" },
-      { label: t("footer.explore.guides"), to: "#" },
-      { label: t("footer.explore.corporate"), to: "#" },
+      { label: t("footer.explore.schedule"), to: localePath("/tours") },
+      { label: t("footer.explore.guides"), to: localePath("/guides") },
+      { label: t("footer.explore.corporate"), to: localePath("/request") },
+      { label: t("footer.explore.about"), to: localePath("/about") },
+      { label: t("footer.explore.contact"), to: localePath("/contact") },
     ],
   },
   {
@@ -273,7 +287,7 @@ const columns = computed(() => [
     links: [
       { label: t("footer.travelers.custom"), to: localePath("/request") },
       { label: t("footer.travelers.budget"), to: localePath("/plan") },
-      { label: t("footer.travelers.bookings"), to: "#" },
+      { label: t("footer.travelers.bookings"), to: localePath("/profile") },
       { label: t("footer.travelers.faq"), to: localePath("/faq") },
       { label: t("footer.travelers.refund"), to: localePath("/refund") },
     ],
@@ -281,10 +295,10 @@ const columns = computed(() => [
   {
     title: t("footer.partners.title"),
     links: [
-      { label: t("footer.partners.guide"), to: "#" },
-      { label: t("footer.partners.company"), to: "#" },
-      { label: t("footer.partners.services"), to: "#" },
-      { label: t("footer.partners.login"), to: "#" },
+      { label: t("footer.partners.guide"), to: localePath({ path: "/register", query: { as: "guide" } }) },
+      { label: t("footer.partners.company"), to: localePath({ path: "/register", query: { as: "company" } }) },
+      { label: t("footer.partners.services"), to: localePath("/partner") },
+      { label: t("footer.partners.login"), to: localePath("/login") },
     ],
   },
 ]);

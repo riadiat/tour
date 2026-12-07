@@ -5,6 +5,14 @@
         <!-- Main content (RTL: start / right) -->
         <div class="min-w-0 flex-1">
           <div class="flex flex-col gap-10 md:gap-12">
+            <!-- Each tour carries its own policy from the API (tour page +
+                 checkout). Until the backend serves the platform policy too,
+                 this page's tables are general guidance, and it says so
+                 instead of claiming they match every tour. -->
+            <p class="rounded-surface border border-primary/20 bg-primary/5 p-4 text-sm leading-7 text-fg" role="note">
+              {{ t("legal.refund.per_tour_note") }}
+            </p>
+
             <!-- Single-day tours table -->
             <section>
               <h2 class="refund-heading">{{ t("legal.refund.oneday.title") }}</h2>

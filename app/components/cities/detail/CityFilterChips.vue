@@ -8,12 +8,8 @@
         type="button"
         role="tab"
         :aria-selected="f.key === modelValue"
-        class="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-        :class="
-          f.key === modelValue
-            ? selectedClass
-            : 'border border-border bg-surface text-fg-muted hover:border-primary hover:text-primary'
-        "
+        class="inline-flex items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        :class="chipClass(f.key === modelValue)"
         @click="emit('update:modelValue', f.key)"
       >
         {{ f.label }}
@@ -31,15 +27,31 @@ const props = withDefaults(
     modelValue: string;
     /** Selected-pill colour: deep teal (default) or brand teal. */
     tone?: "dark" | "brand";
+    /** Pill size: compact `sm` (city pages) or the larger home-page `md`. */
+    size?: "sm" | "md";
   }>(),
-  { tone: "dark" }
+  { tone: "dark", size: "sm" }
 );
 
-defineEmits<{ "update:modelValue": [key: string] }>();
+const emit = defineEmits<{ "update:modelValue": [key: string] }>();
 
-const selectedClass = computed(() =>
-  props.tone === "brand"
-    ? "bg-primary text-white"
-    : "bg-primary-darkest text-white"
-);
+// Literal class strings so Tailwind's JIT keeps them.
+const TONE = {
+  dark: "border-primary-darkest bg-primary-darkest text-white",
+  brand: "border-primary bg-primary text-white",
+} as const;
+
+// `md` follows the Figma partners chips: 18×9 padding, 15px, regular weight
+// with an extra-bold selected pill.
+const SIZE = {
+  sm: { base: "px-4 py-2 text-sm font-semibold", selected: "", idle: "text-fg-muted" },
+  md: { base: "px-[18px] py-[9px] text-[15px]", selected: "font-extrabold", idle: "font-normal text-fg" },
+} as const;
+
+const IDLE = "border-border bg-surface hover:border-primary hover:text-primary";
+
+function chipClass(selected: boolean) {
+  const size = SIZE[props.size];
+  return [size.base, selected ? [TONE[props.tone], size.selected] : [IDLE, size.idle]];
+}
 </script>

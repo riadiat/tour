@@ -449,6 +449,16 @@ function listOptions(key: FieldKey) {
   ];
 }
 
+// Placeholder for the destination field: a few of the destinations the API
+// actually offers ("الرياض، العلا…"), so it can never name a city that isn't
+// in the list; a generic prompt when the list is empty.
+const destinationHint = computed(() => {
+  const names = (search.value?.destinations ?? []).slice(0, 2).map((d) => d.name);
+  return names.length
+    ? `${names.join(locale.value === "en" ? ", " : "، ")}…`
+    : t("home.hero.fields.destination.value");
+});
+
 function fieldHasValue(key: FieldKey) {
   return selected[key] !== "";
 }
@@ -458,7 +468,7 @@ function fieldText(key: FieldKey) {
   switch (key) {
     case "destination":
       return listOptions("destination").find((o) => o.value === v && v)?.label
-        ?? t("home.hero.fields.destination.value");
+        ?? destinationHint.value;
     case "type":
       return listOptions("type").find((o) => o.value === v)?.label ?? t("home.hero.fields.type.value");
     case "date":

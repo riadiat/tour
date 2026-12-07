@@ -66,7 +66,7 @@ It is multipart, the same style as `network/tour-operator`. We'd also need list,
 `{site}/cities/{region_id}/guide/success?order={order_number}`
 (or `{site}/en/...` when the user's locale is `en`).
 
-If the return URL has to be passed in, accept `return_url` in the purchase body and we'll send it.
+The website already sends `return_url` (that success URL, without `?order=`) in the purchase body: please honour it and append `?order={order_number}`.
 
 **Same question for tour bookings:** please confirm where `POST tours/bookings/{code}/pay` returns to. We use `/checkout/confirmed?code={code}`.
 
@@ -81,6 +81,20 @@ If the return URL has to be passed in, accept `return_url` in the purchase body 
 **Needed (pick one):**
 - make `email` optional (`nullable|email|unique`) on `user/auth/register`, **or**
 - add `POST user/auth/quick-register { name, phone_code, phone }`, which creates a visitor account with no password and texts the code. `verify-code-phone` then returns the token as it does now.
+
+### 5a. Visitor sign-up: `POST user/auth/visitor/request-code` 🆕
+**Why:** the visitor sign-up page (`/register/visitor`) asks only for an email and a name, then a 4-digit email code. No endpoint creates such an account or sends that code: `user/auth/register` needs password, IBAN and bank. So `verify-code` can never succeed. Until this ships, the page shows "visitor sign-up isn't available yet" and sends nothing.
+
+**Request** (public, no token; please throttle it):
+```json
+{ "email": "email, required", "name": "string, required, 2–60" }
+```
+**Behaviour:** create a visitor account with no password, IBAN or bank. If an unverified visitor account already has this email, reuse it. Then email a 4-digit code. `verify-code { email, pin_code }` returns the token as it does now, and `resend-code { email }` sends a new code.
+
+**Responses:**
+- `200` when the code was sent.
+- `422` with `errors.email` / `errors.name`, for example when the email belongs to a verified account.
+- `429` when throttled, with a `Retry-After` header if possible.
 
 ### 6. A wrong phone code returns `401`
 **Why:** `verify-code-phone` answers a wrong code with `401`. On the website a `401` means "your session expired". It works today only because a guest has no token yet, but it would log out a signed-in user who verifies a new phone.
@@ -201,12 +215,17 @@ Each item below is a screen or button that already exists on the website and is 
 ### 19. Guide dashboard
 | Screen | Endpoint we'd call | What we need |
 |---|---|---|
-| My tours | `GET tours/guide/tours` 🔒 | The tours the guide leads (tour card shape) plus `role` (lead or assistant) and the upcoming date. |
-| Earnings history | `GET tours/guide/earnings?from=&to=` 🔒 | `totals { gross, platform_fee, net }`, `by_month[]`, and rows `{ date, tour_title, booking_code, gross, fee, net, status }`. |
+| My tours | `GET tours/guide/tours` 🔒 | The guide's own tours and the company tours they lead. Per item: `id`, `title`, `kind` (`own` or `company`), `status {value,label}` (`published`, `pending`, `draft`, `paused`, `accepted`), `city {name}`, `duration_hours`, `company {name}` and `assignment_id` for company tours, `next_date` (ISO), `price`, `bookings_count`, `rating`. Optional `stats { published, upcoming_this_month, avg_rating, total_bookings }`. Also endpoints to create, edit, pause and activate a private tour. |
+| Earnings history | `GET tours/guide/earnings?from=&to=` 🔒 | `totals { gross, platform_fee, net, month, previous_month }`, `balance { available, pending }`, `by_month[] { month: "YYYY-MM", net }`, `sources[] { type, amount }` for the current month, and rows `{ id, date, type (own \| assignment \| tip \| payout), tour_title, booking_code, gross, fee, net, status {value,label} (pending \| available \| paid) }`. Optional: `bank_account { bank_name, iban_last4 }`, `auto_payout { enabled, day_label }`, `last_payout { date, amount }`, `years[]`. The `/guide/earnings` page is built on this and shows "coming soon" while it returns 404. |
 | Payouts | `GET tours/guide/payouts` 🔒, `POST tours/guide/payouts` 🔒 | A list of `{ id, amount, status {value,label}, requested_at, paid_at }`, plus a request for an amount up to `available_balance`. |
-| Edit profile | `POST tours/guide/account` 🔒 (multipart) | The editable fields: bio, languages[], specialties[], cities[], image. |
+| Edit profile | `POST tours/guide/account` 🔒 (multipart) | The `/guide/account` page already sends: `name`, `display_name`, `email`, `phone`, `city_id`, `experience_range`, `bio`, `specialties[]`, `languages[]`, `image` (or `remove_image=1`), and the visibility switches `show_in_search`, `accept_client_requests`, `accept_assignments`, `show_phone` (`1`/`0`). Please also return all of these in `GET tours/guide/account`, plus `license { number, status, expires_at, document_url }`, `certificates[]` (same shape plus `title`), `experience_years` and `tours_count`. |
 | Licence renewal | `POST tours/guide/licence` 🔒 (multipart) | A new licence file and expiry date. It goes to admin review, and the response has `status { value, label }`. |
 | Settings | `GET/PUT tours/guide/settings` 🔒 | Notification preferences in the same `{ settings: [{ key, enabled }] }` shape as travellers. |
+| Calendar: month data | `GET tours/guide/availability?month=YYYY-MM` 🔒 | The response shape isn't documented. The calendar expects `days[] { date, is_available, events[] { type (tour \| assignment \| offer \| request), status, title, city } }`, so each day can show the guide's tours, company assignments, sent offers and requests awaiting a reply. |
+| Calendar: weekly hours | `GET/PUT tours/guide/availability/weekly` 🔒 | Per weekday `{ weekday (0 = Sunday), enabled, from "HH:mm", to "HH:mm" }`. |
+| Calendar: booking preferences | `GET/PUT tours/guide/preferences` 🔒 | `{ min_notice_hours, max_tours_per_day, city_ids[] }`. |
+| Calendar: closed-day reason | `PUT tours/guide/availability` 🔒 | Accept an optional `reason` (e.g. personal, vacation) and return it in the month data; the design lists it under each closed day. A range (`from`, `to`) would also save one request per day. |
+| Calendar: Google sync | `POST tours/guide/calendar/google` 🔒 | OAuth connect + two-way sync, or an `.ics` feed URL the guide can subscribe to. |
 
 ### 20. Company dashboard
 | Action | Endpoint we'd call | What we need |

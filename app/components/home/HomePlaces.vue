@@ -47,18 +47,37 @@ import { mdiChevronLeft } from "@mdi/js";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { number } = useMoney();
 
-// Structure/media in code; all copy localized. Shared values (location,
-// schedule, price, amenities) mirror the design where the three cards differ
-// only by title + image. Swap for API data later without touching PlaceCard.
-const SOURCE = [
+// Live places from GET workspaces. If the API is unreachable the section falls
+// back to the localized sample cards (which point at the listing).
+const { data: live } = useFeaturedWorkspaces(3);
+
+const SAMPLE = [
   { key: "chalet", image: "/places/chalet.png" },
   { key: "resort", image: "/places/resort.png" },
   { key: "hotel", image: "/places/hotel.png" },
 ] as const;
 
-const places = computed(() =>
-  SOURCE.map((s) => ({
+const places = computed(() => {
+  if (live.value?.length) {
+    return live.value.map((w) => ({
+      key: String(w.id),
+      props: {
+        images: w.images.slice(0, 5),
+        title: w.title,
+        location: w.location,
+        price: w.price ? number(w.price) : undefined,
+        priceUnit: t(`workspaces.per.${w.priceUnit}`),
+        currency: t("place.currency"),
+        typeLabel: w.type,
+        statusLabel: w.available ? t("place.badge_status_available") : t("workspaces.closed"),
+        amenities: w.amenities,
+        to: localePath(`/workspaces/${w.id}`),
+      },
+    }));
+  }
+  return SAMPLE.map((s) => ({
     key: s.key,
     props: {
       images: [s.image],
@@ -78,12 +97,12 @@ const places = computed(() =>
       ],
       to: localePath("/workspaces"),
     },
-  }))
-);
+  }));
+});
 
-function onShare(place: { key: string; props: { title: string; to: string } }) {
+function onShare(place: { props: { title: string; to: string } }) {
   if (import.meta.client && navigator.share) {
-    navigator.share({ title: place.props.title, url: place.props.to }).catch(() => {});
+    navigator.share({ title: place.props.title, url: new URL(place.props.to, location.origin).href }).catch(() => {});
   }
 }
 </script>
