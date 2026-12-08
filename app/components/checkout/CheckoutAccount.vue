@@ -41,15 +41,15 @@
       <span class="h-px flex-1 bg-border" />
     </div>
 
-    <!-- Phone + resend: field leads, resend button on the end edge. -->
+    <!-- Email + resend: field leads, resend button on the end edge. -->
     <div class="mt-5 flex items-end gap-2.5">
       <div class="flex-1">
         <AppTextField
-          name="checkout-phone"
-          type="tel"
-          autocomplete="tel"
-          :label="t('checkout.account.phone_label')"
-          :placeholder="t('checkout.account.phone_ph')"
+          name="checkout-email"
+          type="email"
+          autocomplete="email"
+          :label="t('checkout.account.email_label')"
+          :placeholder="t('checkout.account.email_ph')"
         />
       </div>
       <button
@@ -68,20 +68,13 @@
       <AuthOtp v-model="otp" @complete="emit('verified')" />
     </div>
 
-    <!-- Name + email: name leads on the start edge, email on the end edge. -->
-    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+    <!-- Name -->
+    <div class="mt-5">
       <AppTextField
         name="checkout-name"
         autocomplete="name"
         :label="t('checkout.account.name_label')"
         :placeholder="t('checkout.account.name_ph')"
-      />
-      <AppTextField
-        name="checkout-email"
-        type="email"
-        autocomplete="email"
-        :label="t('checkout.account.email_label')"
-        :placeholder="t('checkout.account.email_ph')"
       />
     </div>
 

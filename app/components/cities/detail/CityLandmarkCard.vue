@@ -1,8 +1,10 @@
 <template>
   <!-- Presentational landmark card. Direction-agnostic: `text-start` + logical
        utilities mirror it correctly under RTL/LTR. -->
+  <!-- `landmark-{id}` is the deep-link target used by the home landmark cards. -->
   <article
-    class="group flex h-full flex-col overflow-hidden rounded-card bg-surface text-start shadow-card ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+    :id="`landmark-${landmark.id}`"
+    class="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-card bg-surface text-start shadow-card ring-1 ring-black/5 target:ring-2 target:ring-primary transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
   >
     <!-- Cover + badges -->
     <div class="relative h-44 w-full overflow-hidden">

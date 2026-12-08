@@ -11,7 +11,7 @@
     </div>
 
     <p class="text-lg font-bold text-primary-darkest">{{ user.name }}</p>
-    <p class="text-[13px] text-fg-muted" dir="ltr">{{ user.phone }}</p>
+    <p v-if="user.phone" class="text-[13px] text-fg-muted" dir="ltr">{{ user.phone }}</p>
 
     <span
       class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-deep"

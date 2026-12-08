@@ -1,6 +1,9 @@
 <template>
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-    <div class="min-w-0">
+  <!-- Title block takes the free space (flex-1) and the actions wrap within
+       their own box, so a long action row can never squeeze the title into a
+       one-word-per-line column. Side by side only from lg up. -->
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="min-w-0 lg:flex-1">
       <!-- Breadcrumb: naturally ordered, separators auto-flip with the locale dir. -->
       <nav v-if="breadcrumb?.length" class="mb-2 flex flex-wrap items-center gap-1.5 text-sm text-fg-muted">
         <template v-for="(crumb, i) in breadcrumb" :key="i">
@@ -28,7 +31,7 @@
       <p v-if="subtitle" class="mt-1.5 text-sm text-fg-muted md:text-base">{{ subtitle }}</p>
     </div>
 
-    <div v-if="$slots.actions" class="flex shrink-0 flex-wrap items-center gap-2.5">
+    <div v-if="$slots.actions" class="flex flex-wrap items-center gap-2.5 lg:max-w-[60%] lg:justify-end">
       <slot name="actions" />
     </div>
   </div>

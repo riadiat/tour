@@ -1,21 +1,34 @@
 /**
- * Sample data powering the city experiences listing page
- * (`/cities/[id]/experiences`).
+ * City experiences listing (`/cities/[id]/experiences`), from the live API
+ * (shapes checked 2026-12-07):
  *
- * Mirrors `useCityDetail` / `useTourDetail`: there is no live endpoint yet, so
- * the localized demo content (picked with `locale.value`, the project
- * convention) is co-located here. The returned shape is API-ready, so swapping
- * in a `useAsyncData` fetch later is a drop-in change. Reusable UI chrome lives
- * in i18n under `experiences.*`; only this city's proper nouns live here.
+ *   GET tours/regions/{id}                       → { id, name, … } (404 → unknown city)
+ *   GET tours/regions/{id}/experiences?per_page= → items + meta + filters { types, domains } + featured
+ *
+ * The list pages exhibitions AND published experiences of approved companies
+ * together (QA reply §9). Every row has `kind`: `"exhibition"` opens the
+ * exhibition page (/experiences/{id}), `"experience"` opens
+ * /experiences/company/{id} (GET tours/experiences/{id}). Ids of the two kinds
+ * can coincide, so a card's `id` is `kind-id`. `per_page` caps at 50, so the
+ * first 50 are loaded and filtered/sorted in the browser (the global
+ * /experiences page merges several regions the same way). `featured[]` is always empty and its item shape is undocumented,
+ * so the featured strip stays hidden until it's specified.
  */
 import {
   mdiViewGridOutline,
+  mdiTools,
+  mdiSilverwareForkKnife,
+  mdiDramaMasks,
+  mdiHiking,
+  mdiSpa,
+  mdiPalette,
   mdiWeatherNight,
   mdiHomeCityOutline,
   mdiImageMultipleOutline,
   mdiHandshakeOutline,
   mdiAccountGroupOutline,
   mdiSchoolOutline,
+  mdiShapeOutline,
 } from "@mdi/js";
 
 /** A `{ key, label }` filter chip. The first chip (`all`) clears the filter. */
@@ -33,49 +46,49 @@ export interface ExpType extends ExpFilter {
 /** The person hosting the experience, shown in the card footer. */
 export interface ExpHost {
   name: string;
-  /** Role line, e.g. "رائد أعمال · محمصة". */
-  role: string;
-  avatar: string;
+  role: string | null;
+  avatar: string | null;
 }
 
 /** One card in the experiences grid. */
 export interface ExperienceItem {
+  /** `kind-id` — unique across exhibitions and company experiences. */
   id: string;
-  /** Filter key — matches an `ExpType.key`. */
+  kind: "exhibition" | "experience";
+  /** Detail page, when the item's kind has one (exhibitions today). */
+  to: string | null;
   typeKey: string;
-  /** Filter key — matches a domain `ExpFilter.key`. */
   domainKey: string;
-  /** Pill label, e.g. "زيارة · ريادة الأعمال" (type · domain). */
+  domainLabel: string;
+  /** Pill label: type · domain (domain only when the API sends one). */
   pill: string;
-  /** Localized city label shown as an outlined pill, e.g. "الرياض". */
   city: string;
   title: string;
-  /** Optional floating date badge over the image. */
+  /** ISO date, for "soonest" sorting. */
+  startsAt: string | null;
+  /** Floating date badge over the image. */
   date?: { day: string; month: string };
-  /** 0–5, one decimal. */
-  rating: number;
-  host: ExpHost;
-  /** Per-person price, numeric so the card can format it. */
-  price: number;
-  image: string;
+  /** 0–5; `null` hides the rating row. */
+  rating: number | null;
+  host: ExpHost | null;
+  price: number | null;
+  image: string | null;
 }
 
-/** A highlighted card in the dark "featured" strip. */
+/** A highlighted card in the dark "featured" strip (not served yet). */
 export interface FeaturedExperience {
   id: string;
   image: string;
-  /** Remaining seats — drives the orange scarcity badge. */
   seats: number;
   title: string;
   subtitle: string;
-  /** Footer meta line, e.g. "أمسية · الأكل والقهوة · 380 ر.س". */
   meta: string;
 }
 
 export interface CityExperiences {
   id: string;
   name: string;
-  /** Total matching experiences (for the results count). */
+  /** Total experiences in the city (meta.total). */
   total: number;
   types: ExpType[];
   domains: ExpFilter[];
@@ -83,315 +96,123 @@ export interface CityExperiences {
   items: ExperienceItem[];
 }
 
-export function useCityExperiences(id: string) {
-  const { locale } = useI18n();
+/** One row of GET tours/regions/{id}/experiences. */
+export interface ApiExperience {
+  /** `"exhibition"` → GET network/exhibitions/{id}; `"experience"` → GET tours/experiences/{id}. */
+  kind?: string | null;
+  id: number;
+  type: { value: string; label: string } | null;
+  domain: { value: string | number; label: string } | null;
+  title: string;
+  image: string | null;
+  city: string | null;
+  date: string | null;
+  rating: number | null;
+  price: number | null;
+  host: { name: string; role: string | null; photo: string | null } | null;
+}
 
-  const data = computed<CityExperiences>(() => {
-    const ar = locale.value === "ar";
-    const city = ar ? "الرياض" : "Riyadh";
+export interface ApiExperiencesResponse {
+  data: ApiExperience[];
+  meta?: { total?: number; last_page?: number };
+  filters?: {
+    types?: { value: string; label: string }[];
+    domains?: { value: string | number; label: string; count?: number }[];
+  };
+}
 
-    const types: ExpType[] = ar
-      ? [
-          { key: "all", label: "الكل", icon: mdiViewGridOutline },
-          { key: "evenings", label: "الأمسيات", icon: mdiWeatherNight },
-          { key: "visits", label: "الزيارات", icon: mdiHomeCityOutline },
-          { key: "exhibitions", label: "المعارض", icon: mdiImageMultipleOutline },
-          { key: "services", label: "الخدمات", icon: mdiHandshakeOutline },
-          { key: "meetings", label: "اللقاءات", icon: mdiAccountGroupOutline },
-          { key: "courses", label: "الدورات", icon: mdiSchoolOutline },
-        ]
-      : [
-          { key: "all", label: "All", icon: mdiViewGridOutline },
-          { key: "evenings", label: "Evenings", icon: mdiWeatherNight },
-          { key: "visits", label: "Visits", icon: mdiHomeCityOutline },
-          { key: "exhibitions", label: "Exhibitions", icon: mdiImageMultipleOutline },
-          { key: "services", label: "Services", icon: mdiHandshakeOutline },
-          { key: "meetings", label: "Meetings", icon: mdiAccountGroupOutline },
-          { key: "courses", label: "Courses", icon: mdiSchoolOutline },
-        ];
+export const TYPE_ICONS: Record<string, string> = {
+  evening: mdiWeatherNight,
+  visit: mdiHomeCityOutline,
+  exhibition: mdiImageMultipleOutline,
+  service: mdiHandshakeOutline,
+  meeting: mdiAccountGroupOutline,
+  course: mdiSchoolOutline,
+  workshop: mdiTools,
+  tasting: mdiSilverwareForkKnife,
+  cultural: mdiDramaMasks,
+  adventure: mdiHiking,
+  wellness: mdiSpa,
+  craft: mdiPalette,
+};
 
-    const domains: ExpFilter[] = ar
-      ? [
-          { key: "all", label: "كل المجالات" },
-          { key: "food", label: "الأكل والقهوة" },
-          { key: "art", label: "الفن والتصميم" },
-          { key: "history", label: "التاريخ والثقافة" },
-          { key: "nature", label: "الطبيعة والهواء الطلق" },
-          { key: "wellness", label: "العافية والجمال" },
-          { key: "business", label: "ريادة الأعمال" },
-        ]
-      : [
-          { key: "all", label: "All domains" },
-          { key: "food", label: "Food & coffee" },
-          { key: "art", label: "Art & design" },
-          { key: "history", label: "History & culture" },
-          { key: "nature", label: "Nature & outdoors" },
-          { key: "wellness", label: "Wellness & beauty" },
-          { key: "business", label: "Entrepreneurship" },
-        ];
+/** The API's max page size for this endpoint. */
+export const EXPERIENCES_PER_PAGE = 50;
+const PER_PAGE = EXPERIENCES_PER_PAGE;
 
-    const featured: FeaturedExperience[] = ar
-      ? [
-          {
-            id: "najdi-dinner",
-            image: "/experiences/riyadh.png",
-            seats: 8,
-            title: "عشاء نجدي على سطح بيت طيني",
-            subtitle: "مع الطاهية نورة السديري · صاحبة مطعم في الدرعية",
-            meta: "أمسية · الأكل والقهوة · 380 ر.س",
-          },
-          {
-            id: "deerah-book",
-            image: "/tours/riyadh.png",
-            seats: 12,
-            title: "الديرة كما عاشها جدي",
-            subtitle: "مع مؤرخ من أهل الرياض · مؤلف كتاب عن الديرة",
-            meta: "لقاء · التاريخ والثقافة · 220 ر.س",
-          },
-          {
-            id: "sadu-weaving",
-            image: "/experiences/riyadh.png",
-            seats: 6,
-            title: "السدو من الخيط للقطعة",
-            subtitle: "مع حِرفية حاصلة على جائزة · مشغل في الرياض",
-            meta: "دورة · الفن والتصميم · 450 ر.س",
-          },
-        ]
-      : [
-          {
-            id: "najdi-dinner",
-            image: "/experiences/riyadh.png",
-            seats: 8,
-            title: "A Najdi dinner on a mud-house rooftop",
-            subtitle: "With chef Noura Al-Sudairi · owner of a Diriyah restaurant",
-            meta: "Evening · Food & coffee · SAR 380",
-          },
-          {
-            id: "deerah-book",
-            image: "/tours/riyadh.png",
-            seats: 12,
-            title: "Ad-Dirah as my grandfather lived it",
-            subtitle: "With a Riyadh-born historian · author of a book on the quarter",
-            meta: "Meetup · History & culture · SAR 220",
-          },
-          {
-            id: "sadu-weaving",
-            image: "/experiences/riyadh.png",
-            seats: 6,
-            title: "Sadu weaving, from thread to piece",
-            subtitle: "With an award-winning artisan · a Riyadh studio",
-            meta: "Course · Art & design · SAR 450",
-          },
-        ];
+/** Map one API row to a card, linked by its `kind`. */
+export function toExperienceItem(e: ApiExperience, locale: string): ExperienceItem {
+  const d = e.date ? new Date(e.date) : null;
+  const valid = !!d && !Number.isNaN(d.getTime());
+  // Day/month in Riyadh time (a midnight +03:00 date is still "yesterday" in UTC).
+  const dayFmt = new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: EVENT_TIME_ZONE });
+  const monthFmt = new Intl.DateTimeFormat(dateLocaleTag(locale), { month: "short", timeZone: EVENT_TIME_ZONE });
+  const kind = e.kind === "experience" ? "experience" : "exhibition";
+  return {
+    id: `${kind}-${e.id}`,
+    kind,
+    to: kind === "experience" ? `/experiences/company/${e.id}` : `/experiences/${e.id}`,
+    typeKey: e.type?.value ?? "",
+    domainKey: e.domain?.value != null ? String(e.domain.value) : "",
+    domainLabel: e.domain?.label ?? "",
+    pill: [e.type?.label, e.domain?.label].filter(Boolean).join(" · "),
+    city: e.city ?? "",
+    title: e.title,
+    startsAt: valid ? e.date : null,
+    date: valid ? { day: dayFmt.format(d!), month: monthFmt.format(d!) } : undefined,
+    rating: e.rating ?? null,
+    host: e.host?.name ? { name: e.host.name, role: e.host.role ?? null, avatar: e.host.photo ?? null } : null,
+    price: e.price ?? null,
+    image: e.image ?? null,
+  };
+}
 
-    const items: ExperienceItem[] = ar
-      ? [
-          {
-            id: "coffee-roastery",
-            typeKey: "visits",
-            domainKey: "business",
-            pill: "زيارة · ريادة الأعمال",
-            city,
-            title: "زيارة محمصة قهوة سعودية ولقاء مع صاحبها",
-            date: { day: "18", month: "يناير" },
-            rating: 4.3,
-            host: { name: "فهد الدوسري", role: "رائد أعمال · محمصة", avatar: "/guides/guide-4.png" },
-            price: 90,
-            image: "/experiences/riyadh.png",
-          },
-          {
-            id: "mobile-photography",
-            typeKey: "courses",
-            domainKey: "art",
-            pill: "دورة · الفن والتصميم",
-            city,
-            title: "تصوير المعالم بالجوال",
-            rating: 4.3,
-            host: { name: "خالد العنزي", role: "مرشد · مصوّر", avatar: "/guides/guide-1.png" },
-            price: 120,
-            image: "/tours/riyadh.png",
-          },
-          {
-            id: "turaif-evening",
-            typeKey: "evenings",
-            domainKey: "history",
-            pill: "أمسية · التاريخ والثقافة",
-            city,
-            title: "أمسية حكايات في حي الطريف",
-            date: { day: "22", month: "يناير" },
-            rating: 4.8,
-            host: { name: "ريم السبيعي", role: "باحثة · تاريخ نجد", avatar: "/guides/guide-2.jpg" },
-            price: 150,
-            image: "/hero/diriyah.png",
-          },
-          {
-            id: "najdi-table",
-            typeKey: "meetings",
-            domainKey: "food",
-            pill: "لقاء · الأكل والقهوة",
-            city,
-            title: "مائدة نجدية مع طاهية محلية",
-            rating: 4.6,
-            host: { name: "نورة السديري", role: "طاهية · بيت الدرعية", avatar: "/guides/guide-2.jpg" },
-            price: 220,
-            image: "/experiences/riyadh.png",
-          },
-          {
-            id: "wadi-hanifah-walk",
-            typeKey: "visits",
-            domainKey: "nature",
-            pill: "زيارة · الطبيعة والهواء الطلق",
-            city,
-            title: "مشي الغروب في وادي حنيفة",
-            date: { day: "25", month: "يناير" },
-            rating: 4.5,
-            host: { name: "سارة القحطاني", role: "مرشدة · طبيعة", avatar: "/guides/guide-3.jpg" },
-            price: 70,
-            image: "/hero/alula.png",
-          },
-          {
-            id: "design-exhibition",
-            typeKey: "exhibitions",
-            domainKey: "art",
-            pill: "معرض · الفن والتصميم",
-            city,
-            title: "جولة في معرض التصميم السعودي",
-            rating: 4.4,
-            host: { name: "ليان الحربي", role: "قيّمة فنية", avatar: "/guides/guide-1.png" },
-            price: 60,
-            image: "/hero/hegra.png",
-          },
-          {
-            id: "wellness-retreat",
-            typeKey: "services",
-            domainKey: "wellness",
-            pill: "خدمة · العافية والجمال",
-            city,
-            title: "جلسة عافية ويوغا عند الشروق",
-            date: { day: "28", month: "يناير" },
-            rating: 4.7,
-            host: { name: "دانة الزهراني", role: "مدربة عافية", avatar: "/guides/guide-2.jpg" },
-            price: 110,
-            image: "/hero/abha.png",
-          },
-          {
-            id: "masmak-walk",
-            typeKey: "visits",
-            domainKey: "history",
-            pill: "زيارة · التاريخ والثقافة",
-            city,
-            title: "جولة المصمك والديرة القديمة",
-            rating: 4.6,
-            host: { name: "فهد الدوسري", role: "مرشد · تاريخ", avatar: "/guides/guide-4.png" },
-            price: 100,
-            image: "/tours/riyadh.png",
-          },
-        ]
-      : [
-          {
-            id: "coffee-roastery",
-            typeKey: "visits",
-            domainKey: "business",
-            pill: "Visit · Entrepreneurship",
-            city,
-            title: "Visit a Saudi coffee roastery and meet its owner",
-            date: { day: "18", month: "Jan" },
-            rating: 4.3,
-            host: { name: "Fahad Al-Dosari", role: "Founder · roastery", avatar: "/guides/guide-4.png" },
-            price: 90,
-            image: "/experiences/riyadh.png",
-          },
-          {
-            id: "mobile-photography",
-            typeKey: "courses",
-            domainKey: "art",
-            pill: "Course · Art & design",
-            city,
-            title: "Shooting landmarks with your phone",
-            rating: 4.3,
-            host: { name: "Khaled Al-Anzi", role: "Guide · photographer", avatar: "/guides/guide-1.png" },
-            price: 120,
-            image: "/tours/riyadh.png",
-          },
-          {
-            id: "turaif-evening",
-            typeKey: "evenings",
-            domainKey: "history",
-            pill: "Evening · History & culture",
-            city,
-            title: "An evening of stories in At-Turaif",
-            date: { day: "22", month: "Jan" },
-            rating: 4.8,
-            host: { name: "Reem Al-Subaie", role: "Researcher · Najd history", avatar: "/guides/guide-2.jpg" },
-            price: 150,
-            image: "/hero/diriyah.png",
-          },
-          {
-            id: "najdi-table",
-            typeKey: "meetings",
-            domainKey: "food",
-            pill: "Meetup · Food & coffee",
-            city,
-            title: "A Najdi table with a local cook",
-            rating: 4.6,
-            host: { name: "Noura Al-Sudairi", role: "Chef · Diriyah home", avatar: "/guides/guide-2.jpg" },
-            price: 220,
-            image: "/experiences/riyadh.png",
-          },
-          {
-            id: "wadi-hanifah-walk",
-            typeKey: "visits",
-            domainKey: "nature",
-            pill: "Visit · Nature & outdoors",
-            city,
-            title: "A sunset walk in Wadi Hanifah",
-            date: { day: "25", month: "Jan" },
-            rating: 4.5,
-            host: { name: "Sara Al-Qahtani", role: "Guide · nature", avatar: "/guides/guide-3.jpg" },
-            price: 70,
-            image: "/hero/alula.png",
-          },
-          {
-            id: "design-exhibition",
-            typeKey: "exhibitions",
-            domainKey: "art",
-            pill: "Exhibition · Art & design",
-            city,
-            title: "A tour of the Saudi design exhibition",
-            rating: 4.4,
-            host: { name: "Lyan Al-Harbi", role: "Art curator", avatar: "/guides/guide-1.png" },
-            price: 60,
-            image: "/hero/hegra.png",
-          },
-          {
-            id: "wellness-retreat",
-            typeKey: "services",
-            domainKey: "wellness",
-            pill: "Service · Wellness & beauty",
-            city,
-            title: "A sunrise wellness and yoga session",
-            date: { day: "28", month: "Jan" },
-            rating: 4.7,
-            host: { name: "Dana Al-Zahrani", role: "Wellness coach", avatar: "/guides/guide-2.jpg" },
-            price: 110,
-            image: "/hero/abha.png",
-          },
-          {
-            id: "masmak-walk",
-            typeKey: "visits",
-            domainKey: "history",
-            pill: "Visit · History & culture",
-            city,
-            title: "A walk through Masmak and old Ad-Dirah",
-            rating: 4.6,
-            host: { name: "Fahad Al-Dosari", role: "Guide · history", avatar: "/guides/guide-4.png" },
-            price: 100,
-            image: "/tours/riyadh.png",
-          },
-        ];
+export function useCityExperiences(id: MaybeRefOrGetter<string>) {
+  const api = useApi();
+  const { t, locale } = useI18n();
 
-    return { id, name: city, total: 48, types, domains, featured, items };
-  });
+  const isNotFound = (err: unknown) => {
+    const e = err as { status?: number; statusCode?: number };
+    return (e?.status ?? e?.statusCode) === 404;
+  };
 
-  return { data };
+  return useAsyncData<CityExperiences | null>(
+    () => `city-experiences-${toValue(id)}-${locale.value}`,
+    async () => {
+      const regionId = toValue(id);
+      try {
+        const [region, list] = await Promise.all([
+          api<{ data: { id: number; name: string } }>(`tours/regions/${regionId}`),
+          api<ApiExperiencesResponse>(`tours/regions/${regionId}/experiences`, {
+            params: { per_page: PER_PAGE },
+          }),
+        ]);
+        if (!region.data) return null;
+
+        const items = (list.data ?? []).map((e) => toExperienceItem(e, locale.value));
+
+        const types = list.filters?.types ?? [];
+        const domains = list.filters?.domains ?? [];
+
+        return {
+          id: regionId,
+          name: region.data.name,
+          total: list.meta?.total ?? items.length,
+          types: [
+            { key: "all", label: t("experiences.all_types"), icon: mdiViewGridOutline },
+            ...types.map((ty) => ({ key: ty.value, label: ty.label, icon: TYPE_ICONS[ty.value] ?? mdiShapeOutline })),
+          ],
+          domains: domains.length
+            ? [{ key: "all", label: t("experiences.all_domains") }, ...domains.map((dm) => ({ key: String(dm.value), label: dm.label }))]
+            : [],
+          featured: [],
+          items,
+        };
+      } catch (err) {
+        if (isNotFound(err)) return null;
+        throw err;
+      }
+    },
+    { watch: [() => toValue(id), locale] }
+  );
 }

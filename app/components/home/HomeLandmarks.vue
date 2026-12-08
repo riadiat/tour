@@ -232,9 +232,12 @@ function mapItem(h: HighlightItem) {
     price: h.price != null ? String(h.price) : "",
     priceUnit: t("place.per_person"),
     currency: t("place.currency"),
-    // A landmark card opens the city it belongs to (/cities/[id]); fall back to
-    // the currently selected region when the item doesn't carry its own.
-    to: localePath(`/cities/${h.region_id ?? activeRegion.value}`),
+    // There is no landmark detail page: a card opens the city page of the
+    // landmark's own `region_id` and scrolls to *that* landmark's card there
+    // (`#landmark-{id}`, rendered by CityLandmarkCard). So every card links to
+    // a different place even when they share a region. Without a region_id
+    // the card isn't a link (no guessed destination).
+    to: h.region_id != null ? localePath(`/cities/${h.region_id}`) + `#landmark-${h.id}` : undefined,
   };
 }
 

@@ -1,0 +1,173 @@
+/* =====================================================================
+   "Somar" (ArbFONTS Somar), self-hosted. Ported from riadiat-nuxt4
+   (app/assets/scss/_fonts.scss) so both apps use the same type.
+
+   Somar renders smaller than Cairo at the same font-size (x-height 0.348em
+   vs 0.500em). `size-adjust: 144%` (0.500 / 0.348) scales the glyphs back
+   up to Cairo's size without changing any font-size, rem or layout value.
+   Keep it in step with the "Somar Fallback" size-adjust below.
+   ===================================================================== */
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Thin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 100;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-ThinItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-ExtraLight.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 200;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-ExtraLightItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Light.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-LightItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-RegularItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-MediumItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-SemiBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-SemiBoldItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-BoldItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-ExtraBold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-ExtraBoldItalic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-Black.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Somar";
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+  size-adjust: 144%;
+  src: url("../fonts/somar/ArbFONTS-Somar-BlackItalic.woff2") format("woff2");
+}
+
+/* Metric-matched fallback: a local system font reshaped to Somar's rendered
+   box, so swapping in Somar doesn't shift the layout. Values come from
+   Somar-Regular metrics (unitsPerEm 1500, ascent 1300, descent -500) against
+   Arial; size-adjust already includes the ×1.44 above. Several local() names
+   so it works on every platform (Arial is missing on Android/Linux). */
+@font-face {
+  font-family: "Somar Fallback";
+  src:
+    local("Arial"),
+    local("Roboto"),
+    local("Helvetica Neue"),
+    local("Helvetica"),
+    local("Liberation Sans"),
+    local("DejaVu Sans");
+  size-adjust: 91.7794%;
+  ascent-override: 135.9782%;
+  descent-override: 52.2993%;
+  line-gap-override: 0%;
+}

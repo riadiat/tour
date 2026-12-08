@@ -42,13 +42,13 @@
            small screens, inline from sm up. -->
       <div data-reveal="self" class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <NuxtLink
-          :to="localePath('/tours')"
+          :to="localePath('/plan')"
           class="inline-flex items-center justify-center rounded-[12px] bg-primary px-7 py-3.5 font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("home.how.cta_plan") }}
         </NuxtLink>
         <NuxtLink
-          :to="localePath('/contact')"
+          :to="localePath('/request')"
           class="inline-flex items-center justify-center rounded-[12px] border border-primary px-7 py-3.5 font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("home.how.cta_quote") }}

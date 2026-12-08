@@ -20,7 +20,11 @@
             :text="t('checkout.account.ready_banner')"
           />
 
-          <CheckoutPayment v-model:selected="selectedPayment" :locked="!ready" />
+          <CheckoutPayment
+            v-model:selected="selectedPayment"
+            :locked="!ready"
+            :quote="quote"
+          />
 
           <!-- Payment error (e.g. gateway unavailable, not enough seats). -->
           <CheckoutNotice v-if="payError" :text="payError" />
@@ -31,9 +35,21 @@
         <aside
           class="order-first w-full lg:order-last lg:sticky lg:top-24 lg:w-[380px] lg:shrink-0"
         >
+          <!-- Party size rejected (too many for the date's seats, or the
+               quote API said no): explain and offer to change it. -->
+          <div v-if="bookingError" class="mb-4 flex flex-col gap-2">
+            <CheckoutNotice :text="bookingError" />
+            <NuxtLink
+              :to="changeDateLink"
+              class="self-start text-sm font-semibold text-primary hover:underline"
+            >
+              {{ t("checkout.summary.change_booking") }}
+            </NuxtLink>
+          </div>
           <CheckoutSummary
             :ready="ready"
-            :quote="quote"
+            :blocked="!!bookingError"
+            :quote="quoteError ? null : quote"
             :tour-title="tourHeader?.title"
             :tour-image="tourHeader?.image"
             :tour-meta="tourHeader?.meta"
@@ -48,71 +64,70 @@
 
 <script setup lang="ts">
 import { parseAuthError } from "~/composables/useAuthApi";
+import { departureKey } from "~/composables/useTourDetail";
+import type { TourQuote } from "~/composables/useBooking";
 
 // The checkout has three account states:
-//   guest    → create account + verify phone (payment locked)
-//   verified → account just created, phone verified (payment unlocked)
+//   guest    → create account + verify email (payment locked)
+//   verified → account just created, email verified (payment unlocked)
 //   member   → signed-in Riadiat account, details pre-filled (payment unlocked)
 // A `?state=` query previews any of them; otherwise a signed-in visitor starts
 // as `member`, everyone else as `guest`. The summary + payment unlock when the
-// account is `ready`. Tour + travellers arrive as query params from the tour's
-// booking card (?tour=&adults=&children=).
-const { t } = useI18n();
+// account is `ready`. Tour, departure and travellers arrive as query params
+// from the tour's booking card (?tour=&departure=&adults=&children=).
+const { t, locale } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
 const api = useApi();
 const { quote: fetchQuote, create } = useBooking();
-const token = useCookie("auth_token");
+const { isAuthenticated } = useAuth();
 
 type AccountState = "guest" | "verified" | "member";
 const states: AccountState[] = ["guest", "verified", "member"];
 const queried = route.query.state as AccountState | undefined;
 
 const accountState = ref<AccountState>(
-  queried && states.includes(queried) ? queried : token.value ? "member" : "guest"
+  queried && states.includes(queried) ? queried : isAuthenticated.value ? "member" : "guest"
 );
 const selectedPayment = ref("applepay");
 const ready = computed(() => accountState.value !== "guest");
 
 const tourId = computed(() => String(route.query.tour ?? ""));
-const adults = computed(() => Math.max(1, Number(route.query.adults) || 1));
-const children = computed(() => Math.max(0, Number(route.query.children) || 0));
+const departureParam = computed(() => String(route.query.departure ?? ""));
+// The URL's party size is only a request: it's checked against the date's
+// seats below and by the quote API before anything can be paid.
+const adults = computed(() => Math.max(1, Math.floor(Number(route.query.adults)) || 1));
+const children = computed(() => Math.max(0, Math.floor(Number(route.query.children)) || 0));
+const party = computed(() => adults.value + children.value);
 
-// Live price box — recomputed whenever the tour / party size changes.
-const quoteReq = useAsyncData(
-  () => `checkout-quote-${tourId.value}-${adults.value}-${children.value}`,
-  async () => {
-    if (!tourId.value) return null;
-    try {
-      return await fetchQuote(tourId.value, { adults: adults.value, children: children.value });
-    } catch {
-      return null;
-    }
-  },
-  { watch: [tourId, adults, children] }
-);
+interface ApiDeparture {
+  id: number | null;
+  date_from: string;
+  date_to?: string | null;
+  seats_remaining?: number | null;
+}
 
-// Minimal tour fetch for the summary header (title / image / meta lines).
-const tourHeaderReq = useAsyncData(
+// Tour header for the summary (title / image / meta lines) plus its
+// departures, so the `?departure=` in the URL can be checked against them.
+const tourReq = useAsyncData(
   () => `checkout-tour-${tourId.value}`,
   async () => {
     if (!tourId.value) return null;
     try {
-      const d = (
+      return (
         await api<{
           data: {
             title: string;
             image: string;
             location?: string | null;
             date_from?: string | null;
+            date_to?: string | null;
+            seats?: { remaining: number | null } | null;
+            departures?: ApiDeparture[];
             presenters?: { items?: { name: string }[] };
           };
         }>(`tours/${tourId.value}`)
       ).data;
-      const meta = [d.location, d.date_from, d.presenters?.items?.[0]?.name].filter(
-        Boolean
-      ) as string[];
-      return { title: d.title, image: d.image, meta };
     } catch {
       return null;
     }
@@ -120,8 +135,110 @@ const tourHeaderReq = useAsyncData(
   { watch: [tourId] }
 );
 
-// The quote and the header are independent: run both requests concurrently.
-const [{ data: quote }, { data: tourHeader }] = await Promise.all([quoteReq, tourHeaderReq]);
+const { data: tour } = await tourReq;
+
+// Every departure of the tour (the base date comes back with id null).
+const departures = computed<ApiDeparture[]>(() => {
+  const d = tour.value;
+  if (!d) return [];
+  if (d.departures?.length) return d.departures;
+  return d.date_from
+    ? [{ id: null, date_from: d.date_from, date_to: d.date_to, seats_remaining: d.seats?.remaining }]
+    : [];
+});
+// `?departure=` is the departure id, or "base" for the tour's own date.
+const departure = computed(
+  () => departures.value.find((dep) => departureKey(dep.id) === departureParam.value) ?? null
+);
+
+// Never default to another date: with no / an unknown `?departure=`, send the
+// visitor back to the tour to pick one.
+const changeDateLink = computed(() =>
+  localePath({
+    path: `/tours/${tourId.value}`,
+    query: { departure: departureParam.value || undefined, pick_date: "1" },
+  })
+);
+if (tourId.value && tour.value && !departure.value) {
+  await navigateTo(changeDateLink.value, { replace: true });
+}
+
+// Live price box for the chosen departure — recomputed whenever the departure
+// or party changes. A rejected quote (e.g. 422 "not enough seats") keeps the
+// API's message for the page instead of silently showing no price.
+const quoteReq = useAsyncData(
+  () =>
+    `checkout-quote-${tourId.value}-${departureParam.value}-${adults.value}-${children.value}`,
+  async (): Promise<{ quote: TourQuote | null; error: string | null }> => {
+    const dep = departure.value;
+    if (!tourId.value || !dep) return { quote: null, error: null };
+    try {
+      return {
+        quote: await fetchQuote(tourId.value, {
+          departure_id: dep.id,
+          date: dep.date_from,
+          adults: adults.value,
+          children: children.value,
+        }),
+        error: null,
+      };
+    } catch (e) {
+      const err = parseAuthError(e);
+      return {
+        quote: null,
+        error:
+          err.status === 422
+            ? (err.message ?? t("checkout.summary.quote_rejected"))
+            : t("checkout.summary.quote_failed"),
+      };
+    }
+  },
+  { watch: [tourId, departureParam, adults, children] }
+);
+const { data: quoteRes } = await quoteReq;
+const quote = computed(() => quoteRes.value?.quote ?? null);
+const quoteError = computed(() => quoteRes.value?.error ?? null);
+
+const departureLabel = computed(() => {
+  const dep = departure.value;
+  if (!dep) return "";
+  const tag = dateLocaleTag(locale.value);
+  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+  const from = new Date(dep.date_from);
+  const to = dep.date_to ? new Date(dep.date_to) : null;
+  if (to && dep.date_to !== dep.date_from && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime())) {
+    return new Intl.DateTimeFormat(tag, opts).formatRange(from, to);
+  }
+  return formatDisplayDate(dep.date_from, locale.value, opts);
+});
+
+const tourHeader = computed(() => {
+  const d = tour.value;
+  if (!d) return null;
+  const meta = [d.location, departureLabel.value, d.presenters?.items?.[0]?.name].filter(
+    Boolean
+  ) as string[];
+  return { title: d.title, image: d.image, meta };
+});
+
+// Seats left on the chosen date: the quote is authoritative once it answers.
+const seatsLeft = computed(() => {
+  const fromQuote = quote.value?.seats_remaining;
+  return fromQuote !== undefined ? fromQuote : (departure.value?.seats_remaining ?? null);
+});
+
+// Why this party can't be booked as-is (null ⇒ it can). The API repeats these
+// checks on quote and on booking; this just stops an obviously bad request.
+const bookingError = computed<string | null>(() => {
+  if (quoteError.value) return quoteError.value;
+  const left = seatsLeft.value;
+  if (left != null && party.value > left) {
+    return left <= 0
+      ? t("checkout.summary.sold_out")
+      : t("checkout.summary.not_enough_seats", { count: left }, left);
+  }
+  return null;
+});
 
 // CheckoutPayment uses frontend ids; the API expects these snake_case values.
 const METHOD_MAP: Record<string, string> = {
@@ -135,14 +252,16 @@ const paying = ref(false);
 const payError = ref<string | null>(null);
 
 async function onPay() {
-  if (!tourId.value || paying.value) return;
-  if (quote.value && !quote.value.bookable) return;
+  if (!tourId.value || !departure.value || paying.value) return;
+  if (bookingError.value || !quote.value?.bookable) return;
   paying.value = true;
   payError.value = null;
   try {
-    // name/phone are optional — the backend fills them from the signed-in
+    // name/email are optional — the backend fills them from the signed-in
     // account; email is only needed for the invoice.
     const res = await create(tourId.value, {
+      departure_id: departure.value.id,
+      date: departure.value.date_from,
       adults: adults.value,
       children: children.value,
       payment_method: METHOD_MAP[selectedPayment.value] ?? "card",
@@ -156,7 +275,10 @@ async function onPay() {
     // the booking exists; show its confirmation.
     await navigateTo(localePath(`/checkout/confirmed?code=${res.data.code}`));
   } catch (e) {
-    payError.value = parseAuthError(e).message ?? t("checkout.summary.pay_error");
+    const err = parseAuthError(e);
+    payError.value = err.message ?? t("checkout.summary.pay_error");
+    // Seats went while the visitor was on the page: re-quote for fresh numbers.
+    if (err.reason === "not_enough_seats") await quoteReq.refresh();
     paying.value = false;
   }
 }

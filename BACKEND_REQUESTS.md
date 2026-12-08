@@ -16,6 +16,45 @@ Priority:
 
 ---
 
+## P0 — wrong booking data (QA, 2026-12-08)
+
+Found by a QA pass on the booking flow (`/tours/1` → pick a date + travellers → "احجز الآن" → `/checkout`). The website side is fixed; these three need the API. Checked against the live API on 2026-12-08.
+
+### B1. Quote and booking ignore the chosen departure
+**Why:** a tour has several departures (`GET tours/{id}` → `departures[]`, the base date with `id: null`), but `POST tours/{id}/quote` and `POST tours/{id}/bookings` take no departure, so every booking lands on the tour's first date. The website now sends the chosen one; today the API ignores it (verified: `departure_id: 1` changes nothing).
+
+**Request** — add to both bodies (the website already sends them):
+```json
+{
+  "departure_id": "int|null, required: the departure's id, or null for the tour's base date",
+  "date": "Y-m-d, required: that departure's date_from (lets you tell 'base date' apart from 'missing')"
+}
+```
+**Needed:**
+- `422` with `data.reason = "invalid_departure"` when the id isn't a departure of this tour, the date doesn't match it, or the departure has started.
+- Book onto that departure: `trip_date` / `starts_at` in the booking come from it.
+- Quote: `seats_remaining` must be **that departure's** seats, not the tour's.
+- Also return the departure in `BookingDetail` (`departure: { id, date_from, date_to }`) so the confirmation page and "حجوزاتي" show the right date.
+
+### B2. No seat-capacity check on quote; re-check it on booking
+**Why:** `POST tours/1/quote` with `adults: 14` and `adults: 50` returns `200`, `bookable: true` and `seats_remaining: 12` (checkout showed 17,500 SAR). The website now caps the stepper at the departure's seats and blocks payment, but the URL can be edited, so the API must refuse.
+
+**Needed:**
+- Quote: when `adults + children` > the departure's remaining seats, return `422`, `data.reason = "not_enough_seats"`, `data.seats_remaining`, and an Arabic `message`, e.g. «بقي 12 مقعدًا فقط في هذا الموعد». (Or `200` with `bookable: false` plus that `message`, but please pick one and document it; the website handles `422`.)
+- Booking: check again **inside the transaction that holds the seats** (`SELECT … FOR UPDATE` on the departure row, or an atomic `UPDATE … SET seats_remaining = seats_remaining - :n WHERE id = :id AND seats_remaining >= :n`), so two people can't both get the last seats. Same `422 not_enough_seats` shape. The same check applies in `POST tours/bookings/{code}/pay` after the 30-minute hold expires (already documented).
+
+### B3. Tamara: offer it only inside Tamara's limits
+**Why:** the quote returns `instalments` for Tamara at any total (it returned `3 × 5,833.33` for 17,500 SAR). Tamara refuses orders outside the merchant's min/max, so the payment would fail at the gateway.
+
+**Needed:** omit Tamara from `payment_methods` (or set `instalments: null` and `available: false`) when `total` is outside the limits Tamara gives for the merchant (Tamara's payment-types / checkout-options API, or the contract's fixed values). Until then the website hides it outside `NUXT_PUBLIC_TAMARA_MIN_TOTAL`–`NUXT_PUBLIC_TAMARA_MAX_TOTAL` (default 100–5,000 SAR, **to be confirmed**). Please tell us the real limits.
+
+### B4. Sandbox payments for QA
+**Why:** QA can't test "ادفع" → payment → confirmation → "حجوزاتي" → cancel/refund without charging a real card.
+
+**Needed:** a staging API (or a flag on a test account) that uses MyFatoorah's test environment (`apitest.myfatoorah.com` with a test token) and Tamara's sandbox (`api-sandbox.tamara.co`), with `payment/success` redirecting to the staging frontend. Please share the base URL and which test cards / Tamara test phone numbers to use.
+
+---
+
 ## P1 — broken or blocked
 
 ### 1. Partner request form: `POST partner-requests` 🆕
@@ -66,7 +105,7 @@ It is multipart, the same style as `network/tour-operator`. We'd also need list,
 `{site}/cities/{region_id}/guide/success?order={order_number}`
 (or `{site}/en/...` when the user's locale is `en`).
 
-If the return URL has to be passed in, accept `return_url` in the purchase body and we'll send it.
+The website already sends `return_url` (that success URL, without `?order=`) in the purchase body: please honour it and append `?order={order_number}`.
 
 **Same question for tour bookings:** please confirm where `POST tours/bookings/{code}/pay` returns to. We use `/checkout/confirmed?code={code}`.
 
@@ -82,10 +121,54 @@ If the return URL has to be passed in, accept `return_url` in the purchase body 
 - make `email` optional (`nullable|email|unique`) on `user/auth/register`, **or**
 - add `POST user/auth/quick-register { name, phone_code, phone }`, which creates a visitor account with no password and texts the code. `verify-code-phone` then returns the token as it does now.
 
+### 5a. Visitor sign-up: `POST user/auth/visitor/request-code` 🆕
+**Why:** the visitor sign-up page (`/register/visitor`) asks only for an email and a name, then a 4-digit email code. No endpoint creates such an account or sends that code: `user/auth/register` needs password, IBAN and bank. So `verify-code` can never succeed. Until this ships, the page shows "visitor sign-up isn't available yet" and sends nothing.
+
+**Request** (public, no token; please throttle it):
+```json
+{ "email": "email, required", "name": "string, required, 2–60" }
+```
+**Behaviour:** create a visitor account with no password, IBAN or bank. If an unverified visitor account already has this email, reuse it. Then email a 4-digit code. `verify-code { email, pin_code }` returns the token as it does now, and `resend-code { email }` sends a new code.
+
+**Responses:**
+- `200` when the code was sent.
+- `422` with `errors.email` / `errors.name`, for example when the email belongs to a verified account.
+- `429` when throttled, with a `Retry-After` header if possible.
+
 ### 6. A wrong phone code returns `401`
 **Why:** `verify-code-phone` answers a wrong code with `401`. On the website a `401` means "your session expired". It works today only because a guest has no token yet, but it would log out a signed-in user who verifies a new phone.
 
 **Needed:** answer a wrong or expired code with `422` and `data.reason = "invalid_code"` (or `"code_expired"`).
+
+### 6a. Logout: no endpoint to revoke the token 🆕 🔒
+**Why:** "Log out" on the website can only delete its own cookie. The Sanctum token stays valid on the server until it expires, so a copied token keeps working after the user logs out. We checked `user/auth/logout`, `user/logout`, `logout`, `auth/logout`, `user/auth/revoke` and `user/me/logout` with `POST`/`DELETE`: all return `404`.
+
+**Needed:** `POST user/auth/logout` 🔒, which deletes the current access token (`$request->user()->currentAccessToken()->delete()`) and returns `200`. Optional: `POST user/auth/logout-all`, which deletes all of the user's tokens. The website will call it before clearing its session (the call site is ready in `server/api/session.delete.ts`).
+
+### 6b. Duplicate countries and cities
+**Why:** the registration dropdowns showed the same place twice. The website now hides the duplicates (it keeps the older, lower id), but the data should be cleaned so the mobile app and admin get the same list. Found in `GET user/countries` and `GET user/cities?country_id=` on 2026-12-08:
+
+| List | Duplicates (id: name) | Note |
+|---|---|---|
+| countries | 250: السعودية · 290: المملكة العربية السعودية | 290 has no cities |
+| countries | 269: الإمارات · 285: الامارات | 285 has no cities |
+| countries | 258: الكويت · 284: الكويت | 284 has no cities |
+| countries | 256: البحرين · 275: البحرين | neither has cities |
+| countries | 263: المغرب · 287: المغرب | neither has cities |
+| countries | 288: أبو ظبي | a city (UAE), not a country |
+| countries | 289: ريفا دل غاردا – إيطاليا | a town in Italy, not a country (Italy is 282) |
+| cities (250) | 48869 / 48870: مكة | |
+| cities (250) | 48397 / 48634: جدة | |
+| cities (250) | 48445: ابها · 48633: أبها | |
+| cities (250) | 48468 / 48560: الشقيق · 48479 / 48535: النماص · 48492: أبو عريش / 48539: ابو عريش · 48524 / 48549: رنية · 48543 / 48605: ظهران الجنوب · 48547 / 48627: المزاحمية · 48548 / 48572: رماح | |
+| cities (258) | 48665 / 48666: الضباعية | |
+
+**Needed:** merge each pair into one record, moving anything that points at the removed id (tours, regions, guide coverage, user addresses) to the kept one. Then remove 288 and 289 from countries (as cities they belong to 269 and 282).
+
+### 6c. Please trust the website server for the client IP
+**Why:** a signed-in user's token is now an HttpOnly cookie, so signed-in browser requests reach the API through the website's own server (`/api/backend/**`), which adds the token. The real client IP is sent in `X-Forwarded-For`. Anonymous requests (login, sign-up, catalog) still go straight from the browser, so throttles on those are unaffected.
+
+**Needed:** add the website server to Laravel's `TrustProxies`, so `$request->ip()` is the visitor's IP in throttles and logs for signed-in requests. Until then, any IP-based limit on an authenticated route counts every signed-in user together. Limits keyed by user id (Laravel's default `api` limiter for signed-in users) are not affected.
 
 ---
 
@@ -201,12 +284,17 @@ Each item below is a screen or button that already exists on the website and is 
 ### 19. Guide dashboard
 | Screen | Endpoint we'd call | What we need |
 |---|---|---|
-| My tours | `GET tours/guide/tours` 🔒 | The tours the guide leads (tour card shape) plus `role` (lead or assistant) and the upcoming date. |
-| Earnings history | `GET tours/guide/earnings?from=&to=` 🔒 | `totals { gross, platform_fee, net }`, `by_month[]`, and rows `{ date, tour_title, booking_code, gross, fee, net, status }`. |
+| My tours | `GET tours/guide/tours` 🔒 | The guide's own tours and the company tours they lead. Per item: `id`, `title`, `kind` (`own` or `company`), `status {value,label}` (`published`, `pending`, `draft`, `paused`, `accepted`), `city {name}`, `duration_hours`, `company {name}` and `assignment_id` for company tours, `next_date` (ISO), `price`, `bookings_count`, `rating`. Optional `stats { published, upcoming_this_month, avg_rating, total_bookings }`. Also endpoints to create, edit, pause and activate a private tour. |
+| Earnings history | `GET tours/guide/earnings?from=&to=` 🔒 | `totals { gross, platform_fee, net, month, previous_month }`, `balance { available, pending }`, `by_month[] { month: "YYYY-MM", net }`, `sources[] { type, amount }` for the current month, and rows `{ id, date, type (own \| assignment \| tip \| payout), tour_title, booking_code, gross, fee, net, status {value,label} (pending \| available \| paid) }`. Optional: `bank_account { bank_name, iban_last4 }`, `auto_payout { enabled, day_label }`, `last_payout { date, amount }`, `years[]`. The `/guide/earnings` page is built on this and shows "coming soon" while it returns 404. |
 | Payouts | `GET tours/guide/payouts` 🔒, `POST tours/guide/payouts` 🔒 | A list of `{ id, amount, status {value,label}, requested_at, paid_at }`, plus a request for an amount up to `available_balance`. |
-| Edit profile | `POST tours/guide/account` 🔒 (multipart) | The editable fields: bio, languages[], specialties[], cities[], image. |
+| Edit profile | `POST tours/guide/account` 🔒 (multipart) | The `/guide/account` page already sends: `name`, `display_name`, `email`, `phone`, `city_id`, `experience_range`, `bio`, `specialties[]`, `languages[]`, `image` (or `remove_image=1`), and the visibility switches `show_in_search`, `accept_client_requests`, `accept_assignments`, `show_phone` (`1`/`0`). Please also return all of these in `GET tours/guide/account`, plus `license { number, status, expires_at, document_url }`, `certificates[]` (same shape plus `title`), `experience_years` and `tours_count`. |
 | Licence renewal | `POST tours/guide/licence` 🔒 (multipart) | A new licence file and expiry date. It goes to admin review, and the response has `status { value, label }`. |
 | Settings | `GET/PUT tours/guide/settings` 🔒 | Notification preferences in the same `{ settings: [{ key, enabled }] }` shape as travellers. |
+| Calendar: month data | `GET tours/guide/availability?month=YYYY-MM` 🔒 | The response shape isn't documented. The calendar expects `days[] { date, is_available, events[] { type (tour \| assignment \| offer \| request), status, title, city } }`, so each day can show the guide's tours, company assignments, sent offers and requests awaiting a reply. |
+| Calendar: weekly hours | `GET/PUT tours/guide/availability/weekly` 🔒 | Per weekday `{ weekday (0 = Sunday), enabled, from "HH:mm", to "HH:mm" }`. |
+| Calendar: booking preferences | `GET/PUT tours/guide/preferences` 🔒 | `{ min_notice_hours, max_tours_per_day, city_ids[] }`. |
+| Calendar: closed-day reason | `PUT tours/guide/availability` 🔒 | Accept an optional `reason` (e.g. personal, vacation) and return it in the month data; the design lists it under each closed day. A range (`from`, `to`) would also save one request per day. |
+| Calendar: Google sync | `POST tours/guide/calendar/google` 🔒 | OAuth connect + two-way sync, or an `.ics` feed URL the guide can subscribe to. |
 
 ### 20. Company dashboard
 | Action | Endpoint we'd call | What we need |

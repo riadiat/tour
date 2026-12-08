@@ -1,6 +1,6 @@
 <template>
   <!-- Inline status banner between the account and payment cards. `warning`
-       (ember) nudges the guest to verify their phone; `success` (teal) confirms
+       (ember) nudges the guest to verify their email; `success` (teal) confirms
        the account is ready. Logical text-start keeps it right-aligned in RTL. -->
   <p
     class="rounded-card border px-4 py-3 text-sm font-semibold"

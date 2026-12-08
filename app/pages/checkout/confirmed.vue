@@ -43,7 +43,7 @@ const reference = computed(() =>
 );
 
 // The booking endpoints need a session; send signed-out visitors to log in.
-if (!useCookie("auth_token").value) {
+if (!useAuth().isAuthenticated.value) {
   await navigateTo(localePath("/login"));
 }
 

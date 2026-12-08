@@ -16,7 +16,11 @@
           class="flex w-full items-center justify-between rounded-xl px-4 py-3 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           :class="m.primary
             ? 'bg-[#0b3b38] text-white hover:bg-[#0d4a46]'
-            : 'border border-[#d0d5dd] bg-white hover:border-primary/60'"
+            : m.mode === mode
+              ? 'border border-primary bg-primary/5 ring-1 ring-primary'
+              : 'border border-[#d0d5dd] bg-white hover:border-primary/60'"
+          :aria-pressed="m.mode ? m.mode === mode : undefined"
+          @click="selectMethod(m.key)"
         >
           <span class="flex items-center gap-2.5">
             <span class="text-lg leading-none">{{ m.emoji }}</span>
@@ -38,23 +42,95 @@
         </button>
       </div>
 
+      <!-- Nafath has no backend endpoint yet: say so instead of a dead button. -->
+      <p
+        v-if="notice"
+        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] font-semibold text-[#101828]"
+        role="status"
+      >
+        {{ notice }}
+      </p>
+
       <!-- Divider -->
       <div class="flex items-center gap-2.5">
         <span class="h-px flex-1 bg-[#eaecf0]" />
-        <span class="text-xs text-[#98a2b3]">{{ t("auth.login.or_email") }}</span>
+        <span class="text-xs text-[#98a2b3]">
+          {{ mode === "otp" ? t("auth.login.or_email_code") : t("auth.login.or_email") }}
+        </span>
         <span class="h-px flex-1 bg-[#eaecf0]" />
       </div>
 
-      <!-- Email + password -->
-      <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
-        <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
-          {{ formError }}
-        </p>
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+        {{ formError }}
+      </p>
 
+      <!-- ── Email code: 1 · email ─────────────────────────────────── -->
+      <form
+        v-if="mode === 'otp' && otpStep === 'email'"
+        class="flex flex-col gap-4"
+        novalidate
+        @submit.prevent="onSendCode"
+      >
         <AuthField :label="t('auth.login.email')" :error="errors.email">
           <template #default="{ id, invalid }">
             <AuthInput
               :id="id"
+              v-model="form.email"
+              type="email"
+              :placeholder="t('auth.login.email_ph')"
+              autocomplete="email"
+              :invalid="invalid"
+            />
+          </template>
+        </AuthField>
+        <button type="submit" :class="primaryBtn" :disabled="pending" :aria-busy="pending || undefined">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.sending") : t("auth.login.send_code") }}
+        </button>
+      </form>
+
+      <!-- ── Email code: 2 · code ──────────────────────────────────── -->
+      <div v-else-if="mode === 'otp'" class="flex flex-col items-center gap-5 text-center">
+        <p class="text-sm text-[#6a7282]">
+          {{ t("auth.otp.subtitle_email") }}
+          <span class="mt-1 flex items-center justify-center gap-2 font-semibold text-[#101828]">
+            <span dir="ltr">{{ email }}</span>
+            <button type="button" class="font-semibold text-accent underline" @click="otpStep = 'email'">
+              {{ t("auth.otp.edit_email") }}
+            </button>
+          </span>
+        </p>
+
+        <AuthField :label="t('auth.otp.label')" :error="errors.code" class="w-full items-center">
+          <AuthOtp v-model="form.code" @complete="onVerifyCode" />
+        </AuthField>
+
+        <p class="text-xs text-[#6a7282]">
+          <button
+            v-if="otpSeconds === 0"
+            type="button"
+            class="font-semibold text-primary hover:underline"
+            :disabled="pending"
+            @click="onResend"
+          >
+            {{ t("auth.otp.resend") }}
+          </button>
+          <span v-else>{{ t("auth.otp.timer", { time: mmss }) }}</span>
+        </p>
+
+        <button type="button" :class="primaryBtn" :disabled="form.code.length < 4 || pending" :aria-busy="pending || undefined" @click="onVerifyCode">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.verifying") : t("auth.otp.verify") }}
+        </button>
+      </div>
+
+      <!-- ── Email + password (Riadiat account) ────────────────────── -->
+      <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+        <AuthField :label="t('auth.login.email')" :error="errors.email">
+          <template #default="{ id, invalid }">
+            <AuthInput
+              :id="id"
+              ref="emailInput"
               v-model="form.email"
               type="email"
               :placeholder="t('auth.login.email_ph')"
@@ -70,7 +146,6 @@
               :id="id"
               v-model="form.password"
               type="password"
-              placeholder="••••••••"
               autocomplete="current-password"
               :invalid="invalid"
             />
@@ -87,26 +162,23 @@
             </span>
             {{ t("auth.login.remember") }}
           </label>
-          <NuxtLink :to="localePath('/login')" class="text-[13px] font-semibold text-primary hover:underline">
+          <NuxtLink :to="localePath('/forgot-password')" class="text-[13px] font-semibold text-primary hover:underline">
             {{ t("auth.login.forgot") }}
           </NuxtLink>
         </div>
 
-        <button
-          type="submit"
-          class="w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-60"
-          :disabled="pending"
-        >
-          {{ pending ? "…" : t("auth.login.submit") }}
+        <button type="submit" :class="primaryBtn" :disabled="pending" :aria-busy="pending || undefined">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.signing_in") : t("auth.login.submit") }}
         </button>
-
-        <p class="flex items-center justify-center gap-1.5 text-[13px]">
-          <NuxtLink :to="localePath('/register')" class="font-bold text-primary hover:underline">
-            {{ t("auth.login.signup_now") }}
-          </NuxtLink>
-          <span class="text-[#6a7282]">{{ t("auth.login.no_account") }}</span>
-        </p>
       </form>
+
+      <p class="flex items-center justify-center gap-1.5 text-[13px]">
+        <NuxtLink :to="localePath('/register')" class="font-bold text-primary hover:underline">
+          {{ t("auth.login.signup_now") }}
+        </NuxtLink>
+        <span class="text-[#6a7282]">{{ t("auth.login.no_account") }}</span>
+      </p>
     </div>
   </AuthShell>
 </template>
@@ -118,44 +190,170 @@ definePageMeta({ layout: "auth" });
 
 const { t } = useI18n();
 const localePath = useLocalePath();
-const { setToken, setUser } = useAuth();
+const route = useRoute();
+const { startSession } = useAuth();
+
+// Where to go after signing in: the page the auth middleware bounced the user
+// from (`?redirect=/company/...`). Only same-site paths are honoured — never a
+// protocol-relative (`//evil`) or absolute URL — so it can't be an open redirect.
+const redirectTarget = computed(() => {
+  const raw = route.query.redirect;
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return localePath("/");
+  }
+  return value;
+});
 const authApi = useAuthApi();
 
 useHead({ title: () => `${t("auth.login.title")} | ${t("brand")}` });
 
-const methods = [
-  { key: "nafath", title: "auth.login.m_nafath_t", sub: "auth.login.m_nafath_s", emoji: "🇸🇦", primary: true },
-  { key: "otp", title: "auth.login.m_otp_t", sub: "auth.login.m_otp_s", emoji: "📱", primary: false },
-  { key: "riadiat", title: "auth.login.m_riadiat_t", sub: "auth.login.m_riadiat_s", emoji: "✦", primary: false },
-] as const;
+const primaryBtn =
+  "flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-wait disabled:opacity-60";
 
-const form = reactive({ email: "", password: "", remember: true });
-const errors = reactive<{ email?: string; password?: string }>({});
+// The three sign-in shortcuts. `mode` is the form each one opens below the
+// divider: the email-code flow, or the email + password form (a Riadiat
+// account is the same account, so it signs in there). Nafath has no backend
+// endpoint yet, so it only shows a notice.
+type Mode = "password" | "otp";
+type MethodKey = "nafath" | "otp" | "riadiat";
+const methods: { key: MethodKey; title: string; sub: string; emoji: string; primary: boolean; mode?: Mode }[] = [
+  { key: "nafath", title: "auth.login.m_nafath_t", sub: "auth.login.m_nafath_s", emoji: "🇸🇦", primary: true },
+  { key: "otp", title: "auth.login.m_otp_t", sub: "auth.login.m_otp_s", emoji: "✉️", primary: false, mode: "otp" },
+  { key: "riadiat", title: "auth.login.m_riadiat_t", sub: "auth.login.m_riadiat_s", emoji: "✦", primary: false, mode: "password" },
+];
+
+// `?method=otp` opens the email-code form; `riadiat` (or nothing) the password form.
+const mode = ref<Mode>(route.query.method === "otp" ? "otp" : "password");
+const otpStep = ref<"email" | "code">("email");
+const notice = ref<string | null>(null);
+const emailInput = ref<{ $el?: HTMLElement } | null>(null);
+
+const form = reactive({ email: "", password: "", code: "", remember: true });
+const errors = reactive<{ email?: string; password?: string; code?: string }>({});
 const pending = ref(false);
 const formError = ref<string | null>(null);
 
-async function onSubmit() {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const email = computed(() => form.email.trim());
+
+function resetMessages() {
   formError.value = null;
-  errors.email = /.+@.+\..+/.test(form.email) ? undefined : t("auth.login.err_email");
+  notice.value = null;
+  errors.email = errors.password = errors.code = undefined;
+}
+
+function selectMethod(key: MethodKey) {
+  resetMessages();
+  if (key === "nafath") {
+    notice.value = t("auth.login.nafath_soon");
+    return;
+  }
+  if (key === "otp") {
+    mode.value = "otp";
+    otpStep.value = "email";
+    return;
+  }
+  mode.value = "password";
+  nextTick(() => emailInput.value?.$el?.querySelector("input")?.focus());
+}
+
+/** Store the session and leave the page; false when the response had no token. */
+async function finishSignIn(data: Parameters<typeof authApi.normalizeSession>[0]) {
+  const { token, user } = authApi.normalizeSession(data);
+  if (!token) return false;
+  await startSession(token, user);
+  await navigateTo(redirectTarget.value);
+  return true;
+}
+
+// Resend countdown for the email-code flow (client-only).
+const otpSeconds = ref(0);
+let otpTimer: ReturnType<typeof setInterval> | undefined;
+const mmss = computed(() => {
+  const m = Math.floor(otpSeconds.value / 60);
+  const s = otpSeconds.value % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+});
+function startOtpTimer() {
+  otpSeconds.value = 90;
+  if (otpTimer) clearInterval(otpTimer);
+  otpTimer = setInterval(() => {
+    if (otpSeconds.value > 0) otpSeconds.value--;
+    else if (otpTimer) clearInterval(otpTimer);
+  }, 1000);
+}
+onBeforeUnmount(() => otpTimer && clearInterval(otpTimer));
+
+async function onSendCode() {
+  resetMessages();
+  errors.email = EMAIL_RE.test(email.value) ? undefined : t("auth.login.err_email");
+  if (errors.email) return;
+  pending.value = true;
+  try {
+    await authApi.resendCode({ email: email.value });
+    form.code = "";
+    otpStep.value = "code";
+    startOtpTimer();
+  } catch (err) {
+    const { message, fields } = parseAuthError(err);
+    errors.email = fields.email;
+    formError.value = errors.email ? null : (rateLimitMessage(err, t) ?? message ?? t("auth.err_generic"));
+  } finally {
+    pending.value = false;
+  }
+}
+
+async function onResend() {
+  errors.code = undefined;
+  try {
+    await authApi.resendCode({ email: email.value });
+    startOtpTimer();
+  } catch (err) {
+    formError.value = rateLimitMessage(err, t) ?? parseAuthError(err).message ?? t("auth.err_generic");
+  }
+}
+
+async function onVerifyCode() {
+  if (form.code.length < 4 || pending.value) return;
+  resetMessages();
+  pending.value = true;
+  try {
+    const data = await authApi.verifyCode({ email: email.value, pin_code: form.code });
+    if (!(await finishSignIn(data))) {
+      errors.code = t("auth.otp.err_code");
+      form.code = "";
+    }
+  } catch (err) {
+    const throttled = rateLimitMessage(err, t);
+    if (throttled) {
+      formError.value = throttled;
+      return;
+    }
+    const { message, fields } = parseAuthError(err);
+    errors.code = fields.pin_code ?? message ?? t("auth.otp.err_code");
+  } finally {
+    pending.value = false;
+  }
+}
+
+async function onSubmit() {
+  resetMessages();
+  errors.email = EMAIL_RE.test(email.value) ? undefined : t("auth.login.err_email");
   errors.password = form.password ? undefined : t("auth.login.err_password");
   if (errors.email || errors.password) return;
 
   pending.value = true;
   try {
-    const data = await authApi.login({ email: form.email, password: form.password });
-    const { token, user } = authApi.normalizeSession(data);
-    if (!token) {
-      formError.value = t("auth.err_generic");
-      return;
-    }
-    setToken(token);
-    setUser(user);
-    await navigateTo(localePath("/"));
+    const data = await authApi.login({ email: email.value, password: form.password });
+    if (!(await finishSignIn(data))) formError.value = t("auth.err_generic");
   } catch (err) {
+    // 401 → one generic "email or password is incorrect" for both unknown
+    // email and wrong password (no enumeration); 429 → localized retry hint.
     const { message, fields } = parseAuthError(err);
     errors.email = fields.email ?? errors.email;
     errors.password = fields.password ?? errors.password;
-    formError.value = message ?? t("auth.err_credentials");
+    formError.value = rateLimitMessage(err, t) ?? message ?? t("auth.err_credentials");
   } finally {
     pending.value = false;
   }

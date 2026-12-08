@@ -5,17 +5,25 @@
         <!-- Main content (RTL: start / right) -->
         <div class="min-w-0 flex-1">
           <div class="flex flex-col gap-10 md:gap-12">
-            <!-- Single-day tours table -->
-            <section>
-              <h2 class="refund-heading">{{ t("legal.refund.oneday.title") }}</h2>
-              <LegalRefundTable class="mt-5" :rows="onedayRows" />
-            </section>
+            <!-- The three policies from GET tours/cancellation-policies; each
+                 tour uses one of them (shown on its page and at checkout). -->
+            <p class="rounded-surface border border-primary/20 bg-primary/5 p-4 text-sm leading-7 text-fg" role="note">
+              {{ t("legal.refund.per_tour_note") }}
+            </p>
 
-            <!-- Multi-day trips table -->
-            <section>
-              <h2 class="refund-heading">{{ t("legal.refund.multiday.title") }}</h2>
-              <LegalRefundTable class="mt-5" :rows="multidayRows" />
-            </section>
+            <div v-if="pending && !policies?.length" class="flex flex-col gap-4" aria-busy="true">
+              <div v-for="n in 3" :key="n" class="h-40 animate-pulse rounded-card bg-surface-muted" />
+            </div>
+            <p v-else-if="error || !policies?.length" class="refund-body" role="status">
+              {{ t("legal.refund.load_error") }}
+            </p>
+            <template v-else>
+              <section v-for="p in policies" :id="`policy-${p.value}`" :key="p.value" class="scroll-mt-24">
+                <h2 class="refund-heading">{{ t("legal.refund.policy_heading", { label: p.label }) }}</h2>
+                <p v-if="p.summary" class="refund-body mt-3">{{ p.summary }}</p>
+                <LegalRefundTable v-if="p.rows.length" class="mt-5" :rows="p.rows" />
+              </section>
+            </template>
 
             <!-- Organizer cancels -->
             <section>
@@ -65,18 +73,20 @@
 </template>
 
 <script setup lang="ts">
-const { t, tm, rt } = useI18n();
+import type { CancellationPolicy } from "~/utils/cancellation";
 
-// vee/i18n arrays of objects: `tm` returns the raw message nodes, `rt` resolves
-// each leaf to a string for the active locale.
-const resolveRows = (key: string) =>
-  (tm(key) as Array<Record<string, unknown>>).map((row) => ({
-    when: rt(row.when as never),
-    refund: rt(row.refund as never),
-  }));
+const { t, tm, rt, locale } = useI18n();
 
-const onedayRows = computed(() => resolveRows("legal.refund.oneday.rows"));
-const multidayRows = computed(() => resolveRows("legal.refund.multiday.rows"));
+// GET tours/cancellation-policies → the platform's three policies, each with
+// `tiers[]` turned into "when / refund" rows (utils/cancellation).
+const api = useApi();
+const { data, pending, error } = await useAsyncData(
+  () => `cancellation-policies-${locale.value}`,
+  () => api<{ data: CancellationPolicy[] }>("tours/cancellation-policies").then((r) => r.data ?? []),
+  { watch: [locale] }
+);
+const policies = computed(() => (data.value ?? []).map((p) => ({ ...p, rows: cancellationRows(p, t) })));
+
 const howSteps = computed(() =>
   (tm("legal.refund.how.steps") as unknown[]).map((m) => rt(m as never))
 );

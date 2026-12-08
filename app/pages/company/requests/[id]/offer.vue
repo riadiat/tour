@@ -1,24 +1,27 @@
 <template>
-  <CompanyOfferView :draft="draft" :loading="loading" :requests-to="requestsTo" @submit="onSubmit" />
+  <div class="flex flex-col gap-5">
+    <CompanyPageHeader
+      :title="t('company.offer.page_title')"
+      :breadcrumb="[{ label: t('company.nav.requests'), to: requestsTo }, { label: `#${id}` }]"
+    />
+    <!-- The offer composer (CompanyOfferView + useCompanyOffer) needs
+         GET company/requests/{id} to show the real request and
+         POST company/requests/{id}/offers to send it. Neither is wired yet —
+         the old screen showed a sample request and its submit did nothing —
+         so the page says so instead of pretending to send an offer. -->
+    <CompanyComingSoon section />
+  </div>
 </template>
 
 <script setup lang="ts">
-import type { OfferForm } from "~/types/company";
-
-definePageMeta({ layout: "company" });
+definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const route = useRoute();
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
 
 const id = computed(() => String(route.params.id));
-const { draft, loading, submit } = useCompanyOffer(id);
 const requestsTo = computed(() => to("/requests"));
 
-async function onSubmit(values: OfferForm, opts: { draft: boolean }) {
-  await submit(values, opts);
-  await navigateTo(requestsTo.value);
-}
-
-useSeoMeta({ title: () => t("company.offer.title", { title: draft.value.title }) });
+useSeoMeta({ title: () => t("company.offer.page_title") });
 </script>

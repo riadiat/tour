@@ -6,14 +6,16 @@
       <h1 class="text-3xl font-bold text-primary-darkest">
         {{ t("guide.greeting", { name: user.name }) }} 👋
       </h1>
-      <p class="mt-1.5 text-sm text-fg-muted sm:text-base">{{ user.subtitle }}</p>
+      <p v-if="user.subtitle" class="mt-1.5 text-sm text-fg-muted sm:text-base">{{ user.subtitle }}</p>
     </div>
 
     <!-- Availability pill sits on the end (left) edge, top-aligned. -->
     <span
-      class="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary-deep"
+      v-if="user.availability"
+      class="inline-flex shrink-0 items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm font-semibold"
+      :class="user.available ? 'bg-primary/10 text-primary-deep' : 'bg-surface-muted text-fg-muted'"
     >
-      <span class="size-2 rounded-full bg-primary" />
+      <span class="size-2 rounded-full" :class="user.available ? 'bg-primary' : 'bg-fg-subtle'" />
       {{ user.availability }}
     </span>
   </header>

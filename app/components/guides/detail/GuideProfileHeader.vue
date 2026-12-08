@@ -6,69 +6,66 @@
          name/headline/badges beside it. -->
     <div class="flex items-center gap-4 text-start">
       <NuxtImg
-        :src="guide.avatar"
+        v-if="guide.photo"
+        :src="guide.photo"
         :alt="guide.name"
         width="88"
         height="88"
         format="webp"
         class="h-20 w-20 shrink-0 rounded-full object-cover md:h-[88px] md:w-[88px]"
       />
+      <span
+        v-else
+        class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-primary/10 text-2xl font-bold text-primary-deep md:h-[88px] md:w-[88px]"
+        aria-hidden="true"
+      >
+        {{ guide.name.trim().charAt(0) }}
+      </span>
 
       <div class="min-w-0">
         <h1 class="text-xl font-bold text-fg md:text-2xl">{{ guide.name }}</h1>
-        <p class="mt-1 text-sm text-fg-muted">{{ guide.headline }}</p>
+        <p v-if="guide.headline" class="mt-1 text-sm text-fg-muted">{{ guide.headline }}</p>
 
-        <!-- Credential badges -->
+        <!-- Credential badges — each one only when the API sends it. -->
         <ul class="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
-          <li class="rounded-surface bg-surface-muted px-2.5 py-1 text-fg-muted">
-            {{ guide.experience }}
+          <li v-if="guide.experience_label" class="rounded-surface bg-surface-muted px-2.5 py-1 text-fg-muted">
+            {{ guide.experience_label }}
           </li>
-          <li
-            class="flex items-center gap-1 rounded-surface bg-warning/10 px-2.5 py-1 text-fg"
-          >
+          <li v-if="guide.rating != null" class="flex items-center gap-1 rounded-surface bg-warning/10 px-2.5 py-1 text-fg">
             <AppIcon :path="mdiStar" :size="14" class="text-warning" />
-            <span>{{ guide.rating.toFixed(1) }}</span>
+            <span>{{ Number(guide.rating).toFixed(1) }}</span>
             <span class="text-fg-muted">
-              {{ t("guides.detail.reviews_count", { count: guide.reviewsCount }) }}
+              {{ t("guides.detail.reviews_count", { count: guide.reviews_count ?? 0 }, guide.reviews_count ?? 0) }}
             </span>
           </li>
-          <li
-            class="flex items-center gap-1 rounded-surface bg-success/10 px-2.5 py-1 text-success"
-          >
+          <li v-if="guide.license" class="flex items-center gap-1 rounded-surface bg-success/10 px-2.5 py-1 text-success">
             <AppIcon :path="mdiCheckDecagram" :size="14" />
             <span>
-              {{ t("guides.detail.license", { no: guide.license }) }} ·
-              {{ guide.licenseStatus }}
+              {{ t("guides.detail.license", { no: guide.license.number }) }}<template v-if="guide.license.status?.label">
+                · {{ guide.license.status.label }}</template>
             </span>
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- Actions trail on the end edge (left in RTL); full width on mobile. -->
-    <div class="flex shrink-0 flex-col gap-2.5 md:w-[180px]">
-      <button
-        type="button"
-        class="rounded-control bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+    <!-- Private guiding: jumps to the booking card. Only when the guide offers it. -->
+    <div v-if="canBook" class="flex shrink-0 flex-col gap-2.5 md:w-[180px]">
+      <a
+        href="#guide-booking"
+        class="rounded-control bg-primary px-5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         {{ t("guides.detail.book_private") }}
-      </button>
-      <button
-        type="button"
-        class="flex items-center justify-center gap-2 rounded-control border border-primary px-5 py-2.5 text-sm font-bold text-primary transition hover:bg-primary/5"
-      >
-        <AppIcon :path="mdiMessageTextOutline" :size="18" />
-        {{ t("guides.detail.message_guide") }}
-      </button>
+      </a>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
-import { mdiStar, mdiCheckDecagram, mdiMessageTextOutline } from "@mdi/js";
-import type { GuideProfile } from "~/composables/useGuideProfile";
+import { mdiStar, mdiCheckDecagram } from "@mdi/js";
+import type { ApiGuideProfile } from "~/composables/useGuideProfile";
 
-defineProps<{ guide: GuideProfile }>();
+defineProps<{ guide: ApiGuideProfile; canBook: boolean }>();
 
 const { t } = useI18n();
 </script>

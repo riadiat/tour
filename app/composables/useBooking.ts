@@ -29,8 +29,19 @@ export interface PaymentMethodOption {
   instalments?: { count: number; amount: number } | null;
 }
 
+/**
+ * The departure a quote / booking is for. `departure_id` is null for the
+ * tour's own base date (the API returns that departure with `id: null`);
+ * `date` is its ISO start date, sent alongside so the two can be cross-checked.
+ * See BACKEND_REQUESTS.md — the API must validate seats against this departure.
+ */
+export interface DepartureRef {
+  departure_id: number | null;
+  date: string;
+}
+
 /** POST tours/{id}/quote body — recomputed on every pax / coupon change. */
-export interface QuoteBody {
+export interface QuoteBody extends DepartureRef {
   adults: number;
   children?: number;
   coupon?: string | null;
@@ -52,7 +63,7 @@ export interface TourQuote {
 }
 
 /** POST tours/{id}/bookings body. */
-export interface CreateBookingBody {
+export interface CreateBookingBody extends DepartureRef {
   adults: number;
   children?: number;
   coupon?: string | null;

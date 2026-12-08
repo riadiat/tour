@@ -3,11 +3,12 @@
        relies on RTL/LTR document flow and logical utilities, never physical
        left/right. Host sits on the start edge, price on the end edge. -->
   <article
-    class="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-3 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+    class="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-3 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary"
   >
     <!-- Cover + floating date badge -->
     <div class="relative aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] bg-surface-muted">
       <NuxtImg
+        v-if="item.image"
         :src="item.image"
         :alt="item.title"
         width="320"
@@ -37,6 +38,7 @@
           {{ item.city }}
         </span>
         <span
+          v-if="item.pill"
           class="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary-deep"
         >
           {{ item.pill }}
@@ -44,17 +46,26 @@
       </div>
 
       <h3 class="line-clamp-2 text-base font-bold leading-snug text-fg">
-        {{ item.title }}
+        <!-- When there's a detail page, the title link stretches over the whole
+             card (after:inset-0) so the card is one click target. -->
+        <NuxtLink
+          v-if="item.to"
+          :to="localePath(item.to)"
+          class="transition after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-primary-deep"
+        >
+          {{ item.title }}
+        </NuxtLink>
+        <template v-else>{{ item.title }}</template>
       </h3>
 
       <!-- Rating: score then stars (flows naturally) -->
-      <div class="flex items-center gap-1.5">
+      <div v-if="item.rating != null" class="flex items-center gap-1.5">
         <span class="text-sm font-bold text-fg">{{ ratingLabel }}</span>
         <div class="flex items-center gap-0.5" :aria-label="ratingLabel">
           <AppIcon
             v-for="n in 5"
             :key="n"
-            :path="n <= Math.round(item.rating) ? mdiStar : mdiStarOutline"
+            :path="n <= Math.round(item.rating ?? 0) ? mdiStar : mdiStarOutline"
             :size="15"
             class="text-warning"
           />
@@ -63,8 +74,9 @@
 
       <!-- Footer: host (start) · price (end) -->
       <div class="mt-auto flex items-center justify-between gap-3 pt-1">
-        <div class="flex min-w-0 items-center gap-2">
+        <div v-if="item.host" class="flex min-w-0 items-center gap-2">
           <NuxtImg
+            v-if="item.host.avatar"
             :src="item.host.avatar"
             :alt="item.host.name"
             width="36"
@@ -75,15 +87,18 @@
           />
           <div class="flex min-w-0 flex-col text-start">
             <span class="truncate text-xs font-bold text-fg">{{ item.host.name }}</span>
-            <span class="truncate text-xs text-fg-muted">{{ item.host.role }}</span>
+            <span v-if="item.host.role" class="truncate text-xs text-fg-muted">{{ item.host.role }}</span>
           </div>
         </div>
 
-        <div class="flex shrink-0 flex-col items-end text-end">
-          <span class="text-sm font-extrabold text-primary" dir="ltr">
-            {{ item.price }} {{ currency }}
-          </span>
-          <span class="text-xs text-fg-muted">{{ perPerson }}</span>
+        <div v-if="item.price != null" class="ms-auto flex shrink-0 flex-col items-end text-end">
+          <template v-if="item.price > 0">
+            <span class="text-sm font-extrabold text-primary" dir="ltr">
+              {{ item.price }} {{ currency }}
+            </span>
+            <span class="text-xs text-fg-muted">{{ perPerson }}</span>
+          </template>
+          <span v-else class="text-sm font-extrabold text-primary">{{ t("experiences.free") }}</span>
         </div>
       </div>
     </div>
@@ -97,9 +112,10 @@ import type { ExperienceItem } from "~/composables/useCityExperiences";
 const props = defineProps<{ item: ExperienceItem }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 
 const currency = computed(() => t("place.currency"));
 const perPerson = computed(() => t("experiences.per_person"));
 // Keep Latin digits (e.g. "4.3") in both locales, matching the design.
-const ratingLabel = computed(() => props.item.rating.toFixed(1));
+const ratingLabel = computed(() => (props.item.rating ?? 0).toFixed(1));
 </script>

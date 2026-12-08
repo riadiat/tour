@@ -20,6 +20,10 @@
     <!-- Date picker -->
     <template v-if="dates.length">
       <p class="mt-5 text-sm font-bold text-fg">{{ t("tours.detail.choose_date") }}</p>
+      <!-- Checkout sent the visitor back: its departure was missing / unknown. -->
+      <p v-if="mustPickDate" role="alert" class="mt-1 text-xs font-semibold text-accent-deep">
+        {{ t("tours.detail.pick_date_again") }}
+      </p>
       <div class="mt-2.5 flex flex-col gap-2.5">
         <button
           v-for="d in dates"
@@ -46,28 +50,50 @@
     <!-- Travellers stepper -->
     <div class="mt-5 flex items-center justify-between gap-3">
       <span class="text-sm font-bold text-fg">{{ t("tours.detail.travelers") }}</span>
-      <div class="flex items-center gap-3">
+      <!-- Spinbutton: arrow keys / Home / End work on the value, and screen
+           readers announce it (aria-valuetext) on every change. -->
+      <div
+        role="group"
+        :aria-label="t('tours.detail.travelers')"
+        class="flex items-center gap-3"
+      >
         <button
           type="button"
           class="step-btn"
           :disabled="travelers <= 1"
-          :aria-label="t('tours.detail.travelers')"
-          @click="travelers = Math.max(1, travelers - 1)"
+          :aria-label="t('tours.detail.travelers_decrease')"
+          @click="setTravelers(travelers - 1)"
         >
           <AppIcon :path="mdiMinus" :size="16" />
         </button>
-        <span class="w-6 text-center text-sm font-bold text-fg">{{ travelers }}</span>
+        <span
+          role="spinbutton"
+          tabindex="0"
+          :aria-label="t('tours.detail.travelers')"
+          :aria-valuenow="travelers"
+          :aria-valuemin="1"
+          :aria-valuemax="maxTravelers"
+          :aria-valuetext="travelersText"
+          class="w-6 rounded text-center text-sm font-bold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          @keydown="onStepperKey"
+          >{{ travelers }}</span
+        >
         <button
           type="button"
           class="step-btn"
           :disabled="travelers >= maxTravelers"
-          :aria-label="t('tours.detail.travelers')"
-          @click="travelers = Math.min(maxTravelers, travelers + 1)"
+          :aria-label="t('tours.detail.travelers_increase')"
+          @click="setTravelers(travelers + 1)"
         >
           <AppIcon :path="mdiPlus" :size="16" />
         </button>
       </div>
     </div>
+    <!-- Polite live region: announces the new count after a +/− press. -->
+    <p class="sr-only" aria-live="polite" aria-atomic="true">{{ travelersText }}</p>
+    <p v-if="atSeatLimit" class="mt-2 text-xs font-semibold text-accent-deep">
+      {{ t("tours.detail.seat_limit", { count: maxTravelers }, maxTravelers) }}
+    </p>
 
     <hr class="my-4 border-border" />
 
@@ -84,7 +110,8 @@
     <!-- CTAs -->
     <button
       type="button"
-      class="mt-4 w-full rounded-control bg-primary py-3.5 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      :disabled="!canBook"
+      class="mt-4 w-full rounded-control bg-primary py-3.5 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
       @click="goToCheckout"
     >
       {{ t("tours.detail.book_now") }}
@@ -121,22 +148,75 @@ const props = defineProps<{
   dates: TourDateOption[];
   /** Shown as the header scarcity badge, e.g. "6 seats left". */
   seatsBadge: string;
+  /** From the tour's `cancellation_policy`; null hides the free-cancellation line. */
+  freeCancellationDays?: number | null;
 }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-// "Book now" carries the tour + chosen party size to checkout, which quotes and
-// creates the booking there.
+// Upper bound of the quote / booking API (`adults` 1–50) for dates with no seat limit.
+const API_MAX_TRAVELERS = 50;
+
+// Preselect from `?departure=` when checkout sent the visitor back to change
+// the date, else the first date that still has seats.
+const route = useRoute();
+const initialDate =
+  props.dates.find((d) => d.departure === route.query.departure) ??
+  props.dates.find((d) => d.remaining == null || d.remaining > 0) ??
+  props.dates[0];
+const selectedDate = ref(initialDate?.id ?? "");
+const mustPickDate = computed(() => route.query.pick_date === "1");
+const selected = computed(() => props.dates.find((d) => d.id === selectedDate.value) ?? null);
+
+// The stepper can't exceed the chosen date's remaining seats (re-capped when
+// the date changes). The API re-checks this on quote and on booking.
+const maxTravelers = computed(() => {
+  const left = selected.value?.remaining;
+  return left == null ? API_MAX_TRAVELERS : Math.min(left, API_MAX_TRAVELERS);
+});
+const travelers = ref(Math.max(1, Math.min(2, maxTravelers.value)));
+watch(maxTravelers, (max) => {
+  if (travelers.value > max) travelers.value = Math.max(1, max);
+});
+const atSeatLimit = computed(
+  () => selected.value?.remaining != null && maxTravelers.value > 0 && travelers.value >= maxTravelers.value
+);
+
+function setTravelers(n: number) {
+  travelers.value = Math.max(1, Math.min(maxTravelers.value, n));
+}
+function onStepperKey(e: KeyboardEvent) {
+  const next: Record<string, number> = {
+    ArrowUp: travelers.value + 1,
+    ArrowRight: travelers.value + 1,
+    ArrowDown: travelers.value - 1,
+    ArrowLeft: travelers.value - 1,
+    Home: 1,
+    End: maxTravelers.value,
+  };
+  if (!(e.key in next)) return;
+  e.preventDefault();
+  setTravelers(next[e.key]!);
+}
+const travelersText = computed(() =>
+  t("tours.detail.travelers_count", { count: travelers.value }, travelers.value)
+);
+
+// A sold-out date (or no date at all) can't be booked.
+const canBook = computed(() => !!selected.value && maxTravelers.value > 0);
+
+// "Book now" carries the tour, the chosen departure and party size to
+// checkout, which validates them, quotes and creates the booking there.
 function goToCheckout() {
+  if (!canBook.value || !selected.value) return;
   navigateTo(
-    localePath({ path: "/checkout", query: { tour: props.id, adults: travelers.value } })
+    localePath({
+      path: "/checkout",
+      query: { tour: props.id, departure: selected.value.departure, adults: travelers.value },
+    })
   );
 }
-
-const maxTravelers = 14;
-const travelers = ref(2);
-const selectedDate = ref(props.dates[0]?.id ?? "");
 
 const currency = computed(() => t("tours.currency"));
 const fmt = (n: number) => `${n.toLocaleString("en-US")} ${currency.value}`;
@@ -144,11 +224,14 @@ const fmt = (n: number) => `${n.toLocaleString("en-US")} ${currency.value}`;
 const priceLabel = computed(() => fmt(props.price));
 const subtotalLabel = computed(() => fmt(props.price * travelers.value));
 
-const trustPoints = computed(() => [
-  t("tours.detail.trust1"),
-  t("tours.detail.trust2"),
-  t("tours.detail.trust3"),
-]);
+const trustPoints = computed(() => {
+  const days = props.freeCancellationDays;
+  return [
+    ...(days && days > 0 ? [t("tours.detail.trust1", { days: t("legal.refund.days", { count: days }, days) })] : []),
+    t("tours.detail.trust2"),
+    t("tours.detail.trust3"),
+  ];
+});
 </script>
 
 <style scoped>

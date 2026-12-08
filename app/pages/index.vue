@@ -39,6 +39,9 @@
 
     <!-- Frequently asked questions -->
     <LazyHomeFaq hydrate-on-visible />
+
+    <!-- Partners: sector filter, logo wall + "become a partner" CTA -->
+    <LazyHomePartners hydrate-on-visible />
   </div>
 </template>
 

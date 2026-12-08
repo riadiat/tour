@@ -16,13 +16,9 @@
       </button>
     </div>
 
-    <!-- Name leads on the start edge (right in RTL), phone on the end edge. -->
+    <!-- Name leads on the start edge (right in RTL), email on the end edge. -->
     <div class="mt-5 grid gap-4 sm:grid-cols-2">
       <CheckoutDisplayField v-model="name" :label="t('checkout.account.name_label')" />
-      <CheckoutDisplayField v-model="phone" type="tel" :label="t('checkout.account.phone_label')" />
-    </div>
-
-    <div class="mt-4">
       <CheckoutDisplayField v-model="email" type="email" :label="t('checkout.account.email_invoice_label')" />
     </div>
 
@@ -34,10 +30,8 @@
 const emit = defineEmits<{ change: [] }>();
 const { t } = useI18n();
 
-// Seeded from the signed-in account (useAuth); editable before paying. The
-// stored user has no phone, so that field starts empty.
+// Seeded from the signed-in account (useAuth); editable before paying.
 const { user } = useAuth();
 const name = ref(user.value?.name ?? "");
-const phone = ref("");
 const email = ref(user.value?.email ?? "");
 </script>

@@ -58,6 +58,14 @@ interface TripRequestForm {
   contact: string[];
 }
 
+/** How many months ahead the "when" picker offers (current month included). */
+const MONTH_OPTIONS = 12;
+
+/** "2026-12" — stable option value for a calendar month. */
+function monthValue(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export function useTripRequest() {
   const { t, locale } = useI18n();
   const ar = computed(() => locale.value === "ar");
@@ -67,7 +75,7 @@ export function useTripRequest() {
   const form = useState<TripRequestForm>("trip-request", () => ({
     requestType: "group",
     destination: "alula",
-    date: "feb2027",
+    date: monthValue(new Date()),
     dateMode: "flexible",
     adults: 6,
     children: 2,
@@ -120,21 +128,21 @@ export function useTripRequest() {
         ]
   );
 
-  const dates = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "feb2027", label: "فبراير 2027" },
-          { value: "mar2027", label: "مارس 2027" },
-          { value: "apr2027", label: "أبريل 2027" },
-          { value: "may2027", label: "مايو 2027" },
-        ]
-      : [
-          { value: "feb2027", label: "February 2027" },
-          { value: "mar2027", label: "March 2027" },
-          { value: "apr2027", label: "April 2027" },
-          { value: "may2027", label: "May 2027" },
-        ]
-  );
+  // Month options: the current month and the following 11, generated from
+  // today's date (so they roll over the year boundary on their own) and named
+  // with the Gregorian calendar in the active locale ("ديسمبر 2026").
+  const dates = computed<RequestOption[]>(() => {
+    const fmtMonth = new Intl.DateTimeFormat(dateLocaleTag(locale.value), {
+      month: "long",
+      year: "numeric",
+      numberingSystem: "latn",
+    });
+    const now = new Date();
+    return Array.from({ length: MONTH_OPTIONS }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      return { value: monthValue(d), label: fmtMonth.format(d) };
+    });
+  });
 
   const dateModes = computed<RequestOption[]>(() =>
     ar.value

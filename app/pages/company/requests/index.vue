@@ -1,11 +1,11 @@
 <template>
   <div class="flex flex-col gap-6">
-    <CompanyPageHeader :title="t('company.requests.title')" :subtitle="t('company.requests.subtitle')">
-      <template #actions>
-        <CompanyButton variant="outline" :icon="mdiCogOutline">{{ t("company.requests.matching_settings") }}</CompanyButton>
-      </template>
-    </CompanyPageHeader>
+    <CompanyPageHeader :title="t('company.requests.title')" :subtitle="t('company.requests.subtitle')" />
 
+    <!-- GET company/requests isn't wired yet (see useCompanyRequests). -->
+    <CompanyComingSoon v-if="!available" section />
+
+    <template v-else>
     <CompanyStatGrid :stats="stats" />
 
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -35,19 +35,20 @@
     </p>
 
     <CompanyNotice tone="info">{{ t("company.requests.note") }}</CompanyNotice>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiCogOutline, mdiMagnify } from "@mdi/js";
+import { mdiMagnify } from "@mdi/js";
 import type { ChipTab } from "~/components/company/CompanyChipTabs.vue";
 import type { RequestFilter } from "~/composables/useCompanyRequests";
 
-definePageMeta({ layout: "company" });
+definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
-const { stats, visible, filter, search, countOf } = useCompanyRequests();
+const { available, stats, visible, filter, search, countOf } = useCompanyRequests();
 
 const FILTERS: RequestFilter[] = ["all", "new", "offered", "accepted", "closed"];
 const tabs = computed<ChipTab<RequestFilter>[]>(() =>

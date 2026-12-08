@@ -48,15 +48,5 @@ const localePath = useLocalePath();
 // there are none.
 const { data: events } = useUpcomingEvents(4);
 
-const exhibitions = computed<Exhibition[]>(() =>
-  (events.value ?? []).map((e) => ({
-    id: e.id,
-    category: (typeof e.type === "string" ? e.type : e.type?.name) ?? "",
-    title: e.name,
-    description: e.description ?? e.bio ?? "",
-    city: placeLabel(e.location),
-    image: e.image || "",
-    price: Number(e.price ?? 0),
-  }))
-);
+const exhibitions = computed<Exhibition[]>(() => (events.value ?? []).map(toExhibition));
 </script>

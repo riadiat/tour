@@ -11,6 +11,7 @@ const PRIVATE_ROUTES = [
   "/checkout",
   "/login",
   "/register",
+  "/forgot-password",
 ];
 
 export default defineNuxtConfig({
@@ -86,14 +87,25 @@ export default defineNuxtConfig({
     defaultLocale: "ar",
     langDir: "locales",
     detectBrowserLanguage: false,
+    // Runtime vue-i18n options (Arabic plural rules), resolved inside i18n/.
+    vueI18n: "./i18n.config.ts",
     locales: [
       { code: "ar", language: "ar-SA", name: "العربية", file: "ar.json", dir: "rtl" },
       { code: "en", language: "en-US", name: "English", file: "en.json", dir: "ltr" },
     ],
   },
 
+  // "Somar" is self-hosted via @font-face in app/assets/css/fonts.css (files in
+  // app/assets/fonts/somar/), with a hand-made "Somar Fallback" face, so no
+  // web-font provider is needed.
+  css: ["~/assets/css/fonts.css"],
+
   fonts: {
-    families: [{ name: "Cairo", provider: "google" }],
+    defaults: {
+      fallbacks: {
+        "sans-serif": ["Arial"],
+      },
+    },
   },
 
   image: {
@@ -120,6 +132,14 @@ export default defineNuxtConfig({
     public: {
       // Base URL for the app's REST API — set API_BASE in your .env.
       apiBaseURL: process.env.API_BASE || "",
+      // Main Riadiat platform: workspace booking (login, request, payment)
+      // happens there. Override with NUXT_PUBLIC_RIADIAT_URL.
+      riadiatUrl: "https://riadiat.sa",
+      // Tamara pay-in-3 is only offered for totals in this range (SAR). Set to
+      // the limits in the merchant's Tamara contract via
+      // NUXT_PUBLIC_TAMARA_MIN_TOTAL / NUXT_PUBLIC_TAMARA_MAX_TOTAL.
+      tamaraMinTotal: 100,
+      tamaraMaxTotal: 5000,
     },
   },
 

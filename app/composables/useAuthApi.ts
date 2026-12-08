@@ -28,6 +28,14 @@ import type {
 export function useAuthApi() {
   const api = useApi();
 
+  /**
+   * Visitor sign-up goes through `POST user/auth/register` with
+   * `user_type=1, user_subscription_id=1` (backend QA reply, 2026-12-07): it
+   * needs name, email, phone_code, phone, password (+ confirmation) and emails
+   * a 4-digit code that `verify-code` exchanges for a token.
+   */
+  const visitorSignupAvailable: boolean = true;
+
   /** Pull the token + user out of a login/verify response whatever key it uses. */
   function normalizeSession(data: AuthSession): { token: string | null; user: User | null } {
     return {
@@ -51,14 +59,11 @@ export function useAuthApi() {
 
     /* ── Generic account registration ────────────────────────────────────── */
     /**
-     * POST user/auth/register. Verified against the live API, this endpoint
-     * requires the FULL provider-style field set — not a phone-only visitor
-     * signup: `name, email, phone_code, phone, password, user_type,
-     * user_subscription_id, iban, bank_id` (user_type is an enum, and
-     * iban/bank_id/user_subscription_id are required for every user_type).
-     *
-     * The visitor booking screen (phone + name only) cannot satisfy this, so it
-     * is intentionally NOT wired to this method — see the note in visitor.vue.
+     * POST user/auth/register. Server rules (QA reply §14): `phone` is digits
+     * only (optional leading `+`), 7–15 digits, then the pattern for
+     * `phone_code` (Saudi `966`: `5XXXXXXXX`, a leading `0` accepted); `name`
+     * is 2–50 letters (Arabic/English), spaces and `' . -`. Malformed values
+     * come back as `422 errors.phone` / `errors.name` — show `errors.<field>[0]`.
      */
     async register(body: {
       name: string;
@@ -66,10 +71,11 @@ export function useAuthApi() {
       phone_code: string;
       phone: string;
       password: string;
-      user_type: string;
+      password_confirmation: string;
+      user_type: string | number;
       user_subscription_id: number | string;
-      iban: string;
-      bank_id: number | string;
+      iban?: string;
+      bank_id?: number | string;
       fcm_token?: string | null;
     }) {
       const res = await api<ApiResponse<AccountCreated>>("user/auth/register", {
@@ -102,21 +108,53 @@ export function useAuthApi() {
       return res.data;
     },
 
+    /* ── Visitor sign-up (email + name, no password) ─────────────────────── */
+    visitorSignupAvailable,
+
+    /**
+     * Visitor account: POST user/auth/register as `user_type=1`,
+     * `user_subscription_id=1`. The backend then emails a 4-digit code;
+     * `verify-code` ({ email, pin_code }) returns the bearer token.
+     *   → 422 errors.{name,email,phone,password} (e.g. email already taken)
+     *   → 429 throttled (Retry-After)
+     */
+    async registerVisitor(body: { name: string; email: string; phone: string; password: string }) {
+      if (!visitorSignupAvailable) throw new VisitorSignupUnavailableError();
+      const res = await api<ApiResponse<AccountCreated>>("user/auth/register", {
+        method: "POST",
+        body: {
+          name: body.name,
+          email: body.email,
+          phone_code: "966",
+          phone: body.phone,
+          password: body.password,
+          password_confirmation: body.password,
+          user_type: 1,
+          user_subscription_id: 1,
+        },
+      });
+      return res.data;
+    },
+
     /** POST user/auth/resend-code — re-sends the email/phone code. */
     async resendCode(body: { email?: string; phone?: string; phone_code?: string }) {
       return api<ApiResponse<unknown>>("user/auth/resend-code", { method: "POST", body });
     },
 
     /* ── Shared lookups ──────────────────────────────────────────────────── */
+    // Both lists contain duplicates on the backend (e.g. السعودية / المملكة
+    // العربية السعودية, مكة ×2, أبها / ابها — reported in BACKEND_REQUESTS.md),
+    // so they are de-duplicated before reaching any dropdown.
     async countries() {
       const res = await api<ApiResponse<IdOption[]>>("user/countries");
-      return res.data ?? [];
+      return dedupePlaces(res.data ?? []);
     },
-    async cities(countryId: number) {
+    /** `keepIds`: ids already saved on the account win over their duplicates. */
+    async cities(countryId: number, keepIds: Array<string | number> = []) {
       const res = await api<ApiResponse<IdOption[]>>("user/cities", {
         params: { country_id: countryId },
       });
-      return res.data ?? [];
+      return dedupePlaces(res.data ?? [], keepIds);
     },
 
     /* ── Guide registration ──────────────────────────────────────────────── */
@@ -188,6 +226,80 @@ export function useAuthApi() {
       return res.data;
     },
   };
+}
+
+/**
+ * Comparison key for a place name: ignores Arabic diacritics/tatweel, the
+ * alef / taa-marbuta / alef-maqsura spelling variants, case and spacing, plus
+ * an official-title prefix ("المملكة العربية السعودية" ≡ "السعودية").
+ */
+export function placeKey(name: string): string {
+  return name
+    .normalize("NFKC")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .trim()
+    .replace(/^(المملكه العربيه|المملكه|دوله|جمهوريه|سلطنه)\s+/, "")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
+/**
+ * Drop duplicate places (same id, or same `placeKey`). An id in `keepIds` wins
+ * (a value already saved on the account must stay selectable); otherwise the
+ * older record (lower id) wins — in the live data that is the one that carries
+ * the cities (e.g. الكويت 258 has 71 cities, its duplicate 284 has none).
+ * The list keeps its original order.
+ */
+export function dedupePlaces<T extends { id: number | string; name: string }>(
+  list: T[],
+  keepIds: Array<string | number> = []
+): T[] {
+  const keep = new Set(keepIds.filter((v) => v !== "" && v != null).map(String));
+  const byKey = new Map<string, T>();
+  for (const item of list) {
+    const key = placeKey(item.name ?? "") || `#${item.id}`;
+    const current = byKey.get(key);
+    if (!current) {
+      byKey.set(key, item);
+      continue;
+    }
+    const currentKept = keep.has(String(current.id));
+    const itemKept = keep.has(String(item.id));
+    const itemOlder = Number(item.id) < Number(current.id);
+    if ((itemKept && !currentKept) || (itemKept === currentKept && itemOlder)) byKey.set(key, item);
+  }
+  const winners = new Set(byKey.values());
+  return list.filter((item) => winners.has(item));
+}
+
+/** Thrown by `requestVisitorCode` while the backend endpoint doesn't exist. */
+export class VisitorSignupUnavailableError extends Error {
+  constructor() {
+    super("visitor_signup_unavailable");
+  }
+}
+
+/** Seconds from a 429's `Retry-After` header, or null when absent/unparseable. */
+export function retryAfterSeconds(err: unknown): number | null {
+  const raw = (err as FetchError)?.response?.headers?.get("retry-after");
+  const n = raw ? Number.parseInt(raw, 10) : Number.NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * A localized "too many attempts" message for a 429 (login, OTP, password
+ * reset, contact, newsletter…), or null for any other error. The API's own
+ * 429 body is Arabic only, so the text comes from i18n with the
+ * `Retry-After` seconds when present.
+ */
+export function rateLimitMessage(err: unknown, t: (key: string, params?: Record<string, unknown>) => string): string | null {
+  const e = err as FetchError;
+  if ((e?.status ?? e?.statusCode) !== 429) return null;
+  const seconds = retryAfterSeconds(err);
+  return seconds ? t("errors.rate_limited_wait", { seconds }) : t("errors.rate_limited");
 }
 
 /** Field-level validation errors keyed by field name (Laravel `errors` bag). */

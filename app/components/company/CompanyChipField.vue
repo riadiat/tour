@@ -13,7 +13,7 @@
         :disabled="!isSelected(opt.value) && atMax"
         @click="toggle(opt.value)"
       >
-        <AppIcon v-if="isSelected(opt.value) && variant === 'soft'" :path="mdiCheck" :size="14" />
+        <AppIcon v-if="check && isSelected(opt.value) && variant === 'soft'" :path="mdiCheck" :size="14" />
         {{ opt.label }}
       </button>
       <slot name="append" />
@@ -43,8 +43,10 @@ const props = withDefaults(
     /** Cap on selections when `multiple`. */
     max?: number;
     variant?: "soft" | "solid";
+    /** Leading ✓ on selected soft chips. */
+    check?: boolean;
   }>(),
-  { multiple: false, variant: "soft" }
+  { multiple: false, variant: "soft", check: true }
 );
 
 const { value, errorMessage } = useField<string | string[]>(() => props.name);

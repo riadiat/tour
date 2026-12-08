@@ -6,9 +6,11 @@
  * composable (`useCompanyRequests`, `useCompanyBooking`, …), so screens stay
  * independent and this file never grows with screen content.
  *
- * There is no live company endpoint yet; `user` is demo data (locale picked
- * with `locale.value`, the project convention). Nav labels are UI strings and
- * live in i18n under `company.nav.*`.
+ * `user` is the signed-in account (`useAuth().user`, loaded from `GET user/me`
+ * by the `auth` middleware). The company's display name would come from
+ * `GET company/profile`, whose response shape isn't documented yet, so the
+ * account name is used for both. Nav labels live in i18n under `company.nav.*`;
+ * no count badges are shown until `GET company/dashboard` is wired.
  */
 import {
   mdiViewGridOutline,
@@ -50,28 +52,21 @@ export interface CompanyNav {
 export const COMPANY_BASE = "/company";
 
 export function useCompanyDashboard() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const localePath = useLocalePath();
+  const { user: account } = useAuth();
 
   const to = (path = "") => localePath(`${COMPANY_BASE}${path}`);
 
-  const user = computed<CompanyUser>(() => {
-    const ar = locale.value === "ar";
-    return {
-      name: ar ? "نورة" : "Noura",
-      company: ar ? "شركة واحة العلا للسياحة" : "AlUla Oasis Tourism Co.",
-    };
-  });
+  const user = computed<CompanyUser>(() => ({
+    name: account.value?.name ?? "",
+    company: account.value?.name ?? "",
+  }));
 
   const nav = computed<CompanyNav>(() => ({
     main: [
       { icon: mdiViewGridOutline, label: t("company.nav.dashboard"), to: to() },
-      {
-        icon: mdiInboxArrowDownOutline,
-        label: t("company.nav.requests"),
-        to: to("/requests"),
-        badge: "5",
-      },
+      { icon: mdiInboxArrowDownOutline, label: t("company.nav.requests"), to: to("/requests") },
       { icon: mdiMapOutline, label: t("company.nav.tours"), to: to("/tours") },
       { icon: mdiCalendarBlankOutline, label: t("company.nav.bookings"), to: to("/bookings") },
       { icon: mdiAccountMultipleOutline, label: t("company.nav.customers"), to: to("/customers") },

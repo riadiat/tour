@@ -4,6 +4,7 @@
       type="button"
       role="switch"
       :aria-checked="modelValue"
+      :aria-label="label ? undefined : ariaLabel"
       :disabled="disabled"
       class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-60"
       :class="modelValue ? 'bg-primary' : 'bg-fg-subtle/40'"
@@ -24,6 +25,8 @@
 const props = defineProps<{
   modelValue: boolean;
   label?: string;
+  /** Accessible name when the visible label lives outside the switch. */
+  ariaLabel?: string;
   disabled?: boolean;
 }>();
 

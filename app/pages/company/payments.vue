@@ -1,12 +1,13 @@
 <template>
   <div class="flex flex-col gap-6">
-    <CompanyPageHeader :title="t('company.payments.title')">
-      <template #actions>
-        <CompanyButton>{{ t("company.payments.request_payout") }}</CompanyButton>
-        <CompanyButton variant="outline">{{ t("company.payments.bank_account") }}</CompanyButton>
-      </template>
-    </CompanyPageHeader>
+    <!-- Payout request and bank-account actions have no endpoint yet
+         (BACKEND_REQUESTS.md #20), so they aren't offered. -->
+    <CompanyPageHeader :title="t('company.payments.title')" />
 
+    <!-- GET company/payments isn't wired yet (see useCompanyPayments). -->
+    <CompanyComingSoon v-if="!available" section />
+
+    <template v-else>
     <CompanyStatGrid :stats="stats" />
 
     <section class="flex flex-col gap-4">
@@ -28,6 +29,7 @@
     </section>
 
     <CompanyNotice tone="info">{{ t("company.payments.note") }}</CompanyNotice>
+    </template>
   </div>
 </template>
 
@@ -35,7 +37,7 @@
 import type { TableColumn } from "~/components/company/CompanyDataTable.vue";
 import type { BadgeTone, PaymentStatus } from "~/types/company";
 
-definePageMeta({ layout: "company" });
+definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const STATUS_TONES: Record<PaymentStatus, BadgeTone> = {
   held: "info",
@@ -47,7 +49,7 @@ const STATUS_TONES: Record<PaymentStatus, BadgeTone> = {
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
 const { sar } = useMoney();
-const { stats, transactions } = useCompanyPayments();
+const { available, stats, transactions } = useCompanyPayments();
 
 /** "#BK-0418 · العلا" → /company/bookings/418 */
 const bookingTo = (label: string) => to(`/bookings/${label.match(/BK-0*(\d+)/)?.[1] ?? ""}`);

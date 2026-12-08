@@ -1,6 +1,6 @@
 <template>
   <div class="bg-bg">
-    <CityHero :hero="city.hero" :name="city.name" @buy-guide="onBuyGuide" />
+    <CityHero :id="city.id" :hero="city.hero" :name="city.name" />
 
     <LazyCityAbout hydrate-on-visible :about="city.about" :name="city.name" />
     <LazyCityLandmarks hydrate-on-visible :landmarks="city.landmarks" :name="city.name" />
@@ -25,7 +25,7 @@ import type { CityDetail } from "~/composables/useCityDetail";
 const props = defineProps<{ city: CityDetail }>();
 const localePath = useLocalePath();
 
-// The hero and CTA buttons share one handler: open the city's guide sales page.
+// The bottom CTA opens the city's guide sales page (the hero links there directly).
 function onBuyGuide() {
   navigateTo(localePath(`/cities/${props.city.id}/guide`));
 }

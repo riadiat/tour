@@ -9,7 +9,7 @@
         aria-hidden="true"
       />
       <p v-else class="mt-1 text-lg text-fg-muted" aria-live="polite">
-        {{ t("tours.count", { count }) }}
+        {{ t("tours.count", { count }, count) }}
       </p>
     </div>
 
