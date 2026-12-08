@@ -75,6 +75,8 @@ import type { TourQuote } from "~/composables/useBooking";
 const props = withDefaults(
   defineProps<{
     ready: boolean;
+    /** The page rejected this party (e.g. more travellers than seats left). */
+    blocked?: boolean;
     /** Live quote from POST tours/{id}/quote; null ⇒ no price rows yet. */
     quote?: TourQuote | null;
     tourTitle?: string | null;
@@ -83,15 +85,25 @@ const props = withDefaults(
     tourMeta?: string[] | null;
     paying?: boolean;
   }>(),
-  { quote: null, tourTitle: null, tourImage: null, tourMeta: null, paying: false }
+  { blocked: false, quote: null, tourTitle: null, tourImage: null, tourMeta: null, paying: false }
 );
 
 const emit = defineEmits<{ pay: [] }>();
 
 const { t } = useI18n();
 
-const money = (n: number, currency = props.quote?.currency || "SAR") =>
-  `${(Number(n) || 0).toLocaleString("en-US")} ${currency}`;
+// Same money format as the tour page ("4,900 ر.س"); the API's "SAR" is a code,
+// not a label, so the locale's currency label is shown instead.
+const money = (n: number) => formatMoney(n, t("tours.currency"));
+
+// "14 بالغًا" / "طفلان (2–12)": the count with the right Arabic plural form.
+// Unknown line keys fall back to "<quantity> <API label>".
+const lineLabel = (key: string, quantity: number, label: string) => {
+  if (key === "adults" || key === "children") {
+    return t(`checkout.summary.line_${key}`, { count: quantity }, quantity);
+  }
+  return `${quantity} ${label}`;
+};
 
 const metaLines = computed(() => props.tourMeta ?? []);
 
@@ -99,30 +111,33 @@ const metaLines = computed(() => props.tourMeta ?? []);
 const rows = computed(() => {
   const q = props.quote;
   if (!q) return [];
-  const out = q.lines.map((l) => ({ label: l.label, value: money(l.amount, q.currency) }));
+  const out = q.lines.map((l) => ({
+    label: lineLabel(l.key, l.quantity, l.label),
+    value: money(l.amount),
+  }));
   if (q.discount) {
     out.push({
       label: `${t("checkout.summary.discount")} (${q.discount.code})`,
-      value: `- ${money(q.discount.amount, q.currency)}`,
+      value: `- ${money(q.discount.amount)}`,
     });
   }
   if (q.tax) {
     out.push({
       label: t("checkout.summary.tax"),
-      value: q.tax.included ? t("checkout.summary.tax_value") : money(q.tax.amount, q.currency),
+      value: q.tax.included ? t("checkout.summary.tax_value") : money(q.tax.amount),
     });
   }
   return out;
 });
 
 const totalValue = computed(() =>
-  props.quote ? money(props.quote.total, props.quote.currency) : "—"
+  props.quote ? money(props.quote.total) : "—"
 );
 const cancellationDetail = computed(() => props.quote?.cancellation_policy?.summary ?? "");
 const cancellationLabel = computed(() => props.quote?.cancellation_policy?.label ?? "");
 
 // Payable once the account is ready and the live quote says the tour is bookable.
-const canPay = computed(() => props.ready && !!props.quote?.bookable);
+const canPay = computed(() => props.ready && !props.blocked && !!props.quote?.bookable);
 const ctaLabel = computed(() => {
   if (props.paying) return t("checkout.summary.cta_paying");
   if (!props.ready) return t("checkout.summary.cta_locked");

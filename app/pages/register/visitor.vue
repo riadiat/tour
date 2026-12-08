@@ -6,9 +6,8 @@
            between pages), and the old block was a hard-coded sample booking.
            Re-add it only once a real pending booking is persisted. -->
 
-      <!-- The visitor sign-up endpoint doesn't exist yet (see useAuthApi →
-           visitorSignupAvailable). Say so plainly rather than pretend a code
-           was sent. -->
+      <!-- Shown only if visitor sign-up is switched off (useAuthApi →
+           visitorSignupAvailable). -->
       <p
         v-if="!signupAvailable"
         class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] font-semibold text-[#101828]"
@@ -48,11 +47,13 @@
 
         <button
           type="button"
-          class="w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
           :disabled="form.otp.length < 4 || pending"
+          :aria-busy="pending || undefined"
           @click="verifyOtp"
         >
-          {{ pending ? "…" : t("auth.otp.verify") }}
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.verifying") : t("auth.otp.verify") }}
         </button>
       </div>
 
@@ -63,12 +64,13 @@
           <p class="text-sm text-[#6a7282]">{{ t("auth.visitor.subtitle") }}</p>
         </div>
 
-        <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
+        <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit" @focusout="onBlur">
           <AuthField :label="t('auth.visitor.email')" :error="errors.email">
             <template #default="{ id, invalid }">
               <AuthInput
                 :id="id"
                 v-model="form.email"
+                data-field="email"
                 type="email"
                 autocomplete="email"
                 :placeholder="t('auth.visitor.email_ph')"
@@ -79,16 +81,32 @@
 
           <AuthField :label="t('auth.visitor.name')" :error="errors.name">
             <template #default="{ id, invalid }">
-              <AuthInput :id="id" v-model="form.name" :placeholder="t('auth.visitor.name_ph')" :invalid="invalid" />
+              <AuthInput :id="id" v-model="form.name" data-field="name" autocomplete="name" :placeholder="t('auth.visitor.name_ph')" :invalid="invalid" />
+            </template>
+          </AuthField>
+
+          <AuthField :label="t('auth.guide.f_phone')" :error="errors.phone">
+            <template #default="{ id, invalid }">
+              <AuthInput :id="id" v-model="form.phone" data-field="phone" type="tel" autocomplete="tel-national" placeholder="55 123 4567" :invalid="invalid">
+                <template #prefix><span dir="ltr">🇸🇦 +966</span></template>
+              </AuthInput>
+            </template>
+          </AuthField>
+
+          <AuthField :label="t('auth.guide.f_password')" :hint="t('auth.guide.f_password_hint')" :error="errors.password">
+            <template #default="{ id, invalid }">
+              <AuthInput :id="id" v-model="form.password" data-field="password" type="password" autocomplete="new-password" :placeholder="t('auth.guide.f_password_ph')" :invalid="invalid" />
             </template>
           </AuthField>
 
           <button
             type="submit"
-            class="w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:opacity-60"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:opacity-60"
             :disabled="pending || !signupAvailable"
+            :aria-busy="pending || undefined"
           >
-            {{ pending ? "…" : t("auth.visitor.submit") }}
+            <AppSpinner v-if="pending" />
+            {{ pending ? t("auth.sending") : t("auth.visitor.submit") }}
           </button>
         </form>
 
@@ -148,7 +166,7 @@ definePageMeta({ layout: "auth" });
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
 const authApi = useAuthApi();
-const { setToken, setUser } = useAuth();
+const { startSession } = useAuth();
 
 useHead({ title: () => `${t("auth.visitor.title")} | ${t("brand")}` });
 
@@ -157,24 +175,35 @@ const signupAvailable = authApi.visitorSignupAvailable;
 const phase = ref<"form" | "otp">("form");
 const pending = ref(false);
 const formError = ref<string | null>(null);
-const form = reactive({ email: "", name: "", otp: "" });
-const errors = reactive<{ email?: string; name?: string }>({});
+const form = reactive({ email: "", name: "", phone: "", password: "", otp: "" });
+type Field = "email" | "name" | "phone" | "password";
+const errors = reactive<Partial<Record<Field, string>>>({});
 const resendError = ref<string | null>(null);
 
 // The OTP step survives a reload: once a code was sent we keep the email, name
-// and send time in a short-lived cookie (readable during SSR, so the first
-// paint is already the OTP step). Cleared on success and on "edit email".
+// and send time in sessionStorage (tab-scoped, never sent to any server) and
+// restore them on mount. Cleared on success and on "edit email"; stale after
+// 15 minutes (the code has expired by then anyway).
 const OTP_COOLDOWN = 90;
+const PENDING_KEY = "visitor_signup";
+const PENDING_TTL_MS = 15 * 60 * 1000;
 type PendingSignup = { email: string; name: string; sentAt: number };
-const pendingSignup = useCookie<PendingSignup | null>("visitor_signup", {
-  maxAge: 15 * 60,
-  sameSite: "lax",
-  default: () => null,
-});
-if (signupAvailable && pendingSignup.value?.email) {
-  form.email = pendingSignup.value.email;
-  form.name = pendingSignup.value.name ?? "";
-  phase.value = "otp";
+let pendingSignup: PendingSignup | null = null;
+function savePending(value: PendingSignup | null) {
+  pendingSignup = value;
+  if (!import.meta.client) return;
+  if (value) sessionStorage.setItem(PENDING_KEY, JSON.stringify(value));
+  else sessionStorage.removeItem(PENDING_KEY);
+}
+function loadPending(): PendingSignup | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null") as PendingSignup | null;
+    if (v?.email && Date.now() - v.sentAt < PENDING_TTL_MS) return v;
+  } catch {
+    // corrupt entry: fall through and drop it
+  }
+  sessionStorage.removeItem(PENDING_KEY);
+  return null;
 }
 
 const sso = [
@@ -204,19 +233,23 @@ function startOtpTimer(seconds = OTP_COOLDOWN) {
 }
 onBeforeUnmount(() => otpTimer && clearInterval(otpTimer));
 
-// Resume the countdown from the persisted send time after a reload.
+// Restore a pending code step (and its countdown) after a reload.
 onMounted(() => {
-  if (phase.value !== "otp" || !pendingSignup.value) return;
-  const elapsed = (Date.now() - pendingSignup.value.sentAt) / 1000;
-  startOtpTimer(OTP_COOLDOWN - elapsed);
+  if (!signupAvailable) return;
+  pendingSignup = loadPending();
+  if (!pendingSignup) return;
+  form.email = pendingSignup.email;
+  form.name = pendingSignup.name ?? "";
+  phase.value = "otp";
+  startOtpTimer(OTP_COOLDOWN - (Date.now() - pendingSignup.sentAt) / 1000);
 });
 
 function rememberSent() {
-  pendingSignup.value = { email: email.value, name: form.name.trim(), sentAt: Date.now() };
+  savePending({ email: email.value, name: form.name.trim(), sentAt: Date.now() });
 }
 
 function editEmail() {
-  pendingSignup.value = null;
+  savePending(null);
   resendError.value = null;
   form.otp = "";
   phase.value = "form";
@@ -225,12 +258,12 @@ function editEmail() {
 const email = computed(() => form.email.trim());
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Name: 2–60 characters of letters in any script (Arabic, Latin, …) plus
-// spaces, apostrophes, dots and hyphens. Anything markup-like (`<`, `>`, `/`,
-// `=`, digits…) is refused. This is UX only — the backend must validate too —
-// and the name is only ever rendered with text interpolation, never v-html.
+// Name: 2–50 characters of letters (Arabic, Latin, …) plus spaces,
+// apostrophes, dots and hyphens — the same rule the API applies (QA reply §14).
+// Anything markup-like (`<`, `>`, `/`, `=`, digits…) is refused. The name is
+// only ever rendered with text interpolation, never v-html.
 const NAME_MIN = 2;
-const NAME_MAX = 60;
+const NAME_MAX = 50;
 const NAME_RE = /^[\p{L}\p{M}]+(?:[\s'.\-]+[\p{L}\p{M}]+)*\.?$/u;
 
 function validateName(raw: string): string | undefined {
@@ -247,11 +280,71 @@ function validateEmail(value: string): string | undefined {
   return EMAIL_RE.test(value) ? undefined : t("auth.login.err_email");
 }
 
+/** Saudi national number: drop +966 / 00966 / a leading 0 → `5XXXXXXXX`. */
+function nationalPhone(raw: string) {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("00966")) d = d.slice(5);
+  else if (d.startsWith("966") && d.length > 9) d = d.slice(3);
+  return d.replace(/^0+/, "");
+}
+
+function validatePhone(raw: string): string | undefined {
+  if (!raw.trim()) return t("auth.required");
+  return /^5\d{8}$/.test(nationalPhone(raw)) ? undefined : t("auth.err_phone");
+}
+
+function validatePassword(value: string): string | undefined {
+  if (!value) return t("auth.required");
+  const ok = value.length >= 8 && /\d/.test(value) && /[A-Z]/.test(value) && /[a-z]/.test(value);
+  return ok ? undefined : t("auth.err_password");
+}
+
+const VALIDATORS: Record<Field, () => string | undefined> = {
+  email: () => validateEmail(email.value),
+  name: () => validateName(form.name),
+  phone: () => validatePhone(form.phone),
+  password: () => validatePassword(form.password),
+};
+
+// Once a field has been submitted or blurred with a value, re-validate it on
+// every change so its error clears as soon as it's valid (no stale "required").
+const touched = new Set<Field>();
+watch(
+  () => [email.value, form.name, form.phone, form.password],
+  () => {
+    for (const f of touched) errors[f] = VALIDATORS[f]();
+  }
+);
+function onBlur(e: FocusEvent) {
+  const field = (e.target as HTMLElement | null)?.dataset?.field as Field | undefined;
+  if (!field || !(field in VALIDATORS)) return;
+  const value = field === "email" ? email.value : form[field].trim();
+  if (touched.has(field) || value) {
+    touched.add(field);
+    errors[field] = VALIDATORS[field]();
+  }
+}
+
+/** Put the API's `errors.<field>[0]` under the matching input. True if any. */
+function applyFieldErrors(fields: Record<string, string>): boolean {
+  let any = false;
+  for (const f of Object.keys(VALIDATORS) as Field[]) {
+    const msg = fields[f] ?? (f === "phone" ? fields.phone_code : undefined) ?? (f === "password" ? fields.password_confirmation : undefined);
+    if (msg) {
+      errors[f] = msg;
+      any = true;
+    }
+  }
+  return any;
+}
+
 async function onSubmit() {
   formError.value = null;
-  errors.email = validateEmail(email.value);
-  errors.name = validateName(form.name);
-  if (errors.email || errors.name || pending.value) return;
+  for (const f of Object.keys(VALIDATORS) as Field[]) {
+    touched.add(f);
+    errors[f] = VALIDATORS[f]();
+  }
+  if (Object.values(errors).some(Boolean) || pending.value) return;
   if (!signupAvailable) {
     formError.value = t("auth.visitor.unavailable");
     return;
@@ -259,9 +352,14 @@ async function onSubmit() {
 
   pending.value = true;
   try {
-    // Creates the visitor account (email + name, no password) and emails the
-    // 4-digit code. Only advance once the backend confirms it was sent.
-    await authApi.requestVisitorCode({ email: email.value, name: form.name.trim().replace(/\s+/g, " ") });
+    // Creates the visitor account (POST user/auth/register, user_type=1) and
+    // emails the 4-digit code. Only advance once the backend accepts it.
+    await authApi.registerVisitor({
+      email: email.value,
+      name: form.name.trim().replace(/\s+/g, " "),
+      phone: nationalPhone(form.phone),
+      password: form.password,
+    });
     form.otp = "";
     resendError.value = null;
     rememberSent();
@@ -272,18 +370,14 @@ async function onSubmit() {
       formError.value = t("auth.visitor.unavailable");
       return;
     }
-    const { status, message, fields } = parseAuthError(e);
-    if (status === 429) {
-      // Rate limit is about sending to this address: show it under the email.
-      errors.email = t("auth.visitor.err_rate_limit");
+    const throttled = rateLimitMessage(e, t);
+    if (throttled) {
+      formError.value = throttled;
       return;
     }
-    if (fields.email || fields.name) {
-      // e.g. duplicate email → errors.email from the backend.
-      errors.email = fields.email;
-      errors.name = fields.name;
-      return;
-    }
+    const { message, fields } = parseAuthError(e);
+    // e.g. duplicate email, or a phone that doesn't match the country pattern.
+    if (applyFieldErrors(fields)) return;
     formError.value = message ?? t("auth.visitor.err_send");
   } finally {
     pending.value = false;
@@ -305,21 +399,24 @@ async function verifyOtp() {
       form.otp = "";
       return;
     }
-    pendingSignup.value = null;
-    setToken(token);
-    if (user) setUser(user);
+    savePending(null);
+    await startSession(token, user);
     await navigateTo(localePath("/"));
   } catch (e) {
+    const throttled = rateLimitMessage(e, t);
+    if (throttled) {
+      formError.value = throttled;
+      return;
+    }
     const { message, fields } = parseAuthError(e);
     // Backend validation on the account fields sends the user back to the form
     // with the message under the right input.
     if (fields.email || fields.name) {
-      errors.email = fields.email;
-      errors.name = fields.name;
+      applyFieldErrors(fields);
       editEmail();
       return;
     }
-    formError.value = message ?? t("auth.otp.err_code");
+    formError.value = fields.pin_code ?? message ?? t("auth.otp.err_code");
   } finally {
     pending.value = false;
   }

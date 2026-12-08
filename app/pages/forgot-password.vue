@@ -9,14 +9,14 @@
         </p>
       </div>
 
-      <!-- The reset endpoints don't exist yet (see usePasswordReset). Say so
-           plainly instead of letting the form fail. -->
+      <!-- Same generic answer whether or not the email is registered: the
+           code step always follows (no account enumeration). -->
       <p
-        v-if="!reset.available"
-        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] font-semibold text-[#101828]"
+        v-if="step === 'code' && notice"
+        class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-semibold text-[#101828]"
         role="status"
       >
-        {{ t("auth.forgot.unavailable") }}
+        {{ notice }}
       </p>
 
       <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
@@ -37,7 +37,7 @@
             />
           </template>
         </AuthField>
-        <button type="submit" :class="primaryBtn" :disabled="pending || !reset.available">
+        <button type="submit" :class="primaryBtn" :disabled="pending">
           {{ pending ? "…" : t("auth.forgot.request.submit") }}
         </button>
       </form>
@@ -110,28 +110,35 @@ const pending = ref(false);
 const formError = ref<string | null>(null);
 const form = reactive({ email: "", code: "", password: "", confirm: "" });
 const errors = reactive<{ email?: string; code?: string; password?: string; confirm?: string }>({});
-let resetToken = "";
+/** The generic "if this email is registered, a code is on its way" line. */
+const notice = ref<string | null>(null);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const email = computed(() => form.email.trim());
 
-/** Map an API failure onto the form: field errors, expired code, or a generic message. */
+/** Map an API failure onto the form: throttling, a bad code, field errors, or a generic message. */
 function handleError(err: unknown) {
-  if (err instanceof PasswordResetUnavailableError) {
-    formError.value = t("auth.forgot.unavailable");
+  const throttled = rateLimitMessage(err, t);
+  if (throttled) {
+    formError.value = throttled;
     return;
   }
-  const { message, reason, fields, status } = parseAuthError(err);
-  if (reason === "code_expired") {
-    errors.code = t("auth.forgot.code_expired");
-    return;
-  }
-  if (reason === "invalid_code") {
+  if (err instanceof ResetCodeInvalidError) {
+    // Wrong / expired / used code, or the 15-minute reset window has closed:
+    // either way the user needs a (new) code.
     errors.code = t("auth.otp.err_code");
+    if (step.value === "reset") {
+      form.code = "";
+      step.value = "code";
+    }
     return;
   }
+  const { message, fields, status } = parseAuthError(err);
   errors.email = fields.email ?? errors.email;
-  errors.password = fields.password ?? errors.password;
+  errors.code = fields.pin_code ?? errors.code;
+  errors.password = fields.new_password ?? fields.password ?? errors.password;
+  errors.confirm = fields.new_password_confirmation ?? errors.confirm;
+  if (errors.email || errors.code || errors.password || errors.confirm) return;
   formError.value = status >= 500 || !status ? t("auth.err_generic") : (message ?? t("auth.err_generic"));
 }
 
@@ -151,22 +158,25 @@ function onRequest() {
   errors.email = EMAIL_RE.test(email.value) ? undefined : t("auth.login.err_email");
   if (errors.email) return;
   return run(async () => {
-    await reset.requestCode(email.value);
+    notice.value = (await reset.requestCode(email.value)) || t("auth.forgot.sent_generic");
     form.code = "";
+    errors.code = undefined;
     step.value = "code";
   });
 }
 
 function onResend() {
   errors.code = undefined;
-  return run(() => reset.requestCode(email.value));
+  return run(async () => {
+    notice.value = (await reset.requestCode(email.value)) || t("auth.forgot.sent_generic");
+  });
 }
 
 function onVerify() {
   if (form.code.length < 4 || pending.value) return;
   errors.code = undefined;
   return run(async () => {
-    resetToken = await reset.verifyCode(email.value, form.code);
+    await reset.verifyCode(email.value, form.code);
     step.value = "reset";
   });
 }
@@ -178,7 +188,6 @@ function onReset() {
   return run(async () => {
     await reset.resetPassword({
       email: email.value,
-      resetToken,
       password: form.password,
       passwordConfirmation: form.confirm,
     });

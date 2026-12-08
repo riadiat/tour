@@ -4,6 +4,7 @@
       v-for="(item, i) in items"
       :key="i"
       type="button"
+      :aria-current="item.active ? 'page' : undefined"
       class="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-start transition"
       :class="
         item.active
@@ -49,11 +50,10 @@
 import type { ProfileNavItem } from "~/composables/useProfile";
 
 defineProps<{ items: ProfileNavItem[] }>();
-
-const { logout } = useAuth();
+// The parent decides what each item opens (see ProfileView → onNav).
+const emit = defineEmits<{ select: [ProfileNavItem] }>();
 
 function onClick(item: ProfileNavItem) {
-  // Only the log-out action is wired up; the rest are placeholder sections.
-  if (item.danger) logout();
+  emit("select", item);
 }
 </script>

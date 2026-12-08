@@ -14,7 +14,7 @@
         :key="m"
         :value="m"
         :title="t(`checkout.payment.methods.${m}.title`)"
-        :sub="t(`checkout.payment.methods.${m}.sub`)"
+        :sub="subFor(m)"
         :chip="t(`checkout.payment.methods.${m}.chip`)"
         :selected="selected === m"
         @select="emit('update:selected', $event)"
@@ -41,15 +41,62 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ selected: string; locked?: boolean }>();
+import type { TourQuote } from "~/composables/useBooking";
+
+const props = withDefaults(
+  defineProps<{
+    selected: string;
+    locked?: boolean;
+    /** Live quote: drives the Tamara instalment amount and availability. */
+    quote?: TourQuote | null;
+  }>(),
+  { locked: false, quote: null }
+);
 const emit = defineEmits<{ "update:selected": [string] }>();
 
 const { t } = useI18n();
+const config = useRuntimeConfig();
 
 // Order matches the Figma design. Labels/subtitles resolve from i18n so both
 // locales stay in sync (see `checkout.payment.methods.*`). Tabby is omitted —
 // the booking API doesn't support it (only apple_pay, mada, card, tamara).
-const methods = ["applepay", "mada", "card", "tamara"] as const;
+const ALL_METHODS = ["applepay", "mada", "card", "tamara"] as const;
+type Method = (typeof ALL_METHODS)[number];
+
+// Tamara pay-in-3: the instalment is the quote total split evenly (2 dp), and
+// the option only shows while the total is inside Tamara's allowed range
+// (NUXT_PUBLIC_TAMARA_MIN_TOTAL / NUXT_PUBLIC_TAMARA_MAX_TOTAL) and the quote
+// lists Tamara. No quote yet ⇒ no amount to promise ⇒ hidden.
+const tamara = computed(() => {
+  const q = props.quote;
+  if (!q) return null;
+  const offered = q.payment_methods?.find((m) => m.value === "tamara");
+  if (q.payment_methods?.length && !offered) return null;
+  const min = Number(config.public.tamaraMinTotal) || 0;
+  const max = Number(config.public.tamaraMaxTotal) || Infinity;
+  if (q.total < min || q.total > max) return null;
+  const count = offered?.instalments?.count || 3;
+  return { count, amount: Math.round((q.total / count) * 100) / 100 };
+});
+
+const methods = computed<Method[]>(() =>
+  ALL_METHODS.filter((m) => m !== "tamara" || tamara.value)
+);
+
+// If the total moves out of Tamara's range while it's selected, fall back.
+watch(methods, (list) => {
+  if (!list.includes(props.selected as Method)) emit("update:selected", list[0] ?? "applepay");
+});
+
+function subFor(m: Method) {
+  if (m === "tamara" && tamara.value) {
+    return t("checkout.payment.methods.tamara.sub", {
+      count: tamara.value.count,
+      amount: formatMoney(tamara.value.amount, t("tours.currency")),
+    });
+  }
+  return t(`checkout.payment.methods.${m}.sub`);
+}
 
 const gift = ref(false);
 </script>

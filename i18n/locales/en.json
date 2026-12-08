@@ -42,6 +42,15 @@
     "err_credentials": "Incorrect email or password",
     "next": "Next",
     "must_agree": "You must agree to the Terms and Privacy Policy",
+    "err_phone": "Invalid mobile number",
+    "err_password": "Password must be at least 8 characters and include a number, an uppercase letter and a lowercase letter",
+    "err_id_number": "The ID number must be 10 digits",
+    "err_license_exp": "The license expiry date must be after today",
+    "sending": "Sending…",
+    "verifying": "Verifying…",
+    "saving": "Saving…",
+    "creating_account": "Creating your account…",
+    "signing_in": "Signing in…",
     "nafath_title": "🇸🇦 Fastest: sign up with Nafath",
     "nafath_sub": "We auto-fill your name and ID number, skipping most of the steps",
     "nafath_btn": "Sign up with Nafath",
@@ -122,16 +131,16 @@
     },
     "visitor": {
       "title": "Complete your booking",
-      "subtitle": "We need your email to send you the ticket and updates",
+      "subtitle": "We need your email and mobile to send you the ticket and updates",
       "name": "Name (shown on the ticket)",
       "name_ph": "Sara Mohammed",
       "email": "Email",
       "email_ph": "name{'@'}email.com",
-      "submit": "Send verification code",
+      "submit": "Create account & send code",
       "or": "or",
       "riadiat_q": "Have a Riadiat account?",
       "riadiat_sub": "Sign in and complete your booking",
-      "notes": ["No password: you always sign in with a code sent to your email", "We send the invoice to your email"],
+      "notes": ["Sign in with your password or a code sent to your email", "We send the invoice to your email"],
       "note_terms": "By continuing you agree to the Terms and Privacy Policy",
       "err_name_min": "Name is too short (at least {min} characters)",
       "err_name_max": "Name is too long (at most {max} characters)",
@@ -173,7 +182,8 @@
       "f_email_ph": "Enter your email",
       "f_password": "Password",
       "f_password_ph": "Enter a password",
-      "f_password_hint": "At least 8 characters including a number and an uppercase letter",
+      "f_password_hint": "At least 8 characters including a number, an uppercase and a lowercase letter",
+      "file_on_record": "Your previously uploaded file is saved. Upload a new one only to replace it.",
       "s2_title": "Professional profile",
       "s2_subtitle": "Help visitors get to know you and pick your tour",
       "f_city": "City",
@@ -237,7 +247,7 @@
       "f_email_ph": "name{'@'}company.com",
       "f_password": "Password",
       "f_password_ph": "Enter a password",
-      "f_password_hint": "At least 8 characters including a number and an uppercase letter",
+      "f_password_hint": "At least 8 characters including a number, an uppercase and a lowercase letter",
       "s2_title": "Company details",
       "s2_subtitle": "These details appear to customers on your company page",
       "f_legal_name": "Company trade name",
@@ -314,7 +324,7 @@
         "title": "Password changed",
         "subtitle": "You can now sign in with your new password."
       },
-      "unavailable": "Password recovery isn't available yet. It's coming soon — contact us if you need help.",
+      "sent_generic": "If this email is registered with us, a verification code will arrive within a few minutes.",
       "code_expired": "The code has expired. Request a new one.",
       "back_to_login": "Back to sign in"
     }
@@ -781,10 +791,15 @@
       "starts_from": "Starts from",
       "book_now": "Book now",
       "choose_date": "Choose a date",
+      "pick_date_again": "Choose a trip date, then press “Book now”.",
       "travelers": "Travellers",
+      "travelers_increase": "Add a traveller",
+      "travelers_decrease": "Remove a traveller",
+      "travelers_count": "No travellers | {count} traveller | {count} travellers",
+      "seat_limit": "No seats left on this date | Only {count} seat left on this date | Only {count} seats left on this date",
       "total": "Total (incl. VAT)",
       "request_quote": "Request a group or company quote",
-      "trust1": "Free cancellation up to 7 days before the trip",
+      "trust1": "Free cancellation up to {days} before the trip",
       "trust2": "Secure payment: mada, Apple Pay, Tabby",
       "trust3": "Instant confirmation and an in-app ticket",
       "guide_title": "Tour guide",
@@ -925,7 +940,14 @@
       "pay_error": "Couldn't start the payment. Please try again.",
       "contact_required": "Enter the lead traveler's name and email first.",
       "secure_note": "🔒 Secure, encrypted payment. By pressing “Pay” you agree to the terms and cancellation policy.",
-      "cancellation_named": "Cancellation policy: {label}"
+      "cancellation_named": "Cancellation policy: {label}",
+      "line_adults": "No adults | {count} adult | {count} adults",
+      "line_children": "No children | {count} child (2–12) | {count} children (2–12)",
+      "sold_out": "This date is sold out. Please choose another date.",
+      "not_enough_seats": "Not enough seats | Only {count} seat left on this date. Reduce the travellers or choose another date. | Only {count} seats left on this date. Reduce the travellers or choose another date.",
+      "quote_rejected": "We couldn't price this booking. Change the date or the number of travellers.",
+      "quote_failed": "We couldn't calculate the price right now. Refresh the page and try again.",
+      "change_booking": "Change the date or travellers"
     },
     "account": {
       "title": "Create your account & finish booking",
@@ -952,7 +974,7 @@
       "verified_badge": "✓ Verified",
       "ready_banner": "🎉 Your account is ready. After payment you'll find your ticket in “My account ← My bookings”, and we'll reach you on WhatsApp.",
       "member_title": "Lead traveler details",
-      "member_banner": "✓ Signed in with your Riadiat account. We filled in your details",
+      "member_banner": "✓ You're signed in. We filled in your details",
       "change_account": "Change account",
       "member_note": "We'll collect the other travelers' names after payment from the booking page, or the guide completes them on the trip day.",
       "email_invoice_label": "Email (for the invoice)",
@@ -987,7 +1009,7 @@
         "tamara": {
           "chip": "Tamara",
           "title": "Tamara",
-          "sub": "Split into 3 payments of SAR 333.33/month, interest-free"
+          "sub": "Split into {count} payments of {amount}/month, interest-free"
         }
       },
       "discount_ph": "Discount code",
@@ -1108,7 +1130,20 @@
     "details_email": "Email",
     "details_phone": "Mobile number",
     "details_save": "Save",
-    "details_saved": "Your details were saved"
+    "details_saved": "Your details were saved",
+    "details_back": "Back to my account",
+    "details_load_error": "We couldn't load your details. Refresh the page and try again.",
+    "details_error": "We couldn't save your details. Please try again.",
+    "favorites_browse": "Browse tours",
+    "guide_reg": {
+      "incomplete_title": "Complete your guide application",
+      "incomplete_body_profile": "You started signing up as a tour guide but haven't finished your professional profile.",
+      "incomplete_body_docs": "One step left: upload your license and ID and send your application for review.",
+      "continue": "Continue registration",
+      "review_title": "Your guide application is under review",
+      "review_body": "We received your application and will let you know as soon as the team approves it.",
+      "view_status": "View application status"
+    }
   },
   "guide": {
     "seo_title": "Guide dashboard | Jawla",
@@ -1626,27 +1661,23 @@
     },
     "refund": {
       "seo_title": "Cancellation & Refund Policy | Tour",
-      "seo_description": "Tour's cancellation and refund policy: when you get your money back for single-day tours and multi-day trips, and how to request a cancellation.",
+      "seo_description": "Tour's cancellation and refund policy: the flexible, moderate and strict policies, when you get your money back, and how to request a cancellation.",
       "breadcrumb": "Cancellation & Refund Policy",
       "hero_title": "Cancellation & Refund Policy",
       "hero_subtitle": "Clear before you book · The same policy written on every tour page",
       "col_when": "When you cancelled",
       "col_refund": "What you get back",
-      "oneday": {
-        "title": "If you cancel: single-day tours",
-        "rows": [
-          { "when": "48 hours or more before", "refund": "100% of the amount" },
-          { "when": "Less than 48 hours, or no-show", "refund": "No refund" }
-        ]
-      },
-      "multiday": {
-        "title": "If you cancel: multi-day trips",
-        "rows": [
-          { "when": "7 days or more before", "refund": "100% of the amount" },
-          { "when": "3 to 6 days before", "refund": "50% of the amount" },
-          { "when": "Less than 3 days, or no-show", "refund": "No refund" }
-        ]
-      },
+      "policies_title": "Our cancellation policies",
+      "policy_heading": "{label} policy",
+      "load_error": "We couldn't load the cancellation policies right now. Each tour's policy is shown on its page and at checkout.",
+      "days": "0 days | 1 day | {count} days",
+      "when_at_least": "{days} or more before the trip",
+      "when_between": "{from} to {to} before the trip",
+      "when_exactly": "{days} before the trip",
+      "when_less": "Less than {days} before the trip, or no-show",
+      "refund_full": "100% of the amount",
+      "refund_percent": "{percent}% of the amount",
+      "refund_none": "No refund",
       "organizer": {
         "title": "If the organizer cancels",
         "body": "You get a full 100% refund, or pick another date at no charge."
@@ -1667,7 +1698,7 @@
         "title": "Paid guides",
         "body": "A guide is a digital file, so it isn't refundable after download unless it's faulty and we couldn't fix it."
       },
-      "per_tour_note": "Each tour has its own cancellation policy, shown on the tour page and at checkout — that is the policy applied to your booking. The tables below are general guidance."
+      "per_tour_note": "Every tour uses one of the policies below. The tour's policy is shown on its page and at checkout, and that is the one applied to your booking."
     }
   },
   "faq": {
@@ -1726,7 +1757,7 @@
       },
       "cancel_window": {
         "q": "How long can I cancel for free?",
-        "a": "Cancellation is free up to 48 hours before the tour. After that, the cancellation policy shown on the tour page applies."
+        "a": "It depends on the tour's policy (flexible, moderate or strict). The free-cancellation window is shown on the tour page, at checkout and on the cancellation policy page."
       },
       "cancel_refund": {
         "q": "When will I receive my refund?",
@@ -1771,7 +1802,8 @@
       "name": "Please enter your full name",
       "email": "Please enter a valid email address",
       "phone": "Please enter a valid phone number",
-      "message": "Please write a message of at least 10 characters",
+      "message": "Please write a message of at least {min} characters",
+      "name_chars": "The name may only contain Arabic or English letters and spaces.",
       "required": "This field is required",
       "name_max": "Name is too long (at most {max} characters)",
       "message_max": "Message is too long (at most {max} characters)"
@@ -2814,6 +2846,8 @@
     }
   },
   "errors": {
+    "rate_limited": "Too many attempts. Please wait a moment and try again.",
+    "rate_limited_wait": "Too many attempts. Try again in {seconds} seconds.",
     "home": "Back to home",
     "retry": "Try again",
     "not_found": {

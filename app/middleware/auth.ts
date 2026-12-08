@@ -3,7 +3,7 @@ import type { UserRole } from "~/types";
 /**
  * Named route middleware: `definePageMeta({ middleware: "auth", role: "company" })`.
  *
- * - Guests (no `auth_token` cookie) go to /login with `?redirect=<requested
+ * - Guests (not signed in) go to /login with `?redirect=<requested
  *   path>`, so the login page can send them back once signed in.
  * - When the page declares a `role`, the account is loaded from `GET user/me`
  *   (cached in `useAuth().user`) and its real `type` must match. A signed-in

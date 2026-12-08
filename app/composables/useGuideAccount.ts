@@ -253,7 +253,7 @@ export function useGuideAccount() {
   // Cities of the guide's country (the registration lookup).
   const cities = useAsyncData(
     () => `guide-account-cities-${account.value?.countryId ?? ""}-${locale.value}`,
-    () => (account.value?.countryId ? authApi.cities(Number(account.value.countryId)).catch(() => []) : Promise.resolve([])),
+    () => (account.value?.countryId ? authApi.cities(Number(account.value.countryId), [account.value.cityId]).catch(() => []) : Promise.resolve([])),
     { watch: [() => account.value?.countryId, locale], default: () => [] }
   );
   const cityOptions = computed<Option[]>(() => {

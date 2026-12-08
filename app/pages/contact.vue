@@ -58,7 +58,7 @@
             <AppTextField
               name="phone"
               type="tel"
-              :label="`${t('contact.label_phone')} *`"
+              :label="`${t('contact.label_phone')} (${t('auth.optional')})`"
               :placeholder="t('contact.placeholder_phone')"
               autocomplete="tel"
             />
@@ -157,11 +157,15 @@ const serverError = ref("");
 
 const { info: contact, links: contactLinks, hasAny } = useContactInfo();
 
-// Localized schema — every rule carries its own message so no English zod
-// default ("Invalid input") can reach the UI. `error` on z.string() covers a
-// field that was never touched (undefined), which is what an empty submit sends.
-const NAME_MAX = 100;
-const MESSAGE_MAX = 2000;
+// Localized schema mirroring the API's ContactUsRequest (QA reply §1): name
+// 2–50 letters/spaces/' . -, email ≤255, phone optional 7–20 digits, message
+// 5–255 (the DB column is 255). Every rule carries its own message so no
+// English zod default ("Invalid input") reaches the UI. `error` on z.string()
+// covers a field that was never touched (undefined), i.e. an empty submit.
+const NAME_MAX = 50;
+const MESSAGE_MIN = 5;
+const MESSAGE_MAX = 255;
+const NAME_RE = /^[\p{L}\p{M}\s'.\-]+$/u;
 const schema = computed(() => {
   const required = t("contact.errors.required");
   return toTypedSchema(
@@ -171,22 +175,25 @@ const schema = computed(() => {
         .trim()
         .min(1, required)
         .min(2, t("contact.errors.name"))
-        .max(NAME_MAX, t("contact.errors.name_max", { max: NAME_MAX })),
+        .max(NAME_MAX, t("contact.errors.name_max", { max: NAME_MAX }))
+        .regex(NAME_RE, t("contact.errors.name_chars")),
       email: z
         .string({ error: required })
         .trim()
         .min(1, required)
+        .max(255, t("contact.errors.email"))
         .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, t("contact.errors.email")),
+      // Optional; when given, 7–20 digits (`+`, spaces and `-` allowed).
       phone: z
-        .string({ error: required })
+        .string()
         .trim()
-        .min(1, required)
-        .regex(/^\+?[\d\s-]{7,20}$/, t("contact.errors.phone")),
+        .optional()
+        .refine((v) => !v || (/^\+?[\d\s-]+$/.test(v) && v.replace(/\D/g, "").length >= 7 && v.replace(/\D/g, "").length <= 20), t("contact.errors.phone")),
       message: z
         .string({ error: required })
         .trim()
         .min(1, required)
-        .min(10, t("contact.errors.message"))
+        .min(MESSAGE_MIN, t("contact.errors.message", { min: MESSAGE_MIN }))
         .max(MESSAGE_MAX, t("contact.errors.message_max", { max: MESSAGE_MAX })),
     })
   );
@@ -199,9 +206,14 @@ const FIELDS = ["name", "email", "phone", "message"] as const;
 const onSubmit = handleSubmit(async (values) => {
   serverError.value = "";
   try {
-    await submit(values);
+    await submit({ ...values, phone: values.phone || undefined });
     submitted.value = true;
   } catch (err) {
+    const throttled = rateLimitMessage(err, t);
+    if (throttled) {
+      serverError.value = throttled;
+      return;
+    }
     // Map Laravel's `errors` bag onto the matching fields; anything else is a
     // generic failure message.
     const { status, fields, message } = parseAuthError(err);

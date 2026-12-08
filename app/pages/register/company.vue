@@ -45,11 +45,13 @@
 
         <button
           type="button"
-          class="w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
           :disabled="form.otp.length < 4 || pending"
+          :aria-busy="pending || undefined"
           @click="verifyOtp"
         >
-          {{ pending ? "…" : t("auth.otp.verify") }}
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.verifying") : t("auth.otp.verify") }}
         </button>
       </div>
 
@@ -106,8 +108,9 @@
           </template>
         </AuthField>
 
-        <button type="submit" class="w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:opacity-60" :disabled="pending">
-          {{ pending ? "…" : t("auth.next") }}
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:cursor-wait disabled:opacity-60" :disabled="pending" :aria-busy="pending || undefined">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.creating_account") : t("auth.next") }}
         </button>
         <p class="flex items-center justify-center gap-1.5 text-[13px]">
           <NuxtLink :to="localePath('/login')" class="font-bold text-primary hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
@@ -235,7 +238,7 @@ definePageMeta({ layout: "auth" });
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
 const authApi = useAuthApi();
-const { setToken, setUser, isAuthenticated } = useAuth();
+const { startSession, isAuthenticated } = useAuth();
 
 useHead({ title: () => `${t("auth.company.s1_title")} | ${t("brand")}` });
 
@@ -407,8 +410,7 @@ async function verifyOtp() {
       form.otp = "";
       return;
     }
-    setToken(token);
-    if (user) setUser(user);
+    await startSession(token, user);
     phase.value = "company";
     scrollTop();
   } catch (e) {

@@ -72,6 +72,7 @@
             :price="tour.price"
             :dates="tour.dates"
             :seats-badge="seatsBadge"
+            :free-cancellation-days="tour.freeCancellationDays"
           />
           <TourGuideCard v-if="tour.guide" :guide="tour.guide" />
         </aside>

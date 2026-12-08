@@ -1,34 +1,58 @@
 import type { ApiResponse, User } from "~/types";
 
-const TOKEN_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-
 /**
  * Auth state as a composable (this project uses composables + useState instead
- * of Pinia). `useState` gives a single SSR-safe shared instance across the app;
- * the token lives in a cookie so it survives reloads and is readable during SSR
- * by the API plugin.
+ * of Pinia).
  *
- * The user object is NOT persisted: after a reload only the token survives, so
- * anything that needs the account (e.g. its `type` for role-gated routes) calls
- * `fetchUser()`, which loads `GET user/me` once and caches it in state.
+ * The API token lives ONLY in the HttpOnly `auth_token` cookie, written by the
+ * Nitro server (`server/api/session.*`). Page JavaScript never reads or stores
+ * it. The client knows it is signed in from the non-secret `auth_session` flag
+ * cookie, mirrored into `useState` so SSR and the first client paint agree.
+ *
+ * The user object is NOT persisted: after a reload only the session survives,
+ * so anything that needs the account (e.g. its `type` for role-gated routes)
+ * calls `fetchUser()`, which loads `GET user/me` once and caches it in state.
  */
 export function useAuth() {
-  const tokenCookie = useCookie<string | null>("auth_token", {
-    maxAge: TOKEN_MAX_AGE,
-    path: "/",
-    sameSite: "lax",
+  const signedIn = useState<boolean>("auth.signedIn", () => {
+    if (import.meta.server) {
+      // Server: the real token cookie is readable here (HttpOnly hides it from
+      // JS, not from the server). The flag may still be missing on the very
+      // first request after an upgrade — server/middleware/session.ts adds it.
+      return !!(
+        useCookie<string | null>("auth_token", { readonly: true }).value ||
+        useCookie<string | null>("auth_session", { readonly: true }).value
+      );
+    }
+    return !!useCookie<string | null>("auth_session", { readonly: true }).value;
   });
 
   const user = useState<User | null>("auth.user", () => null);
 
-  const isAuthenticated = computed(() => !!tokenCookie.value);
+  const isAuthenticated = computed(() => signedIn.value);
 
-  function setToken(token: string) {
-    tokenCookie.value = token;
+  /**
+   * Hand a token just returned by login / verify-code to the server, which
+   * stores it as an HttpOnly cookie (after checking it against `user/me`).
+   * Throws when the server refuses it.
+   */
+  async function startSession(token: string, account?: User | null) {
+    const res = await $fetch<{ data: { user: User | null } }>("/api/session", {
+      method: "POST",
+      body: { token },
+    });
+    signedIn.value = true;
+    user.value = account ?? res.data?.user ?? null;
   }
 
   function setUser(value: User | null) {
     user.value = value;
+  }
+
+  /** Forget the session locally (cookies already gone, or being cleared). */
+  function dropLocalSession() {
+    signedIn.value = false;
+    user.value = null;
   }
 
   /**
@@ -38,7 +62,7 @@ export function useAuth() {
    * request fails (a rejected token is handled by the API plugin's 401 hook).
    */
   async function fetchUser(force = false): Promise<User | null> {
-    if (!tokenCookie.value) return null;
+    if (!signedIn.value) return null;
     if (!force && user.value?.type) return user.value;
     try {
       const res = await useApi()<ApiResponse<User>>("user/me");
@@ -49,19 +73,29 @@ export function useAuth() {
     return user.value;
   }
 
-  function logout() {
-    user.value = null;
-    tokenCookie.value = null;
+  /**
+   * Sign out. The server drops the HttpOnly cookie. NOTE: the backend has no
+   * logout / revoke endpoint yet, so the token itself is not invalidated
+   * server-side (see server/api/session.delete.ts and BACKEND_REQUESTS.md).
+   */
+  async function logout() {
+    try {
+      await $fetch("/api/session", { method: "DELETE" });
+    } catch {
+      // Still clear local state: the user asked to leave.
+    }
+    dropLocalSession();
+    clearNuxtData();
     return navigateTo("/login");
   }
 
   return {
     user,
-    token: computed(() => tokenCookie.value),
     isAuthenticated,
-    setToken,
+    startSession,
     setUser,
     fetchUser,
+    dropLocalSession,
     logout,
   };
 }

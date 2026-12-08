@@ -341,7 +341,7 @@ import {
 const { t } = useI18n();
 const localePath = useLocalePath();
 const route = useRoute();
-const { isAuthenticated, user, logout: doLogout } = useAuth();
+const { isAuthenticated, user, fetchUser, logout: doLogout } = useAuth();
 const { isDark } = useTheme();
 
 // Flat primary nav — every entry points at a real page. Surfaces the two
@@ -356,11 +356,18 @@ const navItems = computed(() => [
 ]);
 
 // Links shown in the authenticated profile menu (desktop dropdown + mobile
-// drawer). "My profile" → the account page; "Dashboard" → the guide workspace.
-const accountLinks = computed(() => [
-  { label: t("actions.profile"), to: localePath("/profile"), icon: mdiAccountCircleOutline },
-  { label: t("actions.dashboard"), to: localePath("/guide"), icon: mdiViewDashboardOutline },
-]);
+// drawer). "My profile" → the account page; "Dashboard" → the workspace of the
+// account's role (guide → /guide, company → /company). A visitor — including a
+// guide whose application isn't approved yet — has no dashboard, so the link
+// is hidden instead of bouncing to /profile (the profile page shows the
+// application banner instead).
+const DASHBOARD: Record<string, string> = { guide: "/guide", company: "/company" };
+const accountLinks = computed(() => {
+  const links = [{ label: t("actions.profile"), to: localePath("/profile"), icon: mdiAccountCircleOutline }];
+  const home = user.value?.type ? DASHBOARD[user.value.type] : undefined;
+  if (home) links.push({ label: t("actions.dashboard"), to: localePath(home), icon: mdiViewDashboardOutline });
+  return links;
+});
 
 function isActive(to?: string) {
   return !!to && route.path === to;
@@ -421,6 +428,9 @@ function onClickOutsideSearch(e: MouseEvent) {
 }
 
 onMounted(() => {
+  // The account isn't persisted across reloads; load it once (cached in
+  // useAuth state) so the menu shows the name and the right dashboard link.
+  if (isAuthenticated.value) fetchUser();
   window.addEventListener("scroll", onScroll, { passive: true });
   document.addEventListener("click", onClickOutsideSearch);
 });

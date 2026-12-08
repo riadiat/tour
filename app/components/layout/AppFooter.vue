@@ -199,11 +199,10 @@ const licenseText = computed(() => {
   return no ? t("footer.license_no", { no }) : null;
 });
 
-// Newsletter: POST /api/v1/newsletter { email }. The backend confirmed the
-// versioned path (`tours-website-frontend.md` §9) and the unversioned
-// `/api/newsletter` that `footer.newsletter.endpoint` still advertises answers
-// 404, so the request goes through the shared client (baseURL = /api/v1) and
-// the payload's `endpoint` is ignored. Only the copy comes from the payload.
+// Newsletter: POST /api/v1/newsletter { email } through the shared client
+// (baseURL = /api/v1); `footer.newsletter.endpoint` now says the same path, so
+// only the copy is read from the payload. 422 = invalid or already subscribed
+// (`errors.email`), 429 after 5/min per IP.
 interface NewsletterInfo {
   title?: string | null;
   subtitle?: string | null;
@@ -239,7 +238,11 @@ async function onSubscribe() {
     email.value = "";
   } catch (err) {
     const { status, fields } = parseAuthError(err);
-    if (status === 409) {
+    const throttled = rateLimitMessage(err, t);
+    if (throttled) {
+      subscribeStatus.value = "error";
+      subscribeMessage.value = throttled;
+    } else if (status === 409) {
       subscribeStatus.value = "duplicate";
     } else if (status === 422) {
       // Laravel validation: invalid format or already subscribed (unique

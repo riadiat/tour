@@ -5,6 +5,8 @@
 export interface ApiResponse<T> {
   data: T;
   message?: string;
+  /** `false` on a handled refusal answered with 200 (e.g. a wrong reset code). */
+  success?: boolean;
 }
 
 /** Paginated list envelope. */
@@ -36,7 +38,9 @@ export interface User {
 
 /** A CMS legal document (privacy policy / terms), `description` is rich HTML. */
 export interface LegalDoc {
-  id: number;
+  id: number | string;
+  /** HTML title of the row, e.g. `<p dir="rtl">سياسة الخصوصية</p>`. */
+  heading?: string | null;
   description: string;
   type: string;
   created_at: string;
@@ -90,8 +94,10 @@ export interface Exhibition {
 export interface ContactPayload {
   name: string;
   email: string;
-  phone: string;
+  /** Optional: 7–20 digits (`+`, spaces, `-` allowed). */
+  phone?: string;
   message: string;
+  contact_type_id?: number;
 }
 
 /** POST partner-requests — "Be a partner" lead form (see pages/partner.vue). */

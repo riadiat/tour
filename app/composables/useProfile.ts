@@ -6,10 +6,14 @@
  * tours/my/bookings?tab=). Nothing there falls back to sample content — an
  * empty or failed response renders empty.
  *
- * Custom requests, favorites and notification preferences have no endpoint yet
- * (the collection says so explicitly), so those sections still use the
- * localized demo content below. Reusable UI chrome lives in i18n under
- * `profile.*`.
+ * Favorites come from the dashboard (`favorites { count, items }`) and the
+ * custom-request card from `GET tours/my/trip-requests` (+ the open request's
+ * offers from `GET tours/trip-requests/{code}`). No demo content is shown to
+ * real users: empty data renders the sections' empty states.
+ *
+ * Notification preferences still use the localized sample below (wiring
+ * `tours/my/notification-settings` is a separate task). Reusable UI chrome
+ * lives in i18n under `profile.*`.
  */
 
 export interface ProfileUser {
@@ -25,6 +29,8 @@ export interface ProfileStat {
 }
 
 export interface ProfileNavItem {
+  /** What the item opens: `bookings` (the dashboard), `details`, `logout`… */
+  key?: string;
   icon: string;
   label: string;
   /** Trailing count / offers pill. */
@@ -84,15 +90,19 @@ export interface Booking {
 
 export interface CustomOffer {
   name: string;
+  /** "⭐ 4.8", or "" when the provider has no rating. */
   rating: string;
   price: string;
 }
 
 export interface CustomRequest {
+  code: string;
+  /** Status pill, e.g. "🎉 3 offers arrived" / "Waiting for offers". */
   countdown: string;
   title: string;
   meta: string;
   offers: CustomOffer[];
+  offersCount: number;
 }
 
 export interface NotificationPref {
@@ -105,6 +115,7 @@ export interface NotificationPref {
 }
 
 export interface Favorite {
+  id?: number;
   title: string;
   price: string;
   image: string;
@@ -118,7 +129,8 @@ export interface ProfileData {
   nextTrip: NextTrip | null;
   bookingTabs: BookingTab[];
   bookings: Booking[];
-  customRequest: CustomRequest;
+  /** The latest open custom request, or `null` (→ empty state). */
+  customRequest: CustomRequest | null;
   notifications: NotificationPref[];
   favorites: Favorite[];
   favoritesCount: number;
@@ -160,18 +172,47 @@ interface ApiNextTrip {
   };
 }
 interface ApiDashboard {
-  user?: { name: string; phone: string; image?: string | null };
+  user?: { name: string; phone: string; phone_code?: string | null; image?: string | null };
   next_trip?: ApiNextTrip | null;
-  stats?: { completed_trips: number; cities_visited: number; reviews_written: number };
+  stats?: {
+    completed_trips: number;
+    cities_visited: number;
+    reviews_written: number;
+    favorites_count?: number;
+    open_trip_requests?: number;
+  };
   tabs?: { upcoming: number; past: number; cancelled: number };
+  /** Tour cards, same shape as the schedule. */
+  favorites?: { count?: number; items?: ApiFavoriteTour[] } | null;
 }
+interface ApiFavoriteTour {
+  id: number;
+  title: string;
+  image?: string | null;
+  price?: number | string | null;
+}
+
+/* ── GET tours/my/trip-requests + tours/trip-requests/{code} ────────────────
+ * Not exercised against live data yet (no account with requests to test
+ * with), so every field is read defensively with fallbacks. */
+type Loose = Record<string, unknown>;
+interface ApiTripRequestSummary extends Loose {
+  code?: string;
+  reference?: string;
+  status?: { value?: string; label?: string } | string | null;
+}
+const CLOSED_REQUEST = ["cancelled", "canceled", "closed", "expired", "accepted", "completed", "rejected"];
 
 export type BookingTabKey = "upcoming" | "past" | "cancelled";
 
 export function useProfile() {
   const api = useApi();
   const { locale } = useI18n();
-  const { user } = useAuth();
+  const { user, fetchUser } = useAuth();
+
+  // The account (GET user/me): name, email and phone_code for the card and
+  // the "My details" form. Cached in useAuth's state after the first load.
+  useAsyncData("profile-me", () => fetchUser(), { default: () => null });
 
   const activeTab = ref<BookingTabKey>("upcoming");
   function setTab(value: string) {
@@ -206,6 +247,33 @@ export function useProfile() {
     { watch: [activeTab, locale] }
   );
 
+  // Latest open custom request + its offers. Two calls only when one is open.
+  const { data: tripRequest } = useAsyncData<{ summary: ApiTripRequestSummary; detail: Loose | null } | null>(
+    "my-trip-request",
+    async () => {
+      try {
+        const res = await api<{ data?: ApiTripRequestSummary[] }>("tours/my/trip-requests", { params: { per_page: 10 } });
+        const statusOf = (r: ApiTripRequestSummary) =>
+          String((typeof r.status === "object" ? r.status?.value : r.status) ?? "").toLowerCase();
+        const open = (res.data ?? []).find((r) => !CLOSED_REQUEST.includes(statusOf(r)));
+        if (!open) return null;
+        const code = String(open.code ?? open.reference ?? "");
+        let detail: Loose | null = null;
+        if (code) {
+          try {
+            detail = (await api<{ data?: Loose }>(`tours/trip-requests/${encodeURIComponent(code)}`)).data ?? null;
+          } catch {
+            detail = null;
+          }
+        }
+        return { summary: open, detail };
+      } catch {
+        return null;
+      }
+    },
+    { watch: [locale] }
+  );
+
   const profile = computed<ProfileData>(() => {
     const ar = locale.value === "ar";
 
@@ -215,6 +283,7 @@ export function useProfile() {
 
       nav: [
         {
+          key: "bookings",
           icon: "🎫",
           label: ar ? "حجوزاتي" : "My bookings",
           badgeTone: "teal",
@@ -230,9 +299,10 @@ export function useProfile() {
         },
         { icon: "🧾", label: ar ? "المدفوعات والفواتير" : "Payments & invoices" },
         { icon: "🔔", label: ar ? "التنبيهات" : "Notifications" },
-        { icon: "👤", label: ar ? "بياناتي" : "My details" },
+        { key: "details", icon: "👤", label: ar ? "بياناتي" : "My details" },
         { icon: "🌐", label: ar ? "اللغة: العربية" : "Language: Arabic" },
         {
+          key: "logout",
           icon: "🚪",
           label: ar ? "تسجيل الخروج" : "Log out",
           danger: true,
@@ -243,32 +313,7 @@ export function useProfile() {
       bookingTabs: [],
       bookings: [],
 
-      customRequest: {
-        countdown: ar ? "🎉 3 عروض وصلت" : "🎉 3 offers arrived",
-        title: ar
-          ? "طلب: رحلة عائلية للعُلا — 3 أيام"
-          : "Request: family trip to AlUla — 3 days",
-        meta: ar
-          ? "الميزانية 3,000 – 4,000 ر.س · 4 أشخاص · العروض تنتهي بعد يومين"
-          : "Budget SAR 3,000 – 4,000 · 4 people · Offers end in 2 days",
-        offers: [
-          {
-            name: ar ? "شركة رحلات (مثال)" : "Travel company (sample)",
-            rating: "⭐ 4.8",
-            price: ar ? "3,400 ر.س" : "SAR 3,400",
-          },
-          {
-            name: ar ? "مرشدة مستقلة (مثال)" : "Independent guide (sample)",
-            rating: "⭐ 4.9",
-            price: ar ? "3,150 ر.س" : "SAR 3,150",
-          },
-          {
-            name: ar ? "شركة رحلات (مثال)" : "Travel company (sample)",
-            rating: "⭐ 4.6",
-            price: ar ? "3,900 ر.س" : "SAR 3,900",
-          },
-        ],
-      },
+      customRequest: null,
 
       notifications: [
         {
@@ -298,24 +343,8 @@ export function useProfile() {
         },
       ],
 
-      favorites: [
-        {
-          title: ar ? "جبل السودة" : "Jabal Soudah",
-          price: ar ? "من 450 ر.س" : "From SAR 450",
-          image: "/hero/abha.png",
-        },
-        {
-          title: ar ? "الحِجر" : "Hegra",
-          price: ar ? "من 650 ر.س" : "From SAR 650",
-          image: "/hero/hegra.png",
-        },
-        {
-          title: ar ? "الرياض ليلاً" : "Riyadh at night",
-          price: ar ? "من 280 ر.س" : "From SAR 280",
-          image: "/hero/riyadh.png",
-        },
-      ],
-      favoritesCount: 8,
+      favorites: [],
+      favoritesCount: 0,
     };
 
     const dash = dashboard.value;
@@ -407,6 +436,48 @@ export function useProfile() {
       };
     };
 
+    const str = (...vals: unknown[]) => {
+      for (const v of vals) if (v != null && v !== "") return String(v);
+      return "";
+    };
+    const label = (v: unknown) => (v && typeof v === "object" ? str((v as Loose).label, (v as Loose).name, (v as Loose).title) : str(v));
+
+    const mapTripRequest = (summary: ApiTripRequestSummary, detail: Loose | null): CustomRequest => {
+      const r: Loose = { ...summary, ...(detail ?? {}) };
+      const rawOffers = (Array.isArray(r.offers) ? r.offers : []) as Loose[];
+      const offers: CustomOffer[] = rawOffers.map((o) => {
+        const provider = (o.provider ?? o.company ?? o.guide ?? {}) as Loose;
+        const rating = Number(provider.rating ?? o.rating);
+        return {
+          name: str(provider.name, provider.display_name, o.provider_name, o.name),
+          rating: Number.isFinite(rating) && rating > 0 ? `⭐ ${rating.toFixed(1)}` : "",
+          price: money((o.price ?? o.total ?? o.price_per_person) as number | string | null),
+        };
+      });
+      const offersCount = Number(r.offers_count ?? offers.length) || 0;
+      const city = label(r.city) || label(r.destination);
+      const days = str(r.duration_label, label(r.duration));
+      const budgetMin = (r.budget_min ?? r.budget_from) as number | string | null;
+      const budgetMax = (r.budget_max ?? r.budget_to) as number | string | null;
+      const people = Number(r.adults ?? 0) + Number(r.children ?? 0);
+      const meta = [
+        budgetMin || budgetMax ? (ar ? `الميزانية ${money(budgetMin)} – ${money(budgetMax)}` : `Budget ${money(budgetMin)} – ${money(budgetMax)}`) : "",
+        people ? (ar ? `${people} أشخاص` : `${people} ${people === 1 ? "person" : "people"}`) : "",
+        r.offers_deadline ? (ar ? `آخر موعد للعروض ${when(String(r.offers_deadline), true)}` : `Offers until ${when(String(r.offers_deadline), true)}`) : "",
+      ].filter(Boolean).join(" · ");
+      const title = str(r.title, city ? (ar ? `طلب: رحلة إلى ${city}${days ? ` — ${days}` : ""}` : `Request: trip to ${city}${days ? ` — ${days}` : ""}`) : "", ar ? "طلب رحلة مخصصة" : "Custom trip request");
+      return {
+        code: str(r.code, r.reference),
+        countdown: offersCount
+          ? (ar ? `🎉 ${offersCount} ${offersCount === 1 ? "عرض وصل" : "عروض وصلت"}` : `🎉 ${offersCount} ${offersCount === 1 ? "offer" : "offers"} arrived`)
+          : (ar ? "⏳ بانتظار العروض" : "⏳ Waiting for offers"),
+        title,
+        meta,
+        offers,
+        offersCount,
+      };
+    };
+
     const counts = dash?.tabs;
     const s = dash?.stats;
     const authUser = user.value;
@@ -414,8 +485,8 @@ export function useProfile() {
     return {
       ...sample,
       user: {
-        name: dash?.user?.name ?? authUser?.name ?? "",
-        phone: dash?.user?.phone ?? "",
+        name: authUser?.name ?? dash?.user?.name ?? "",
+        phone: formatPhone(authUser?.phone_code ?? dash?.user?.phone_code, authUser?.phone ?? dash?.user?.phone),
         badge: sample.user.badge,
       },
       // "Open custom request" has no server backing, so only the three live stats.
@@ -437,6 +508,14 @@ export function useProfile() {
       })),
       nextTrip: dash?.next_trip ? mapNextTrip(dash.next_trip) : null,
       bookings: (bookingsData?.data ?? []).map(mapBooking),
+      customRequest: tripRequest.value ? mapTripRequest(tripRequest.value.summary, tripRequest.value.detail) : null,
+      favorites: (dash?.favorites?.items ?? []).slice(0, 3).map((f) => ({
+        id: f.id,
+        title: f.title,
+        price: f.price != null && f.price !== "" ? (ar ? `من ${money(f.price)}` : `From ${money(f.price)}`) : "",
+        image: f.image ?? "",
+      })),
+      favoritesCount: Number(dash?.favorites?.count ?? s?.favorites_count ?? dash?.favorites?.items?.length ?? 0) || 0,
     };
   });
 

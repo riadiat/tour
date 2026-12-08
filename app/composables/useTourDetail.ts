@@ -6,15 +6,31 @@
  * (the page turns that into a 404). Reusable UI labels live in i18n under
  * `tours.detail.*`.
  */
+import type { CancellationPolicy } from "~/utils/cancellation";
 
 export interface TourDateOption {
   id: string;
+  /**
+   * The departure the booking is for, as carried in the checkout URL
+   * (`?departure=`): the API's departure id, or `"base"` for the tour's own
+   * date (which the API returns with `id: null`).
+   */
+  departure: string;
+  /** ISO start date of the departure (sent with the quote / booking). */
+  date: string;
+  /** Seats left on this departure; null ⇒ no seat limit. */
+  remaining: number | null;
   /** Display range, e.g. "12 – 14 فبراير 2027". */
   label: string;
   /** Seats line, e.g. "6 مقاعد متبقية". */
   seats: string;
   /** Few seats left → render the scarcity accent. */
   scarce: boolean;
+}
+
+/** `?departure=` value for a departure: its id, or "base" for the tour's own date. */
+export function departureKey(id: number | null | undefined): string {
+  return id != null ? String(id) : "base";
 }
 
 export interface TourFact {
@@ -79,7 +95,10 @@ export interface TourDetail {
   meeting: string[];
   /** Google Maps link for the meeting point, if any. */
   meetingLink: string;
+  /** The tour's policy as "when: refund" lines (or its summary when it has no tiers). */
   cancellation: string[];
+  /** Days before the trip that a full refund is still possible; null = none. */
+  freeCancellationDays: number | null;
   /** What travellers must bring / meet (ID, shoes…). */
   requirements: string[];
   /** Timed program lines, e.g. "17:30 بيت نصيف". */
@@ -154,7 +173,8 @@ interface ApiTourDetail {
   }[];
   start_time?: string | null;
   meeting_point?: { name: string; map_link?: string | null } | null;
-  cancellation_policy?: { value: string; label: string; summary?: string } | null;
+  /** Also carries `free_cancellation_days` and `tiers[]` (QA reply §16). */
+  cancellation_policy?: CancellationPolicy | null;
   bookable?: boolean;
 }
 interface ApiReviewItem {
@@ -172,6 +192,13 @@ interface ApiReviewsResponse {
 export function useTourDetail(id: string) {
   const api = useApi();
   const { t, locale } = useI18n();
+
+  /** The policy's tiers as "when: refund" lines, else its one-line summary. */
+  const cancellationLines = (policy: CancellationPolicy | null | undefined): string[] => {
+    const rows = cancellationRows(policy, t);
+    if (rows.length) return rows.map((r) => `${r.when}: ${r.refund}`);
+    return policy?.summary ? [policy.summary] : [];
+  };
 
   // The top of the detail page + its tabs in one request; reviews are paginated
   // so they come from their own endpoint (first page feeds the preview cards).
@@ -280,6 +307,9 @@ export function useTourDetail(id: string) {
       highlights: d.overview?.why_choose ?? [],
       dates: departures.map((dep, i) => ({
         id: dep.id != null ? String(dep.id) : `base-${i}`,
+        departure: departureKey(dep.id),
+        date: dep.date_from,
+        remaining: dep.seats_remaining ?? null,
         label: formatRange(dep.date_from, dep.date_to),
         seats: seatsValue(dep.seats_remaining),
         scarce: dep.seats_remaining != null && dep.seats_remaining <= 6,
@@ -313,7 +343,8 @@ export function useTourDetail(id: string) {
       excludes: d.details?.excluded ?? [],
       meeting,
       meetingLink: d.meeting_point?.map_link ?? "",
-      cancellation: d.cancellation_policy?.summary ? [d.cancellation_policy.summary] : [],
+      cancellation: cancellationLines(d.cancellation_policy),
+      freeCancellationDays: d.cancellation_policy?.free_cancellation_days ?? null,
       stops: (d.places ?? []).map((p) => ({
         title: p.location_name,
         tags: [p.day_label, p.area, p.duration].filter(Boolean) as string[],

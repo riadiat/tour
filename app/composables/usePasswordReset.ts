@@ -1,51 +1,62 @@
+import type { ApiResponse } from "~/types";
+
 /**
- * Password reset ("نسيت كلمة المرور؟") — request a code, verify it, set a new
- * password.
+ * Password reset ("نسيت كلمة المرور؟"): email-based, three public calls
+ * (backend QA reply §3, 2026-12-07):
  *
- * BACKEND DEPENDENCY: no password-reset endpoint exists in the Postman
- * collections or in the backend's reply (`tours-website-frontend.md`), so
- * `available` is `false` and the page renders a "coming soon" state with its
- * submit disabled. No URL or payload is guessed here.
+ *   1. POST user/auth/forget-password { email }
+ *        → always 200 with a generic message, registered or not (no user
+ *          enumeration). `data.otp` exists only on local/testing backends and
+ *          is never read here.
+ *   2. POST user/auth/verify-code { email, pin_code }
+ *        → 200 { success: true } opens a 15-minute reset window;
+ *          200 { success: false } for a wrong / expired / used code.
+ *   3. POST user/auth/new-password { email, new_password, new_password_confirmation }
+ *        → 200 { success: true }; 200 { success: false } once the window is gone;
+ *          422 `errors.new_password` for policy failures.
  *
- * When the backend ships it, implement the three calls below on top of
- * `useApi()` and flip `available` to `true`; the page needs no other change.
- * PROPOSED contract (a request to the backend, NOT a confirmed API — adjust the
- * calls to whatever the backend actually ships):
- *
- *   1. POST user/auth/forgot-password        { email }
- *        → 200 (always, even for an unknown email — no user enumeration)
- *   2. POST user/auth/forgot-password/verify { email, pin_code }
- *        → 200 { data: { reset_token } }
- *        → 422 data.reason = "invalid_code" | "code_expired"
- *   3. POST user/auth/reset-password         { email, reset_token, password, password_confirmation }
- *        → 200; 422 `errors.password` for policy failures
- *   + resend: reuse step 1.
+ * Limits: 3/min + 10/hour per email to request, 5/min + 20/hour to verify →
+ * 429 with `Retry-After` (callers show `rateLimitMessage`).
  */
-export class PasswordResetUnavailableError extends Error {
-  constructor() {
-    super("password_reset_unavailable");
+
+/** A 200 `{ success: false }` answer: the code is wrong, expired or already used. */
+export class ResetCodeInvalidError extends Error {
+  constructor(message?: string | null) {
+    super(message || "invalid_code");
   }
 }
 
 export function usePasswordReset() {
-  const available = false;
+  const api = useApi();
 
-  async function requestCode(_email: string): Promise<void> {
-    throw new PasswordResetUnavailableError();
+  /** Returns the server's generic "if the email is registered…" message. */
+  async function requestCode(email: string): Promise<string | null> {
+    const res = await api<ApiResponse<unknown>>("user/auth/forget-password", {
+      method: "POST",
+      body: { email },
+    });
+    return res.message ?? null;
   }
 
-  async function verifyCode(_email: string, _code: string): Promise<string> {
-    throw new PasswordResetUnavailableError();
+  async function verifyCode(email: string, code: string): Promise<void> {
+    const res = await api<ApiResponse<unknown>>("user/auth/verify-code", {
+      method: "POST",
+      body: { email, pin_code: code },
+    });
+    if (res.success === false) throw new ResetCodeInvalidError(res.message);
   }
 
-  async function resetPassword(_payload: {
-    email: string;
-    resetToken: string;
-    password: string;
-    passwordConfirmation: string;
-  }): Promise<void> {
-    throw new PasswordResetUnavailableError();
+  async function resetPassword(payload: { email: string; password: string; passwordConfirmation: string }): Promise<void> {
+    const res = await api<ApiResponse<unknown>>("user/auth/new-password", {
+      method: "POST",
+      body: {
+        email: payload.email,
+        new_password: payload.password,
+        new_password_confirmation: payload.passwordConfirmation,
+      },
+    });
+    if (res.success === false) throw new ResetCodeInvalidError(res.message);
   }
 
-  return { available, requestCode, verifyCode, resetPassword };
+  return { requestCode, verifyCode, resetPassword };
 }

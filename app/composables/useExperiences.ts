@@ -20,8 +20,9 @@ import {
  * region), then merges them. Filtering, sorting and paging happen in the
  * browser over that merged list.
  *
- * Every experience today is an exhibition (`kind: "exhibition"`), whose detail
- * lives at GET network/exhibitions/{id}.
+ * Rows are exhibitions (`kind: "exhibition"`, detail at
+ * GET network/exhibitions/{id}) or company experiences (`kind: "experience"`,
+ * detail at GET tours/experiences/{id}, see `useCompanyExperienceDetail`).
  */
 
 export interface ExperienceRegion {
@@ -201,6 +202,81 @@ export function useExperienceDetail(id: string) {
         participants: Number(e.subscribers ?? 0),
         organizer: e.user_info?.name ? { name: e.user_info.name, image: e.user_info.image ?? "" } : null,
         bookUrl: `${base}${locale.value === "en" ? "/en" : ""}/network/exhibitions/${e.id}`,
+      };
+    },
+    { watch: [locale] }
+  );
+}
+
+/**
+ * GET tours/experiences/{id} — a company experience (QA reply §9). Public only
+ * while it is published and its company is approved; anything else is a 404.
+ *
+ * Only the card fields are documented (`type`, `title`, `image`, `city`,
+ * `date` = next occurrence, `price`, `host { name, role, photo }`); the longer
+ * fields are read when present and their elements hide otherwise. There is no
+ * booking endpoint for experiences yet, so the page offers the contact CTA.
+ */
+interface ApiCompanyExperience {
+  id: number;
+  title: string;
+  type?: { value: string; label: string } | null;
+  image?: string | null;
+  images?: (string | { url?: string | null })[] | null;
+  city?: string | { name?: string | null } | null;
+  location?: string | null;
+  venue?: string | null;
+  date?: string | null;
+  next_occurrence?: string | null;
+  ends_at?: string | null;
+  price?: number | string | null;
+  summary?: string | null;
+  description?: string | null;
+  map_url?: string | null;
+  host?: { name?: string | null; role?: string | null; photo?: string | null } | null;
+  company?: { name?: string | null; logo?: string | null } | null;
+}
+
+export function useCompanyExperienceDetail(id: string) {
+  const api = useApi();
+  const { locale } = useI18n();
+
+  return useAsyncData<ExhibitionDetail | null>(
+    () => `company-experience-${id}-${locale.value}`,
+    async () => {
+      let e: ApiCompanyExperience | null;
+      try {
+        e = (await api<{ data: ApiCompanyExperience | null }>(`tours/experiences/${id}`)).data;
+      } catch (err: unknown) {
+        const status = (err as { status?: number; statusCode?: number }).status ?? (err as { statusCode?: number }).statusCode;
+        if (status === 404) return null;
+        throw err;
+      }
+      if (!e) return null;
+
+      const firstImage = e.images?.[0];
+      const image = e.image || (typeof firstImage === "string" ? firstImage : firstImage?.url) || "";
+      const city = typeof e.city === "string" ? e.city : (e.city?.name ?? "");
+      const hostName = e.host?.name || e.company?.name || "";
+      const startsAt = e.date || e.next_occurrence || null;
+
+      return {
+        id: e.id,
+        title: e.title,
+        category: e.type?.label ?? "",
+        description: htmlToText(e.description || e.summary || ""),
+        tagline: e.description && e.summary ? e.summary : "",
+        goals: "",
+        city,
+        venue: e.location || e.venue || "",
+        image,
+        price: Number(e.price ?? 0) || 0,
+        startsAt,
+        endsAt: e.ends_at ?? null,
+        allDay: false,
+        mapUrl: e.map_url && /^https?:\/\//i.test(e.map_url) ? e.map_url : null,
+        participants: 0,
+        organizer: hostName ? { name: hostName, image: e.host?.photo || e.company?.logo || "" } : null,
       };
     },
     { watch: [locale] }

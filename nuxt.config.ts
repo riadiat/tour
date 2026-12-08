@@ -135,6 +135,11 @@ export default defineNuxtConfig({
       // Main Riadiat platform: workspace booking (login, request, payment)
       // happens there. Override with NUXT_PUBLIC_RIADIAT_URL.
       riadiatUrl: "https://riadiat.sa",
+      // Tamara pay-in-3 is only offered for totals in this range (SAR). Set to
+      // the limits in the merchant's Tamara contract via
+      // NUXT_PUBLIC_TAMARA_MIN_TOTAL / NUXT_PUBLIC_TAMARA_MAX_TOTAL.
+      tamaraMinTotal: 100,
+      tamaraMaxTotal: 5000,
     },
   },
 

@@ -8,7 +8,7 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 
 // Everything on this page belongs to the signed-in account.
-if (!useCookie("auth_token").value) {
+if (!useAuth().isAuthenticated.value) {
   await navigateTo(localePath("/login"));
 }
 

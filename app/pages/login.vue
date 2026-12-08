@@ -83,8 +83,9 @@
             />
           </template>
         </AuthField>
-        <button type="submit" :class="primaryBtn" :disabled="pending">
-          {{ pending ? "…" : t("auth.login.send_code") }}
+        <button type="submit" :class="primaryBtn" :disabled="pending" :aria-busy="pending || undefined">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.sending") : t("auth.login.send_code") }}
         </button>
       </form>
 
@@ -117,8 +118,9 @@
           <span v-else>{{ t("auth.otp.timer", { time: mmss }) }}</span>
         </p>
 
-        <button type="button" :class="primaryBtn" :disabled="form.code.length < 4 || pending" @click="onVerifyCode">
-          {{ pending ? "…" : t("auth.otp.verify") }}
+        <button type="button" :class="primaryBtn" :disabled="form.code.length < 4 || pending" :aria-busy="pending || undefined" @click="onVerifyCode">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.verifying") : t("auth.otp.verify") }}
         </button>
       </div>
 
@@ -165,8 +167,9 @@
           </NuxtLink>
         </div>
 
-        <button type="submit" :class="primaryBtn" :disabled="pending">
-          {{ pending ? "…" : t("auth.login.submit") }}
+        <button type="submit" :class="primaryBtn" :disabled="pending" :aria-busy="pending || undefined">
+          <AppSpinner v-if="pending" />
+          {{ pending ? t("auth.signing_in") : t("auth.login.submit") }}
         </button>
       </form>
 
@@ -188,7 +191,7 @@ definePageMeta({ layout: "auth" });
 const { t } = useI18n();
 const localePath = useLocalePath();
 const route = useRoute();
-const { setToken, setUser } = useAuth();
+const { startSession } = useAuth();
 
 // Where to go after signing in: the page the auth middleware bounced the user
 // from (`?redirect=/company/...`). Only same-site paths are honoured — never a
@@ -206,7 +209,7 @@ const authApi = useAuthApi();
 useHead({ title: () => `${t("auth.login.title")} | ${t("brand")}` });
 
 const primaryBtn =
-  "w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-wait disabled:opacity-60";
 
 // The three sign-in shortcuts. `mode` is the form each one opens below the
 // divider: the email-code flow, or the email + password form (a Riadiat
@@ -259,8 +262,7 @@ function selectMethod(key: MethodKey) {
 async function finishSignIn(data: Parameters<typeof authApi.normalizeSession>[0]) {
   const { token, user } = authApi.normalizeSession(data);
   if (!token) return false;
-  setToken(token);
-  setUser(user);
+  await startSession(token, user);
   await navigateTo(redirectTarget.value);
   return true;
 }
@@ -296,7 +298,7 @@ async function onSendCode() {
   } catch (err) {
     const { message, fields } = parseAuthError(err);
     errors.email = fields.email;
-    formError.value = errors.email ? null : (message ?? t("auth.err_generic"));
+    formError.value = errors.email ? null : (rateLimitMessage(err, t) ?? message ?? t("auth.err_generic"));
   } finally {
     pending.value = false;
   }
@@ -308,7 +310,7 @@ async function onResend() {
     await authApi.resendCode({ email: email.value });
     startOtpTimer();
   } catch (err) {
-    formError.value = parseAuthError(err).message ?? t("auth.err_generic");
+    formError.value = rateLimitMessage(err, t) ?? parseAuthError(err).message ?? t("auth.err_generic");
   }
 }
 
@@ -323,6 +325,11 @@ async function onVerifyCode() {
       form.code = "";
     }
   } catch (err) {
+    const throttled = rateLimitMessage(err, t);
+    if (throttled) {
+      formError.value = throttled;
+      return;
+    }
     const { message, fields } = parseAuthError(err);
     errors.code = fields.pin_code ?? message ?? t("auth.otp.err_code");
   } finally {
@@ -341,10 +348,12 @@ async function onSubmit() {
     const data = await authApi.login({ email: email.value, password: form.password });
     if (!(await finishSignIn(data))) formError.value = t("auth.err_generic");
   } catch (err) {
+    // 401 → one generic "email or password is incorrect" for both unknown
+    // email and wrong password (no enumeration); 429 → localized retry hint.
     const { message, fields } = parseAuthError(err);
     errors.email = fields.email ?? errors.email;
     errors.password = fields.password ?? errors.password;
-    formError.value = message ?? t("auth.err_credentials");
+    formError.value = rateLimitMessage(err, t) ?? message ?? t("auth.err_credentials");
   } finally {
     pending.value = false;
   }

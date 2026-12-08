@@ -5,15 +5,23 @@
  *   GET tours/regions/{id}                       → { id, name, … } (404 → unknown city)
  *   GET tours/regions/{id}/experiences?per_page= → items + meta + filters { types, domains } + featured
  *
- * Today these are the city's exhibitions only (`kind = "exhibition"`), each
- * with a domain (numeric id) and no rating. The endpoint now accepts `type`,
- * `domain` and `sort`, but `search` matches nothing and `per_page` caps at 50,
- * so the first 50 are loaded and filtered/sorted in the browser (the global
+ * The list pages exhibitions AND published experiences of approved companies
+ * together (QA reply §9). Every row has `kind`: `"exhibition"` opens the
+ * exhibition page (/experiences/{id}), `"experience"` opens
+ * /experiences/company/{id} (GET tours/experiences/{id}). Ids of the two kinds
+ * can coincide, so a card's `id` is `kind-id`. `per_page` caps at 50, so the
+ * first 50 are loaded and filtered/sorted in the browser (the global
  * /experiences page merges several regions the same way). `featured[]` is always empty and its item shape is undocumented,
  * so the featured strip stays hidden until it's specified.
  */
 import {
   mdiViewGridOutline,
+  mdiTools,
+  mdiSilverwareForkKnife,
+  mdiDramaMasks,
+  mdiHiking,
+  mdiSpa,
+  mdiPalette,
   mdiWeatherNight,
   mdiHomeCityOutline,
   mdiImageMultipleOutline,
@@ -44,7 +52,9 @@ export interface ExpHost {
 
 /** One card in the experiences grid. */
 export interface ExperienceItem {
+  /** `kind-id` — unique across exhibitions and company experiences. */
   id: string;
+  kind: "exhibition" | "experience";
   /** Detail page, when the item's kind has one (exhibitions today). */
   to: string | null;
   typeKey: string;
@@ -88,7 +98,7 @@ export interface CityExperiences {
 
 /** One row of GET tours/regions/{id}/experiences. */
 export interface ApiExperience {
-  /** Source record kind; "exhibition" maps to GET network/exhibitions/{id}. */
+  /** `"exhibition"` → GET network/exhibitions/{id}; `"experience"` → GET tours/experiences/{id}. */
   kind?: string | null;
   id: number;
   type: { value: string; label: string } | null;
@@ -118,22 +128,30 @@ export const TYPE_ICONS: Record<string, string> = {
   service: mdiHandshakeOutline,
   meeting: mdiAccountGroupOutline,
   course: mdiSchoolOutline,
+  workshop: mdiTools,
+  tasting: mdiSilverwareForkKnife,
+  cultural: mdiDramaMasks,
+  adventure: mdiHiking,
+  wellness: mdiSpa,
+  craft: mdiPalette,
 };
 
 /** The API's max page size for this endpoint. */
 export const EXPERIENCES_PER_PAGE = 50;
 const PER_PAGE = EXPERIENCES_PER_PAGE;
 
-/** Map one API row to a card. Exhibitions link to /experiences/{id}. */
+/** Map one API row to a card, linked by its `kind`. */
 export function toExperienceItem(e: ApiExperience, locale: string): ExperienceItem {
   const d = e.date ? new Date(e.date) : null;
   const valid = !!d && !Number.isNaN(d.getTime());
   // Day/month in Riyadh time (a midnight +03:00 date is still "yesterday" in UTC).
   const dayFmt = new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone: EVENT_TIME_ZONE });
   const monthFmt = new Intl.DateTimeFormat(dateLocaleTag(locale), { month: "short", timeZone: EVENT_TIME_ZONE });
+  const kind = e.kind === "experience" ? "experience" : "exhibition";
   return {
-    id: String(e.id),
-    to: (e.kind ?? "exhibition") === "exhibition" ? `/experiences/${e.id}` : null,
+    id: `${kind}-${e.id}`,
+    kind,
+    to: kind === "experience" ? `/experiences/company/${e.id}` : `/experiences/${e.id}`,
     typeKey: e.type?.value ?? "",
     domainKey: e.domain?.value != null ? String(e.domain.value) : "",
     domainLabel: e.domain?.label ?? "",
