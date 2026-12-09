@@ -14,6 +14,7 @@
     <p v-if="user.phone" class="text-[13px] text-fg-muted" dir="ltr">{{ user.phone }}</p>
 
     <span
+      v-if="user.badge"
       class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-deep"
     >
       {{ user.badge }}

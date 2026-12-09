@@ -13,8 +13,12 @@
         :type="type"
         :readonly="readonly"
         :placeholder="placeholder"
-        class="w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal read-only:cursor-default read-only:text-fg-muted"
-        :class="$slots.suffix && 'pe-28'"
+        :autocomplete="autocomplete"
+        :required="required"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error ? `${id}-error` : undefined"
+        class="w-full rounded-control border bg-surface px-3.5 py-2.5 text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal read-only:cursor-default read-only:text-fg-muted"
+        :class="[$slots.suffix && 'pe-28', error ? 'border-danger' : 'border-border']"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       />
       <span
@@ -24,6 +28,7 @@
         <slot name="suffix" />
       </span>
     </div>
+    <p v-if="error" :id="`${id}-error`" class="text-xs text-danger">{{ error }}</p>
   </div>
 </template>
 
@@ -35,6 +40,10 @@ withDefaults(
     type?: string;
     readonly?: boolean;
     placeholder?: string;
+    autocomplete?: string;
+    required?: boolean;
+    /** Validation message shown under the field (and marks it invalid). */
+    error?: string | null;
   }>(),
   { type: "text" }
 );

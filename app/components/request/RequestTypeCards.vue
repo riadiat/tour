@@ -2,9 +2,13 @@
   <!-- Radio group of request types. One column on mobile, two on small, four
        from lg — they flow naturally so the first option leads on the start edge
        (right in RTL). Content is genuinely centered, as in the design. -->
+  <div class="flex flex-col gap-2">
   <div
     role="radiogroup"
+    data-field="requestType"
     :aria-label="title"
+    :aria-invalid="errors.requestType ? 'true' : undefined"
+    :aria-describedby="errors.requestType ? 'request-type-error' : undefined"
     class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
   >
     <button
@@ -17,7 +21,9 @@
       :class="
         form.requestType === type.value
           ? 'border-primary bg-primary/5 ring-1 ring-primary'
-          : 'border-border bg-surface hover:border-primary/40'
+          : errors.requestType
+            ? 'border-danger bg-surface hover:border-primary/40'
+            : 'border-border bg-surface hover:border-primary/40'
       "
       @click="form.requestType = type.value"
     >
@@ -33,13 +39,15 @@
       </span>
 
       <span class="text-base font-bold text-fg">{{ type.title }}</span>
-      <span class="text-sm leading-relaxed text-fg-muted">{{ type.desc }}</span>
+      <span v-if="type.desc" class="text-sm leading-relaxed text-fg-muted">{{ type.desc }}</span>
     </button>
+  </div>
+  <p v-if="errors.requestType" id="request-type-error" class="text-xs text-danger">{{ errors.requestType }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 defineProps<{ title: string }>();
 
-const { form, requestTypes } = useTripRequest();
+const { form, errors, requestTypes } = useTripRequest();
 </script>

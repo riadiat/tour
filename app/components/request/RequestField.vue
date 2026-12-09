@@ -5,14 +5,22 @@
     <!-- Select: value leads on the start edge, our chevron trails on the end. -->
     <div
       v-if="options"
-      class="relative flex items-center rounded-control border border-border bg-surface transition focus-within:border-primary focus-within:shadow-focus-teal"
+      class="relative flex items-center rounded-control border bg-surface transition focus-within:border-primary focus-within:shadow-focus-teal"
+      :class="error ? 'border-danger' : 'border-border'"
     >
       <select
         :id="id"
         v-model="model"
-        class="w-full appearance-none bg-transparent py-3.5 pe-10 ps-4 text-start text-sm text-fg outline-none"
+        :data-field="field"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error ? errorId : undefined"
+        class="w-full appearance-none bg-transparent py-3.5 pe-10 ps-4 text-start text-sm outline-none"
+        :class="model === '' ? 'text-fg-subtle' : 'text-fg'"
       >
-        <option v-for="opt in options" :key="opt.value" :value="opt.value">
+        <!-- "Nothing chosen" — selectable for optional fields, a prompt only
+             for required ones. -->
+        <option v-if="emptyLabel" value="" :disabled="required">{{ emptyLabel }}</option>
+        <option v-for="opt in options" :key="opt.value" :value="opt.value" class="text-fg">
           {{ opt.label }}
         </option>
       </select>
@@ -28,11 +36,19 @@
       v-else
       :id="id"
       v-model="model"
+      :data-field="field"
       :type="type ?? 'text'"
       :inputmode="inputmode"
+      :autocomplete="autocomplete"
       :placeholder="placeholder"
-      class="rounded-control border border-border bg-surface px-4 py-3.5 text-start text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="error ? errorId : undefined"
+      class="rounded-control border bg-surface px-4 py-3.5 text-start text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+      :class="error ? 'border-danger' : 'border-border'"
+      @blur="emit('blur')"
     />
+
+    <p v-if="error" :id="errorId" class="text-xs text-danger">{{ error }}</p>
   </div>
 </template>
 
@@ -46,10 +62,22 @@ defineProps<{
   options?: RequestOption[];
   type?: string;
   inputmode?: "text" | "tel" | "numeric";
+  autocomplete?: string;
   placeholder?: string;
+  /** Form field name: the scroll / focus target when it's the first error. */
+  field?: string;
+  /** Validation message shown under the field (and marks it invalid). */
+  error?: string | null;
+  /** Select only: label of the empty ("nothing chosen") option. */
+  emptyLabel?: string;
+  /** Select only: the empty option is just a prompt, not a choice. */
+  required?: boolean;
 }>();
+const emit = defineEmits<{ blur: [] }>();
 
-// Bound to numeric (head-counts, budget) or string (select ids, text) values.
+// Bound to numeric (head-counts, budget) or string (select ids, text) values;
+// "" means nothing chosen yet.
 const model = defineModel<string | number>({ required: true });
 const id = useId();
+const errorId = `${id}-error`;
 </script>

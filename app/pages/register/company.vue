@@ -233,7 +233,8 @@
 import { mdiLockOutline } from "@mdi/js";
 import type { Option } from "~/types";
 
-definePageMeta({ layout: "auth" });
+// Guests, or an account finishing its company application (see middleware/guest.ts).
+definePageMeta({ layout: "auth", middleware: "guest", resumeApplication: "company" });
 
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();

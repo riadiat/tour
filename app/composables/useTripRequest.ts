@@ -1,17 +1,23 @@
 /**
- * State + sample content for the "Request your trip" page (`/request`).
+ * State, options and submission for the "Request your trip" page (`/request`).
  *
- * Follows the project convention (composables + `useState`, no Pinia): every
- * selection lives in one SSR-safe `useState` bag so each `Request*` component
- * can read/write the same form without prop-drilling, while the option lists
- * and the derived summary are localized `computed`s co-located here (same shape
- * as `usePlanner`). Reusable chrome labels stay in i18n (`request.*`); only
- * content — option labels, the summary values — lives here.
+ * Follows the project convention (composables + `useState`, no Pinia): the
+ * form, its field errors and the send status each live in one SSR-safe
+ * `useState` bag, so every `Request*` component reads/writes the same state
+ * without prop-drilling.
  *
- * This is a structured request flow (tell us what you want → licensed companies
- * and guides send offers within 48h), distinct from the AI planner in
- * `usePlanner`. The shape is API-ready: the submit handler is the single seam
- * to wire to the backend later.
+ * Backend contract (backend reply in tours-website-frontend.md §4):
+ *  - Options: `GET tours/trip-requests/options` (public) → destinations
+ *    (`cities[] { id, name }`), `durations[]`, `interests[]` and
+ *    `custom_request { types, services, contact_methods }`, each `{ value, label }`.
+ *    The selects use those values as-is, so what we send is what the API accepts.
+ *  - Submit: `POST tours/trip-requests` 🔒 (guests get 401: login is required).
+ *    It accepts our field names and maps them onto its own: `destination_id` →
+ *    `city_id`, `date` → `date_from`, `date_mode: "flexible"` →
+ *    `dates_flexible`, `budget_from/to` → `budget_min/max`, `name` →
+ *    `contact_name`, `phone_code + phone` → `contact_phone`,
+ *    `contact_channels[0]` → `contact_method`. `type` and `adults` are required.
+ *    The response carries `reference` (= `code`) and `offers_deadline`.
  */
 import {
   mdiAccountGroupOutline,
@@ -19,12 +25,11 @@ import {
   mdiDomain,
   mdiStorefrontOutline,
 } from "@mdi/js";
+import { parseAuthError } from "~/composables/useAuthApi";
 
 export interface RequestOption {
   value: string | number;
   label: string;
-  /** Short form used in the compact summary (falls back to label). */
-  short?: string;
 }
 
 export interface RequestType {
@@ -40,59 +45,155 @@ export interface SummaryRow {
   value: string;
 }
 
+/** "" ⇒ nothing chosen yet. */
+type Choice = string;
+
 interface TripRequestForm {
-  requestType: string;
-  destination: string;
-  date: string;
-  dateMode: string;
+  requestType: Choice;
+  /** A city id from the options (sent as `destination_id`). */
+  destination: Choice;
+  /** Month, "2026-12". */
+  date: Choice;
+  dateMode: "specific" | "flexible";
   adults: number;
   children: number;
-  duration: string;
-  budgetFrom: number;
-  budgetTo: number;
+  duration: Choice;
+  budgetFrom: number | "";
+  budgetTo: number | "";
   interests: string[];
   services: string[];
   notes: string;
   name: string;
   phone: string;
-  contact: string[];
+  /** One preferred channel (the API stores a single `contact_method`). */
+  contact: Choice;
+}
+
+export type TripRequestField = keyof TripRequestForm;
+
+interface TripRequestStatus {
+  /** Set by the first submit: from then on fields re-validate as they change. */
+  attempted: boolean;
+  sending: boolean;
+  /** Banner message: a backend message that has no field to sit under. */
+  formError: string | null;
+  /** The created request, once sent. */
+  result: { reference: string; deadline: string | null } | null;
+}
+
+interface ApiOption {
+  value: string;
+  label: string;
+}
+interface TripRequestOptions {
+  destinations?: { cities?: { id: number; name: string }[] };
+  durations?: ApiOption[];
+  interests?: ApiOption[];
+  custom_request?: { types?: ApiOption[]; services?: ApiOption[]; contact_methods?: ApiOption[] };
 }
 
 /** How many months ahead the "when" picker offers (current month included). */
 const MONTH_OPTIONS = 12;
+/** Field order on the page: the first invalid one gets scrolled to and focused. */
+const FIELD_ORDER: TripRequestField[] = [
+  "requestType", "destination", "date", "adults", "children", "duration",
+  "budgetFrom", "budgetTo", "interests", "services", "notes", "name", "phone", "contact",
+];
+/** API field (as in a 422 `errors` key) → form field. */
+const API_FIELDS: Record<string, TripRequestField> = {
+  type: "requestType",
+  destination: "destination", destination_id: "destination", city_id: "destination",
+  date: "date", date_from: "date", date_mode: "date", dates_flexible: "date",
+  adults: "adults", children: "children", duration: "duration",
+  budget_from: "budgetFrom", budget_min: "budgetFrom", budget_to: "budgetTo", budget_max: "budgetTo",
+  interests: "interests", services: "services", notes: "notes",
+  name: "name", contact_name: "name",
+  phone: "phone", phone_code: "phone", contact_phone: "phone",
+  contact_channels: "contact", contact_method: "contact",
+};
+const DRAFT_KEY = "trip_request_draft";
 
 /** "2026-12" — stable option value for a calendar month. */
 function monthValue(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+/** Saudi mobile, national part only: 5XXXXXXXX (accepts 05…, 9665…, +9665…). */
+function nationalPhone(raw: string) {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("00966")) d = d.slice(5);
+  else if (d.startsWith("966")) d = d.slice(3);
+  if (d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+
+/** The account's phone as typed in Saudi Arabia ("0500000001"); raw otherwise. */
+function localPhone(code: unknown, phone: unknown) {
+  const cc = String(code ?? "").replace(/\D/g, "");
+  const national = nationalPhone(String(phone ?? ""));
+  if ((!cc || cc === "966") && /^5\d{8}$/.test(national)) return `0${national}`;
+  return String(phone ?? "");
+}
+
 export function useTripRequest() {
   const { t, locale } = useI18n();
   const ar = computed(() => locale.value === "ar");
   const fmt = (n: number) => n.toLocaleString("en-US");
+  const api = useApi();
+  const localePath = useLocalePath();
+  const { user, isAuthenticated } = useAuth();
 
-  // Shared, SSR-safe selection state. Defaults mirror the Figma mock.
-  const form = useState<TripRequestForm>("trip-request", () => ({
-    requestType: "group",
-    destination: "alula",
-    date: monthValue(new Date()),
+  // Starts with nothing chosen for what only the visitor can decide (type,
+  // destination, date, budget, interests, services); head-counts get a sane
+  // default. Name / phone come from the signed-in account (loaded during SSR).
+  const blankForm = (): TripRequestForm => ({
+    requestType: "",
+    destination: "",
+    date: "",
     dateMode: "flexible",
-    adults: 6,
-    children: 2,
-    duration: "d3",
-    budgetFrom: 2000,
-    budgetTo: 3500,
-    interests: ["heritage", "nature", "food"],
-    services: ["stay", "transport", "guide", "experiences"],
+    adults: 2,
+    children: 0,
+    duration: "",
+    budgetFrom: "",
+    budgetTo: "",
+    interests: [],
+    services: [],
     notes: "",
-    name: "",
-    phone: "",
-    contact: ["platform", "whatsapp"],
+    name: user.value?.name ?? "",
+    phone: user.value ? localPhone(user.value.phone_code, user.value.phone) : "",
+    contact: "",
+  });
+  const form = useState<TripRequestForm>("trip-request", blankForm);
+  const errors = useState<Partial<Record<TripRequestField, string>>>("trip-request-errors", () => ({}));
+  const status = useState<TripRequestStatus>("trip-request-status", () => ({
+    attempted: false,
+    sending: false,
+    formError: null,
+    result: null,
   }));
 
+  // ---- Options (shared by every section; one request) --------------------
+  const optionsReq = useAsyncData<TripRequestOptions | null>(
+    () => `trip-request-options-${locale.value}`,
+    async () => {
+      try {
+        return (await api<{ data: TripRequestOptions }>("tours/trip-requests/options")).data ?? null;
+      } catch {
+        return null;
+      }
+    },
+    { dedupe: "defer" }
+  );
+  const opts = optionsReq.data;
+  const optionsFailed = computed(() => optionsReq.status.value === "success" && !opts.value);
+  const fromApi = (list?: ApiOption[]): RequestOption[] =>
+    (list ?? []).map((o) => ({ value: o.value, label: o.label }));
+
   // ---- Section 1: request types ----------------------------------------
-  const requestTypes = computed<RequestType[]>(() =>
-    ar.value
+  // Icons and one-line descriptions are design content; the values match the
+  // API's `custom_request.types` (and only the types it offers are shown).
+  const requestTypes = computed<RequestType[]>(() => {
+    const local: RequestType[] = ar.value
       ? [
           { value: "individual", icon: mdiAccountMultipleOutline, title: "فرد أو عائلة", desc: "رحلة خاصة لك ولأهلك" },
           { value: "group", icon: mdiAccountGroupOutline, title: "مجموعة", desc: "أصدقاء أو مجموعة من 6 أشخاص وأكثر" },
@@ -104,28 +205,17 @@ export function useTripRequest() {
           { value: "group", icon: mdiAccountGroupOutline, title: "Group", desc: "Friends or a group of 6 people or more" },
           { value: "company", icon: mdiDomain, title: "Company or delegation", desc: "A business trip or official delegation" },
           { value: "exhibition", icon: mdiStorefrontOutline, title: "Exhibition or event", desc: "Organize a visit or take part in an expo" },
-        ]
-  );
+        ];
+    const offered = opts.value?.custom_request?.types;
+    if (!offered?.length) return local;
+    return offered.map(
+      (o) => local.find((l) => l.value === o.value) ?? { value: o.value, icon: mdiAccountGroupOutline, title: o.label, desc: "" }
+    );
+  });
 
   // ---- Section 2: where & when -----------------------------------------
   const destinations = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "alula", label: "العلا" },
-          { value: "riyadh", label: "الرياض" },
-          { value: "makkah", label: "مكة والمدينة" },
-          { value: "jeddah", label: "جدة" },
-          { value: "abha", label: "أبها والجنوب" },
-          { value: "east", label: "المنطقة الشرقية" },
-        ]
-      : [
-          { value: "alula", label: "AlUla" },
-          { value: "riyadh", label: "Riyadh" },
-          { value: "makkah", label: "Makkah & Madinah" },
-          { value: "jeddah", label: "Jeddah" },
-          { value: "abha", label: "Abha & the South" },
-          { value: "east", label: "Eastern Province" },
-        ]
+    (opts.value?.destinations?.cities ?? []).map((c) => ({ value: String(c.id), label: c.name }))
   );
 
   // Month options: the current month and the following 11, generated from
@@ -156,21 +246,7 @@ export function useTripRequest() {
         ]
   );
 
-  const durations = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "d1", label: "يوم واحد" },
-          { value: "d3", label: "3 أيام / ليلتين" },
-          { value: "d5", label: "5 أيام / 4 ليالٍ" },
-          { value: "d7", label: "أسبوع" },
-        ]
-      : [
-          { value: "d1", label: "One day" },
-          { value: "d3", label: "3 days / 2 nights" },
-          { value: "d5", label: "5 days / 4 nights" },
-          { value: "d7", label: "A week" },
-        ]
-  );
+  const durations = computed<RequestOption[]>(() => fromApi(opts.value?.durations));
 
   // Numeric head-counts, generated so the lists stay terse.
   const adultOptions = computed<RequestOption[]>(() =>
@@ -182,76 +258,23 @@ export function useTripRequest() {
 
   // ---- Section 3: budget & interests -----------------------------------
   const budgetSteps = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000];
+  const budgetLabel = (n: number) => (ar.value ? `${fmt(n)} ر.س` : `SAR ${fmt(n)}`);
   const budgetOptions = computed<RequestOption[]>(() =>
-    budgetSteps.map((n) => ({
-      value: n,
-      label: ar.value ? `${fmt(n)} ر.س` : `SAR ${fmt(n)}`,
-    }))
+    budgetSteps.map((n) => ({ value: n, label: budgetLabel(n) }))
   );
+  // "To" never offers less than "from".
+  const budgetToOptions = computed<RequestOption[]>(() => {
+    const from = form.value.budgetFrom;
+    return from === "" ? budgetOptions.value : budgetOptions.value.filter((o) => Number(o.value) >= from);
+  });
 
-  const interests = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "heritage", label: "تاريخية وتراثية" },
-          { value: "nature", label: "طبيعة ومغامرات" },
-          { value: "business", label: "ريادة الأعمال" },
-          { value: "food", label: "طعام ومأكولات" },
-          { value: "culture", label: "ثقافية وفنية" },
-          { value: "shopping", label: "تسوق" },
-          { value: "religious", label: "دينية" },
-          { value: "wellness", label: "سياحة علاجية" },
-        ]
-      : [
-          { value: "heritage", label: "History & heritage" },
-          { value: "nature", label: "Nature & adventure" },
-          { value: "business", label: "Entrepreneurship" },
-          { value: "food", label: "Food & cuisine" },
-          { value: "culture", label: "Culture & arts" },
-          { value: "shopping", label: "Shopping" },
-          { value: "religious", label: "Religious" },
-          { value: "wellness", label: "Wellness tourism" },
-        ]
-  );
+  const interests = computed<RequestOption[]>(() => fromApi(opts.value?.interests));
 
   // ---- Section 4: services ---------------------------------------------
-  const services = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "stay", label: "إقامة", short: "إقامة" },
-          { value: "transport", label: "مواصلات داخلية", short: "مواصلات" },
-          { value: "guide", label: "مرشد سياحي", short: "مرشد" },
-          { value: "experiences", label: "تجارب وأنشطة", short: "تجارب" },
-          { value: "flights", label: "تذاكر طيران", short: "طيران" },
-          { value: "meals", label: "وجبات", short: "وجبات" },
-          { value: "medical", label: "مرافق طبي", short: "طبي" },
-          { value: "photo", label: "تصوير", short: "تصوير" },
-        ]
-      : [
-          { value: "stay", label: "Accommodation", short: "Stay" },
-          { value: "transport", label: "Local transport", short: "Transport" },
-          { value: "guide", label: "Tour guide", short: "Guide" },
-          { value: "experiences", label: "Experiences & activities", short: "Experiences" },
-          { value: "flights", label: "Flight tickets", short: "Flights" },
-          { value: "meals", label: "Meals", short: "Meals" },
-          { value: "medical", label: "Medical escort", short: "Medical" },
-          { value: "photo", label: "Photography", short: "Photo" },
-        ]
-  );
+  const services = computed<RequestOption[]>(() => fromApi(opts.value?.custom_request?.services));
 
   // ---- Section 5: contact preference -----------------------------------
-  const contactOptions = computed<RequestOption[]>(() =>
-    ar.value
-      ? [
-          { value: "platform", label: "داخل المنصة" },
-          { value: "call", label: "اتصال" },
-          { value: "whatsapp", label: "واتساب" },
-        ]
-      : [
-          { value: "platform", label: "On the platform" },
-          { value: "call", label: "Phone call" },
-          { value: "whatsapp", label: "WhatsApp" },
-        ]
-  );
+  const contactOptions = computed<RequestOption[]>(() => fromApi(opts.value?.custom_request?.contact_methods));
 
   // ---- Stepper + reassurance checklist (content) -----------------------
   const steps = computed<string[]>(() =>
@@ -274,57 +297,221 @@ export function useTripRequest() {
         ]
   );
 
-  // ---- Derived summary --------------------------------------------------
+  // ---- Derived summary (unchosen ⇒ "—") ---------------------------------
   const labelOf = (list: RequestOption[], value: string | number) =>
-    list.find((o) => o.value === value)?.label ?? "";
+    list.find((o) => String(o.value) === String(value))?.label ?? "";
 
   const summaryRows = computed<SummaryRow[]>(() => {
-    const type = requestTypes.value.find((r) => r.value === form.value.requestType);
-    const flexible = form.value.dateMode === "flexible";
-    const dateLabel =
-      labelOf(dates.value, form.value.date) +
-      (flexible ? (ar.value ? " (مرن ± 3 أيام)" : " (flexible ± 3 days)") : "");
+    const f = form.value;
+    const type = requestTypes.value.find((r) => r.value === f.requestType);
+    const month = labelOf(dates.value, f.date);
+    const dateLabel = month
+      ? month + (f.dateMode === "flexible" ? (ar.value ? " (مرن ± 3 أيام)" : " (flexible ± 3 days)") : "")
+      : "";
 
     const people = ar.value
-      ? `${form.value.adults} بالغين · ${form.value.children} أطفال`
-      : `${form.value.adults} adults · ${form.value.children} children`;
+      ? `${f.adults} بالغين · ${f.children} أطفال`
+      : `${f.adults} adults · ${f.children} children`;
 
-    const budget = ar.value
-      ? `${fmt(form.value.budgetFrom)} – ${fmt(form.value.budgetTo)} ر.س`
-      : `SAR ${fmt(form.value.budgetFrom)} – ${fmt(form.value.budgetTo)}`;
+    let budget = "";
+    if (f.budgetFrom !== "" && f.budgetTo !== "") {
+      budget = ar.value
+        ? `${fmt(f.budgetFrom)} – ${fmt(f.budgetTo)} ر.س`
+        : `SAR ${fmt(f.budgetFrom)} – ${fmt(f.budgetTo)}`;
+    } else if (f.budgetFrom !== "") {
+      budget = ar.value ? `من ${budgetLabel(f.budgetFrom)}` : `From ${budgetLabel(f.budgetFrom)}`;
+    } else if (f.budgetTo !== "") {
+      budget = ar.value ? `حتى ${budgetLabel(f.budgetTo)}` : `Up to ${budgetLabel(f.budgetTo)}`;
+    }
 
-    const picked = form.value.services
-      .map((v) => services.value.find((s) => s.value === v))
+    const picked = f.services
+      .map((v) => labelOf(services.value, v))
       .filter(Boolean)
-      .map((s) => s!.short ?? s!.label)
       .join(" · ");
 
     return [
-      { key: "type", label: t("request.summary.rows.type"), value: type?.title ?? "" },
-      { key: "destination", label: t("request.summary.rows.destination"), value: labelOf(destinations.value, form.value.destination) },
-      { key: "date", label: t("request.summary.rows.date"), value: dateLabel },
+      { key: "type", label: t("request.summary.rows.type"), value: type?.title || "—" },
+      { key: "destination", label: t("request.summary.rows.destination"), value: labelOf(destinations.value, f.destination) || "—" },
+      { key: "date", label: t("request.summary.rows.date"), value: dateLabel || "—" },
       { key: "people", label: t("request.summary.rows.people"), value: people },
-      { key: "budget", label: t("request.summary.rows.budget"), value: budget },
+      { key: "budget", label: t("request.summary.rows.budget"), value: budget || "—" },
       { key: "services", label: t("request.summary.rows.services"), value: picked || "—" },
     ];
   });
 
-  // ---- Actions ----------------------------------------------------------
-  const toggle = (key: "interests" | "services" | "contact", value: string) => {
-    const list = form.value[key];
-    form.value[key] = list.includes(value)
-      ? list.filter((v) => v !== value)
-      : [...list, value];
+  // ---- Validation ---------------------------------------------------------
+  const rules: Partial<Record<TripRequestField, () => string | undefined>> = {
+    requestType: () => (form.value.requestType ? undefined : t("request.errors.type")),
+    destination: () => (form.value.destination ? undefined : t("request.errors.destination_required")),
+    adults: () => (form.value.adults >= 1 ? undefined : t("request.errors.required")),
+    budgetTo: () => {
+      const { budgetFrom: from, budgetTo: to } = form.value;
+      return from !== "" && to !== "" && from > to ? t("request.errors.budget_range") : undefined;
+    },
+    name: () => {
+      const n = form.value.name.trim();
+      if (!n) return t("request.errors.required");
+      return n.length >= 2 ? undefined : t("request.errors.name_short");
+    },
+    phone: () => {
+      if (!form.value.phone.trim()) return t("request.errors.required");
+      return /^5\d{8}$/.test(nationalPhone(form.value.phone)) ? undefined : t("request.errors.phone");
+    },
   };
 
-  function submit() {
-    // Single seam for the backend. For now the request is a client-only mock.
-    // Replace with a `useApi()` POST (see app/composables/useApi.ts) when ready.
-    if (import.meta.dev) console.info("[trip-request] submit", form.value);
+  /** Re-run one rule (no rule ⇒ only clears a stale server error). */
+  function validateField(field: TripRequestField) {
+    const msg = rules[field]?.();
+    errors.value = { ...errors.value, [field]: msg };
+    return !msg;
+  }
+  /** Validate every rule; true when the form can be sent. */
+  function validateAll() {
+    const next: Partial<Record<TripRequestField, string>> = {};
+    for (const [field, rule] of Object.entries(rules) as [TripRequestField, () => string | undefined][]) {
+      const msg = rule();
+      if (msg) next[field] = msg;
+    }
+    errors.value = next;
+    return Object.keys(next).length === 0;
+  }
+
+  /** Scroll the first invalid field into view and focus it. */
+  function focusFirstError() {
+    if (!import.meta.client) return;
+    const first = FIELD_ORDER.find((f) => errors.value[f]);
+    if (!first) return;
+    nextTick(() => {
+      const box = document.querySelector<HTMLElement>(`[data-field="${first}"]`);
+      if (!box) return;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      const target = box.matches("input, select, textarea, button")
+        ? box
+        : box.querySelector<HTMLElement>("input, select, textarea, button");
+      target?.focus({ preventScroll: true });
+    });
+  }
+
+  // ---- Draft kept across the login detour (tab-scoped) -------------------
+  function saveDraft() {
+    if (import.meta.client) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form.value));
+  }
+  function clearDraft() {
+    if (import.meta.client) sessionStorage.removeItem(DRAFT_KEY);
+  }
+  /** Bring back a draft saved before the login redirect (call on mount). */
+  function restoreDraft() {
+    if (!import.meta.client) return false;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Partial<TripRequestForm> | null;
+      if (!saved) return false;
+      const merged = { ...form.value, ...saved };
+      // The account's details fill what the guest left empty.
+      if (!merged.name && user.value?.name) merged.name = user.value.name;
+      if (!merged.phone && user.value) merged.phone = localPhone(user.value.phone_code, user.value.phone);
+      form.value = merged;
+      return true;
+    } catch {
+      clearDraft();
+      return false;
+    }
+  }
+
+  /** Fill name / phone from the account where still empty (kept editable). */
+  function prefillContact() {
+    const u = user.value;
+    if (!u) return;
+    if (!form.value.name) form.value.name = u.name ?? "";
+    if (!form.value.phone) form.value.phone = localPhone(u.phone_code, u.phone);
+  }
+
+  // ---- Actions ----------------------------------------------------------
+  const toggle = (key: "interests" | "services", value: string) => {
+    const list = form.value[key];
+    form.value[key] = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+  };
+  const pickContact = (value: string) => {
+    form.value.contact = form.value.contact === value ? "" : value;
+  };
+
+  /** The POST body, in the field names the API accepts (see the header). */
+  function payload() {
+    const f = form.value;
+    return {
+      type: f.requestType,
+      destination_id: Number(f.destination),
+      ...(f.date ? { date: `${f.date}-01`, date_mode: f.dateMode } : {}),
+      adults: f.adults,
+      children: f.children,
+      ...(f.duration ? { duration: f.duration } : {}),
+      ...(f.budgetFrom !== "" ? { budget_from: f.budgetFrom } : {}),
+      ...(f.budgetTo !== "" ? { budget_to: f.budgetTo } : {}),
+      interests: f.interests,
+      services: f.services,
+      ...(f.notes.trim() ? { notes: f.notes.trim() } : {}),
+      name: f.name.trim().replace(/\s+/g, " "),
+      phone_code: "+966",
+      phone: nationalPhone(f.phone),
+      ...(f.contact ? { contact_channels: [f.contact] } : {}),
+    };
+  }
+
+  async function submit() {
+    if (status.value.sending) return;
+    status.value.formError = null;
+    status.value.attempted = true;
+    if (!validateAll()) return focusFirstError();
+
+    // The API only takes requests from signed-in accounts (guests get 401).
+    // Keep the form, sign in, and come back to it here.
+    if (!isAuthenticated.value) {
+      saveDraft();
+      return navigateTo(localePath({ path: "/login", query: { redirect: localePath("/request") } }));
+    }
+
+    status.value.sending = true;
+    try {
+      const res = await api<{ data?: { reference?: string; code?: string; offers_deadline?: string | null } }>(
+        "tours/trip-requests",
+        { method: "POST", body: payload() }
+      );
+      const d = res?.data ?? {};
+      status.value.result = { reference: d.reference ?? d.code ?? "", deadline: d.offers_deadline ?? null };
+      clearDraft();
+      // The account page lists the new request: drop its cached copies.
+      clearNuxtData(["my-trip-request", "my-dashboard"]);
+      if (import.meta.client) window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      const { status: code, message, fields } = parseAuthError(e);
+      if (code === 401) saveDraft(); // the API plugin sends an expired session to /login
+      const next: Partial<Record<TripRequestField, string>> = {};
+      let unplaced: string | null = null;
+      for (const [key, msg] of Object.entries(fields)) {
+        const field = API_FIELDS[key.split(".")[0]!];
+        if (field) next[field] = next[field] ?? msg;
+        else unplaced = unplaced ?? msg;
+      }
+      errors.value = next;
+      const placedAll = Object.keys(fields).length > 0 && !unplaced;
+      status.value.formError = placedAll ? null : (unplaced ?? message ?? t("request.errors.generic"));
+      focusFirstError();
+    } finally {
+      status.value.sending = false;
+    }
+  }
+
+  /** Start over after a successful send. */
+  function reset() {
+    form.value = blankForm();
+    errors.value = {};
+    status.value = { attempted: false, sending: false, formError: null, result: null };
   }
 
   return {
     form,
+    errors,
+    status,
+    optionsFailed,
     requestTypes,
     destinations,
     dates,
@@ -333,6 +520,7 @@ export function useTripRequest() {
     adultOptions,
     childOptions,
     budgetOptions,
+    budgetToOptions,
     interests,
     services,
     contactOptions,
@@ -340,6 +528,12 @@ export function useTripRequest() {
     benefits,
     summaryRows,
     toggle,
+    pickContact,
+    validateField,
+    validateAll,
+    restoreDraft,
+    prefillContact,
     submit,
+    reset,
   };
 }

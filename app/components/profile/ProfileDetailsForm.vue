@@ -167,8 +167,16 @@ async function save() {
         phone: nationalPhone(form.phone),
       },
     });
-    // Trust the server's copy; re-read it if the response carries no account.
-    const updated = res?.data && typeof res.data === "object" ? (res.data as User) : await fetchUser(true);
+    // Trust the server's copy. The PUT response's shape isn't documented: use
+    // it only when it really is the account (`data` or `data.user`), otherwise
+    // re-read `GET user/me`. Either way the shared `useAuth().user` is replaced,
+    // so the header name / avatar update without a reload.
+    const body = res?.data as unknown as { user?: User } | User | null | undefined;
+    const candidate = (body && typeof body === "object" && "user" in body ? body.user : body) as User | null | undefined;
+    const updated =
+      candidate && typeof candidate === "object" && !Array.isArray(candidate) && typeof candidate.name === "string"
+        ? candidate
+        : await fetchUser(true);
     if (updated) {
       setUser({ ...user.value, ...updated } as User);
       fill(updated);

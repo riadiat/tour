@@ -22,8 +22,6 @@
 </template>
 
 <script setup lang="ts">
-import type { RegistrationState } from "~/types";
-
 /**
  * GET guide-registration → `{ started, status, current_step }`.
  * - started, step `profile` / `verification`  → "complete your guide application"
@@ -32,25 +30,19 @@ import type { RegistrationState } from "~/types";
  */
 const { t } = useI18n();
 const localePath = useLocalePath();
-const authApi = useAuthApi();
-const { user, isAuthenticated } = useAuth();
+const { user } = useAuth();
 
-const { data: state } = useAsyncData<RegistrationState | null>(
-  "profile-guide-registration",
-  async () => {
-    if (!isAuthenticated.value) return null;
-    try {
-      return await authApi.guideStatus();
-    } catch {
-      return null;
-    }
-  },
-  { default: () => null }
-);
+// Shared with the login redirect and the wizard: no extra request when cached.
+const guideRegistration = useGuideRegistration();
+const state = guideRegistration.state;
+onServerPrefetch(() => guideRegistration.load());
+onMounted(() => guideRegistration.load());
 
 const banner = computed(() => {
   const s = state.value;
-  if (!s?.started || user.value?.type === "guide" || user.value?.type === "company") return null;
+  // An unfinished guide may already carry `type: "guide"`, so only the
+  // application's own status decides (approved ⇒ they have the dashboard).
+  if (!s?.started || user.value?.type === "company") return null;
   const status = s.status?.value;
   if (status === "approved") return null;
   if (s.current_step === "profile" || s.current_step === "verification") {

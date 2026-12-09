@@ -34,6 +34,17 @@
     --c-fg-muted: 102 102 102; /* secondary text */
     --c-fg-subtle: 166 166 166; /* placeholder / disabled */
     --c-border: 236 239 240; /* hairline borders */
+
+    /* Footer — a fixed palette, identical in light & dark (never redefined in .dark) */
+    --c-footer-bg: 0 0 0; /* #000000 */
+    --c-footer-muted: 166 166 166; /* #a6a6a6 — bottom bar text */
+    --c-footer-card: 238 246 245; /* #eef6f5 — newsletter card */
+    --c-footer-card-fg: 0 0 0;
+    --c-footer-card-muted: 95 107 122; /* #5f6b7a */
+    --c-footer-cta: 10 113 109; /* #0a716d */
+    --c-footer-cta-hover: 8 92 89;
+    --c-footer-input-border: 208 213 221; /* #d0d5dd */
+    --c-footer-input-placeholder: 152 162 179; /* #98a2b3 */
   }
 
   .dark {

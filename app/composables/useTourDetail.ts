@@ -80,6 +80,8 @@ export interface TourDetail {
   /** gallery[0] is the hero (large) image; the rest are the thumbnail grid. */
   gallery: string[];
   totalPhotos: number;
+  /** Saved to the signed-in visitor's favourites (`is_favorite`; false when signed out). */
+  isFavorite: boolean;
   /** Per-person price, numeric so the booking card can compute totals. */
   price: number;
   facts: TourFact[];
@@ -129,6 +131,7 @@ type ApiListItem = string | { name?: string; title?: string; label?: string; des
 interface ApiTourDetail {
   id: number;
   title: string;
+  is_favorite?: boolean;
   subtitle?: string | null;
   image: string;
   gallery?: string[];
@@ -296,6 +299,7 @@ export function useTourDetail(id: string) {
       attendance: d.attendance?.label ? d.attendance : null,
       gallery,
       totalPhotos: gallery.length,
+      isFavorite: !!d.is_favorite,
       price: Number(d.price) || 0,
       facts: [
         { key: "destination" as const, value: d.destination ?? d.location ?? "" },

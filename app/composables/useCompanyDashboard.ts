@@ -10,7 +10,7 @@
  * by the `auth` middleware). The company's display name would come from
  * `GET company/profile`, whose response shape isn't documented yet, so the
  * account name is used for both. Nav labels live in i18n under `company.nav.*`;
- * no count badges are shown until `GET company/dashboard` is wired.
+ * count badges come from `GET company/dashboard → nav_badges` (see the layout).
  */
 import {
   mdiViewGridOutline,

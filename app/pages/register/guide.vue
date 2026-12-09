@@ -18,6 +18,9 @@
       <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
         {{ formError }}
       </p>
+      <p v-else-if="draftNotice" class="rounded-xl bg-[#e8f7f6] px-4 py-3 text-[13px] font-semibold text-[#0f766e]" role="status">
+        {{ draftNotice }}
+      </p>
 
       <!-- ── Email OTP ─────────────────────────────────────────────── -->
       <div v-if="phase === 'otp'" class="flex flex-col items-center gap-5 text-center">
@@ -121,7 +124,8 @@
           <NuxtLink :to="localePath('/login')" class="font-bold text-primary hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
           <span class="text-[#6a7282]">{{ t("auth.have_account") }}</span>
         </p>
-        <AuthSaveLater />
+        <!-- No "save & continue later" here: until this step creates the
+             account there is nothing (and no one) to save a draft for. -->
       </form>
 
       <!-- ── Step 2 · Professional profile ─────────────────────────── -->
@@ -167,7 +171,7 @@
         </AuthField>
 
         <AuthWizardActions :next-label="t('auth.next')" :loading="pending" :loading-label="t('auth.saving')" @back="goBack" />
-        <AuthSaveLater />
+        <AuthSaveLater :loading="draftSaving" :disabled="pending" @click="saveDraft" />
       </form>
 
       <!-- ── Step 3 · Verification ─────────────────────────────────── -->
@@ -220,7 +224,7 @@
         <AuthConsents v-model:terms="form.agreeTerms" v-model:privacy="form.agreePrivacy" :error="errors.consent" />
 
         <AuthWizardActions :next-label="t('auth.guide.submit')" :loading="pending" :loading-label="t('auth.sending')" @back="goBack" />
-        <AuthSaveLater />
+        <AuthSaveLater :loading="draftSaving" :disabled="pending" @click="saveDraft" />
       </form>
     </div>
   </AuthShell>
@@ -228,14 +232,18 @@
 
 <script setup lang="ts">
 import { mdiLockOutline } from "@mdi/js";
-import type { Option, RegistrationState } from "~/types";
+import type { GuideProfilePayload, Option, RegistrationState } from "~/types";
 
-definePageMeta({ layout: "auth" });
+// Guests, or an account finishing its guide application (see middleware/guest.ts).
+definePageMeta({ layout: "auth", middleware: "guest", resumeApplication: "guide" });
 
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
 const authApi = useAuthApi();
 const { startSession, isAuthenticated } = useAuth();
+// Saved application, shared with the login redirect and the guest middleware
+// (one GET guide-registration per page load).
+const guideRegistration = useGuideRegistration();
 
 useHead({ title: () => `${t("auth.guide.s1_title")} | ${t("brand")}` });
 
@@ -246,6 +254,9 @@ type Phase = "account" | "otp" | "profile" | "docs" | "review";
 const phase = ref<Phase>(isAuthenticated.value ? "profile" : "account");
 const pending = ref(false);
 const formError = ref<string | null>(null);
+// "Save & continue later": its own loading flag + success message.
+const draftSaving = ref(false);
+const draftNotice = ref<string | null>(null);
 const requestNumber = ref<string | undefined>();
 
 const steps = computed(() => arr("auth.guide.steps"));
@@ -275,20 +286,15 @@ const bioWords = computed(() => form.bio.trim().split(/\s+/).filter(Boolean).len
 
 // ── Profile-step option lists, loaded from the API (public endpoints). ──────
 // Independent lookups: fetch in parallel instead of awaiting one after the other.
-const [{ data: options }, { data: countryList }, { data: regState }] = await Promise.all([
+const [{ data: options }, { data: countryList }] = await Promise.all([
   useAsyncData("guide-options", () => authApi.guideOptions()),
   useAsyncData("countries", () => authApi.countries(), { default: () => [] }),
   // Saved progress (signed-in only). Prefills steps 2–3 and picks the step to
   // open, so a refresh after step 2 resumes at step 3 with everything filled.
-  useAsyncData<RegistrationState | null>("guide-registration-state", async () => {
-    if (!isAuthenticated.value) return null;
-    try {
-      return await authApi.guideStatus();
-    } catch {
-      return null;
-    }
-  }),
+  // Already loaded by the guest middleware: this resolves from the cache.
+  guideRegistration.load(),
 ]);
+const regState = guideRegistration.state;
 
 /** `5`, `"5"`, `{ id: 5 }` or `{ value: "5" }` → "5" (API shapes vary). */
 function idOf(v: unknown): string {
@@ -309,7 +315,7 @@ type SavedProfile = {
 };
 type SavedVerification = {
   license_number?: string | null; license_expires_at?: string | null;
-  has_license_file?: boolean; photo_url?: string | null;
+  has_license_file?: boolean; photo_url?: string | null; terms_accepted?: boolean;
 };
 const savedProfile = computed(() => (regState.value?.profile ?? null) as SavedProfile | null);
 
@@ -361,8 +367,9 @@ function applySavedState(state: RegistrationState | null) {
   if (v) {
     form.license = v.license_number ?? "";
     form.licenseExp = (v.license_expires_at ?? "").slice(0, 10);
-    saved.hasLicenseFile = !!v.has_license_file;
-    saved.hasPhoto = !!v.photo_url;
+    applySavedFiles(state);
+    // One flag on the server for both consents (sent together).
+    if (v.terms_accepted) form.agreeTerms = form.agreePrivacy = true;
   }
 
   if (state.status?.value === "approved") {
@@ -375,6 +382,12 @@ function applySavedState(state: RegistrationState | null) {
   else phase.value = "profile";
 }
 applySavedState(regState.value ?? null);
+
+function applySavedFiles(state: RegistrationState | null) {
+  const v = (state?.verification ?? null) as SavedVerification | null;
+  saved.hasLicenseFile = !!v?.has_license_file;
+  saved.hasPhoto = !!v?.photo_url;
+}
 
 // Cities depend on the chosen country; reset dependent selections on change.
 // Registered AFTER the prefill above so restoring a draft doesn't wipe it.
@@ -533,10 +546,17 @@ function validateStep(step: keyof typeof STEP_FIELDS) {
 function clearErrors() {
   for (const k of Object.keys(errors)) errors[k] = undefined;
   formError.value = null;
+  draftNotice.value = null;
 }
 /** Surface a server error: field messages onto inputs, the rest as a banner. */
-function applyServerError(e: unknown, map: Record<string, string> = {}) {
-  const { message, fields } = parseAuthError(e);
+function applyServerError(e: unknown, map: Record<string, string> = {}, fallback = t("auth.err_generic")) {
+  const { status, message, fields } = parseAuthError(e);
+  // A crash (5xx) or a network failure carries no message meant for people
+  // (Laravel answers "Server Error"): show our own text instead.
+  if (!status || status >= 500) {
+    formError.value = fallback;
+    return;
+  }
   let unplaced: string | null = null;
   for (const [apiField, value] of Object.entries(fields)) {
     const local = map[apiField] ?? apiField;
@@ -545,7 +565,72 @@ function applyServerError(e: unknown, map: Record<string, string> = {}) {
   }
   // Every message already sits under its field: don't repeat Laravel's summary.
   const placedAll = Object.keys(fields).length > 0 && !unplaced;
-  formError.value = placedAll ? null : (unplaced ?? message ?? t("auth.err_generic"));
+  formError.value = placedAll ? null : (unplaced ?? message ?? fallback);
+}
+
+const PROFILE_ERROR_MAP: Record<string, string> = {
+  country_id: "country", city_id: "city", languages: "langs", experience_range: "exp",
+  specialties: "spec", coverage_city_ids: "coverage",
+};
+const DOCS_ERROR_MAP: Record<string, string> = {
+  license_number: "license", license_expires_at: "licenseExp",
+  license_file: "licenseFile", national_id_number: "idNumber", photo: "photoFile",
+  accept_terms: "consent", accept_privacy: "consent",
+};
+
+/**
+ * "احفظ وكمّل لاحقاً" on steps 2 and 3: saves what is filled in as a server
+ * draft (`save_draft`: every field optional, whatever isn't sent is kept) and
+ * stays on the step. GET guide-registration returns it all on the next visit.
+ * Step 3 also uploads files already chosen; the ID number is sent to the API
+ * like on submit (only its last 4 digits ever come back) and never stored
+ * in the browser.
+ */
+async function saveDraft() {
+  if (draftSaving.value || pending.value) return;
+  clearErrors();
+  draftSaving.value = true;
+  try {
+    let state: RegistrationState;
+    if (phase.value === "profile") {
+      const body: GuideProfilePayload = { save_draft: true };
+      if (form.country) body.country_id = Number(form.country);
+      if (form.city) body.city_id = Number(form.city);
+      if (form.langs.length) body.languages = form.langs;
+      if (form.exp) body.experience_range = form.exp;
+      if (form.spec.length) body.specialties = form.spec;
+      if (form.coverage.length) body.coverage_city_ids = form.coverage.map(Number);
+      if (form.bio.trim()) body.bio = form.bio.trim();
+      state = await authApi.guideProfile(body);
+    } else if (phase.value === "docs") {
+      const fd = new FormData();
+      fd.append("save_draft", "1");
+      if (form.license.trim()) fd.append("license_number", form.license.trim());
+      if (form.licenseExp) fd.append("license_expires_at", form.licenseExp);
+      if (form.licenseFile) fd.append("license_file", form.licenseFile);
+      const id = form.idNumber.replace(/\D/g, "");
+      if (id) fd.append("national_id_number", id);
+      if (form.photoFile) fd.append("photo", form.photoFile);
+      if (form.agreeTerms) fd.append("accept_terms", "1");
+      if (form.agreePrivacy) fd.append("accept_privacy", "1");
+      state = await authApi.guideVerification(fd);
+    } else {
+      return;
+    }
+    guideRegistration.set(state);
+    if (phase.value === "docs") {
+      // Uploaded: the server now holds them ("file on record"), so don't
+      // send them again on submit.
+      applySavedFiles(state);
+      if (saved.hasLicenseFile) form.licenseFile = null;
+      if (saved.hasPhoto) form.photoFile = null;
+    }
+    draftNotice.value = t("auth.draft_saved");
+  } catch (e) {
+    applyServerError(e, phase.value === "docs" ? DOCS_ERROR_MAP : PROFILE_ERROR_MAP, t("auth.draft_failed"));
+  } finally {
+    draftSaving.value = false;
+  }
 }
 
 async function next() {
@@ -574,7 +659,7 @@ async function next() {
     if (!validateStep("profile")) return;
     pending.value = true;
     try {
-      await authApi.guideProfile({
+      const state = await authApi.guideProfile({
         country_id: Number(form.country),
         city_id: Number(form.city),
         languages: form.langs,
@@ -583,13 +668,11 @@ async function next() {
         coverage_city_ids: form.coverage.map(Number),
         bio: form.bio.trim() || undefined,
       });
+      guideRegistration.set(state);
       phase.value = "docs";
       scrollTop();
     } catch (e) {
-      applyServerError(e, {
-        country_id: "country", city_id: "city", languages: "langs", experience_range: "exp",
-        specialties: "spec", coverage_city_ids: "coverage",
-      });
+      applyServerError(e, PROFILE_ERROR_MAP);
     } finally {
       pending.value = false;
     }
@@ -643,15 +726,12 @@ async function submit() {
     fd.append("accept_terms", "1");
     fd.append("accept_privacy", "1");
     const data = await authApi.guideVerification(fd);
+    guideRegistration.set(data);
     requestNumber.value = data.request_number ?? requestNumber.value;
     phase.value = "review";
     scrollTop();
   } catch (e) {
-    applyServerError(e, {
-      license_number: "license", license_expires_at: "licenseExp",
-      license_file: "licenseFile", national_id_number: "idNumber", photo: "photoFile",
-      accept_terms: "consent", accept_privacy: "consent",
-    });
+    applyServerError(e, DOCS_ERROR_MAP);
   } finally {
     pending.value = false;
   }

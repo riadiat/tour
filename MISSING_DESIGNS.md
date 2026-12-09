@@ -27,13 +27,13 @@ These items are in the company sidebar but have no design. All currently show th
 
 | # | Sidebar item | URL | Priority |
 |---|--------------|-----|----------|
-| 2.1 | Dashboard home (overview: KPIs, latest requests, upcoming bookings) | `/company` | P1 |
-| 2.2 | My tours — list (only "Add new tour" is designed) | `/company/tours` | P1 |
-| 2.3 | Bookings — list (only booking details is designed) | `/company/bookings` | P1 |
-| 2.4 | Customers | `/company/customers` | P2 |
-| 2.5 | Reviews | `/company/reviews` | P2 |
-| 2.6 | Settings (company profile, users, bank info) | `/company/settings` | P2 |
-| 2.7 | Help / Support | `/company/help` | P3 |
+<!-- | 2.1 | Dashboard home (overview: KPIs, latest requests, upcoming bookings) | `/company` | P1 | -->
+<!-- | 2.2 | My tours — list (only "Add new tour" is designed) | `/company/tours` | P1 | -->
+<!-- | 2.3 | Bookings — list (only booking details is designed) | `/company/bookings` | P1 | -->
+<!-- | 2.4 | Customers | `/company/customers` | P2 | -->
+<!-- | 2.5 | Reviews | `/company/reviews` | P2 | -->
+<!-- | 2.6 | Settings (company profile, users, bank info) | `/company/settings` | P2 | -->
+<!-- | 2.7 | Help / Support | `/company/help` | P3 | -->
 
 > Already designed (no action needed): Requests, Request → Send offer, Booking details, Booking → Travelers, Add new tour, Payments, Reports.
 
@@ -63,7 +63,7 @@ The profile page and the "My bookings" tab are designed. The other sidebar items
 | 4.3 | Payments & invoices (list + invoice view / download) | P2 |
 | 4.4 | Notifications (full list + preferences) | P2 |
 | 4.5 | My details (edit name, phone, email, password) | P1 |
-| 4.6 | Language switch (inside profile) | P3 |
+
 
 ## 5. Small items
 

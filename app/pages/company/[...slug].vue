@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-// Any dashboard section without a design yet (customers, reviews, settings…).
+// Any dashboard URL without a screen of its own.
 definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const { t } = useI18n();

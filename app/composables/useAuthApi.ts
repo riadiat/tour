@@ -17,6 +17,16 @@ import type {
   VerifyCodePhonePayload,
 } from "~/types";
 
+/** `data` of `POST user/auth/visitor/request-code` (same for every email). */
+export interface VisitorCodeSent {
+  type: "verify_code";
+  verification_required: boolean;
+  verification_channel: "email";
+  email: string;
+  /** Code lifetime in seconds (900). */
+  expires_in: number;
+}
+
 /**
  * Every auth / registration endpoint from the Riadiat tours API in one place
  * (see Riadiat_Tours.postman_collection.json). Built on top of `useApi()`, so
@@ -29,10 +39,9 @@ export function useAuthApi() {
   const api = useApi();
 
   /**
-   * Visitor sign-up goes through `POST user/auth/register` with
-   * `user_type=1, user_subscription_id=1` (backend QA reply, 2026-12-07): it
-   * needs name, email, phone_code, phone, password (+ confirmation) and emails
-   * a 4-digit code that `verify-code` exchanges for a token.
+   * Visitor sign-up / sign-in is passwordless: `POST user/auth/visitor/request-code
+   * { email, name }` emails a 4-digit code that `verify-code` exchanges for a
+   * token (backend reply, 2026-12-08 §1.1).
    */
   const visitorSignupAvailable: boolean = true;
 
@@ -112,31 +121,52 @@ export function useAuthApi() {
     visitorSignupAvailable,
 
     /**
-     * Visitor account: POST user/auth/register as `user_type=1`,
-     * `user_subscription_id=1`. The backend then emails a 4-digit code;
-     * `verify-code` ({ email, pin_code }) returns the bearer token.
-     *   → 422 errors.{name,email,phone,password} (e.g. email already taken)
-     *   → 429 throttled (Retry-After)
+     * POST user/auth/visitor/request-code { email, name } — passwordless
+     * visitor sign-up AND sign-in. A new email gets a visitor account; an
+     * existing one keeps its name; a disabled one gets nothing. The answer is
+     * deliberately identical in every case (never tell the user whether the
+     * email "exists"): `{ type: "verify_code", verification_channel: "email",
+     * email, expires_in: 900 }`. Then `verify-code { email, pin_code }`.
+     *   → 422 errors.{email,name} (name is 2–50 characters)
+     *   → 429 3/min + 10/hour per email, 10/min per IP (Retry-After)
      */
-    async registerVisitor(body: { name: string; email: string; phone: string; password: string }) {
+    async requestVisitorCode(body: { email: string; name: string }) {
       if (!visitorSignupAvailable) throw new VisitorSignupUnavailableError();
-      const res = await api<ApiResponse<AccountCreated>>("user/auth/register", {
+      const res = await api<ApiResponse<VisitorCodeSent>>("user/auth/visitor/request-code", {
         method: "POST",
-        body: {
-          name: body.name,
-          email: body.email,
-          phone_code: "966",
-          phone: body.phone,
-          password: body.password,
-          password_confirmation: body.password,
-          user_type: 1,
-          user_subscription_id: 1,
-        },
+        body,
       });
       return res.data;
     },
 
-    /** POST user/auth/resend-code — re-sends the email/phone code. */
+    /**
+     * Email-code SIGN-IN ("رمز تحقق على البريد الإلكتروني" on /login).
+     *
+     * There is no dedicated login-code endpoint, so this uses the visitor
+     * request-code endpoint, the only one that emails a code to an ACTIVE
+     * account (`resend-code` answers `success: false, type:
+     * account_already_verified` and sends nothing). The backend requires a
+     * `name` but keeps an existing account's name (backend reply 2026-12-08
+     * §1.1), so `placeholderName` (e.g. "زائر") is only stored when the email
+     * is new, which creates a visitor account the user can rename in "بياناتي".
+     * Then `verifyCode({ email, pin_code })` returns the token.
+     * See BACKEND_REQUESTS.md for the dedicated endpoint we asked for.
+     */
+    async requestLoginCode(email: string, placeholderName: string) {
+      const res = await api<ApiResponse<VisitorCodeSent>>("user/auth/visitor/request-code", {
+        method: "POST",
+        body: { email, name: placeholderName },
+      });
+      return res.data;
+    },
+
+    /**
+     * POST user/auth/resend-code — re-sends an ACTIVATION code (guide /
+     * company sign-up before verification). For an already-active account it
+     * answers 200 `success: false` (`account_already_verified`) and sends
+     * nothing, which the API plugin turns into an `ApiFailureError`. Never use
+     * it to sign in: see `requestLoginCode`.
+     */
     async resendCode(body: { email?: string; phone?: string; phone_code?: string }) {
       return api<ApiResponse<unknown>>("user/auth/resend-code", { method: "POST", body });
     },
@@ -275,7 +305,7 @@ export function dedupePlaces<T extends { id: number | string; name: string }>(
   return list.filter((item) => winners.has(item));
 }
 
-/** Thrown by `requestVisitorCode` while the backend endpoint doesn't exist. */
+/** Thrown by `requestVisitorCode` when visitor sign-up is switched off. */
 export class VisitorSignupUnavailableError extends Error {
   constructor() {
     super("visitor_signup_unavailable");

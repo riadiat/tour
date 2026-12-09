@@ -85,20 +85,6 @@
             </template>
           </AuthField>
 
-          <AuthField :label="t('auth.guide.f_phone')" :error="errors.phone">
-            <template #default="{ id, invalid }">
-              <AuthInput :id="id" v-model="form.phone" data-field="phone" type="tel" autocomplete="tel-national" placeholder="55 123 4567" :invalid="invalid">
-                <template #prefix><span dir="ltr">🇸🇦 +966</span></template>
-              </AuthInput>
-            </template>
-          </AuthField>
-
-          <AuthField :label="t('auth.guide.f_password')" :hint="t('auth.guide.f_password_hint')" :error="errors.password">
-            <template #default="{ id, invalid }">
-              <AuthInput :id="id" v-model="form.password" data-field="password" type="password" autocomplete="new-password" :placeholder="t('auth.guide.f_password_ph')" :invalid="invalid" />
-            </template>
-          </AuthField>
-
           <button
             type="submit"
             class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:opacity-60"
@@ -161,7 +147,8 @@
 <script setup lang="ts">
 import { mdiChevronLeft, mdiCheck, mdiApple } from "@mdi/js";
 
-definePageMeta({ layout: "auth" });
+// Signed-in accounts already have what this page creates: send them home.
+definePageMeta({ layout: "auth", middleware: "guest" });
 
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
@@ -175,8 +162,8 @@ const signupAvailable = authApi.visitorSignupAvailable;
 const phase = ref<"form" | "otp">("form");
 const pending = ref(false);
 const formError = ref<string | null>(null);
-const form = reactive({ email: "", name: "", phone: "", password: "", otp: "" });
-type Field = "email" | "name" | "phone" | "password";
+const form = reactive({ email: "", name: "", otp: "" });
+type Field = "email" | "name";
 const errors = reactive<Partial<Record<Field, string>>>({});
 const resendError = ref<string | null>(null);
 
@@ -186,8 +173,8 @@ const resendError = ref<string | null>(null);
 // 15 minutes (the code has expired by then anyway).
 const OTP_COOLDOWN = 90;
 const PENDING_KEY = "visitor_signup";
-const PENDING_TTL_MS = 15 * 60 * 1000;
-type PendingSignup = { email: string; name: string; sentAt: number };
+const DEFAULT_CODE_TTL = 15 * 60; // seconds; the API reports it as `expires_in`
+type PendingSignup = { email: string; name: string; sentAt: number; ttl?: number };
 let pendingSignup: PendingSignup | null = null;
 function savePending(value: PendingSignup | null) {
   pendingSignup = value;
@@ -198,7 +185,7 @@ function savePending(value: PendingSignup | null) {
 function loadPending(): PendingSignup | null {
   try {
     const v = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? "null") as PendingSignup | null;
-    if (v?.email && Date.now() - v.sentAt < PENDING_TTL_MS) return v;
+    if (v?.email && Date.now() - v.sentAt < (v.ttl ?? DEFAULT_CODE_TTL) * 1000) return v;
   } catch {
     // corrupt entry: fall through and drop it
   }
@@ -244,8 +231,8 @@ onMounted(() => {
   startOtpTimer(OTP_COOLDOWN - (Date.now() - pendingSignup.sentAt) / 1000);
 });
 
-function rememberSent() {
-  savePending({ email: email.value, name: form.name.trim(), sentAt: Date.now() });
+function rememberSent(ttl?: number) {
+  savePending({ email: email.value, name: cleanName.value, sentAt: Date.now(), ttl: ttl || DEFAULT_CODE_TTL });
 }
 
 function editEmail() {
@@ -256,6 +243,7 @@ function editEmail() {
 }
 
 const email = computed(() => form.email.trim());
+const cleanName = computed(() => form.name.trim().replace(/\s+/g, " "));
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Name: 2–50 characters of letters (Arabic, Latin, …) plus spaces,
@@ -280,37 +268,16 @@ function validateEmail(value: string): string | undefined {
   return EMAIL_RE.test(value) ? undefined : t("auth.login.err_email");
 }
 
-/** Saudi national number: drop +966 / 00966 / a leading 0 → `5XXXXXXXX`. */
-function nationalPhone(raw: string) {
-  let d = raw.replace(/\D/g, "");
-  if (d.startsWith("00966")) d = d.slice(5);
-  else if (d.startsWith("966") && d.length > 9) d = d.slice(3);
-  return d.replace(/^0+/, "");
-}
-
-function validatePhone(raw: string): string | undefined {
-  if (!raw.trim()) return t("auth.required");
-  return /^5\d{8}$/.test(nationalPhone(raw)) ? undefined : t("auth.err_phone");
-}
-
-function validatePassword(value: string): string | undefined {
-  if (!value) return t("auth.required");
-  const ok = value.length >= 8 && /\d/.test(value) && /[A-Z]/.test(value) && /[a-z]/.test(value);
-  return ok ? undefined : t("auth.err_password");
-}
-
 const VALIDATORS: Record<Field, () => string | undefined> = {
   email: () => validateEmail(email.value),
   name: () => validateName(form.name),
-  phone: () => validatePhone(form.phone),
-  password: () => validatePassword(form.password),
 };
 
 // Once a field has been submitted or blurred with a value, re-validate it on
 // every change so its error clears as soon as it's valid (no stale "required").
 const touched = new Set<Field>();
 watch(
-  () => [email.value, form.name, form.phone, form.password],
+  () => [email.value, form.name],
   () => {
     for (const f of touched) errors[f] = VALIDATORS[f]();
   }
@@ -329,7 +296,7 @@ function onBlur(e: FocusEvent) {
 function applyFieldErrors(fields: Record<string, string>): boolean {
   let any = false;
   for (const f of Object.keys(VALIDATORS) as Field[]) {
-    const msg = fields[f] ?? (f === "phone" ? fields.phone_code : undefined) ?? (f === "password" ? fields.password_confirmation : undefined);
+    const msg = fields[f];
     if (msg) {
       errors[f] = msg;
       any = true;
@@ -352,17 +319,14 @@ async function onSubmit() {
 
   pending.value = true;
   try {
-    // Creates the visitor account (POST user/auth/register, user_type=1) and
-    // emails the 4-digit code. Only advance once the backend accepts it.
-    await authApi.registerVisitor({
-      email: email.value,
-      name: form.name.trim().replace(/\s+/g, " "),
-      phone: nationalPhone(form.phone),
-      password: form.password,
-    });
+    // POST user/auth/visitor/request-code: creates the visitor account for a
+    // new email (or signs a returning visitor in) and emails the 4-digit code.
+    // The answer is the same whether the email is new, registered or
+    // disabled, so the UI never says which — it just moves to the code step.
+    const sent = await authApi.requestVisitorCode({ email: email.value, name: cleanName.value });
     form.otp = "";
     resendError.value = null;
-    rememberSent();
+    rememberSent(sent?.expires_in);
     phase.value = "otp";
     if (import.meta.client) startOtpTimer();
   } catch (e) {
@@ -376,7 +340,7 @@ async function onSubmit() {
       return;
     }
     const { message, fields } = parseAuthError(e);
-    // e.g. duplicate email, or a phone that doesn't match the country pattern.
+    // 422 errors.email / errors.name (Arabic, thanks to the `lang` header).
     if (applyFieldErrors(fields)) return;
     formError.value = message ?? t("auth.visitor.err_send");
   } finally {
@@ -428,8 +392,10 @@ async function resend() {
   // if the request fails.
   startOtpTimer();
   try {
-    await authApi.resendCode({ email: email.value });
-    rememberSent();
+    // Same endpoint as the first send: `resend-code` only reaches accounts
+    // that are not activated yet, so a returning visitor would get nothing.
+    const sent = await authApi.requestVisitorCode({ email: email.value, name: pendingSignup?.name || cleanName.value });
+    rememberSent(sent?.expires_in);
   } catch (e) {
     const { status, message } = parseAuthError(e);
     if (status === 429) {

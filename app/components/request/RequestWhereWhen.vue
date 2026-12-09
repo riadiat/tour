@@ -4,13 +4,20 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <RequestField
         v-model="form.destination"
+        field="destination"
         :label="t('request.fields.destination')"
         :options="destinations"
+        :empty-label="t('request.fields.choose_destination')"
+        required
+        :error="errors.destination"
       />
       <RequestField
         v-model="form.date"
+        field="date"
         :label="t('request.fields.date')"
         :options="dates"
+        :empty-label="t('request.fields.not_set')"
+        :error="errors.date"
       />
     </div>
 
@@ -22,7 +29,7 @@
         :key="mode.value"
         :label="mode.label"
         :selected="form.dateMode === mode.value"
-        @click="form.dateMode = String(mode.value)"
+        @click="form.dateMode = mode.value === 'specific' ? 'specific' : 'flexible'"
       />
     </div>
 
@@ -30,18 +37,25 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <RequestField
         v-model="form.adults"
+        field="adults"
         :label="t('request.fields.adults')"
         :options="adultOptions"
+        :error="errors.adults"
       />
       <RequestField
         v-model="form.children"
+        field="children"
         :label="t('request.fields.children')"
         :options="childOptions"
+        :error="errors.children"
       />
       <RequestField
         v-model="form.duration"
+        field="duration"
         :label="t('request.fields.duration')"
         :options="durations"
+        :empty-label="t('request.fields.not_set')"
+        :error="errors.duration"
       />
     </div>
   </div>
@@ -49,6 +63,6 @@
 
 <script setup lang="ts">
 const { t } = useI18n();
-const { form, destinations, dates, dateModes, adultOptions, childOptions, durations } =
+const { form, errors, destinations, dates, dateModes, adultOptions, childOptions, durations } =
   useTripRequest();
 </script>

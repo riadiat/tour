@@ -26,6 +26,20 @@ export class ResetCodeInvalidError extends Error {
   }
 }
 
+/**
+ * The API plugin rejects every 200 `{ success: false }` with an
+ * `ApiFailureError`; for the code / new-password calls that always means the
+ * code is wrong, expired or used, so re-throw it as `ResetCodeInvalidError`.
+ */
+async function asResetError<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    if (isApiFailure(err)) throw new ResetCodeInvalidError(err.message);
+    throw err;
+  }
+}
+
 export function usePasswordReset() {
   const api = useApi();
 
@@ -39,23 +53,25 @@ export function usePasswordReset() {
   }
 
   async function verifyCode(email: string, code: string): Promise<void> {
-    const res = await api<ApiResponse<unknown>>("user/auth/verify-code", {
-      method: "POST",
-      body: { email, pin_code: code },
-    });
-    if (res.success === false) throw new ResetCodeInvalidError(res.message);
+    await asResetError(() =>
+      api<ApiResponse<unknown>>("user/auth/verify-code", {
+        method: "POST",
+        body: { email, pin_code: code },
+      })
+    );
   }
 
   async function resetPassword(payload: { email: string; password: string; passwordConfirmation: string }): Promise<void> {
-    const res = await api<ApiResponse<unknown>>("user/auth/new-password", {
-      method: "POST",
-      body: {
-        email: payload.email,
-        new_password: payload.password,
-        new_password_confirmation: payload.passwordConfirmation,
-      },
-    });
-    if (res.success === false) throw new ResetCodeInvalidError(res.message);
+    await asResetError(() =>
+      api<ApiResponse<unknown>>("user/auth/new-password", {
+        method: "POST",
+        body: {
+          email: payload.email,
+          new_password: payload.password,
+          new_password_confirmation: payload.passwordConfirmation,
+        },
+      })
+    );
   }
 
   return { requestCode, verifyCode, resetPassword };

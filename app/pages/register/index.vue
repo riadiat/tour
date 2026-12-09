@@ -103,7 +103,8 @@
 <script setup lang="ts">
 import { mdiCheckCircle, mdiAccountTieOutline, mdiDomain } from "@mdi/js";
 
-definePageMeta({ layout: "auth" });
+// Choosing an account type is for guests; signed-in accounts go home.
+definePageMeta({ layout: "auth", middleware: "guest" });
 
 const { t, tm, rt } = useI18n();
 const localePath = useLocalePath();
@@ -121,11 +122,14 @@ const role = ref<"guide" | "company">(route.query.as === "company" ? "company" :
 // in → go straight there.
 const { isAuthenticated } = useAuth();
 const registerPath = computed(() => localePath(role.value === "guide" ? "/register/guide" : "/register/company"));
-const riadiatLink = computed(() =>
-  isAuthenticated.value
-    ? registerPath.value
-    : { path: localePath("/login"), query: { method: "riadiat", redirect: registerPath.value } }
-);
+// `from=riadiat` lets the guest-only wizard admit the freshly signed-in visitor
+// account (middleware/guest.ts); anyone else signed in is sent home.
+const riadiatLink = computed(() => {
+  const target = `${registerPath.value}?from=riadiat`;
+  return isAuthenticated.value
+    ? target
+    : { path: localePath("/login"), query: { method: "riadiat", redirect: target } };
+});
 
 const roles = [
   {

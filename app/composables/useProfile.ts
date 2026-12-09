@@ -11,15 +11,15 @@
  * offers from `GET tours/trip-requests/{code}`). No demo content is shown to
  * real users: empty data renders the sections' empty states.
  *
- * Notification preferences still use the localized sample below (wiring
- * `tours/my/notification-settings` is a separate task). Reusable UI chrome
- * lives in i18n under `profile.*`.
+ * Notification preferences (`useNotificationSettings`) and payments
+ * (`useMyPayments`) load in their own components. Reusable UI chrome lives in
+ * i18n under `profile.*`.
  */
 
 export interface ProfileUser {
   name: string;
   phone: string;
-  /** "Unified Riyadiat account" pill under the name. */
+  /** "Unified Riyadiat account" pill under the name; empty → hidden. */
   badge: string;
 }
 
@@ -29,8 +29,14 @@ export interface ProfileStat {
 }
 
 export interface ProfileNavItem {
-  /** What the item opens: `bookings` (the dashboard), `details`, `logout`… */
+  /**
+   * What the item opens: a section (`bookings` = the dashboard, `requests`,
+   * `favorites`, `payments`, `notifications`, `details`) or an action
+   * (`language`, `logout`).
+   */
   key?: string;
+  /** Sections are links (`/profile?section=…`), so they can be deep-linked. */
+  to?: import("vue-router").RouteLocationRaw;
   icon: string;
   label: string;
   /** Trailing count / offers pill. */
@@ -89,6 +95,10 @@ export interface Booking {
 }
 
 export interface CustomOffer {
+  /** Offer id for `POST tours/trip-requests/{code}/offers/{id}/accept`. */
+  id: string;
+  /** This offer was accepted (by status, or as the request's accepted offer). */
+  accepted: boolean;
   name: string;
   /** "⭐ 4.8", or "" when the provider has no rating. */
   rating: string;
@@ -103,6 +113,8 @@ export interface CustomRequest {
   meta: string;
   offers: CustomOffer[];
   offersCount: number;
+  /** An offer is accepted (the others were declined): no more accept buttons. */
+  closed: boolean;
 }
 
 export interface NotificationPref {
@@ -131,16 +143,13 @@ export interface ProfileData {
   bookings: Booking[];
   /** The latest open custom request, or `null` (→ empty state). */
   customRequest: CustomRequest | null;
-  notifications: NotificationPref[];
   favorites: Favorite[];
   favoritesCount: number;
 }
 
 /* ── GET tours/my/dashboard + tours/my/bookings response shapes ─────────────
  * The dashboard header, stats, next-trip hero and tab counts come from
- * /dashboard; the paginated list comes from /bookings?tab=. The design's
- * custom-requests / favorites / notifications sections have no server backing
- * yet (per the collection), so those keep the localized sample. Both endpoints
+ * /dashboard; the paginated list comes from /bookings?tab=. Both endpoints
  * need a bearer token — the page sends signed-out visitors to /login.
  * ------------------------------------------------------------------------- */
 interface ApiBooking {
@@ -290,17 +299,25 @@ export function useProfile() {
           active: true,
         },
         {
+          key: "requests",
           icon: "✍️",
           label: ar ? "طلباتي المخصصة" : "Custom requests",
         },
         {
+          key: "favorites",
           icon: "❤️",
           label: ar ? "المفضلة" : "Favorites",
         },
-        { icon: "🧾", label: ar ? "المدفوعات والفواتير" : "Payments & invoices" },
-        { icon: "🔔", label: ar ? "التنبيهات" : "Notifications" },
+        { key: "payments", icon: "🧾", label: ar ? "المدفوعات والفواتير" : "Payments & invoices" },
+        { key: "notifications", icon: "🔔", label: ar ? "التنبيهات" : "Notifications" },
         { key: "details", icon: "👤", label: ar ? "بياناتي" : "My details" },
-        { icon: "🌐", label: ar ? "اللغة: العربية" : "Language: Arabic" },
+        // Shows the current language; the pill names the one it switches to.
+        {
+          key: "language",
+          icon: "🌐",
+          label: ar ? "اللغة: العربية" : "Language: English",
+          badge: ar ? "English" : "العربية",
+        },
         {
           key: "logout",
           icon: "🚪",
@@ -314,34 +331,6 @@ export function useProfile() {
       bookings: [],
 
       customRequest: null,
-
-      notifications: [
-        {
-          id: "booking",
-          title: ar ? "رسائل الحجز والدفع 🔒" : "Booking & payment messages 🔒",
-          meta: ar ? "واتساب + إيميل" : "WhatsApp + email",
-          enabled: true,
-          locked: true,
-        },
-        {
-          id: "reminder",
-          title: ar ? "تذكير قبل الرحلة" : "Pre-trip reminder",
-          meta: ar ? "واتساب + إشعار" : "WhatsApp + push",
-          enabled: true,
-        },
-        {
-          id: "offers",
-          title: ar ? "عروض الطلبات المخصصة" : "Custom-request offers",
-          meta: ar ? "إشعار + إيميل" : "Push + email",
-          enabled: true,
-        },
-        {
-          id: "new-tours",
-          title: ar ? "جولات جديدة في مدنك المفضلة" : "New tours in your cities",
-          meta: ar ? "إيميل أسبوعي" : "Weekly email",
-          enabled: false,
-        },
-      ],
 
       favorites: [],
       favoritesCount: 0,
@@ -445,10 +434,16 @@ export function useProfile() {
     const mapTripRequest = (summary: ApiTripRequestSummary, detail: Loose | null): CustomRequest => {
       const r: Loose = { ...summary, ...(detail ?? {}) };
       const rawOffers = (Array.isArray(r.offers) ? r.offers : []) as Loose[];
+      const statusValue = (v: unknown) =>
+        String((v && typeof v === "object" ? (v as Loose).value : v) ?? "").toLowerCase();
+      const acceptedId = str(r.accepted_offer_id, (r.accepted_offer as Loose | undefined)?.id);
       const offers: CustomOffer[] = rawOffers.map((o) => {
         const provider = (o.provider ?? o.company ?? o.guide ?? {}) as Loose;
         const rating = Number(provider.rating ?? o.rating);
+        const id = str(o.id);
         return {
+          id,
+          accepted: statusValue(o.status) === "accepted" || (!!acceptedId && acceptedId === id),
           name: str(provider.name, provider.display_name, o.provider_name, o.name),
           rating: Number.isFinite(rating) && rating > 0 ? `⭐ ${rating.toFixed(1)}` : "",
           price: money((o.price ?? o.total ?? o.price_per_person) as number | string | null),
@@ -475,6 +470,7 @@ export function useProfile() {
         meta,
         offers,
         offersCount,
+        closed: statusValue(r.status) === "accepted" || offers.some((o) => o.accepted),
       };
     };
 
@@ -487,7 +483,9 @@ export function useProfile() {
       user: {
         name: authUser?.name ?? dash?.user?.name ?? "",
         phone: formatPhone(authUser?.phone_code ?? dash?.user?.phone_code, authUser?.phone ?? dash?.user?.phone),
-        badge: sample.user.badge,
+        // Only for accounts really linked to Riadiat (never for e.g. an
+        // email-only visitor). `user/me` doesn't say so yet: hidden until it does.
+        badge: authUser?.riadiat_linked === true ? sample.user.badge : "",
       },
       // "Open custom request" has no server backing, so only the three live stats.
       stats: s
@@ -519,5 +517,26 @@ export function useProfile() {
     };
   });
 
-  return { profile, activeTab, setTab };
+  /**
+   * POST tours/trip-requests/{code}/offers/{offer}/accept 🔒 — accepts the
+   * offer and declines the others. No payment here: the team arranges the
+   * deposit. The response is the updated request, which replaces the card's
+   * detail so it shows the accepted offer (a refetch would drop it, since the
+   * list hides accepted requests). Throws on failure.
+   */
+  async function acceptOffer(code: string, offerId: string) {
+    const res = await api<{ data?: Loose }>(
+      `tours/trip-requests/${encodeURIComponent(code)}/offers/${encodeURIComponent(offerId)}/accept`,
+      { method: "POST" }
+    );
+    const current = tripRequest.value;
+    if (current) {
+      const detail = { ...(current.detail ?? {}), ...(res.data ?? {}) } as Loose;
+      // Make sure the card reads as accepted even if the payload omits it.
+      if (!detail.accepted_offer_id && !detail.accepted_offer) detail.accepted_offer_id = offerId;
+      tripRequest.value = { summary: current.summary, detail };
+    }
+  }
+
+  return { profile, activeTab, setTab, acceptOffer };
 }

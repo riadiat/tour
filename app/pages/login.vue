@@ -95,7 +95,7 @@
           {{ t("auth.otp.subtitle_email") }}
           <span class="mt-1 flex items-center justify-center gap-2 font-semibold text-[#101828]">
             <span dir="ltr">{{ email }}</span>
-            <button type="button" class="font-semibold text-accent underline" @click="otpStep = 'email'">
+            <button type="button" class="font-semibold text-accent underline" @click="editOtpEmail">
               {{ t("auth.otp.edit_email") }}
             </button>
           </span>
@@ -205,6 +205,7 @@ const redirectTarget = computed(() => {
   return value;
 });
 const authApi = useAuthApi();
+const guideRegistration = useGuideRegistration();
 
 useHead({ title: () => `${t("auth.login.title")} | ${t("brand")}` });
 
@@ -245,6 +246,8 @@ function resetMessages() {
 
 function selectMethod(key: MethodKey) {
   resetMessages();
+  // Leaving (or restarting) the code step: a reload must not bring it back.
+  if (key !== "nafath") pendingCode.clear();
   if (key === "nafath") {
     notice.value = t("auth.login.nafath_soon");
     return;
@@ -263,11 +266,33 @@ async function finishSignIn(data: Parameters<typeof authApi.normalizeSession>[0]
   const { token, user } = authApi.normalizeSession(data);
   if (!token) return false;
   await startSession(token, user);
-  await navigateTo(redirectTarget.value);
+  pendingCode.clear();
+  await navigateTo((await unfinishedGuideTarget()) ?? redirectTarget.value);
   return true;
 }
 
+/**
+ * A guide who started the application but didn't finish it (step 2 or 3
+ * missing) is sent back to it, unless the login was for a specific page
+ * (`?redirect=`). Best-effort: any failure falls back to the normal target.
+ */
+async function unfinishedGuideTarget(): Promise<string | null> {
+  if (route.query.redirect) return null;
+  try {
+    // Cached: the /register/guide middleware and page reuse this response.
+    const state = await guideRegistration.load();
+    if (state?.started && state.status?.value !== "approved" &&
+        (state.current_step === "profile" || state.current_step === "verification")) {
+      return localePath("/register/guide");
+    }
+  } catch {
+    // Not a guide applicant, or the API is unavailable: carry on.
+  }
+  return null;
+}
+
 // Resend countdown for the email-code flow (client-only).
+const OTP_COOLDOWN = 90;
 const otpSeconds = ref(0);
 let otpTimer: ReturnType<typeof setInterval> | undefined;
 const mmss = computed(() => {
@@ -275,9 +300,10 @@ const mmss = computed(() => {
   const s = otpSeconds.value % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 });
-function startOtpTimer() {
-  otpSeconds.value = 90;
+function startOtpTimer(seconds = OTP_COOLDOWN) {
+  otpSeconds.value = Math.max(0, Math.round(seconds));
   if (otpTimer) clearInterval(otpTimer);
+  if (otpSeconds.value === 0) return;
   otpTimer = setInterval(() => {
     if (otpSeconds.value > 0) otpSeconds.value--;
     else if (otpTimer) clearInterval(otpTimer);
@@ -285,13 +311,44 @@ function startOtpTimer() {
 }
 onBeforeUnmount(() => otpTimer && clearInterval(otpTimer));
 
+// The code step survives a reload: { email, step, sentAt } in sessionStorage,
+// restored here with the countdown still counting from the real send time.
+const pendingCode = usePendingCodeStep<"code">("login");
+onMounted(() => {
+  const saved = pendingCode.load();
+  if (!saved) return;
+  mode.value = "otp";
+  otpStep.value = "code";
+  form.email = saved.email;
+  startOtpTimer(pendingCode.remaining(saved.sentAt, OTP_COOLDOWN));
+});
+
+/** "تعديل البريد": back to the email field, forgetting the pending code. */
+function editOtpEmail() {
+  pendingCode.clear();
+  resetMessages();
+  form.code = "";
+  otpStep.value = "email";
+}
+
+/**
+ * Email the sign-in code. `resend-code` only re-sends ACTIVATION codes (an
+ * active account gets `success: false` and nothing is sent), so this uses
+ * the request-code endpoint; see `useAuthApi().requestLoginCode`. The name
+ * is required by the backend but ignored for an existing account.
+ */
+async function sendLoginCode() {
+  const sent = await authApi.requestLoginCode(email.value, t("auth.login.code_placeholder_name"));
+  pendingCode.save(email.value, "code", { ttl: sent?.expires_in });
+}
+
 async function onSendCode() {
   resetMessages();
   errors.email = EMAIL_RE.test(email.value) ? undefined : t("auth.login.err_email");
   if (errors.email) return;
   pending.value = true;
   try {
-    await authApi.resendCode({ email: email.value });
+    await sendLoginCode();
     form.code = "";
     otpStep.value = "code";
     startOtpTimer();
@@ -307,7 +364,7 @@ async function onSendCode() {
 async function onResend() {
   errors.code = undefined;
   try {
-    await authApi.resendCode({ email: email.value });
+    await sendLoginCode();
     startOtpTimer();
   } catch (err) {
     formError.value = rateLimitMessage(err, t) ?? parseAuthError(err).message ?? t("auth.err_generic");
