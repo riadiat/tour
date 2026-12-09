@@ -185,8 +185,8 @@ export function useGuideDashboard() {
         { icon: mdiCalendarCheckOutline, label: t("guide.nav.calendar"), to: localePath("/guide/calendar") },
         { icon: mdiCashMultiple, label: t("guide.nav.earnings"), to: localePath("/guide/earnings") },
         { icon: mdiStarOutline, label: t("guide.nav.account"), to: localePath("/guide/account") },
-        { icon: mdiCogOutline, label: t("guide.nav.settings") },
-        { icon: mdiHelpCircleOutline, label: t("guide.nav.help"), spaced: true },
+        { icon: mdiCogOutline, label: t("guide.nav.settings"), to: localePath("/guide/settings") },
+        { icon: mdiHelpCircleOutline, label: t("guide.nav.help"), to: localePath("/guide/help"), spaced: true },
       ],
       workModes: [
         {

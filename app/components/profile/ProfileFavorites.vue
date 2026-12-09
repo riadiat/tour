@@ -7,9 +7,16 @@
       <h2 class="text-xl font-bold text-primary-darkest">
         {{ t("profile.favorites_title") }}
       </h2>
-      <!-- No favorites page exists yet, so the total is a count, not a link. -->
+      <!-- On the dashboard the total links to the full list (`?section=favorites`). -->
+      <NuxtLink
+        v-if="viewAllTo && count > favorites.length"
+        :to="viewAllTo"
+        class="text-sm font-semibold text-primary-deep transition hover:text-primary"
+      >
+        {{ t("profile.view_all", { count }) }}
+      </NuxtLink>
       <span
-        v-if="count"
+        v-else-if="count"
         class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-deep"
       >
         {{ count }}
@@ -54,8 +61,9 @@
 
 <script setup lang="ts">
 import type { Favorite } from "~/composables/useProfile";
+import type { RouteLocationRaw } from "vue-router";
 
-defineProps<{ favorites: Favorite[]; count: number }>();
+defineProps<{ favorites: Favorite[]; count: number; viewAllTo?: RouteLocationRaw }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();

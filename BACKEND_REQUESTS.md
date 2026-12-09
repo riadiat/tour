@@ -121,7 +121,9 @@ The website already sends `return_url` (that success URL, without `?order=`) in 
 - make `email` optional (`nullable|email|unique`) on `user/auth/register`, **or**
 - add `POST user/auth/quick-register { name, phone_code, phone }`, which creates a visitor account with no password and texts the code. `verify-code-phone` then returns the token as it does now.
 
-### 5a. Visitor sign-up: `POST user/auth/visitor/request-code` 🆕
+### 5a. Visitor sign-up: `POST user/auth/visitor/request-code` ✅ answered 2026-12-08 (pending deploy)
+> Shipped as `{ email, name }` (name 2–50) → identical `200 { type: "verify_code", expires_in: 900 }` for new / existing / disabled emails; an existing email is signed in. Wired in `useAuthApi().requestVisitorCode` and `/register/visitor` (phone + password fields removed; resend uses the same endpoint). Answers `404` until deployed.
+
 **Why:** the visitor sign-up page (`/register/visitor`) asks only for an email and a name, then a 4-digit email code. No endpoint creates such an account or sends that code: `user/auth/register` needs password, IBAN and bank. So `verify-code` can never succeed. Until this ships, the page shows "visitor sign-up isn't available yet" and sends nothing.
 
 **Request** (public, no token; please throttle it):
@@ -135,12 +137,30 @@ The website already sends `return_url` (that success URL, without `?order=`) in 
 - `422` with `errors.email` / `errors.name`, for example when the email belongs to a verified account.
 - `429` when throttled, with a `Retry-After` header if possible.
 
+### 5b. Email-code sign-in for existing accounts: `POST user/auth/login-code` 🆕 (QA, 2026-12-09)
+**Why:** `/login` → "رمز تحقق على البريد الإلكتروني" used `POST user/auth/resend-code`. For an active account it answers `200 { success: false, data.type: "account_already_verified" }` and sends nothing, so the user waited for a code that never came. The website now uses `POST user/auth/visitor/request-code { email, name }` instead (it emails a code to an existing account and keeps its name, §1.1 of your reply), sending a placeholder name ("زائر" / "Visitor"). Two problems remain with that workaround:
+- A **new** email typed on the *login* screen silently creates a visitor account named "زائر" (e.g. a typo of the real address).
+- We don't know whether it emails a code to **guide** and **company** accounts, or whether `verify-code` then signs them in. Please confirm.
+
+**Request** (public, throttled like request-code):
+```json
+{ "email": "email, required" }
+```
+**Behaviour:** if an active account (any `type`) has this email, email it a 4-digit sign-in code; never create an account; no `name`. Same `200 { type: "verify_code", expires_in }` whether or not the email exists (no enumeration). Then `verify-code { email, pin_code }` returns the token, as today. `429` with `Retry-After` when throttled.
+
+### 5c. Tell the website whether an account is linked to Riadiat: `riadiat_linked` on `GET user/me` (QA, 2026-12-09)
+**Why:** `/profile` showed "🔗 حساب رياديات موحّد" to every account, including a visitor who signed up with an email code only. `user/me` (`{ id, name, email, phone_code, phone, image, locale, type }`) doesn't say whether the account is linked to a Riadiat platform account, so the badge is now hidden for everyone.
+
+**Needed:** add `riadiat_linked: boolean` to `GET user/me` (true only for accounts created on / linked through Riadiat). The website already shows the badge when it is `true`.
+
 ### 6. A wrong phone code returns `401`
 **Why:** `verify-code-phone` answers a wrong code with `401`. On the website a `401` means "your session expired". It works today only because a guest has no token yet, but it would log out a signed-in user who verifies a new phone.
 
 **Needed:** answer a wrong or expired code with `422` and `data.reason = "invalid_code"` (or `"code_expired"`).
 
-### 6a. Logout: no endpoint to revoke the token 🆕 🔒
+### 6a. Logout: no endpoint to revoke the token ✅ answered 2026-12-08 (pending deploy)
+> Shipped as `POST user/auth/logout` 🔒 (revokes this device's token; `401` = already invalid). Wired in `server/api/session.delete.ts`, called before the cookies are cleared.
+
 **Why:** "Log out" on the website can only delete its own cookie. The Sanctum token stays valid on the server until it expires, so a copied token keeps working after the user logs out. We checked `user/auth/logout`, `user/logout`, `logout`, `auth/logout`, `user/auth/revoke` and `user/me/logout` with `POST`/`DELETE`: all return `404`.
 
 **Needed:** `POST user/auth/logout` 🔒, which deletes the current access token (`$request->user()->currentAccessToken()->delete()`) and returns `200`. Optional: `POST user/auth/logout-all`, which deletes all of the user's tokens. The website will call it before clearing its session (the call site is ready in `server/api/session.delete.ts`).
@@ -289,7 +309,9 @@ Each item below is a screen or button that already exists on the website and is 
 | Payouts | `GET tours/guide/payouts` 🔒, `POST tours/guide/payouts` 🔒 | A list of `{ id, amount, status {value,label}, requested_at, paid_at }`, plus a request for an amount up to `available_balance`. |
 | Edit profile | `POST tours/guide/account` 🔒 (multipart) | The `/guide/account` page already sends: `name`, `display_name`, `email`, `phone`, `city_id`, `experience_range`, `bio`, `specialties[]`, `languages[]`, `image` (or `remove_image=1`), and the visibility switches `show_in_search`, `accept_client_requests`, `accept_assignments`, `show_phone` (`1`/`0`). Please also return all of these in `GET tours/guide/account`, plus `license { number, status, expires_at, document_url }`, `certificates[]` (same shape plus `title`), `experience_years` and `tours_count`. |
 | Licence renewal | `POST tours/guide/licence` 🔒 (multipart) | A new licence file and expiry date. It goes to admin review, and the response has `status { value, label }`. |
-| Settings | `GET/PUT tours/guide/settings` 🔒 | Notification preferences in the same `{ settings: [{ key, enabled }] }` shape as travellers. |
+| Settings | `GET/PUT tours/guide/settings` 🔒 | The `/guide/settings` page sends `notifications[] { key, app, sms, email }` for the keys `company_assignment`, `client_request`, `booking`, `tour_reminder`, `payout`, `review`, `marketing` (one switch per channel), plus `quiet_hours`, `two_factor`, `pause_requests` (booleans), `timezone` (`Asia/Riyadh`) and `currency` (`SAR`). `GET` should return the same, plus a read-only `nafath_linked` boolean. Until it ships the page shows "not available yet" and doesn't offer to save. Password change uses the live `POST user/auth/change-password { current_password, new_password, new_password_confirmation }`. **Please confirm these field names.** Deleting an account has no endpoint, so the button sends the guide to support. |
+| Help: support tickets | `GET tours/guide/tickets` 🔒, `POST tours/guide/tickets { subject, message }` 🔒 | List of `{ id, subject, status {value,label} (open \| pending \| closed), created_at, updated_at }`. Until it ships, `/guide/help` sends new tickets through `POST contact` (255 characters max, using the guide's name and email) and the "My tickets" card says tracking is coming soon. |
+| Help: guide FAQs | `GET faqs?type=guide` (live, returns `[]`) | Admin content: please add guide FAQs with `type = guide`, and if possible a `category` (`start`, `assignments`, `calendar`, `earnings`) so the page's category cards can filter and count them. Until then the page shows a built-in list. |
 | Calendar: month data | `GET tours/guide/availability?month=YYYY-MM` 🔒 | The response shape isn't documented. The calendar expects `days[] { date, is_available, events[] { type (tour \| assignment \| offer \| request), status, title, city } }`, so each day can show the guide's tours, company assignments, sent offers and requests awaiting a reply. |
 | Calendar: weekly hours | `GET/PUT tours/guide/availability/weekly` 🔒 | Per weekday `{ weekday (0 = Sunday), enabled, from "HH:mm", to "HH:mm" }`. |
 | Calendar: booking preferences | `GET/PUT tours/guide/preferences` 🔒 | `{ min_notice_hours, max_tours_per_day, city_ids[] }`. |
@@ -319,6 +341,26 @@ Each item below is a screen or button that already exists on the website and is 
 **Needed:** `POST tours/guides/{id}/messages` 🔒, body `{ text }`, plus a place for the guide to read and reply. If messaging isn't planned, tell us and we'll drop it from the design.
 
 ---
+
+### 24. Company dashboard: confirm the list fields, and a few new endpoints
+**Why:** the company home, tours, bookings, customers, reviews, settings and help pages are now built on the live `company/*` endpoints (and `network/tour-operator`). Their item fields aren't documented and we have no company account to check them, so the pages read several likely names and show "—" when a field is missing. Please confirm (or send a sample response for) each:
+
+| Endpoint | Fields the page reads |
+|---|---|
+| `GET company/dashboard` | `company { name {ar,en}, license_expires_at }`; `stats.rating` (average); `upcoming[] { id, title, date_from, travelers_count, guide { name } }`; `latest_bookings[] { code, tour { title, city { name } }, customer { name }, status {value,label}, travelers_count, travelers_filled, has_guide }`; `nav_badges { requests }` |
+| `GET company/reports` | `by_month[] { month: "YYYY-MM", revenue }` |
+| `GET network/tour-operator` | per tour: `id, title, image, city { name }, type` (`tour` / `trip` / `experience`), `duration_hours` or `duration_days`, `price_per_person`, `upcoming_bookings`, `rating`, `occupancy_rate`, `status {value,label}` (`published`, `pending`, `draft`, `paused`); optional `stats { published, pending, drafts, occupancy_rate }` |
+| `GET company/bookings` | `code, customer { name }, tour { title }, date_from, date_to, travelers_count, total, deposit_rate, payment_status {value,label}` (`paid`, `deposit_paid`, `unpaid`, `refunded`), `status {value,label}`; optional `stats { active, awaiting_payment, this_week, cancelled_this_month }`; Laravel `meta` if paginated |
+| `GET company/customers` | `id, name, image, city { name }, type` (`individual`, `family`, `company`), `trips_count, last_trip { tour { title }, date }, total_spent, rating, phone, phone_code, created_at`; optional `stats { total, returning_rate, new_this_month, avg_spend }` |
+| `GET company/reviews` | `id, user { name, image }, tour { title }, created_at, rating, comment, reply { text }`; optional `stats { average, count, reply_rate, awaiting_reply, distribution { 5: n, …, 1: n }, praised[], criticized[] }` |
+| `GET company/profile` | `trade_name {ar,en}, email, phone, bio, logo, destination_cities[] { name }, languages[], licenses[] { id, title, number, expires_at, status, url }, bank_account { bank_name, holder_name, iban_last4, verified }, members[] { id, name, job_title }` |
+| `POST company/profile` (multipart) | we send `trade_name[ar]`, `trade_name[en]`, `email`, `phone`, `bio`, `logo`. Please confirm the names. |
+
+**New endpoints the pages already call (404 today, handled as "coming soon"):**
+- `POST company/reviews/{id}/reply { reply }` 🔒 — reply to a review.
+- `GET company/tickets`, `POST company/tickets { subject, message }` 🔒 — support tickets (same shape as the guide tickets, #19). Until then tickets go through `POST contact`.
+- `GET faqs?type=company` — company FAQs, ideally with `category` = `start`, `requests`, `bookings`, `account`. Until then the help page shows a built-in list.
+- No endpoint yet for notification preferences, team members (invite/edit) or changing the bank account; those cards are read-only and point to support.
 
 ## Questions
 

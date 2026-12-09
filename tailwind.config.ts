@@ -57,6 +57,19 @@ export default <Partial<Config>>{
         },
         border: "rgb(var(--c-border) / <alpha-value>)",
 
+        // Fixed footer palette (same in light & dark).
+        footer: {
+          DEFAULT: "rgb(var(--c-footer-bg) / <alpha-value>)",
+          muted: "rgb(var(--c-footer-muted) / <alpha-value>)",
+          card: "rgb(var(--c-footer-card) / <alpha-value>)",
+          "card-fg": "rgb(var(--c-footer-card-fg) / <alpha-value>)",
+          "card-muted": "rgb(var(--c-footer-card-muted) / <alpha-value>)",
+          cta: "rgb(var(--c-footer-cta) / <alpha-value>)",
+          "cta-hover": "rgb(var(--c-footer-cta-hover) / <alpha-value>)",
+          "input-border": "rgb(var(--c-footer-input-border) / <alpha-value>)",
+          "input-placeholder": "rgb(var(--c-footer-input-placeholder) / <alpha-value>)",
+        },
+
         // Fixed light ramp for always-light surfaces (auth flow). Never flips.
         ink: {
           DEFAULT: "rgb(var(--c-ink) / <alpha-value>)",

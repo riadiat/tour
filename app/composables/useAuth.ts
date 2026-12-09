@@ -1,10 +1,11 @@
 import type { ApiResponse, User } from "~/types";
+import { GUIDE_REGISTRATION_LOADED_KEY } from "./useGuideRegistration";
 
 /**
  * Auth state as a composable (this project uses composables + useState instead
  * of Pinia).
  *
- * The API token lives ONLY in the HttpOnly `auth_token` cookie, written by the
+ * The API token lives ONLY in the HttpOnly `tour_auth_token` cookie, written by the
  * Nitro server (`server/api/session.*`). Page JavaScript never reads or stores
  * it. The client knows it is signed in from the non-secret `auth_session` flag
  * cookie, mirrored into `useState` so SSR and the first client paint agree.
@@ -20,7 +21,7 @@ export function useAuth() {
       // JS, not from the server). The flag may still be missing on the very
       // first request after an upgrade — server/middleware/session.ts adds it.
       return !!(
-        useCookie<string | null>("auth_token", { readonly: true }).value ||
+        useCookie<string | null>("tour_auth_token", { readonly: true }).value ||
         useCookie<string | null>("auth_session", { readonly: true }).value
       );
     }
@@ -30,6 +31,10 @@ export function useAuth() {
   const user = useState<User | null>("auth.user", () => null);
 
   const isAuthenticated = computed(() => signedIn.value);
+
+  // The cached guide application (useGuideRegistration) belongs to the account
+  // that loaded it: a new session or a sign-out makes it stale.
+  const guideRegistrationLoaded = useState<boolean>(GUIDE_REGISTRATION_LOADED_KEY, () => false);
 
   /**
    * Hand a token just returned by login / verify-code to the server, which
@@ -43,6 +48,7 @@ export function useAuth() {
     });
     signedIn.value = true;
     user.value = account ?? res.data?.user ?? null;
+    guideRegistrationLoaded.value = false;
   }
 
   function setUser(value: User | null) {
@@ -53,6 +59,7 @@ export function useAuth() {
   function dropLocalSession() {
     signedIn.value = false;
     user.value = null;
+    guideRegistrationLoaded.value = false;
   }
 
   /**
@@ -74,9 +81,9 @@ export function useAuth() {
   }
 
   /**
-   * Sign out. The server drops the HttpOnly cookie. NOTE: the backend has no
-   * logout / revoke endpoint yet, so the token itself is not invalidated
-   * server-side (see server/api/session.delete.ts and BACKEND_REQUESTS.md).
+   * Sign out. The server first revokes this device's token on the backend
+   * (`POST user/auth/logout`), then drops the HttpOnly cookie — see
+   * server/api/session.delete.ts. Other devices stay signed in.
    */
   async function logout() {
     try {

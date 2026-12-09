@@ -13,8 +13,13 @@ export function useToursHome() {
   const api = useApi();
   const { locale } = useI18n();
 
+  // ~11 components (every Home* section, the footer, contact info…) share this
+  // key. `dedupe: "defer"` makes each later caller join the in-flight request;
+  // the default "cancel" made every mounting consumer abort and re-send it, so
+  // one client navigation (e.g. the redirect after login) fired ~11 requests.
+  // The key is reactive, so a language switch loads that locale's own entry.
   return useAsyncData<ToursHome | null>(
-    `tours-home-${locale.value}`,
+    () => `tours-home-${locale.value}`,
     async () => {
       try {
         const res = await api<{ data: ToursHome }>("tours/home");
@@ -23,7 +28,7 @@ export function useToursHome() {
         return null;
       }
     },
-    { watch: [locale] }
+    { dedupe: "defer" }
   );
 }
 

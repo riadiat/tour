@@ -34,6 +34,13 @@ export interface User {
   locale?: string | null;
   /** Account role — drives access to the /company and /guide dashboards. */
   type?: UserRole | string | null;
+  /**
+   * The account is linked to a Riadiat platform account (signed up / in
+   * through Riadiat). Requested from the backend (BACKEND_REQUESTS.md); until
+   * `user/me` returns it, it is absent and the "unified Riadiat account" badge
+   * stays hidden.
+   */
+  riadiat_linked?: boolean | null;
 }
 
 /** A CMS legal document (privacy policy / terms), `description` is rich HTML. */

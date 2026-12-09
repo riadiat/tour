@@ -22,7 +22,7 @@ Set `API_BASE` in a `.env` file to point at the backend (consumed as `runtimeCon
 Nuxt 4 SSR app — a bilingual tours/travel starter. Source lives under `app/` (Nuxt 4 srcDir), locale files under `i18n/locales/`.
 
 **State without Pinia.** The project deliberately uses composables + `useState` instead of a store. Cross-cutting state is SSR-safe and cookie-backed so it survives reload and is correct on first paint:
-- `useAuth()` — bearer token in an `auth_token` cookie, user in `useState`. `logout()` clears both and redirects to `/login`.
+- `useAuth()` — bearer token in an HttpOnly `tour_auth_token` cookie (renamed from `auth_token` to avoid localhost collisions with other apps), user in `useState`. `logout()` clears both and redirects to `/login`.
 - `useTheme()` — `light`/`dark` in a `theme` cookie mirrored into `useState`. `app.vue` binds `<html class="dark">` from it via `useHead`, so SSR emits the correct theme with no flash.
 
 **API layer.** `app/plugins/api.ts` creates one configured `ofetch` instance, injected as `$api` and surfaced through `useApi()` — the single entry point to the backend. It auto-attaches `Accept: application/json` and the bearer token, and redirects to `/login` on a 401 **only when a token was actually sent** (anonymous 401s must not hijack navigation). Build feature-specific API composables on top of `useApi()` (see the worked example in `app/composables/useApi.ts`); prefer wrapping it in `useAsyncData`/`useFetch` for SSR hydration.

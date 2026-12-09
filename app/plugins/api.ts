@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
   //   backend's per-IP throttles see the real client IP.
   const serverToken = async () =>
     import.meta.server
-      ? (await nuxtApp.runWithContext(() => useCookie<string | null>("auth_token", { readonly: true }).value)) || null
+      ? (await nuxtApp.runWithContext(() => useCookie<string | null>("tour_auth_token", { readonly: true }).value)) || null
       : null;
   const signedIn = async () =>
     !!(await nuxtApp.runWithContext(() => useState<boolean>("auth.signedIn").value));
@@ -52,10 +52,26 @@ export default defineNuxtPlugin((nuxtApp) => {
         options.baseURL = "/api/backend";
       }
     },
-    async onResponseError({ response }) {
+    // The API often answers HTTP 200 with `{ success: false, message }` (a
+    // wrong code, `resend-code` for an active account, …). Treat that as an
+    // error everywhere, so no screen shows a success state for it: the call
+    // rejects with an `ApiFailureError` carrying the body, whose `message`
+    // `parseAuthError()` surfaces like any other API error. ofetch runs this
+    // hook outside its own try/catch, so the throw rejects the request.
+    // Bodies without a `success` key (e.g. guide endpoints' bare `{ data }`)
+    // are untouched.
+    onResponse({ response }) {
+      const body = response._data as { success?: unknown } | null | undefined;
+      if (response.ok && body && typeof body === "object" && body.success === false) {
+        throw new ApiFailureError(response, body);
+      }
+    },
+    async onResponseError({ response, options }) {
       // Only redirect when we actually sent a token and it was rejected (an
       // expired/invalid session). An anonymous 401 (public page hitting a gated
-      // endpoint) must not hijack navigation.
+      // endpoint) must not hijack navigation. Callers that handle a rejected
+      // session themselves pass `skipAuthRedirect` (plugins/auth-user.server.ts).
+      if ((options as { skipAuthRedirect?: boolean }).skipAuthRedirect) return;
       if (response.status === 401 && (import.meta.server ? await serverToken() : await signedIn())) {
         nuxtApp.runWithContext(() => navigateTo("/login"));
       }

@@ -28,12 +28,32 @@
       </li>
     </ul>
 
+    <!-- Backend message with no field to sit under (or a network failure). -->
+    <p
+      v-if="status.formError"
+      class="mt-5 rounded-surface bg-danger/10 px-4 py-3 text-sm font-semibold text-danger"
+      role="alert"
+    >
+      {{ status.formError }}
+    </p>
+
+    <!-- Disabled while sending, so the request can't go out twice. Guests are
+         sent to sign in first (the form is kept). -->
     <button
       type="button"
-      class="mt-5 w-full rounded-control bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      :disabled="status.sending"
+      :aria-busy="status.sending || undefined"
+      class="mt-5 flex w-full items-center justify-center gap-2 rounded-control bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
       @click="submit"
     >
-      {{ t("request.summary.cta") }}
+      <AppSpinner v-if="status.sending" />
+      {{
+        status.sending
+          ? t("request.summary.sending")
+          : isAuthenticated
+            ? t("request.summary.cta")
+            : t("request.summary.cta_login")
+      }}
     </button>
 
     <p class="mt-3 text-center text-xs leading-relaxed text-fg-muted">
@@ -46,5 +66,6 @@
 import { mdiCheck } from "@mdi/js";
 
 const { t } = useI18n();
-const { summaryRows, benefits, submit } = useTripRequest();
+const { summaryRows, benefits, status, submit } = useTripRequest();
+const { isAuthenticated } = useAuth();
 </script>

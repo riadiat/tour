@@ -31,6 +31,7 @@ const TONES: Record<StatTone, string> = {
   success: "text-success",
   info: "text-info",
   accent: "text-accent",
+  danger: "text-danger",
   default: "text-fg",
 };
 

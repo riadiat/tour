@@ -34,8 +34,13 @@
           </span>
         </div>
 
-        <h1 class="text-2xl font-bold text-fg md:text-3xl lg:text-4xl">{{ tour.title }}</h1>
-        <p v-if="tour.subtitle" class="text-fg-muted">{{ tour.subtitle }}</p>
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex min-w-0 flex-col gap-2">
+            <h1 class="text-2xl font-bold text-fg md:text-3xl lg:text-4xl">{{ tour.title }}</h1>
+            <p v-if="tour.subtitle" class="text-fg-muted">{{ tour.subtitle }}</p>
+          </div>
+          <TourFavoriteButton :tour-id="tour.id" :initial="tour.isFavorite" />
+        </div>
 
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-fg-muted">
           <span v-if="tour.reviews.count" class="flex items-center gap-1.5">
@@ -60,7 +65,7 @@
            booking sidebar trails on the end edge and sticks on large screens. -->
       <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div id="tour-overview" class="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-6">
-          <TourQuickFacts :items="tour.facts" />
+          <TourQuickFacts :items="facts" />
           <TourOverviewCard :about="tour.about" :highlights="tour.highlights" :program="tour.program" />
         </div>
 
@@ -68,6 +73,7 @@
           class="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0"
         >
           <TourBookingCard
+            v-model:selected-date="selectedDate"
             :id="tour.id"
             :price="tour.price"
             :dates="tour.dates"
@@ -110,8 +116,30 @@ const props = defineProps<{ tour: TourDetail }>();
 const { t } = useI18n();
 const localePath = useLocalePath();
 
+// The departure picked in the booking card. Chosen here (not in the card) so
+// the facts bar and the card agree from the first SSR paint: `?departure=`
+// when checkout sent the visitor back, else the first date with seats left.
+const route = useRoute();
+const initialDate =
+  props.tour.dates.find((d) => d.departure === route.query.departure) ??
+  props.tour.dates.find((d) => d.remaining == null || d.remaining > 0) ??
+  props.tour.dates[0];
+const selectedDate = ref(initialDate?.id ?? "");
+const selected = computed(() => props.tour.dates.find((d) => d.id === selectedDate.value) ?? null);
+
+// "Start date" and "seats" describe the selected departure, not the tour's base date.
+const facts = computed(() => {
+  const dep = selected.value;
+  if (!dep) return props.tour.facts;
+  return props.tour.facts
+    .map((f) =>
+      f.key === "startDate" ? { ...f, value: dep.label } : f.key === "seats" ? { ...f, value: dep.seats } : f
+    )
+    .filter((f) => f.value);
+});
+
 const factValue = (key: TourDetail["facts"][number]["key"]) =>
-  props.tour.facts.find((f) => f.key === key)?.value ?? "";
+  facts.value.find((f) => f.key === key)?.value ?? "";
 
 const destination = computed(() => factValue("destination"));
 const duration = computed(() => factValue("duration"));

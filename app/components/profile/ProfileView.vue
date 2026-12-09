@@ -10,11 +10,28 @@
         @select="onNav"
       />
 
-      <div class="flex min-w-0 flex-1 flex-col gap-6 lg:gap-7">
+      <div ref="content" class="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-6 lg:gap-7">
         <ProfileRegistrationBanner />
 
-        <ProfileDetailsForm v-if="section === 'details'" @close="openSection(null)" />
+        <ProfileDetailsForm v-if="section === 'details'" @close="go(null)" />
 
+        <ProfileCustomRequest
+          v-else-if="section === 'requests'"
+          :request="profile.customRequest"
+          :accept="acceptOffer"
+        />
+
+        <ProfileFavorites
+          v-else-if="section === 'favorites'"
+          :favorites="allFavorites ?? profile.favorites"
+          :count="allFavorites?.length ?? profile.favoritesCount"
+        />
+
+        <ProfilePayments v-else-if="section === 'payments'" />
+
+        <ProfileNotifications v-else-if="section === 'notifications'" />
+
+        <!-- Default: the dashboard (= "حجوزاتي"). -->
         <template v-else>
           <ProfileHeader :name="profile.user.name" />
           <ProfileNextTrip v-if="profile.nextTrip" :trip="profile.nextTrip" />
@@ -24,13 +41,14 @@
             :bookings="profile.bookings"
             @select="setTab"
           />
-          <ProfileCustomRequest :request="profile.customRequest" />
+          <ProfileCustomRequest :request="profile.customRequest" :accept="acceptOffer" />
 
           <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <ProfileNotifications :items="profile.notifications" />
+            <ProfileNotifications />
             <ProfileFavorites
               :favorites="profile.favorites"
               :count="profile.favoritesCount"
+              :view-all-to="sectionLink('favorites')"
             />
           </div>
         </template>
@@ -40,38 +58,100 @@
 </template>
 
 <script setup lang="ts">
-import type { ProfileNavItem } from "~/composables/useProfile";
+import type { RouteLocationRaw } from "vue-router";
+import type { Favorite, ProfileNavItem } from "~/composables/useProfile";
 
-// Composition root for the account dashboard — lays out the sidebar + content
-// columns; each section is its own component. The open section lives in the
-// URL (`?section=details`) so a refresh keeps it.
-const { profile, setTab } = useProfile();
-const { logout } = useAuth();
+// Composition root for the account dashboard: sidebar + content column. Each
+// sidebar entry is a section in the URL (`/profile?section=payments`), so it
+// can be deep-linked, survives a refresh and works with back/forward; no
+// `section` is the dashboard ("حجوزاتي").
+const SECTIONS = ["requests", "favorites", "payments", "notifications", "details"] as const;
+type Section = (typeof SECTIONS)[number];
+
+const { profile, setTab, acceptOffer } = useProfile();
+const { user, setUser, logout } = useAuth();
+const { t, locale } = useI18n();
 const route = useRoute();
-const router = useRouter();
+const api = useApi();
+const switchLocalePath = useSwitchLocalePath();
 
-const section = computed(() => (route.query.section === "details" ? "details" : null));
+const section = computed<Section | null>(() => {
+  const q = route.query.section;
+  return typeof q === "string" && (SECTIONS as readonly string[]).includes(q) ? (q as Section) : null;
+});
 
-const nav = computed<ProfileNavItem[]>(() =>
-  profile.value.nav.map((item) => ({
-    ...item,
-    active: item.key === "details" ? section.value === "details" : item.key === "bookings" ? !section.value : false,
-  }))
-);
-
-function openSection(value: "details" | null) {
+/** Same page, other section; keeps any other query params. */
+function sectionLink(value: Section | null): RouteLocationRaw {
   const query = { ...route.query };
   if (value) query.section = value;
   else delete query.section;
-  router.replace({ query });
-  if (import.meta.client) window.scrollTo({ top: 0, behavior: "smooth" });
+  return { query };
+}
+
+const nav = computed<ProfileNavItem[]>(() =>
+  profile.value.nav.map((item) => {
+    const isSection = item.key === "bookings" || (SECTIONS as readonly string[]).includes(item.key ?? "");
+    if (!isSection) return { ...item, active: false };
+    const value = item.key === "bookings" ? null : (item.key as Section);
+    return { ...item, to: sectionLink(value), active: section.value === value };
+  })
+);
+
+function go(value: Section | null) {
+  return navigateTo(sectionLink(value), { replace: true });
+}
+
+// Bring the newly opened section into view (on mobile the sidebar sits above it).
+const content = ref<HTMLElement | null>(null);
+watch(section, () => {
+  if (import.meta.client) content.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+// The favorites section lists them all (GET tours/my/favorites); the
+// dashboard card shows the dashboard's first three.
+const { list: listFavorites } = useFavorites();
+const { sar } = useMoney();
+const { data: allFavorites } = useAsyncData<Favorite[] | null>(
+  "my-favorites-all",
+  async () => {
+    if (section.value !== "favorites") return null;
+    try {
+      const res = await listFavorites({ per_page: 50 });
+      const rows = (Array.isArray(res?.data) ? res.data : []) as Array<Record<string, unknown>>;
+      return rows.map((f) => ({
+        id: Number(f.id) || undefined,
+        title: String(f.title ?? ""),
+        image: String(f.image ?? ""),
+        price: f.price != null && f.price !== "" ? t("profile.favorite_from", { price: sar(Number(f.price)) }) : "",
+      }));
+    } catch {
+      return null;
+    }
+  },
+  { watch: [section, locale] }
+);
+
+// Language: save the choice on the account (PUT user/me { locale }, which the
+// backend also uses for its emails), then switch the URL (/… ⇄ /en/…). The
+// save is best-effort: if it fails the page still switches (the new locale's
+// page remounts, so an error message here would not survive the switch).
+const switching = ref(false);
+async function switchLanguage() {
+  if (switching.value) return;
+  switching.value = true;
+  const next = locale.value === "ar" ? "en" : "ar";
+  try {
+    await api("user/me", { method: "PUT", body: { locale: next } });
+    if (user.value) setUser({ ...user.value, locale: next });
+  } catch {
+    // Keep going: the URL carries the language either way.
+  }
+  await navigateTo(switchLocalePath(next));
+  switching.value = false;
 }
 
 function onNav(item: ProfileNavItem) {
   if (item.key === "logout") return logout();
-  if (item.key === "details") return openSection("details");
-  if (item.key === "bookings") return openSection(null);
-  // The other sections (custom requests, favorites, payments, notifications,
-  // language) have no screens of their own yet.
+  if (item.key === "language") return switchLanguage();
 }
 </script>

@@ -30,6 +30,8 @@
     "home": "Home",
     "back": "Back",
     "save_later": "Save & continue later",
+    "draft_saved": "Your details are saved. You can continue later.",
+    "draft_failed": "Couldn't save your details. Please try again.",
     "agree": "I agree to the",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
@@ -98,6 +100,7 @@
       "or_email": "Or with email",
       "or_email_code": "Sign in with a code sent to your email",
       "send_code": "Send code",
+      "code_placeholder_name": "Visitor",
       "nafath_soon": "Sign-in with Nafath isn't available yet. Use your email instead.",
       "email": "Email address",
       "email_ph": "name{'@'}email.com",
@@ -131,7 +134,7 @@
     },
     "visitor": {
       "title": "Complete your booking",
-      "subtitle": "We need your email and mobile to send you the ticket and updates",
+      "subtitle": "We need your name and email to send you the ticket and updates",
       "name": "Name (shown on the ticket)",
       "name_ph": "Sara Mohammed",
       "email": "Email",
@@ -788,6 +791,7 @@
       }
     },
     "detail": {
+      "favorite_error": "Couldn't update your favourites. Please try again.",
       "starts_from": "Starts from",
       "book_now": "Book now",
       "choose_date": "Choose a date",
@@ -936,6 +940,8 @@
       "cta_locked": "Verify your email first",
       "cta_pay": "Pay {total}",
       "cta_paying": "Processing…",
+      "cta_contact": "Complete your booking details first",
+      "cta_blocked": "Adjust your booking first",
       "discount": "Discount",
       "pay_error": "Couldn't start the payment. Please try again.",
       "contact_required": "Enter the lead traveler's name and email first.",
@@ -975,6 +981,10 @@
       "ready_banner": "🎉 Your account is ready. After payment you'll find your ticket in “My account ← My bookings”, and we'll reach you on WhatsApp.",
       "member_title": "Lead traveler details",
       "member_banner": "✓ You're signed in. We filled in your details",
+      "member_banner_incomplete": "✓ You're signed in. Complete your details below to continue",
+      "err_name_required": "Enter the booker's name",
+      "err_email_required": "Enter an email for the invoice",
+      "err_email_invalid": "Enter a valid email address",
       "change_account": "Change account",
       "member_note": "We'll collect the other travelers' names after payment from the booking page, or the guide completes them on the trip day.",
       "email_invoice_label": "Email (for the invoice)",
@@ -1112,18 +1122,30 @@
     "accept_offer": "Accept offer",
     "accept_confirm": "Accept this offer? The other offers will be declined, and our team will contact you to arrange the deposit.",
     "action_error": "Something went wrong, please try again.",
+    "accepting_offer": "Accepting…",
+    "accept_back": "Back",
+    "offer_accepted": "✅ Offer accepted",
+    "offer_accepted_note": "You accepted this offer. Our team will contact you to arrange the deposit.",
     "request_edit": "Edit request",
     "request_cancel": "Cancel request",
     "request_cancelling": "Cancelling…",
     "request_cancel_confirm": "Cancel this request? Any offers you haven't answered will be declined.",
     "favorites_empty": "You haven't saved any tours yet.",
     "favorite_remove": "Remove from favorites",
+    "favorite_from": "From {price}",
     "payments_title": "Payments & invoices",
     "payments_empty": "No payments yet.",
     "invoice": "Invoice",
     "guidebooks_title": "City guides",
     "downloads_left": "{count} downloads left",
     "download": "Download",
+    "notifications_load_error": "Couldn't load your notification settings. Refresh the page and try again.",
+    "notifications_empty": "There are no notification settings for your account.",
+    "notifications_save_error": "Couldn't save that setting, so it was switched back. Please try again.",
+    "payments_load_error": "Couldn't load your payments. Refresh the page and try again.",
+    "payments_refunded": "Refunded {amount}",
+    "invoice_error": "Couldn't download the invoice, please try again.",
+    "loading": "Loading…",
     "details_title": "My details",
     "details_photo": "Change photo",
     "details_name": "Name",
@@ -1533,6 +1555,141 @@
         "languages": "Choose at least one language"
       }
     },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Notifications, security, language, and the bank account for your payouts.",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Settings saved.",
+      "save_error": "Couldn't save your settings. Please try again.",
+      "save_unavailable": "Saving settings isn't available yet. Changing your password and language works now.",
+      "tabs": {
+        "notifications": "Notifications",
+        "security": "Security & password",
+        "region": "Language & region",
+        "bank": "Bank account",
+        "account": "Account"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "hint_f": "Choose how each type of alert reaches you.",
+        "hint_m": "Choose how each type of alert reaches you.",
+        "type": "Alert type",
+        "channels": { "app": "In platform", "sms": "Mobile (SMS)", "email": "Email" },
+        "items": {
+          "company_assignment": { "title": "New company assignment", "desc": "When you're asked to lead a tour" },
+          "client_request": { "title": "Matching client request", "desc": "Private tour requests in your city" },
+          "booking": { "title": "New booking on my tours", "desc": "Booking, cancellation or change" },
+          "tour_reminder": { "title": "Tour reminder", "desc": "24 hours and 2 hours before" },
+          "payout": { "title": "Payout transfer", "desc": "When money lands in your account" },
+          "review": { "title": "New review", "desc": "When a client rates you" },
+          "marketing": { "title": "Jawlat offers & news", "desc": "Platform newsletters and updates" }
+        },
+        "quiet_title": "Quiet hours",
+        "quiet_desc": "No mobile alerts from 11:00 PM to 7:00 AM"
+      },
+      "security": {
+        "title": "Security",
+        "current": "Current password",
+        "new": "New password",
+        "new_placeholder": "At least 8 characters",
+        "update": "Update password",
+        "updating": "Updating…",
+        "updated": "Password updated.",
+        "update_error": "Couldn't update your password. Please try again.",
+        "errors": { "current": "Enter your current password", "new": "Password must be at least 8 characters" },
+        "two_factor": "Two-step verification",
+        "two_factor_desc": "A code by SMS at every sign-in",
+        "nafath": "Sign in with Nafath",
+        "nafath_desc": "Linked to your national ID",
+        "nafath_desc_off": "Link your account to your national ID",
+        "linked": "Linked",
+        "not_linked": "Not linked"
+      },
+      "region": {
+        "title": "Language & region",
+        "language": "Interface language",
+        "timezone": "Time zone",
+        "currency": "Currency",
+        "riyadh": "Riyadh (GMT+3)",
+        "sar": "Saudi riyal"
+      },
+      "account": {
+        "title": "Account",
+        "pause": "Pause incoming requests",
+        "pause_desc": "e.g. while on vacation — your profile stays visible",
+        "delete": "Delete account",
+        "delete_desc": "After your upcoming tours are done and earnings paid out",
+        "delete_title": "Delete account",
+        "delete_body": "Guide accounts are deleted by our support team once your upcoming tours are done and your earnings are paid out. Get in touch and we'll arrange it.",
+        "contact": "Contact support",
+        "cancel": "Cancel"
+      }
+    },
+    "help": {
+      "title": "Help & support",
+      "subtitle_f": "Quick answers to guides' questions, and a support team when you need it.",
+      "subtitle_m": "Quick answers to guides' questions, and a support team when you need it.",
+      "search_label": "Search the help center",
+      "search_f": "Search the help center… e.g. when are my earnings paid out?",
+      "search_m": "Search the help center… e.g. when are my earnings paid out?",
+      "categories": {
+        "count": "{n} questions",
+        "start": { "title": "Getting started", "desc": "Sign-up, licence upload, public profile" },
+        "assignments": { "title": "Assignments & requests", "desc": "Accepting, sending offers, deadlines" },
+        "calendar": { "title": "Calendar & tours", "desc": "Availability, adding a tour, cancelling" },
+        "earnings": { "title": "Earnings & payouts", "desc": "Commission, withdrawals, tips" }
+      },
+      "faq": {
+        "title": "Frequently asked questions",
+        "all": "All questions",
+        "empty": "No question matches your search. Write to support and we'll get back to you.",
+        "items": {
+          "commission": { "q": "What commission does the platform take on my tours?", "a": "10% of the booking value on your own private tours only. Company assignments are paid to you in full, and tips carry no commission." },
+          "no_reply": { "q": "What happens if I don't answer an assignment before the deadline?", "a": "The assignment expires automatically and is offered to another guide. Nothing is held against you." },
+          "cities": { "q": "Can I lead tours in more than one city?", "a": "Yes. Set the cities you cover on the Calendar & availability page, and you'll get client requests and assignments there." },
+          "withdraw_assignment": { "q": "How do I withdraw from an assignment I already accepted?", "a": "Open a support ticket as soon as possible with the reason, and we'll contact the company to arrange a replacement." },
+          "verified_badge": { "q": "When does the “Verified licence” badge show on my profile?", "a": "Once the Jawlat team has reviewed and approved the licence you uploaded on the My profile & licence page." },
+          "payout_time": { "q": "When are my earnings paid out?", "a": "A tour's earnings become available to withdraw once it's completed. Track their status and transfers on the Earnings page." },
+          "availability": { "q": "How do I block days I can't work?", "a": "On the Calendar & availability page, pick the day and close it. Closed days receive no bookings or assignments." },
+          "public_profile": { "q": "How do I edit my public profile?", "a": "On the My profile & licence page, edit your bio, languages and specialties, and preview the public profile before saving." }
+        }
+      },
+      "contact": {
+        "title": "Contact us",
+        "hours": "The Jawlat support team is available Sunday to Thursday, 9 AM – 6 PM, with 24/7 emergency support during tours.",
+        "open_ticket": "Open a support ticket",
+        "emergency": "Emergency during a tour",
+        "emergency_desc": "Direct call · 24/7",
+        "chat": "Live chat",
+        "chat_desc": "Average reply in 5 minutes",
+        "email": "Email"
+      },
+      "tickets": {
+        "title": "My tickets",
+        "empty": "You have no support tickets.",
+        "unavailable": "Ticket tracking is coming soon. Tickets you send now reach the support team, who'll reply by email.",
+        "status": { "open": "Open", "pending": "In progress", "closed": "Closed" }
+      },
+      "ticket": {
+        "title": "Open a support ticket",
+        "prefix": "Guide ticket",
+        "via_contact": "We'll send your ticket to the support team and reply to your registered email.",
+        "subject": "Subject",
+        "message": "Details",
+        "send": "Send",
+        "sending": "Sending…",
+        "sent": "Your ticket was received. We'll get back to you soon.",
+        "error": "Couldn't send your ticket. Please try again.",
+        "cancel": "Cancel",
+        "done": "Close",
+        "errors": {
+          "subject": "Enter a subject of 3 to 80 characters",
+          "message": "Enter the details (at least 10 characters)",
+          "too_long": "The details are too long"
+        }
+      }
+    },
     "soon": {
       "title": "Coming soon",
       "body": "This section is being prepared and will be available soon.",
@@ -1582,7 +1739,7 @@
       "title": "Monthly trips in your inbox",
       "subtitle": "New dates, group deals, and a city guide every month",
       "placeholder": "Your email address",
-      "submit": "Subscribe",
+      "submit": "Subscribe now",
       "success": "Subscribed. Thank you!",
       "error": "Couldn't subscribe. Please try again.",
       "invalid": "Please enter a valid email address.",
@@ -1609,6 +1766,7 @@
     "explore": {
       "title": "Explore",
       "schedule": "Tour schedule",
+      "experiences": "City experiences",
       "guides": "Tour guides",
       "corporate": "Corporate & group trips",
       "about": "About us",
@@ -1617,6 +1775,8 @@
     "brand_desc": "Inspiring trips and experiences across the Kingdom and the Gulf, with certified guides and local projects.",
     "license_no": "Licensed by the Ministry of Tourism · No. {no}",
     "logo_alt": "Jolat",
+    "social_label": "Social media accounts",
+    "stores_label": "Get the app",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "platform": "Part of the Riadiat platform",
@@ -2082,11 +2242,20 @@
       "name_placeholder": "Sara Mohammed",
       "phone": "Mobile number",
       "phone_placeholder": "05X XXX XXXX",
-      "contact_label": "Prefer to be contacted via:"
+      "contact_label": "Prefer to be contacted via:",
+      "choose_destination": "Choose a destination",
+      "not_set": "—"
     },
     "errors": {
       "destination": "Choose a destination or describe your trip idea in the notes.",
-      "generic": "We couldn't send the request, please try again."
+      "generic": "We couldn't send the request, please try again.",
+      "required": "This field is required",
+      "type": "Choose a request type",
+      "destination_required": "Choose a destination",
+      "budget_range": "The minimum is higher than the maximum",
+      "name_short": "Enter your full name (at least 2 characters)",
+      "phone": "Invalid mobile number",
+      "options": "We couldn't load the request options. Refresh the page and try again."
     },
     "edit": {
       "banner": "You're editing request {reference}. Saving replaces the whole request.",
@@ -2099,7 +2268,7 @@
     },
     "success": {
       "title": "We received your request 🎉",
-      "body": "Your request number is {reference}. We sent it to licensed companies and guides, and their offers will reach your account.",
+      "body": "Your request number is {reference}. We sent it to licensed companies and guides, and you'll receive their offers in your account within 48 hours.",
       "deadline": "Receiving offers until {date}",
       "to_profile": "Follow it in my account",
       "another": "New request"
@@ -2296,7 +2465,12 @@
       "loading": "Loading…",
       "load_error": "We couldn't load this right now. Please try again.",
       "load_more": "Load more",
-      "error": "Something went wrong. Please try again."
+      "error": "Something went wrong. Please try again.",
+      "retry": "Try again",
+      "no_match": "No matching results.",
+      "showing": "Showing {from}–{to} of {total}",
+      "prev": "Previous",
+      "next": "Next"
     },
     "requests": {
       "title": "Customer requests",
@@ -2633,95 +2807,270 @@
       "body": "This dashboard opens once your company registration is approved. If you've just registered, we'll let you know as soon as the review is done."
     },
     "home": {
-      "welcome": "Welcome, {name}",
-      "subtitle": "Your month at a glance: revenue, bookings, upcoming tours and open requests.",
+      "welcome": "Hello, {name}",
+      "subtitle": "Your company's performance this month",
+      "license_until": "Ministry of Tourism licence valid until {date}",
+      "add_tour": "Add tour",
+      "new_offer": "Send an offer",
       "stats": {
-        "month_revenue": "Revenue this month",
         "month_bookings": "Bookings this month",
-        "upcoming_tours": "Upcoming tours",
-        "open_requests": "Open requests"
+        "month_revenue": "Revenue this month",
+        "new_requests": "New requests",
+        "rating": "Average rating"
       },
-      "latest_bookings": "Latest bookings",
-      "view_all": "View all",
       "upcoming": "Upcoming tours",
-      "no_upcoming": "No upcoming tours yet."
+      "calendar": "Calendar",
+      "no_upcoming": "No upcoming tours yet.",
+      "guide": "Guide: {name}",
+      "people": "{n} travelers",
+      "actions": {
+        "title": "Bookings that need action",
+        "all": "All bookings",
+        "empty": "No bookings need action right now.",
+        "travelers_note": "Traveler list incomplete ({filled} of {total})",
+        "payment_note": "Waiting for payment",
+        "guide_note": "No guide assigned yet",
+        "status": {
+          "travelers": "Waiting for travelers",
+          "payment": "Awaiting payment",
+          "guide": "No guide",
+          "other": "Needs follow-up"
+        },
+        "cta": {
+          "travelers": "Send reminder",
+          "payment": "Follow up",
+          "guide": "Assign guide",
+          "other": "Manage"
+        }
+      },
+      "revenue": "Revenue, last 6 months",
+      "no_revenue": "No revenue recorded yet.",
+      "reviews": "Latest reviews",
+      "all_reviews": "All reviews"
+    },
+    "tours": {
+      "title": "My tours & experiences",
+      "subtitle": "All your published tours and experiences, drafts and their review status.",
+      "add": "Add tour or experience",
+      "search": "Search by tour or city",
+      "empty": "You haven't added a tour yet.",
+      "edit": "Edit",
+      "stats_link": "Stats",
+      "note": "Every new tour, and any change to price or program, is reviewed by the Jawlat team before it goes live (within 48 hours).",
+      "days": "{n} days",
+      "hours": "{n} hours",
+      "types": { "tour": "Tour", "trip": "Trip", "experience": "Experience" },
+      "status": { "published": "Published", "pending": "In review", "draft": "Draft", "paused": "Paused" },
+      "stats": { "published": "Published", "pending": "In review", "draft": "Drafts", "occupancy": "Average occupancy" },
+      "filters": { "all": "All", "published": "Published", "pending": "In review", "draft": "Drafts", "paused": "Paused" },
+      "cols": {
+        "title": "Tour",
+        "type": "Type",
+        "duration": "Duration",
+        "price": "Price per person",
+        "upcoming": "Upcoming bookings",
+        "rating": "Rating",
+        "status": "Status",
+        "actions": "Actions"
+      }
     },
     "bookings": {
-      "subtitle": "Every booking on your tours. Filter by tour, status or trip date.",
-      "empty": "No bookings match these filters.",
-      "filters": {
-        "tour": "Tour",
-        "status": "Status",
-        "from": "Trip date from",
-        "to": "Trip date to",
-        "all": "All"
+      "subtitle": "Follow every booking from confirmation to the end of the trip.",
+      "search": "Search by booking number or customer",
+      "empty": "No matching bookings.",
+      "manage": "Manage",
+      "payment": {
+        "deposit": "{n}% deposit",
+        "paid": "Paid in full",
+        "partial": "Part paid",
+        "unpaid": "Unpaid",
+        "refunded": "Refunded"
       },
       "status": {
+        "pending": "Awaiting confirmation",
         "pending_payment": "Awaiting payment",
         "confirmed": "Confirmed",
+        "ongoing": "In progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "stats": {
+        "active": "Active bookings",
+        "awaiting_payment": "Awaiting payment",
+        "this_week": "Trips this week",
+        "cancelled_month": "Cancelled this month"
+      },
+      "filters": {
+        "all": "All",
+        "upcoming": "Upcoming",
+        "awaiting_payment": "Awaiting payment",
+        "ongoing": "In progress",
+        "completed": "Completed",
         "cancelled": "Cancelled"
       },
       "cols": {
         "code": "Booking",
-        "tour": "Tour",
         "customer": "Customer",
-        "trip_date": "Trip date",
-        "people": "Travelers",
+        "tour": "Tour",
+        "dates": "Date",
+        "travelers": "Travelers",
         "amount": "Amount",
+        "payment": "Payment",
         "status": "Status"
       }
     },
     "customers": {
-      "subtitle": "Customers with a paid booking on your tours.",
+      "subtitle": "Everyone who booked with you, with their trips and ratings.",
+      "search": "Search by name or phone",
       "empty": "No customers yet.",
+      "message": "Message",
+      "profile": "Bookings",
+      "note": "Full contact details show only for confirmed bookings, and are for coordinating the trip only.",
+      "types": { "individual": "Individual", "family": "Family", "company": "Company" },
+      "stats": {
+        "total": "Total customers",
+        "returning": "Returning customers",
+        "new": "New this month",
+        "avg": "Average spend"
+      },
+      "filters": {
+        "all": "All",
+        "individual": "Individuals",
+        "family": "Families",
+        "company": "Companies",
+        "returning": "Returning"
+      },
       "cols": {
-        "name": "Name",
-        "phone": "Mobile",
-        "bookings": "Bookings",
-        "total": "Total spent",
-        "last_trip": "Last trip"
+        "name": "Customer",
+        "type": "Type",
+        "trips": "Trips",
+        "lastTrip": "Last trip",
+        "spent": "Total spend",
+        "rating": "Their rating",
+        "phone": "Phone",
+        "actions": "Actions"
       }
     },
     "reviews": {
-      "subtitle": "What travelers said about your tours.",
+      "title": "Reviews & ratings",
+      "subtitle": "What your customers say about your tours. Replying builds trust with new customers.",
       "empty": "No reviews yet.",
-      "average": "Average rating",
-      "count": "Reviews",
-      "rating": "{value} out of 5"
-    },
-    "tours": {
-      "title": "Your tours",
-      "subtitle": "Tours your company created. Edit them or add a new one.",
-      "add": "Add tour",
-      "edit": "Edit",
-      "empty": "You haven't added any tours yet.",
-      "confirm_delete": "Delete “{title}”? This can't be undone."
+      "none_here": "No reviews in this tab.",
+      "anonymous": "Customer",
+      "rating_label": "{value} out of 5",
+      "reply_by": "Reply from {name}",
+      "you": "your company",
+      "reply_label": "Your reply to {name}",
+      "reply_placeholder": "Write your reply to {name}…",
+      "reply": "Reply",
+      "sending": "Sending…",
+      "reply_unavailable": "Replying to reviews is coming soon.",
+      "reply_error": "We couldn't send the reply. Please try again.",
+      "distribution": "Rating breakdown",
+      "praised": "Most praised",
+      "criticized": "Most criticized",
+      "stats": {
+        "avg": "Average rating",
+        "count": "Reviews",
+        "reply_rate": "Reply rate",
+        "awaiting": "Awaiting your reply"
+      },
+      "filters": {
+        "awaiting": "Awaiting reply",
+        "all": "All",
+        "five": "5 stars",
+        "four_less": "4 or less"
+      }
     },
     "settings": {
+      "title": "Company settings",
+      "subtitle": "Your company's details, licences, bank account and team.",
       "save": "Save changes",
+      "saving": "Saving…",
       "saved": "Your changes were saved.",
-      "change_logo": "Change logo",
+      "save_unavailable": "Saving company details is coming soon.",
+      "cancel": "Cancel",
       "sections": {
         "profile": "Company profile",
-        "destinations": "Destination cities",
-        "license": "Licences"
+        "licenses": "Licences & documents",
+        "bank": "Bank account",
+        "team": "Team & permissions",
+        "notifications": "Notifications"
       },
-      "destinations_hint": "{count} cities selected. Requests in these cities reach you.",
+      "logo": "Company logo",
+      "logo_hint": "Square · up to 2 MB · SVG or PNG",
+      "logo_too_big": "The logo is larger than 2 MB.",
+      "change_logo": "Change logo",
       "fields": {
-        "website": "Website",
-        "job_title": "Your job title",
-        "services": "Services you offer",
-        "country": "Country"
+        "name_ar": "Company name (Arabic)",
+        "name_en": "Company name (English)",
+        "email": "Email",
+        "phone": "Mobile number",
+        "cities": "Cities you operate in",
+        "languages": "Languages",
+        "bio": "Bio shown to customers"
       },
-      "pick_country": "Pick a country to show its cities",
+      "via_support": "Changed through support.",
+      "upload_doc": "Upload document",
+      "no_licenses": "No documents on file.",
+      "renew": "Renew",
+      "view": "View",
+      "license_note": "Your licence number is shown to customers on every tour page, as the Ministry of Tourism requires.",
       "license": {
-        "tourism": "Tourism licence",
-        "cr": "Commercial registration",
-        "expires": "Licence expires"
+        "verified": "Verified",
+        "pending": "In review",
+        "expired": "Expired",
+        "expires_in": "Expires in {n} days",
+        "number": "No. {n}",
+        "valid_until": "valid until {date}",
+        "expired_on": "expired on {date}",
+        "tourism": "Ministry of Tourism licence",
+        "cr": "Commercial registration"
       },
-      "license_note": "Licence details are managed by the Riadiat team. Contact us to update them.",
+      "bank_holder": "In the name of {name}",
+      "no_bank": "No bank account added yet.",
+      "payout_note": "Payouts are sent 48 hours after each trip ends.",
+      "invite": "Invite member",
+      "edit": "Edit",
+      "owner": "Account manager",
+      "team_note": "For now, adding members and changing their permissions is done through support.",
+      "notify": {
+        "request": "A new customer request matching my tours",
+        "booking": "A new or changed booking",
+        "review": "A new review",
+        "marketing": "Marketing messages from Jawlat"
+      },
+      "notify_soon": "Choosing your notifications is coming soon.",
       "errors": {
-        "website": "Enter a full link, e.g. https://example.com"
+        "name": "Enter the company name",
+        "email": "Enter a valid email",
+        "phone": "Enter a valid mobile number",
+        "bio": "The bio is too long. Keep it under 600 characters"
+      }
+    },
+    "help": {
+      "title": "Help & support",
+      "subtitle": "Quick answers to common questions, and our support team when you need them.",
+      "search": "Search the help center… e.g. how do I send an offer?",
+      "ticket_prefix": "Company ticket",
+      "categories": {
+        "count": "{n} articles",
+        "start": { "title": "Getting started", "desc": "Sign-up, verification, your first tour" },
+        "requests": { "title": "Requests & offers", "desc": "Matching, sending offers, deadlines" },
+        "bookings": { "title": "Bookings & payments", "desc": "Deposits, payouts, refunds" },
+        "account": { "title": "Account & licences", "desc": "Tourism licence, team, bank" }
+      },
+      "faq": {
+        "items": {
+          "payout_time": { "q": "When are my payouts sent?", "a": "48 hours after the trip ends, to the verified bank account in your settings, minus the platform commission." },
+          "matching": { "q": "How does request matching work?", "a": "You receive open customer requests in your destination cities. Once you send an offer, the request leaves your list and you follow it from the requests page." },
+          "edit_price": { "q": "Can I change the price of a published tour?", "a": "Yes, from the tours page. Any change to price or program is reviewed by the Jawlat team before it goes live (within 48 hours); confirmed bookings keep their price." },
+          "cancellation": { "q": "What happens if a customer cancels?", "a": "The tour's cancellation and refund policy applies, and the booking and its amounts update automatically on the bookings page." },
+          "outside_guide": { "q": "How do I assign a guide from outside my company?", "a": "Open a support ticket with the booking number and we'll help you find a licensed guide on the platform." },
+          "license_update": { "q": "How do I update my licence or commercial registration?", "a": "Licences are managed by the Jawlat team. Open a support ticket with the new document and we'll update it after review." },
+          "first_tour": { "q": "How do I add my first tour?", "a": "On the tours page, choose “Add tour or experience”, fill in the details, program and prices, then send it for review." },
+          "team": { "q": "How do I add my team members?", "a": "For now, members and their permissions are added through support. Open a ticket with the member's name, email and role." }
+        }
       }
     }
   },

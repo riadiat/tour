@@ -6,7 +6,7 @@
 export type BadgeTone = "success" | "danger" | "warning" | "info" | "accent" | "teal" | "purple" | "neutral";
 
 /** Color of a KPI value. */
-export type StatTone = "teal" | "purple" | "success" | "info" | "accent" | "default";
+export type StatTone = "teal" | "purple" | "success" | "info" | "accent" | "danger" | "default";
 
 /** A KPI tile. */
 export interface CompanyStat {

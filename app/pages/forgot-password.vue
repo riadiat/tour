@@ -52,7 +52,7 @@
             {{ t("auth.otp.resend") }}
           </button>
           ·
-          <button type="button" class="font-semibold text-accent underline" @click="step = 'request'">
+          <button type="button" class="font-semibold text-accent underline" @click="editEmail">
             {{ t("auth.otp.edit_email") }}
           </button>
         </p>
@@ -116,6 +116,27 @@ const notice = ref<string | null>(null);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const email = computed(() => form.email.trim());
 
+// The code / new-password steps survive a reload ({ email, step, sentAt } in
+// sessionStorage). Both expire after 15 minutes: the code's lifetime, then the
+// reset window that a verified code opens.
+const pendingCode = usePendingCodeStep<"code" | "reset">("forgot-password");
+onMounted(() => {
+  const saved = pendingCode.load();
+  if (!saved) return;
+  form.email = saved.email;
+  step.value = saved.step;
+  notice.value = t("auth.forgot.sent_generic");
+});
+
+/** "تعديل البريد": back to the email field, forgetting the pending code. */
+function editEmail() {
+  pendingCode.clear();
+  formError.value = null;
+  errors.code = undefined;
+  form.code = "";
+  step.value = "request";
+}
+
 /** Map an API failure onto the form: throttling, a bad code, field errors, or a generic message. */
 function handleError(err: unknown) {
   const throttled = rateLimitMessage(err, t);
@@ -130,6 +151,7 @@ function handleError(err: unknown) {
     if (step.value === "reset") {
       form.code = "";
       step.value = "code";
+      pendingCode.save(email.value, "code");
     }
     return;
   }
@@ -162,6 +184,7 @@ function onRequest() {
     form.code = "";
     errors.code = undefined;
     step.value = "code";
+    pendingCode.save(email.value, "code");
   });
 }
 
@@ -169,6 +192,7 @@ function onResend() {
   errors.code = undefined;
   return run(async () => {
     notice.value = (await reset.requestCode(email.value)) || t("auth.forgot.sent_generic");
+    pendingCode.save(email.value, "code");
   });
 }
 
@@ -178,6 +202,7 @@ function onVerify() {
   return run(async () => {
     await reset.verifyCode(email.value, form.code);
     step.value = "reset";
+    pendingCode.save(email.value, "reset");
   });
 }
 
@@ -191,6 +216,7 @@ function onReset() {
       password: form.password,
       passwordConfirmation: form.confirm,
     });
+    pendingCode.clear();
     step.value = "done";
   });
 }

@@ -1,9 +1,13 @@
 <template>
   <nav class="rounded-[20px] border border-border bg-surface p-2">
-    <button
+    <!-- Sections are links (deep-linkable, `?section=`); actions such as
+         language / log out are buttons. -->
+    <component
+      :is="item.to ? NuxtLink : 'button'"
       v-for="(item, i) in items"
-      :key="i"
-      type="button"
+      :key="item.key ?? i"
+      :to="item.to"
+      :type="item.to ? undefined : 'button'"
       :aria-current="item.active ? 'page' : undefined"
       class="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-start transition"
       :class="
@@ -42,11 +46,12 @@
       >
         {{ item.badge }}
       </span>
-    </button>
+    </component>
   </nav>
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from "#components";
 import type { ProfileNavItem } from "~/composables/useProfile";
 
 defineProps<{ items: ProfileNavItem[] }>();

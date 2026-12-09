@@ -7,6 +7,10 @@
           <!-- Account card swaps with the booking state. -->
           <CheckoutAccountMember
             v-if="accountState === 'member'"
+            v-model:name="bookerName"
+            v-model:email="bookerEmail"
+            :errors="bookerErrors"
+            :complete="bookerValid"
             @change="accountState = 'guest'"
           />
           <CheckoutAccountConfirmed v-else-if="accountState === 'verified'" />
@@ -23,7 +27,7 @@
           <CheckoutPayment
             v-model:selected="selectedPayment"
             :locked="!ready"
-            :quote="quote"
+            :quote="priceableQuote"
           />
 
           <!-- Payment error (e.g. gateway unavailable, not enough seats). -->
@@ -49,7 +53,8 @@
           <CheckoutSummary
             :ready="ready"
             :blocked="!!bookingError"
-            :quote="quoteError ? null : quote"
+            :contact-missing="contactMissing"
+            :quote="priceableQuote"
             :tour-title="tourHeader?.title"
             :tour-image="tourHeader?.image"
             :tour-meta="tourHeader?.meta"
@@ -80,7 +85,7 @@ const route = useRoute();
 const localePath = useLocalePath();
 const api = useApi();
 const { quote: fetchQuote, create } = useBooking();
-const { isAuthenticated } = useAuth();
+const { isAuthenticated, user } = useAuth();
 
 type AccountState = "guest" | "verified" | "member";
 const states: AccountState[] = ["guest", "verified", "member"];
@@ -91,6 +96,38 @@ const accountState = ref<AccountState>(
 );
 const selectedPayment = ref("applepay");
 const ready = computed(() => accountState.value !== "guest");
+
+// The booker (member state): seeded from the account, editable, and required
+// before paying. The account is already loaded during SSR (plugins/
+// auth-user.server.ts), so the immediate run fills the first paint; the watch
+// only matters if it arrives later, and never overwrites edits.
+const bookerName = ref("");
+const bookerEmail = ref("");
+watch(
+  user,
+  (u) => {
+    if (!u) return;
+    if (!bookerName.value) bookerName.value = u.name ?? "";
+    if (!bookerEmail.value) bookerEmail.value = u.email ?? "";
+  },
+  { immediate: true }
+);
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const bookerErrors = computed(() => {
+  const name = bookerName.value.trim();
+  const email = bookerEmail.value.trim();
+  return {
+    name: name ? null : t("checkout.account.err_name_required"),
+    email: !email
+      ? t("checkout.account.err_email_required")
+      : EMAIL_RE.test(email)
+        ? null
+        : t("checkout.account.err_email_invalid"),
+  };
+});
+const bookerValid = computed(() => !bookerErrors.value.name && !bookerErrors.value.email);
+// Only the member card collects these; the other states don't pay without an account.
+const contactMissing = computed(() => accountState.value === "member" && !bookerValid.value);
 
 const tourId = computed(() => String(route.query.tour ?? ""));
 const departureParam = computed(() => String(route.query.departure ?? ""));
@@ -240,6 +277,10 @@ const bookingError = computed<string | null>(() => {
   return null;
 });
 
+// Never show a price for a party that can't be booked (e.g. 50 travellers on a
+// date with 12 seats): the summary falls back to "—" until it's fixed.
+const priceableQuote = computed(() => (bookingError.value ? null : quote.value));
+
 // CheckoutPayment uses frontend ids; the API expects these snake_case values.
 const METHOD_MAP: Record<string, string> = {
   applepay: "apple_pay",
@@ -253,13 +294,18 @@ const payError = ref<string | null>(null);
 
 async function onPay() {
   if (!tourId.value || !departure.value || paying.value) return;
-  if (bookingError.value || !quote.value?.bookable) return;
+  if (bookingError.value || !quote.value?.bookable || contactMissing.value) return;
   paying.value = true;
   payError.value = null;
   try {
-    // name/email are optional — the backend fills them from the signed-in
-    // account; email is only needed for the invoice.
+    // The member card's (possibly edited) booker details; other states let the
+    // backend fill them from the signed-in account.
+    const contact =
+      accountState.value === "member"
+        ? { name: bookerName.value.trim(), email: bookerEmail.value.trim() }
+        : {};
     const res = await create(tourId.value, {
+      ...contact,
       departure_id: departure.value.id,
       date: departure.value.date_from,
       adults: adults.value,

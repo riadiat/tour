@@ -57,9 +57,13 @@
             ? 'bg-accent text-white hover:bg-accent-deep'
             : 'cursor-not-allowed bg-surface-muted text-fg-subtle'
         "
+        :aria-busy="paying || undefined"
         @click="emit('pay')"
       >
-        {{ ctaLabel }}
+        <span class="inline-flex items-center justify-center gap-2">
+          <AppSpinner v-if="paying" />
+          {{ ctaLabel }}
+        </span>
       </button>
 
       <p class="text-center text-xs leading-relaxed text-fg-muted">
@@ -77,6 +81,8 @@ const props = withDefaults(
     ready: boolean;
     /** The page rejected this party (e.g. more travellers than seats left). */
     blocked?: boolean;
+    /** The booker's required details (name / email) are empty or invalid. */
+    contactMissing?: boolean;
     /** Live quote from POST tours/{id}/quote; null ⇒ no price rows yet. */
     quote?: TourQuote | null;
     tourTitle?: string | null;
@@ -85,7 +91,7 @@ const props = withDefaults(
     tourMeta?: string[] | null;
     paying?: boolean;
   }>(),
-  { blocked: false, quote: null, tourTitle: null, tourImage: null, tourMeta: null, paying: false }
+  { blocked: false, contactMissing: false, quote: null, tourTitle: null, tourImage: null, tourMeta: null, paying: false }
 );
 
 const emit = defineEmits<{ pay: [] }>();
@@ -137,10 +143,14 @@ const cancellationDetail = computed(() => props.quote?.cancellation_policy?.summ
 const cancellationLabel = computed(() => props.quote?.cancellation_policy?.label ?? "");
 
 // Payable once the account is ready and the live quote says the tour is bookable.
-const canPay = computed(() => props.ready && !props.blocked && !!props.quote?.bookable);
+const canPay = computed(
+  () => props.ready && !props.blocked && !props.contactMissing && !!props.quote?.bookable
+);
 const ctaLabel = computed(() => {
   if (props.paying) return t("checkout.summary.cta_paying");
   if (!props.ready) return t("checkout.summary.cta_locked");
+  if (props.blocked) return t("checkout.summary.cta_blocked");
+  if (props.contactMissing) return t("checkout.summary.cta_contact");
   return t("checkout.summary.cta_pay", { total: totalValue.value });
 });
 </script>

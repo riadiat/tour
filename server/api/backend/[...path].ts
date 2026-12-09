@@ -2,7 +2,7 @@ import { apiBase, assertSameOrigin, getAuthToken } from "../../utils/session";
 
 /**
  * /api/backend/** — same-origin proxy to the Laravel API for SIGNED-IN browser
- * requests. The browser can't read the HttpOnly `auth_token` cookie, so it
+ * requests. The browser can't read the HttpOnly `tour_auth_token` cookie, so it
  * calls this route and Nitro attaches `Authorization: Bearer <token>`.
  *
  * Anonymous requests (catalog, login, sign-up…) do NOT come here: the API

@@ -158,14 +158,11 @@ const localePath = useLocalePath();
 // Upper bound of the quote / booking API (`adults` 1–50) for dates with no seat limit.
 const API_MAX_TRAVELERS = 50;
 
-// Preselect from `?departure=` when checkout sent the visitor back to change
-// the date, else the first date that still has seats.
+// The chosen date's id. The parent preselects it (from `?departure=` when
+// checkout sent the visitor back, else the first date with seats) and shows it
+// in the facts bar too.
 const route = useRoute();
-const initialDate =
-  props.dates.find((d) => d.departure === route.query.departure) ??
-  props.dates.find((d) => d.remaining == null || d.remaining > 0) ??
-  props.dates[0];
-const selectedDate = ref(initialDate?.id ?? "");
+const selectedDate = defineModel<string>("selectedDate", { default: "" });
 const mustPickDate = computed(() => route.query.pick_date === "1");
 const selected = computed(() => props.dates.find((d) => d.id === selectedDate.value) ?? null);
 
