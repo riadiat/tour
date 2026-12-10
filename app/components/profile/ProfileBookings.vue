@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+  <section class="rounded-panel border border-border bg-surface p-5 sm:p-6">
     <!-- Title leads on the start (right); tabs sit on the end. -->
     <div class="flex flex-wrap items-center justify-between gap-3 pb-2">
       <h2 class="text-xl font-bold text-primary-darkest">
@@ -65,7 +65,7 @@
             class="whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-60"
             :class="
               booking.actionPrimary
-                ? 'bg-accent font-bold text-white hover:brightness-105'
+                ? 'bg-primary-fill font-bold text-white hover:bg-primary-fill-hover'
                 : 'border border-primary text-primary-deep hover:bg-primary/10'
             "
             @click="onAction(booking)"
@@ -80,7 +80,7 @@
       {{ t("profile.bookings_empty") }}
     </p>
 
-    <p v-if="error" role="alert" class="pt-2 text-sm text-accent">{{ error }}</p>
+    <p v-if="error" role="alert" class="pt-2 text-sm text-danger-deep">{{ error }}</p>
   </section>
 </template>
 
@@ -123,7 +123,7 @@ async function onAction(b: Booking) {
 function statusClass(tone: BookingStatusTone) {
   return {
     confirmed: "bg-primary/10 text-primary-deep",
-    pending: "bg-accent/10 text-accent",
+    pending: "bg-accent/10 text-accent-deep",
     neutral: "bg-bg text-fg-muted",
   }[tone];
 }

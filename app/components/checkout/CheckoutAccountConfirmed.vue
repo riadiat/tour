@@ -17,7 +17,7 @@
         readonly
       >
         <template #suffix>
-          <span class="text-xs font-bold text-success">{{ t("checkout.account.verified_badge") }}</span>
+          <span class="text-xs font-bold text-success-deep">{{ t("checkout.account.verified_badge") }}</span>
         </template>
       </CheckoutDisplayField>
 

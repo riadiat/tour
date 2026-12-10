@@ -27,13 +27,13 @@
       </span>
 
       <span class="min-w-0">
-        <span class="block text-sm font-bold" :class="step.state === 'upcoming' ? 'text-fg-subtle' : 'text-fg'">
+        <span class="block text-sm font-bold" :class="step.state === 'upcoming' ? 'text-fg-muted' : 'text-fg'">
           {{ step.label }}
         </span>
         <span
           v-if="step.caption"
           class="block text-xs"
-          :class="step.state === 'current' ? 'text-info' : 'text-fg-muted'"
+          :class="step.state === 'current' ? 'text-info-deep' : 'text-fg-muted'"
         >
           {{ step.caption }}
         </span>
@@ -51,8 +51,8 @@ import type { BookingStep, StepState } from "~/types/company";
 defineProps<{ steps: BookingStep[]; label?: string }>();
 
 const DOT: Record<StepState, string> = {
-  done: "bg-primary text-white",
+  done: "bg-primary-fill text-white",
   current: "border-2 border-primary bg-surface text-primary-deep",
-  upcoming: "bg-surface-muted text-fg-subtle border border-border",
+  upcoming: "bg-surface-muted text-fg-muted border border-border",
 };
 </script>

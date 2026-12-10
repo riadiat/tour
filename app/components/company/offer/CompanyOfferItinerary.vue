@@ -4,7 +4,7 @@
       <li
         v-for="(field, i) in fields"
         :key="field.key"
-        class="group flex items-center gap-3 rounded-xl bg-surface-muted px-4 py-3 focus-within:ring-2 focus-within:ring-primary/30"
+        class="group flex items-center gap-3 rounded-xl bg-surface-muted px-4 py-3 focus-within:ring-2 focus-within:ring-primary-fill"
       >
         <span class="shrink-0 text-sm font-bold text-primary-deep">{{ t("company.offer.day", { n: i + 1 }) }}</span>
         <input
@@ -16,7 +16,7 @@
         <button
           v-if="fields.length > 1"
           type="button"
-          class="grid size-7 shrink-0 place-items-center rounded-full text-fg-subtle opacity-0 transition hover:bg-danger/10 hover:text-danger focus:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+          class="grid size-7 shrink-0 place-items-center rounded-full text-fg-muted opacity-0 transition hover:bg-danger/10 hover:text-danger-deep focus:opacity-100 group-hover:opacity-100 max-md:opacity-100 relative before:absolute before:-inset-2 before:content-['']"
           :aria-label="t('company.common.remove')"
           @click="remove(i)"
         >

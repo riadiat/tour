@@ -8,7 +8,7 @@
         type="button"
         role="tab"
         :aria-selected="f.key === modelValue"
-        class="inline-flex items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        class="inline-flex items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         :class="chipClass(f.key === modelValue)"
         @click="emit('update:modelValue', f.key)"
       >
@@ -38,17 +38,17 @@ const emit = defineEmits<{ "update:modelValue": [key: string] }>();
 // Literal class strings so Tailwind's JIT keeps them.
 const TONE = {
   dark: "border-primary-darkest bg-primary-darkest text-white",
-  brand: "border-primary bg-primary text-white",
+  brand: "border-primary-fill bg-primary-fill text-white",
 } as const;
 
 // `md` follows the Figma partners chips: 18×9 padding, 15px, regular weight
 // with an extra-bold selected pill.
 const SIZE = {
   sm: { base: "px-4 py-2 text-sm font-semibold", selected: "", idle: "text-fg-muted" },
-  md: { base: "px-[18px] py-[9px] text-[15px]", selected: "font-extrabold", idle: "font-normal text-fg" },
+  md: { base: "px-[18px] py-[9px] text-ui", selected: "font-extrabold", idle: "font-normal text-fg" },
 } as const;
 
-const IDLE = "border-border bg-surface hover:border-primary hover:text-primary";
+const IDLE = "border-border bg-surface hover:border-primary hover:text-primary-deep";
 
 function chipClass(selected: boolean) {
   const size = SIZE[props.size];

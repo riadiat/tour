@@ -4,29 +4,29 @@
        the icon, copy keys, and separators stay in sync. Live actions: map link,
        .ics download, call the guide, and the companions editor
        (PUT tours/bookings/{code}/travelers). -->
-  <div v-if="visibleRows.length" class="rounded-card border border-border bg-surface p-6 shadow-card">
-    <h2 class="mb-2 text-lg font-bold text-fg">{{ t("checkout.confirmed.next.title") }}</h2>
+  <div v-if="visibleRows.length" class="rounded-panel border border-border bg-surface p-6">
+    <h2 class="mb-3 text-xl font-bold text-primary-darkest">{{ t("checkout.confirmed.next.title") }}</h2>
 
-    <ul class="divide-y divide-border">
-      <li v-for="row in visibleRows" :key="row.key" class="py-4">
+    <ul class="flex flex-col gap-3">
+      <li v-for="row in visibleRows" :key="row.key" class="py-2">
         <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">
           <span
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-surface bg-primary/5 text-primary-deep"
+            class="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary-deep"
           >
             <AppIcon :path="row.icon" :size="22" />
           </span>
           <div class="min-w-0">
-            <p class="text-[15px] font-bold text-fg">
+            <p class="text-ui font-bold text-primary-darkest">
               {{ t(`checkout.confirmed.next.${row.key}_title`) }}
             </p>
-            <p class="text-xs text-fg-muted">{{ row.desc }}</p>
+            <p class="text-meta text-fg-muted">{{ row.desc }}</p>
           </div>
         </div>
 
         <button
           type="button"
-          class="shrink-0 rounded-control border border-primary px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/5"
+          class="shrink-0 rounded-xl border border-primary bg-surface px-5 py-[11px] text-sm font-semibold text-primary-deep transition hover:bg-primary/5"
           @click="onAction(row.key)"
         >
           {{ t(`checkout.confirmed.next.${row.key}_cta`) }}
@@ -46,17 +46,18 @@
             type="text"
             maxlength="100"
             :placeholder="t('checkout.confirmed.next.travelers_name', { n: i + 1 })"
+            :aria-label="t('checkout.confirmed.next.travelers_name', { n: i + 1 })"
             class="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-primary"
           />
           <div class="flex items-center gap-3">
             <button
               type="submit"
               :disabled="saving"
-              class="rounded-control bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-deep disabled:opacity-60"
+              class="rounded-control bg-primary-fill px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-fill-hover disabled:opacity-60"
             >
               {{ t("checkout.confirmed.next.travelers_save") }}
             </button>
-            <span v-if="saveStatus" role="status" class="text-sm" :class="saveStatus === 'saved' ? 'text-primary-deep' : 'text-accent'">
+            <span v-if="saveStatus" role="status" class="text-sm" :class="saveStatus === 'saved' ? 'text-primary-deep' : 'text-danger-deep'">
               {{ saveStatus === "saved" ? t("checkout.confirmed.next.travelers_saved") : saveError }}
             </span>
           </div>

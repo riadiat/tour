@@ -112,7 +112,7 @@
           class="inline-flex items-center rounded-control px-5 py-2.5 text-sm font-semibold transition"
           :class="
             filtered
-              ? 'border border-border text-fg hover:border-primary hover:text-primary'
+              ? 'border border-border text-fg hover:border-primary hover:text-primary-deep'
               : 'bg-primary-fill text-white hover:bg-primary-fill-hover'
           "
         >
@@ -157,38 +157,9 @@ const gridClass = computed(() =>
 
 const resultsKey = computed(() => props.tours.map((tour) => tour.id).join(","));
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const localePath = useLocalePath();
-
-// Local date formatter (mirrors HomeTours): render an ISO date in the active
-// locale, pass through anything already formatted or unparseable.
-function formatDate(value?: string | null) {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(d);
-}
-
-function toCardProps(tour: TourCardData) {
-  const online = tour.attendance?.value === "online";
-  return {
-    image: tour.image,
-    title: tour.title,
-    subtitle: tour.subtitle ?? undefined,
-    badge: tour.attendance?.label ?? "",
-    badgeTone: (online ? "online" : "inperson") as "online" | "inperson",
-    date: formatDate(tour.date_from),
-    location: tour.location ?? "",
-    durationLabel: tour.duration ?? "",
-    description: tour.description ?? "",
-    price: Number(tour.price) || 0,
-    to: localePath(`/tours/${tour.id}`),
-  };
-}
+const toCardProps = useTourScheduleCardProps();
 </script>
 
 <style scoped>

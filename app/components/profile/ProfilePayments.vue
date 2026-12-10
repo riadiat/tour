@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+  <section class="flex flex-col gap-4 rounded-panel border border-border bg-surface p-5 sm:p-6">
     <h2 class="text-xl font-bold text-primary-darkest">{{ t("profile.payments_title") }}</h2>
 
     <p v-if="loading" class="text-sm text-fg-muted">{{ t("profile.loading") }}</p>
@@ -15,8 +15,8 @@
         class="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
       >
         <div class="flex min-w-0 flex-col gap-1 text-start">
-          <p class="truncate text-[15px] font-semibold text-fg">{{ p.title || p.bookingCode }}</p>
-          <p class="text-[13px] text-fg-muted">
+          <p class="truncate text-ui font-semibold text-fg">{{ p.title || p.bookingCode }}</p>
+          <p class="text-meta text-fg-muted">
             <span dir="ltr">{{ p.bookingCode }}</span>
             <template v-if="p.date"> · {{ formatDisplayDate(p.date, locale) }}</template>
             <template v-if="p.method"> · {{ p.method }}</template>
@@ -24,7 +24,7 @@
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-2.5">
-          <span v-if="p.amount != null" class="text-[15px] font-bold text-primary-darkest">{{ sar(p.amount) }}</span>
+          <span v-if="p.amount != null" class="text-ui font-bold text-primary-darkest">{{ sar(p.amount) }}</span>
           <span
             v-if="p.status"
             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
@@ -38,7 +38,7 @@
           <button
             v-if="p.hasInvoice && p.bookingCode"
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-control border border-primary px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+            class="inline-flex items-center gap-1.5 rounded-control border border-primary px-3 py-1.5 text-xs font-semibold text-primary-deep transition hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
             :disabled="downloading === p.id"
             :aria-busy="downloading === p.id || undefined"
             @click="onInvoice(p)"
@@ -50,7 +50,7 @@
       </li>
     </ul>
 
-    <p v-if="invoiceError" class="text-[13px] font-semibold text-danger" role="alert">{{ invoiceError }}</p>
+    <p v-if="invoiceError" class="text-meta font-semibold text-danger-deep" role="alert">{{ invoiceError }}</p>
   </section>
 </template>
 
@@ -68,9 +68,9 @@ const downloading = ref<string | null>(null);
 const invoiceError = ref<string | null>(null);
 
 function tone(value: string) {
-  if (value === "paid" || value === "confirmed" || value === "completed") return "bg-success/10 text-success";
+  if (value === "paid" || value === "confirmed" || value === "completed") return "bg-success/10 text-success-deep";
   if (value === "refunded" || value === "cancelled" || value === "failed") return "bg-fg-muted/10 text-fg-muted";
-  return "bg-accent/10 text-accent";
+  return "bg-accent/10 text-accent-deep";
 }
 
 async function onInvoice(p: MyPayment) {

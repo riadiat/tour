@@ -7,7 +7,7 @@
   <component
     :is="to ? NuxtLink : 'div'"
     :to="to ? localePath(to) : undefined"
-    class="group flex flex-col items-center gap-2 rounded-surface border border-border bg-surface px-4 py-4 text-center transition duration-300 ease-state hover:-translate-y-1 hover:border-transparent hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group flex flex-col items-center gap-2 rounded-surface border border-border bg-surface px-4 py-4 text-center transition duration-300 ease-state hover:-translate-y-1 hover:border-transparent hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
     <!-- Avatar: circular, white rim + soft glow, floats above the card. -->
     <div
@@ -36,7 +36,7 @@
     <h3 class="text-xl font-bold leading-tight text-fg md:text-[22px]">
       {{ guide.name }}
     </h3>
-    <p class="text-[15px] font-medium text-primary">{{ guide.role }}</p>
+    <p class="text-ui font-medium text-primary-deep">{{ guide.role }}</p>
 
     <!-- Location: city then pin, left-to-right as in the design. Hidden when
          the guide has no city set (live profiles may omit it). -->
@@ -53,7 +53,7 @@
       class="flex items-center gap-1"
       :aria-label="ratingLabel"
     >
-      <span class="text-[17px] font-bold text-fg">{{ guide.rating.toFixed(1) }}</span>
+      <span class="text-lead font-bold text-fg">{{ guide.rating.toFixed(1) }}</span>
       <AppIcon :path="mdiStar" :size="20" class="shrink-0 text-warning" />
     </p>
   </component>

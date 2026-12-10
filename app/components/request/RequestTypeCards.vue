@@ -17,10 +17,10 @@
       type="button"
       role="radio"
       :aria-checked="form.requestType === type.value"
-      class="flex flex-col items-center gap-2 rounded-card border p-5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      class="flex flex-col items-center gap-2 rounded-card border p-5 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       :class="
         form.requestType === type.value
-          ? 'border-primary bg-primary/5 ring-1 ring-primary'
+          ? 'border-primary-fill bg-primary/5 ring-1 ring-primary-fill'
           : errors.requestType
             ? 'border-danger bg-surface hover:border-primary/40'
             : 'border-border bg-surface hover:border-primary/40'
@@ -42,7 +42,7 @@
       <span v-if="type.desc" class="text-sm leading-relaxed text-fg-muted">{{ type.desc }}</span>
     </button>
   </div>
-  <p v-if="errors.requestType" id="request-type-error" class="text-xs text-danger">{{ errors.requestType }}</p>
+  <p v-if="errors.requestType" id="request-type-error" class="text-xs text-danger-deep">{{ errors.requestType }}</p>
   </div>
 </template>
 

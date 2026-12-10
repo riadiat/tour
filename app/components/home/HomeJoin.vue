@@ -3,24 +3,24 @@
     <div class="mx-auto max-w-container px-4 py-14 md:px-8 md:py-20">
       <h2 id="home-join-title" class="sr-only">{{ t("home.join.heading") }}</h2>
       <div data-reveal="stagger" class="grid gap-6 lg:grid-cols-2 lg:gap-8">
-        <!-- Each CTA is a self-contained, theme-independent brand card: the first is
-             always dark (teal accents), the second always light mint (ember accents),
-             matching the Figma design regardless of light/dark mode. Content is
+        <!-- Each CTA is a self-contained brand card: the first is always dark teal,
+             the second a soft teal tint that follows light/dark mode (ember only
+             on the feature dots). Content is
              start-aligned so it reads naturally right→left in Arabic and left→right
              in English via logical utilities — no hardcoded sides. -->
         <article
           v-for="cta in ctas"
           :key="cta.key"
-          class="flex flex-col gap-6 rounded-[24px] p-6 md:p-10"
+          class="flex flex-col gap-6 rounded-3xl p-6 md:p-10"
           :class="cta.card"
         >
           <!-- Heading block -->
           <div class="flex flex-col items-start gap-3 text-start">
-            <p class="text-[13px] font-semibold" :class="cta.eyebrow">{{ cta.label }}</p>
+            <p class="text-meta font-semibold" :class="cta.eyebrow">{{ cta.label }}</p>
             <h3 class="text-2xl font-bold leading-snug sm:text-[28px]" :class="cta.heading">
               {{ cta.title }}
             </h3>
-            <p class="text-[15px] leading-relaxed" :class="cta.body">{{ cta.description }}</p>
+            <p class="text-ui leading-relaxed" :class="cta.body">{{ cta.description }}</p>
           </div>
 
           <!-- Feature list — dot sits at the start (right in RTL, left in LTR). -->
@@ -28,7 +28,7 @@
             <li
               v-for="(feature, i) in cta.features"
               :key="i"
-              class="flex items-center gap-2.5 text-[15px]"
+              class="flex items-center gap-2.5 text-ui"
               :class="cta.feature"
             >
               <span class="size-2 shrink-0 rounded-full" :class="cta.dot" aria-hidden="true" />
@@ -39,7 +39,7 @@
           <!-- CTA button — hugs its content, aligned to the start of the card. -->
           <NuxtLink
             :to="cta.to"
-            class="mt-auto inline-flex items-center justify-center self-start rounded-xl px-7 py-3.5 text-base font-bold text-white shadow-card transition duration-300 ease-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="mt-auto inline-flex items-center justify-center self-start rounded-xl px-7 py-3.5 text-base font-bold shadow-card transition duration-300 ease-state focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="cta.button"
           >
             {{ cta.cta }}
@@ -62,22 +62,24 @@ const { data: home } = useToursHome();
 
 const THEME = {
   company: {
-    card: "bg-[#0e1113]",
-    eyebrow: "text-[#5fd4c7]",
+    card: "bg-primary-darkest",
+    eyebrow: "text-primary-light",
     heading: "text-white",
-    body: "text-[#9aa6a9]",
+    body: "text-white/75",
     feature: "text-white",
-    dot: "bg-[#5fd4c7]",
-    button: "bg-[#0f9e93] hover:bg-[#0c8379] focus-visible:ring-[#0f9e93]",
+    dot: "bg-primary-light",
+    // Dark-teal surface: bright teal button with darkest-teal ink (5.1:1).
+    button: "bg-primary text-primary-darkest hover:bg-primary-light focus-visible:ring-primary-light",
   },
   guide: {
-    card: "bg-[#e9f5f2] dark:bg-[#14201e]",
-    eyebrow: "text-[#0c7c74] dark:text-[#5fd4c7]",
-    heading: "text-[#17323a] dark:text-white",
-    body: "text-[#4a5f66] dark:text-[#9aa6a9]",
-    feature: "text-[#17323a] dark:text-[#e6e9ea]",
-    dot: "bg-[#f2762e]",
-    button: "bg-[#f2762e] hover:bg-[#dd6624] focus-visible:ring-[#f2762e]",
+    card: "bg-primary/10",
+    eyebrow: "text-primary-deep",
+    heading: "text-fg",
+    body: "text-fg-muted",
+    feature: "text-fg",
+    // Ember stays a spark (the dots); the action is teal like every action.
+    dot: "bg-accent",
+    button: "bg-primary-fill text-white hover:bg-primary-fill-hover focus-visible:ring-primary-fill",
   },
 } as const;
 

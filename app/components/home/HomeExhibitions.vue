@@ -17,7 +17,7 @@
 
         <NuxtLink
           :to="localePath('/exhibitions')"
-          class="inline-flex shrink-0 items-center gap-1.5 text-lg font-semibold text-primary transition hover:text-primary-deep md:text-xl"
+          class="inline-flex shrink-0 items-center gap-1.5 text-lg font-semibold text-primary-deep transition hover:text-primary-deep md:text-xl"
         >
           {{ t("home.exhibitions.more") }}
           <AppIcon :path="mdiChevronLeft" :size="22" class="ltr:rotate-180" />

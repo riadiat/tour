@@ -1,6 +1,6 @@
 <template>
   <div v-if="pending" class="flex flex-col gap-3" aria-busy="true">
-    <div v-for="i in rows" :key="i" class="animate-pulse rounded-[12px] bg-surface-muted" :class="rowClass" />
+    <div v-for="i in rows" :key="i" class="animate-pulse rounded-xl bg-surface-muted" :class="rowClass" />
   </div>
 
   <div

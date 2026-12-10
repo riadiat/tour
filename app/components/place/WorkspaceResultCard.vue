@@ -46,15 +46,15 @@
         <span class="truncate">{{ place.location }}</span>
       </p>
 
-      <ul v-if="place.amenities.length" class="mt-auto flex flex-wrap gap-2 rounded-[10px] bg-bg p-1.5">
+      <ul v-if="place.amenities.length" class="mt-auto flex flex-wrap gap-2 rounded-tile bg-bg p-1.5">
         <li
           v-for="a in place.amenities.slice(0, 4)"
           :key="a"
-          class="rounded-[7px] bg-surface px-2 py-1 text-[11px] text-fg-muted"
+          class="rounded-control bg-surface px-2 py-1 text-xs text-fg-muted"
         >
           {{ a }}
         </li>
-        <li v-if="place.amenities.length > 4" class="px-2 py-1 text-[11px] font-bold text-fg-muted">
+        <li v-if="place.amenities.length > 4" class="px-2 py-1 text-xs font-bold text-fg-muted">
           +{{ place.amenities.length - 4 }}
         </li>
       </ul>
@@ -72,7 +72,7 @@
       </div>
       <NuxtLink
         :to="to"
-        class="ms-auto inline-flex h-10 items-center justify-center rounded-[10px] bg-primary px-5 sm:ms-0 sm:mt-auto font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        class="ms-auto inline-flex h-10 items-center justify-center rounded-tile bg-primary-fill px-5 sm:ms-0 sm:mt-auto font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         {{ t("workspaces.view_details") }}
       </NuxtLink>

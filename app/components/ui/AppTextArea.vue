@@ -15,7 +15,7 @@
       :class="hasError ? 'border-danger' : 'border-border'"
     />
 
-    <p v-if="hasError" class="text-xs text-danger">{{ errorMessage }}</p>
+    <p v-if="hasError" class="text-xs text-danger-deep">{{ errorMessage }}</p>
     <p v-else-if="hint" class="text-xs text-fg-muted">{{ hint }}</p>
   </div>
 </template>

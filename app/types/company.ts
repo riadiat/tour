@@ -15,6 +15,8 @@ export interface CompanyStat {
   label?: string;
   caption?: string;
   tone?: StatTone;
+  /** Makes the whole tile a link (e.g. new requests → the requests inbox). */
+  to?: string;
 }
 
 /** A soft status pill (label + tone). */
@@ -26,24 +28,6 @@ export interface CompanyStatus {
 /* ---------------------------------------------------------------- Requests */
 
 export type RequestStatus = "new" | "offered" | "accepted" | "closed";
-
-/** A customer trip request matched to the company. */
-export interface CustomerRequest {
-  id: string;
-  /** Short public reference, e.g. "RQ-0418". */
-  ref: string;
-  status: RequestStatus;
-  /** "العلا · مجموعة · 8 أشخاص". */
-  title: string;
-  dates: string;
-  budget: string;
-  /** "إقامة · مواصلات · مرشد". */
-  services: string;
-  /** Hours left to send an offer — drives the countdown tone. */
-  hoursLeft: number;
-  /** Match score 0–100. */
-  match: number;
-}
 
 /* ------------------------------------------------------------------- Offer */
 

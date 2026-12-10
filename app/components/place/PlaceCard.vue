@@ -36,19 +36,19 @@
         <!-- Arrows (logical start/end sides) -->
         <button
           type="button"
-          class="absolute start-3 top-1/2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-fg shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="absolute start-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-card transition before:absolute before:-inset-1 before:content-[''] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
           :aria-label="prevLabel"
           @click="step(-1)"
         >
-          <AppIcon :path="mdiChevronRight" :size="16" />
+          <AppIcon :path="mdiChevronRight" :size="18" class="ltr:-scale-x-100" />
         </button>
         <button
           type="button"
-          class="absolute end-3 top-1/2 z-10 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-fg shadow-card backdrop-blur transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="absolute end-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-card transition before:absolute before:-inset-1 before:content-[''] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
           :aria-label="nextLabel"
           @click="step(1)"
         >
-          <AppIcon :path="mdiChevronLeft" :size="16" />
+          <AppIcon :path="mdiChevronLeft" :size="18" class="ltr:-scale-x-100" />
         </button>
 
         <!-- Dots -->
@@ -56,7 +56,7 @@
           <span
             v-for="(img, i) in images"
             :key="i"
-            class="h-1.5 rounded-full bg-white transition-all"
+            class="h-1.5 rounded-full bg-white transition-[width,opacity] motion-reduce:transition-none"
             :class="i === active ? 'w-4 opacity-100' : 'w-1.5 opacity-60'"
           />
         </div>
@@ -69,7 +69,7 @@
       <div v-if="statusLabel || typeLabel" class="flex items-center justify-between gap-2">
         <span
           v-if="statusLabel"
-          class="inline-flex items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold text-danger"
+          class="inline-flex items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold text-danger-deep"
         >
           {{ statusLabel }}
         </span>
@@ -96,8 +96,8 @@
       <!-- Price -->
       <div v-if="price" class="flex items-center gap-1.5">
         <AppIcon :path="mdiCashMultiple" :size="18" class="shrink-0 text-primary-deep" />
-        <span class="text-sm font-bold text-danger">{{ priceUnit }}</span>
-        <span class="text-base font-bold text-danger" dir="ltr">{{ price }} {{ currency }}</span>
+        <span class="text-sm font-bold text-danger-deep">{{ priceUnit }}</span>
+        <span class="text-base font-bold text-danger-deep" dir="ltr">{{ price }} {{ currency }}</span>
       </div>
 
       <!-- Amenities -->
@@ -116,14 +116,14 @@
         <NuxtLink
           v-if="to"
           :to="to"
-          class="flex h-12 flex-1 items-center justify-center rounded-surface bg-primary px-4 font-medium text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          class="flex h-12 flex-1 items-center justify-center rounded-surface bg-primary-fill px-4 font-medium text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           {{ detailLabel }}
         </NuxtLink>
         <button
           v-else
           type="button"
-          class="flex h-12 flex-1 items-center justify-center rounded-surface bg-primary px-4 font-medium text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          class="flex h-12 flex-1 items-center justify-center rounded-surface bg-primary-fill px-4 font-medium text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           @click="emit('view')"
         >
           {{ detailLabel }}
@@ -131,7 +131,7 @@
 
         <button
           type="button"
-          class="flex h-12 w-14 shrink-0 items-center justify-center rounded-surface bg-primary/10 text-primary-deep transition hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="flex h-12 w-14 shrink-0 items-center justify-center rounded-surface bg-primary/10 text-primary-deep transition hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
           :aria-label="shareLabel"
           @click="emit('share')"
         >

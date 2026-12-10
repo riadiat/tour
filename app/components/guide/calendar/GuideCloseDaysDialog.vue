@@ -14,7 +14,7 @@
         </label>
       </div>
 
-      <p v-if="message" class="text-sm text-danger" role="alert">{{ message }}</p>
+      <p v-if="message" class="text-sm text-danger-deep" role="alert">{{ message }}</p>
     </form>
 
     <template #footer>
@@ -42,7 +42,7 @@ const { t } = useI18n();
 const formId = useId();
 
 const inputClass =
-  "h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm text-fg outline-none transition focus:border-primary focus:shadow-focus-teal";
+  "h-11 w-full rounded-tile border border-border bg-surface px-3.5 text-sm text-fg outline-none transition focus:border-primary focus:shadow-focus-teal";
 
 const from = ref("");
 const to = ref("");

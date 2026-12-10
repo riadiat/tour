@@ -9,8 +9,9 @@
 // /request and English at /en/request.
 const { t } = useI18n();
 
-useSeoMeta({
+usePageSeo({
   title: () => t("request.seo_title"),
   description: () => t("request.seo_description"),
+  breadcrumbs: () => [{ name: t("request.breadcrumb") }],
 });
 </script>

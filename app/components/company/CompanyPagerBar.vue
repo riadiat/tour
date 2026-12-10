@@ -1,7 +1,7 @@
 <template>
   <!-- Range on the start edge, previous / next on the end. -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-[13px] text-fg-muted">
+    <p class="text-meta text-fg-muted">
       {{ t("company.common.showing", { from: pager.from, to: pager.to, total: pager.total }) }}
     </p>
     <div v-if="pager.hasPrev || pager.hasNext" class="flex items-center gap-2">

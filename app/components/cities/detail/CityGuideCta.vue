@@ -6,7 +6,7 @@
       class="flex flex-col gap-8 rounded-card bg-primary-darkest p-7 text-start md:p-10 lg:flex-row lg:items-center lg:justify-between"
     >
       <div class="flex flex-col gap-4">
-        <p class="text-sm font-semibold text-primary">
+        <p class="text-sm font-semibold text-primary-light">
           {{ t("cities.guide_cta.eyebrow") }}
         </p>
         <h2 class="text-2xl font-bold text-white md:text-3xl">
@@ -18,7 +18,7 @@
             :key="i"
             class="flex items-center gap-2.5 text-white/90"
           >
-            <AppIcon :path="mdiCheck" :size="18" class="shrink-0 text-primary" />
+            <AppIcon :path="mdiCheck" :size="18" class="shrink-0 text-primary-light" />
             <span>{{ benefit }}</span>
           </li>
         </ul>
@@ -27,7 +27,7 @@
       <div class="flex shrink-0 flex-col items-start gap-3 lg:items-center">
         <button
           type="button"
-          class="inline-flex items-center rounded-control bg-accent px-7 py-3.5 text-base font-bold text-white shadow-card transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+          class="inline-flex items-center rounded-control bg-primary-fill px-7 py-3.5 text-base font-bold text-white shadow-card transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
           @click="emit('buy')"
         >
           {{ t("cities.guide_cta.button", { price }) }}

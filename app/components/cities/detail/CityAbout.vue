@@ -22,7 +22,7 @@
           :key="i"
           class="flex items-center justify-between gap-4 rounded-surface border border-border bg-surface px-4 py-3.5 text-start"
         >
-          <dt class="shrink-0 text-sm text-fg-subtle">{{ fact.label }}</dt>
+          <dt class="shrink-0 text-sm text-fg-muted">{{ fact.label }}</dt>
           <dd class="font-semibold text-fg">{{ fact.value }}</dd>
         </div>
       </dl>

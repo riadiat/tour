@@ -47,7 +47,7 @@
           <section class="ws-section !border-0 !pt-0" aria-labelledby="ws-about">
             <h2 id="ws-about" class="ws-title">{{ t("workspaces.detail.about") }}</h2>
 
-            <ul v-if="openDays.length" class="flex flex-col gap-2 text-[15px] text-fg-muted">
+            <ul v-if="openDays.length" class="flex flex-col gap-2 text-ui text-fg-muted">
               <li class="flex items-start gap-2">
                 <AppIcon :path="mdiCalendarBlankOutline" :size="20" class="mt-0.5 shrink-0 text-primary-deep" />
                 <span>{{ openDays }}</span>
@@ -65,7 +65,7 @@
               <li
                 v-for="chip in chips"
                 :key="chip.key"
-                class="inline-flex h-14 items-center gap-2.5 rounded-xl border border-border bg-surface px-4 text-[15px] font-bold text-fg"
+                class="inline-flex h-14 items-center gap-2.5 rounded-xl border border-border bg-surface px-4 text-ui font-bold text-fg"
               >
                 <AppIcon :path="chip.icon" :size="22" class="text-primary-deep" />
                 {{ chip.label }}
@@ -98,8 +98,8 @@
           <section v-if="place.features.length" class="ws-section" aria-labelledby="ws-features">
             <h2 id="ws-features" class="ws-title">{{ t("workspaces.detail.features") }}</h2>
             <ul class="grid grid-cols-1 gap-x-6 gap-y-4 min-[480px]:grid-cols-2 md:grid-cols-3">
-              <li v-for="f in visibleFeatures" :key="f.id" class="flex items-center gap-3 text-[15px] text-fg">
-                <span class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary-deep">
+              <li v-for="f in visibleFeatures" :key="f.id" class="flex items-center gap-3 text-ui text-fg">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-tile bg-primary/10 text-primary-deep">
                   <AppIcon :path="mdiCheckCircleOutline" :size="20" />
                 </span>
                 {{ f.title }}
@@ -126,7 +126,7 @@
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
               />
-              <span class="absolute end-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+              <span class="absolute end-3 top-3 rounded-full bg-primary-fill px-3 py-1 text-xs font-bold text-white">
                 {{ t("workspaces.detail.our_location") }}
               </span>
             </div>
@@ -136,8 +136,8 @@
           <section v-if="place.rules.length" class="ws-section" aria-labelledby="ws-rules">
             <h2 id="ws-rules" class="ws-title">{{ t("workspaces.detail.rules") }}</h2>
             <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <li v-for="rule in place.rules" :key="rule" class="flex items-center gap-3 text-[15px] text-fg">
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary-deep">
+              <li v-for="rule in place.rules" :key="rule" class="flex items-center gap-3 text-ui text-fg">
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-tile bg-primary/10 text-primary-deep">
                   <AppIcon :path="mdiCheck" :size="18" />
                 </span>
                 {{ rule }}
@@ -211,7 +211,7 @@
                 :href="bookingUrl"
                 target="_blank"
                 rel="noopener"
-                class="flex h-[52px] items-center justify-center gap-2 rounded-control bg-primary px-4 text-[17px] font-bold text-white transition hover:bg-primary-deep active:scale-[0.98]"
+                class="flex h-[52px] items-center justify-center gap-2 rounded-control bg-primary-fill px-4 text-lead font-bold text-white transition hover:bg-primary-fill-hover active:scale-[0.98]"
               >
                 {{ t("workspaces.detail.book") }}
                 <AppIcon :path="mdiOpenInNew" :size="18" />

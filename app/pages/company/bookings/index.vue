@@ -1,12 +1,7 @@
 <template>
   <div class="flex flex-col gap-6">
-    <CompanyPageHeader :title="t('company.nav.bookings')" :subtitle="t('company.bookings.subtitle')">
-      <template v-if="!unavailable" #actions>
-        <CompanyButton variant="outline" :icon="mdiMicrosoftExcel" :disabled="!filtered.length" @click="exportCsv">
-          {{ t("company.common.export_excel") }}
-        </CompanyButton>
-      </template>
-    </CompanyPageHeader>
+    <!-- "تصدير Excel" is hidden until an export endpoint exists. -->
+    <CompanyPageHeader :title="t('company.nav.bookings')" :subtitle="t('company.bookings.subtitle')" />
 
     <CompanyComingSoon v-if="unavailable" section />
 
@@ -39,9 +34,14 @@
             <CompanyStatusBadge :label="row.status.label" :tone="row.status.tone" />
           </template>
           <template #cell-manage="{ row }">
-            <NuxtLink :to="to(`/bookings/${row.code}`)" class="font-semibold text-primary hover:text-primary-deep">
-              {{ t("company.bookings.manage") }}
-            </NuxtLink>
+            <span class="flex items-center gap-3 whitespace-nowrap">
+              <NuxtLink :to="to(`/bookings/${row.code}`)" class="font-semibold text-primary-deep hover:underline">
+                {{ t("company.bookings.manage") }}
+              </NuxtLink>
+              <button type="button" class="font-semibold text-fg-muted transition hover:text-primary-deep" @click="messageCode = row.code">
+                {{ t("company.booking.message.action") }}
+              </button>
+            </span>
           </template>
           <template #footer>
             <CompanyPagerBar :pager="pager" />
@@ -49,11 +49,12 @@
         </CompanyDataTable>
       </CompanyLoadState>
     </template>
+
+    <CompanyBookingMessageDialog :code="messageCode" @close="messageCode = null" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiMicrosoftExcel } from "@mdi/js";
 import type { ChipTab } from "~/components/company/CompanyChipTabs.vue";
 import type { TableColumn } from "~/components/company/CompanyDataTable.vue";
 import type { BookingFilter } from "~/composables/useCompanyBookings";
@@ -63,23 +64,18 @@ definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
 const { sar } = useMoney();
-const { rows, filtered, visible, pager, stats, filter, search, pending, error, unavailable, refresh } = useCompanyBookings();
+const { rows, visible, pager, stats, filter, search, pending, error, unavailable, refresh } = useCompanyBookings();
 
 const FILTERS: BookingFilter[] = ["all", "upcoming", "awaiting_payment", "ongoing", "completed", "cancelled"];
 const tabs = computed<ChipTab<BookingFilter>[]>(() =>
   FILTERS.map((f) => ({ value: f, label: t(`company.bookings.filters.${f}`) }))
 );
 
+/** Booking whose customer is being messaged. */
+const messageCode = ref<string | null>(null);
+
 const COLS = ["code", "customer", "tour", "dates", "travelers", "amount", "payment", "status", "manage"] as const;
 const columns = computed<TableColumn[]>(() => COLS.map((key) => ({ key, label: key === "manage" ? "" : t(`company.bookings.cols.${key}`) })));
-
-function exportCsv() {
-  downloadCsv(
-    "bookings.csv",
-    COLS.slice(0, -1).map((k) => t(`company.bookings.cols.${k}`)),
-    filtered.value.map((r) => [r.code, r.customer, r.tour, r.dates, r.travelers ?? "", r.amount ?? "", r.payment?.label ?? "", r.status.label])
-  );
-}
 
 useSeoMeta({ title: () => t("company.nav.bookings") });
 </script>

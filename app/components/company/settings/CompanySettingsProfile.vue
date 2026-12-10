@@ -7,7 +7,7 @@
         <div>
           <p class="text-sm font-bold text-fg">{{ t("company.settings.logo") }}</p>
           <p class="text-xs text-fg-muted">{{ t("company.settings.logo_hint") }}</p>
-          <p v-if="logoError" class="text-xs text-danger" role="alert">{{ logoError }}</p>
+          <p v-if="logoError" class="text-xs text-danger-deep" role="alert">{{ logoError }}</p>
         </div>
       </div>
       <CompanyButton variant="outline" @click="fileInput?.click()">{{ t("company.settings.change_logo") }}</CompanyButton>

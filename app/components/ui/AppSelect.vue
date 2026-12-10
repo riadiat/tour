@@ -13,7 +13,7 @@
         class="w-full appearance-none rounded-control border bg-surface px-3.5 py-2.5 pe-10 text-fg outline-none transition focus:border-primary focus:shadow-focus-teal disabled:cursor-not-allowed disabled:opacity-60"
         :class="[
           hasError ? 'border-danger' : 'border-border',
-          isEmpty ? 'text-fg-subtle' : 'text-fg',
+          isEmpty ? 'text-fg-muted' : 'text-fg',
         ]"
       >
         <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
@@ -33,7 +33,7 @@
       </span>
     </div>
 
-    <p v-if="hasError" class="text-xs text-danger">{{ errorMessage }}</p>
+    <p v-if="hasError" class="text-xs text-danger-deep">{{ errorMessage }}</p>
     <p v-else-if="hint" class="text-xs text-fg-muted">{{ hint }}</p>
   </div>
 </template>

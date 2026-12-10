@@ -17,14 +17,14 @@
         class="shrink-0 lg:flex lg:w-64 lg:justify-center lg:border-e lg:border-border lg:self-stretch lg:items-center"
       >
         <NuxtImg
-          src="/brand/logo-light.svg"
+          src="/img/brand/logo-light.svg"
           :alt="t('brand')"
           width="108"
           height="40"
           class="h-8 w-auto lg:h-10 dark:hidden"
         />
         <NuxtImg
-          src="/brand/logo-dark.svg"
+          src="/img/brand/logo-dark.svg"
           :alt="t('brand')"
           width="108"
           height="40"
@@ -36,7 +36,7 @@
         <!-- Back to the public site. -->
         <NuxtLink
           :to="localePath('/')"
-          class="inline-flex items-center gap-3 text-lg font-semibold text-primary transition hover:text-primary-deep"
+          class="inline-flex items-center gap-3 text-lg font-semibold text-primary-deep transition hover:text-primary-deep"
         >
           <span class="hidden sm:inline">{{ t("company.back_home") }}</span>
           <span class="grid h-[23px] w-[25px] place-items-center rounded bg-fg-subtle/15">
@@ -47,12 +47,13 @@
         <!-- Search, alerts and avatar sit on the end edge. -->
         <div class="flex shrink-0 items-center gap-3 lg:gap-6">
           <label
-            class="hidden h-[42px] w-[182px] items-center gap-1 rounded-full bg-fg-subtle/15 px-4 text-fg-subtle md:flex"
+            class="hidden h-[42px] w-[182px] items-center gap-1 rounded-full bg-fg-subtle/15 px-4 text-fg-muted transition focus-within:ring-2 focus-within:ring-primary-fill md:flex"
           >
             <AppIcon :path="mdiMagnify" :size="16" class="shrink-0" />
             <input
               type="search"
               :placeholder="t('company.search_placeholder')"
+              :aria-label="t('company.search_placeholder')"
               class="w-full min-w-0 bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle"
             />
           </label>
@@ -60,7 +61,7 @@
           <button
             type="button"
             :aria-label="t('company.notifications')"
-            class="relative grid size-10 place-items-center rounded-full bg-danger/10 text-danger transition hover:bg-danger/15 lg:size-[42px]"
+            class="relative grid size-10 place-items-center rounded-full bg-danger/10 text-danger-deep transition hover:bg-danger/15 lg:size-[42px]"
           >
             <AppIcon :path="mdiBellOutline" :size="20" />
             <span class="absolute end-2 top-2 size-2 rounded-full bg-danger ring-2 ring-surface" />

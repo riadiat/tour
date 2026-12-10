@@ -9,8 +9,8 @@
     </div>
 
     <NuxtLink
-      :to="localePath('/request')"
-      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      :to="requestLink"
+      class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-fill px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
     >
       <AppIcon :path="mdiSendOutline" :size="18" />
       {{ t("plan.custom.cta") }}
@@ -22,5 +22,7 @@
 import { mdiSendOutline } from "@mdi/js";
 
 const { t } = useI18n();
-const localePath = useLocalePath();
+// Prefilled with the visitor's text, destination, people, dates, budget and
+// interests, so /request opens ready to send.
+const { requestLink } = usePlanner();
 </script>

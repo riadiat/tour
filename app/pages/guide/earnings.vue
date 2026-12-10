@@ -19,14 +19,6 @@
       </div>
     </div>
 
-    <!-- The endpoint isn't live yet: say so instead of showing an error. -->
-    <p
-      v-else-if="unavailable"
-      class="rounded-card border border-dashed border-border bg-surface px-6 py-12 text-center text-fg-muted"
-    >
-      {{ t("guide.earnings.unavailable") }}
-    </p>
-
     <!-- Error: nothing is shown in place of the real figures. -->
     <div
       v-else-if="error && !loaded"
@@ -41,21 +33,12 @@
       <CompanyStatGrid :stats="kpis" />
 
       <!-- Chart leads on the start; the balance column trails on the end. -->
-      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <GuideEarningsChart v-model:year="year" :months="earnings.months" :years="years" />
 
-        <div class="flex flex-col gap-5">
-          <GuideEarningsWithdraw
-            :available="earnings.available"
-            :bank="earnings.bank"
-            :auto-payout="earnings.autoPayout"
-            :last-payout="earnings.lastPayout"
-            :busy="withdrawing"
-            :error="withdrawError"
-            :done="withdrawn"
-            @withdraw="onWithdraw"
-          />
+        <div class="flex min-w-0 flex-col gap-5">
           <GuideEarningsSources v-if="earnings.sources.length" :title="sourcesTitle" :sources="earnings.sources" />
+          <GuideEarningsWithdraw />
         </div>
       </div>
 
@@ -65,7 +48,7 @@
           <button
             v-if="earnings.rows.length > RECENT"
             type="button"
-            class="text-sm text-primary transition hover:text-primary-deep"
+            class="text-sm text-primary-deep transition hover:text-primary-deep"
             @click="showAll = !showAll"
           >
             {{ showAll ? t("guide.earnings.show_less") : t("guide.view_all") }}
@@ -91,11 +74,9 @@ const RECENT = 5;
 
 const { t, locale } = useI18n();
 const { sar } = useMoney();
-const { year, years, earnings, loaded, pending, error, unavailable, refresh, withdraw, withdrawing, withdrawError } =
-  useGuideEarnings();
+const { year, years, earnings, loaded, pending, error, refresh } = useGuideEarnings();
 
 const showAll = ref(false);
-const withdrawn = ref(false);
 
 /** The month the KPIs describe: this month, or December of a past year. */
 const focusMonth = computed(() => (year.value === new Date().getFullYear() ? new Date().getMonth() : 11));
@@ -114,7 +95,6 @@ const kpis = computed<CompanyStat[]>(() => {
   if (!e) return [];
   const change = e.monthChange;
   return [
-    { key: "available", label: t("guide.earnings.kpi.available"), value: money(e.available), tone: "teal" },
     {
       key: "month",
       label: t("guide.earnings.kpi.month", { month: monthName() }),
@@ -122,40 +102,31 @@ const kpis = computed<CompanyStat[]>(() => {
       caption:
         change == null ? undefined : t("guide.earnings.kpi.month_change", { n: `${change > 0 ? "+" : ""}${change}`, month: monthName(-1) }),
     },
-    { key: "pending", label: t("guide.earnings.kpi.pending"), value: money(e.pending), caption: t("guide.earnings.kpi.pending_note") },
-    { key: "year", label: t("guide.earnings.kpi.year", { year: year.value }), value: money(e.yearTotal) },
+    { key: "year", label: t("guide.earnings.kpi.year", { year: year.value }), value: money(e.yearTotal), tone: "teal" },
+    { key: "own", label: t("guide.earnings.source.own"), value: money(e.totals.own) },
+    {
+      key: "others",
+      label: t("guide.earnings.kpi.assignments_private"),
+      value: money(e.totals.assignment == null && e.totals.private == null ? null : (e.totals.assignment ?? 0) + (e.totals.private ?? 0)),
+    },
   ];
 });
 
-const sourcesTitle = computed(() => t("guide.earnings.sources_title", { month: monthName() }));
+const sourcesTitle = computed(() => t("guide.earnings.sources_title", { month: year.value }));
 
 const visibleRows = computed(() => {
   const rows = earnings.value?.rows ?? [];
   return showAll.value ? rows : rows.slice(0, RECENT);
 });
 
-async function onWithdraw() {
-  const amount = earnings.value?.available;
-  if (!amount || !window.confirm(t("guide.earnings.withdraw_confirm", { amount: sar(amount) }))) return;
-  withdrawn.value = await withdraw();
-}
-
 /** Downloads the loaded year's transactions as a CSV statement (Excel-friendly BOM). */
 function exportStatement() {
   const rows = earnings.value?.rows ?? [];
   if (!rows.length) return;
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const header = ["date", "description", "type", "gross", "fee", "net", "status"].map((k) => t(`guide.earnings.col.${k}`));
+  const header = ["date", "description", "type", "gross"].map((k) => t(`guide.earnings.col.${k}`));
   const lines = rows.map((r) =>
-    [
-      r.at.slice(0, 10),
-      r.description,
-      t(`guide.earnings.type.${r.type}`),
-      r.gross ?? "",
-      r.fee ?? "",
-      r.net ?? "",
-      r.statusLabel || t(`guide.earnings.status.${r.status}`),
-    ]
+    [r.at.slice(0, 10), r.description, t(`guide.earnings.type.${r.type}`), r.amount ?? ""]
       .map(cell)
       .join(",")
   );
@@ -168,7 +139,6 @@ function exportStatement() {
 
 watch(year, () => {
   showAll.value = false;
-  withdrawn.value = false;
 });
 
 useSeoMeta({ title: () => t("guide.earnings.title") });

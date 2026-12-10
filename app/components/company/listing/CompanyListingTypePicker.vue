@@ -24,7 +24,7 @@
           </span>
           {{ t(`company.listing.kinds.${kind}.title`) }}
         </span>
-        <span class="text-[13px] leading-6 text-fg-muted">{{ t(`company.listing.kinds.${kind}.body`) }}</span>
+        <span class="text-meta leading-6 text-fg-muted">{{ t(`company.listing.kinds.${kind}.body`) }}</span>
       </button>
     </div>
   </CompanySectionCard>

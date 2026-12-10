@@ -19,7 +19,7 @@
       </button>
       <button
         type="button"
-        class="inline-flex items-center justify-center rounded-xl bg-primary px-7 py-3 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        class="inline-flex items-center justify-center rounded-xl bg-primary-fill px-7 py-3 text-sm font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         @click="$emit('suggest')"
       >
         {{ t("plan.actions.suggest") }}

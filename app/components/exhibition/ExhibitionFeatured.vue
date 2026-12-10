@@ -2,7 +2,7 @@
   <!-- Featured exhibition banner: details on the start side, cover on the end
        side; stacks (cover on top) below lg. -->
   <article
-    class="flex flex-col-reverse overflow-hidden rounded-[20px] bg-primary-darkest text-white shadow-card-hover lg:flex-row"
+    class="flex flex-col-reverse overflow-hidden rounded-panel bg-primary-darkest text-white shadow-card-hover lg:flex-row"
   >
     <div class="flex flex-1 flex-col gap-4 p-6 md:p-8 lg:p-10">
       <span

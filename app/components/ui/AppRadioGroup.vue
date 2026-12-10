@@ -7,7 +7,7 @@
     <label
       v-for="item in normalizedItems"
       :key="String(item.value)"
-      class="flex cursor-pointer items-center gap-2.5 text-fg"
+      class="flex min-h-11 cursor-pointer items-center gap-2.5 text-fg"
     >
       <input
         v-model="value"
@@ -17,17 +17,17 @@
         class="peer sr-only"
       />
       <span
-        class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border transition peer-checked:border-primary peer-focus-visible:shadow-focus-teal"
+        class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 border-fg-muted/60 transition peer-checked:border-primary-fill peer-focus-visible:shadow-focus-teal"
       >
         <span
-          class="h-2.5 w-2.5 scale-0 rounded-full bg-primary transition peer-checked:scale-100"
+          class="h-2.5 w-2.5 scale-0 rounded-full bg-primary-fill transition peer-checked:scale-100"
           :class="value === item.value && 'scale-100'"
         />
       </span>
       <span class="text-sm">{{ item.title }}</span>
     </label>
 
-    <p v-if="hasError" class="text-xs text-danger">{{ errorMessage }}</p>
+    <p v-if="hasError" class="text-xs text-danger-deep">{{ errorMessage }}</p>
   </fieldset>
 </template>
 

@@ -1,13 +1,13 @@
 <template>
-  <label class="inline-flex cursor-pointer items-center gap-3">
+  <label class="inline-flex min-h-11 cursor-pointer items-center gap-3">
     <button
       type="button"
       role="switch"
       :aria-checked="modelValue"
       :aria-label="label ? undefined : ariaLabel"
       :disabled="disabled"
-      class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-60"
-      :class="modelValue ? 'bg-primary' : 'bg-fg-subtle/40'"
+      class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:cursor-not-allowed disabled:opacity-60"
+      :class="modelValue ? 'bg-primary-fill' : 'bg-fg-muted/60'"
       @click="toggle"
     >
       <span

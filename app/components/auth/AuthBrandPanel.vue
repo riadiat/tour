@@ -1,6 +1,6 @@
 <template>
   <aside
-    class="relative isolate flex shrink-0 flex-col items-center overflow-hidden bg-[#e1eeef] px-6 py-8 lg:items-end lg:justify-center lg:px-14 lg:py-16"
+    class="relative isolate flex shrink-0 flex-col items-center overflow-hidden bg-primary/10 px-6 py-8 lg:items-end lg:justify-center lg:px-14 lg:py-16"
   >
     <!-- Soft brand blobs -->
     <img
@@ -38,20 +38,20 @@
 
       <!-- Headline + benefits only on desktop (the mobile band stays slim) -->
       <div class="hidden w-full flex-col items-start gap-2 text-start lg:flex">
-        <h2 class="text-[28px] font-bold leading-tight text-[#2cb7b3] xl:text-[32px]">
+        <h2 class="text-[28px] font-bold leading-tight text-primary-deep xl:text-[32px]">
           {{ t(`auth.brand.${variant}.title`) }}
         </h2>
-        <p class="max-w-[320px] text-lg leading-8 text-[#5b6b6a]">
+        <p class="max-w-[320px] text-lg leading-8 text-ink-muted">
           {{ t(`auth.brand.${variant}.subtitle`) }}
         </p>
       </div>
 
       <ul
-        class="hidden w-full flex-col items-start gap-2.5 rounded-2xl bg-white/95 px-5 py-4 text-start text-sm font-semibold text-[#0b3b38] shadow-sm lg:flex"
+        class="hidden w-full flex-col items-start gap-2.5 rounded-2xl bg-white/95 px-5 py-4 text-start text-sm font-semibold text-primary-darkest shadow-sm lg:flex"
       >
         <li v-for="(b, i) in benefits" :key="i" class="flex items-center gap-2">
           <span v-if="hasGlyph(b)" class="shrink-0 text-base leading-none">{{ glyph(b) }}</span>
-          <AppIcon v-else :path="mdiCheck" :size="16" class="shrink-0 text-primary" />
+          <AppIcon v-else :path="mdiCheck" :size="16" class="shrink-0 text-primary-deep" />
           <span>{{ cleanBenefit(b) }}</span>
         </li>
       </ul>

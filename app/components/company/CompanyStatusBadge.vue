@@ -23,13 +23,13 @@ const props = withDefaults(
 );
 
 const TONES: Record<BadgeTone, string> = {
-  success: "bg-success/10 text-success",
-  danger: "bg-danger/10 text-danger",
+  success: "bg-success/10 text-success-deep",
+  danger: "bg-danger/10 text-danger-deep",
   warning: "bg-warning/15 text-accent-deep",
-  info: "bg-info/10 text-info",
+  info: "bg-info/10 text-info-deep",
   accent: "bg-accent/10 text-accent-deep",
   teal: "bg-primary/10 text-primary-deep",
-  purple: "bg-[#6941c6]/10 text-[#6941c6] dark:text-[#b4a1ee]",
+  purple: "bg-plum/10 text-plum-deep",
   neutral: "bg-surface-muted text-fg",
 };
 

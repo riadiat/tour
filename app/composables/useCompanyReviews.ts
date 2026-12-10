@@ -6,9 +6,11 @@ import type { RawRecord } from "~/utils/raw";
  *
  *   GET  company/reviews 🔒 (backend reply §7). Item fields aren't
  *        documented, so they're read defensively (BACKEND_REQUESTS.md #24).
- *   POST company/reviews/{id}/reply { reply } 🔒 — requested in
- *        BACKEND_REQUESTS.md #24; until it exists a reply reports "not
- *        available yet" and nothing is lost from the box.
+ *   POST company/reviews/{id}/reply { text } 🔒 (2–1000 characters; backend
+ *        reply 2026-12-09 §5.1). One reply per review: sending again REPLACES
+ *        it. It comes back on the list as `reply { text, replied_at }` (and
+ *        publicly on the tour as `company_reply`). A review that isn't on one
+ *        of the company's tours = 404.
  */
 export type ReviewFilter = "awaiting" | "all" | "five" | "four_less";
 
@@ -117,16 +119,17 @@ export function useCompanyReviews() {
   const criticized = computed(() => tagsOf(list.stats.value?.criticized ?? list.stats.value?.top_criticized));
 
   const replying = ref<string | null>(null);
-  /** Returns "ok", "unavailable" or "error". */
-  async function reply(id: string, text: string): Promise<"ok" | "unavailable" | "error"> {
+  /** Sends (or replaces) the reply. Resolves with `null` or the error to show. */
+  async function reply(id: string, text: string): Promise<string | null> {
     replying.value = id;
     try {
-      await api(`company/reviews/${id}/reply`, { method: "POST", body: { reply: text } });
+      await api(`company/reviews/${encodeURIComponent(id)}/reply`, { method: "POST", body: { text } });
       sent.value = { ...sent.value, [id]: text };
-      return "ok";
+      return null;
     } catch (e) {
-      const code = rawStatus(e);
-      return code === 404 || code === 405 ? "unavailable" : "error";
+      const { status, message, fields } = parseAuthError(e);
+      if (status === 404) return t("company.reviews.reply_not_found");
+      return fields.text || message || t("company.reviews.reply_error");
     } finally {
       replying.value = null;
     }

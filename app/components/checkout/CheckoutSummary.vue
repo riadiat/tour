@@ -54,7 +54,7 @@
         class="w-full rounded-control py-3.5 text-base font-bold transition"
         :class="
           canPay && !paying
-            ? 'bg-accent text-white hover:bg-accent-deep'
+            ? 'bg-primary-fill text-white hover:bg-primary-fill-hover'
             : 'cursor-not-allowed bg-surface-muted text-fg-subtle'
         "
         :aria-busy="paying || undefined"
@@ -142,15 +142,18 @@ const totalValue = computed(() =>
 const cancellationDetail = computed(() => props.quote?.cancellation_policy?.summary ?? "");
 const cancellationLabel = computed(() => props.quote?.cancellation_policy?.label ?? "");
 
+// A real, positive total from the live quote: never offer "pay" without one.
+const hasTotal = computed(() => Number(props.quote?.total) > 0);
 // Payable once the account is ready and the live quote says the tour is bookable.
 const canPay = computed(
-  () => props.ready && !props.blocked && !props.contactMissing && !!props.quote?.bookable
+  () => props.ready && !props.blocked && !props.contactMissing && !!props.quote?.bookable && hasTotal.value
 );
 const ctaLabel = computed(() => {
   if (props.paying) return t("checkout.summary.cta_paying");
   if (!props.ready) return t("checkout.summary.cta_locked");
   if (props.blocked) return t("checkout.summary.cta_blocked");
   if (props.contactMissing) return t("checkout.summary.cta_contact");
+  if (!hasTotal.value) return t("checkout.summary.cta_unavailable");
   return t("checkout.summary.cta_pay", { total: totalValue.value });
 });
 </script>

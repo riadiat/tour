@@ -23,7 +23,7 @@
             <p class="text-lg text-fg-muted">{{ t("legal.common.load_error") }}</p>
             <button
               type="button"
-              class="rounded-full bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
+              class="rounded-full bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:opacity-90"
               @click="emit('retry')"
             >
               {{ t("legal.common.retry") }}

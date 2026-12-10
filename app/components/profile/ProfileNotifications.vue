@@ -1,6 +1,6 @@
 <template>
   <section
-    class="flex h-full flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-5 sm:p-6"
+    class="flex h-full flex-col gap-3.5 rounded-panel border border-border bg-surface p-5 sm:p-6"
   >
     <h2 class="text-xl font-bold text-primary-darkest">
       {{ t("profile.notifications_title") }}
@@ -26,10 +26,10 @@
         class="flex items-center justify-between gap-3"
       >
         <div class="text-start">
-          <p class="text-[15px] font-semibold text-fg">
+          <p class="text-ui font-semibold text-fg">
             {{ item.title }}<span v-if="item.locked"> 🔒</span>
           </p>
-          <p v-if="item.meta" class="text-[13px] text-fg-muted">{{ item.meta }}</p>
+          <p v-if="item.meta" class="text-meta text-fg-muted">{{ item.meta }}</p>
         </div>
 
         <AppToggle
@@ -40,7 +40,7 @@
         />
       </div>
 
-      <p v-if="saveError" class="text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="saveError" class="text-meta font-semibold text-danger-deep" role="alert">
         {{ saveError }}
       </p>
     </template>

@@ -42,7 +42,7 @@
         </div>
         <NuxtLink
           :to="tour.to ?? localePath('/tours')"
-          class="inline-flex items-center rounded-control bg-primary px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          class="inline-flex items-center rounded-control bg-primary-fill px-5 py-2 text-sm font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           {{ t("tours.book") }}
         </NuxtLink>

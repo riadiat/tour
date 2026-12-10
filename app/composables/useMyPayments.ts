@@ -4,10 +4,13 @@
  *   GET tours/my/payments                              → one row per booking payment
  *   GET tours/my/payments/{booking_code}/invoice       → the invoice PDF (blob)
  *
- * Documented row fields: `id`, `booking_code`, `tour_title`, `status { value,
- * label }`, `refund_amount`, `invoice_url`. Amount, date and method are read
- * from the usual names defensively (no live sample yet). Bookings only:
- * guidebook purchases live at `GET tours/my/guidebooks`.
+ * Row fields (backend reply 2026-12-09 §2): `id`, `booking_code`,
+ * `tour_title`, `status { value, label }`, `amount` (number, tax included;
+ * the tax is `tax_included`), `currency` (always "SAR"), `paid_at` (ISO 8601),
+ * `method { value, label } | null`, `refund_amount`, `refund { amount,
+ * refunded_at } | null`, `invoice_url`, `reference`. `per_page` 1–50 (default
+ * 12); pagination in `meta`. Bookings only: guidebook purchases live at
+ * `GET tours/my/guidebooks`.
  *
  * The invoice is fetched through `useApi()` (the signed-in browser goes
  * through the same-origin proxy that attaches the token) rather than opening
@@ -53,11 +56,11 @@ function toPayment(r: Loose): MyPayment {
     title: str(r.tour_title, label(r.tour), r.title),
     status: label(status),
     statusValue: String((status && typeof status === "object" ? status.value : status) ?? "").toLowerCase(),
-    amount: num(r.amount ?? r.total ?? r.paid_amount),
-    refundAmount: num(r.refund_amount),
+    amount: num(r.amount),
+    refundAmount: num(r.refund_amount ?? (r.refund as Loose | null)?.amount),
     currency: str(r.currency, "SAR"),
-    date: str(r.paid_at, r.date, r.created_at),
-    method: label(r.method ?? r.payment_method ?? r.gateway),
+    date: str(r.paid_at),
+    method: label(r.method),
     hasInvoice: !!r.invoice_url,
   };
 }

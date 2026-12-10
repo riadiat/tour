@@ -27,6 +27,7 @@ import {
   mdiMapMarkerOutline,
   mdiCalendarCheckOutline,
   mdiCashMultiple,
+  mdiMessageStarOutline,
   mdiStarOutline,
   mdiCogOutline,
   mdiHelpCircleOutline,
@@ -129,7 +130,10 @@ export function useGuideDashboard() {
       const res = await api<{ data?: ApiGuideDashboard } | ApiGuideDashboard>("tours/guide/dashboard");
       return ((res as { data?: ApiGuideDashboard }).data ?? res) as ApiGuideDashboard;
     },
-    { watch: [locale] }
+    // Shared by the guide layout and several pages: "defer" keeps it to one
+    // request per load (the default "cancel" re-sent it once per consumer).
+    // The reactive key already refetches on a locale change.
+    { dedupe: "defer" }
   );
 
   const dashboard = computed<GuideDashboardData>(() => {
@@ -185,6 +189,7 @@ export function useGuideDashboard() {
         { icon: mdiCalendarCheckOutline, label: t("guide.nav.calendar"), to: localePath("/guide/calendar") },
         { icon: mdiCashMultiple, label: t("guide.nav.earnings"), to: localePath("/guide/earnings") },
         { icon: mdiStarOutline, label: t("guide.nav.account"), to: localePath("/guide/account") },
+        { icon: mdiMessageStarOutline, label: t("guide.nav.reviews"), to: localePath("/guide/reviews") },
         { icon: mdiCogOutline, label: t("guide.nav.settings"), to: localePath("/guide/settings") },
         { icon: mdiHelpCircleOutline, label: t("guide.nav.help"), to: localePath("/guide/help"), spaced: true },
       ],
@@ -228,4 +233,17 @@ export function useGuideDashboard() {
     error: request.error,
     refresh: request.refresh,
   };
+}
+
+/**
+ * Refetch the dashboard after a change it reflects (availability, request /
+ * assignment counts). The guide layout keeps it mounted, so a client-side
+ * navigation would otherwise show the old copy until a full reload. Copies
+ * cached for the other locale are dropped, so switching language refetches.
+ */
+export function refreshGuideDashboard() {
+  const { locale } = useNuxtApp().$i18n;
+  const current = `guide-dashboard-${unref(locale)}`;
+  clearNuxtData((key) => key.startsWith("guide-dashboard-") && key !== current);
+  return refreshNuxtData(current);
 }

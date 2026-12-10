@@ -11,7 +11,7 @@
           class="flex min-w-[52px] flex-col items-center rounded-control bg-white/15 px-1.5 py-2"
         >
           <span class="text-xl font-bold tabular-nums" dir="ltr">{{ part.value }}</span>
-          <span class="text-[11px] opacity-80">{{ t(`exhibitions.units.${part.key}`) }}</span>
+          <span class="text-xs opacity-80">{{ t(`exhibitions.units.${part.key}`) }}</span>
         </div>
       </div>
     </div>

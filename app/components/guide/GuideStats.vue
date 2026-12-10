@@ -3,7 +3,7 @@
     <div
       v-for="(stat, i) in stats"
       :key="i"
-      class="flex flex-col items-center gap-1.5 rounded-[20px] border border-border bg-surface p-5 text-center"
+      class="flex flex-col items-center gap-1.5 rounded-panel border border-border bg-surface p-5 text-center"
     >
       <p class="text-2xl font-bold sm:text-3xl" :class="toneClass(stat.tone)">
         {{ stat.value }}
@@ -22,8 +22,8 @@ function toneClass(tone: GuideStatTone) {
   return {
     earn: "text-primary-deep",
     default: "text-primary-darkest",
-    info: "text-info",
-    accent: "text-accent",
+    info: "text-info-deep",
+    accent: "text-accent-deep",
   }[tone];
 }
 </script>

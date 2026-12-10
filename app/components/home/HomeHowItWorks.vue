@@ -21,10 +21,10 @@
         <li
           v-for="step in steps"
           :key="step.n"
-          class="flex flex-col items-start gap-3 rounded-[20px] border border-primary/15 bg-surface p-7 text-start"
+          class="flex flex-col items-start gap-3 rounded-panel border border-primary/15 bg-surface p-7 text-start"
         >
           <span
-            class="inline-flex items-center justify-center rounded-[14px] bg-primary px-4 py-1.5 text-xl font-bold text-white"
+            class="inline-flex items-center justify-center rounded-[14px] bg-primary-fill px-4 py-1.5 text-xl font-bold text-white"
             aria-hidden="true"
           >
             {{ step.n }}
@@ -43,13 +43,13 @@
       <div data-reveal="self" class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <NuxtLink
           :to="localePath('/plan')"
-          class="inline-flex items-center justify-center rounded-[12px] bg-primary px-7 py-3.5 font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="inline-flex items-center justify-center rounded-xl bg-primary-fill px-7 py-3.5 font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("home.how.cta_plan") }}
         </NuxtLink>
         <NuxtLink
           :to="localePath('/request')"
-          class="inline-flex items-center justify-center rounded-[12px] border border-primary px-7 py-3.5 font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="inline-flex items-center justify-center rounded-xl border border-primary px-7 py-3.5 font-bold text-primary-deep transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("home.how.cta_quote") }}
         </NuxtLink>

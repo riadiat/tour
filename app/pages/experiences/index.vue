@@ -9,14 +9,14 @@
           <h1 class="text-3xl font-bold leading-tight md:text-4xl">
             <span class="text-fg">{{ t("experiences.title_lead") }}</span>
             {{ " " }}
-            <span class="text-primary">{{ t("experiences.global.title_accent") }}</span>
+            <span class="text-primary-deep">{{ t("experiences.global.title_accent") }}</span>
           </h1>
           <p class="mt-2 max-w-2xl text-base text-fg-muted md:text-lg">{{ t("experiences.global.subtitle") }}</p>
         </div>
         <button
           v-if="isFiltered"
           type="button"
-          class="inline-flex shrink-0 items-center gap-2 self-start rounded-control border border-primary px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="inline-flex shrink-0 items-center gap-2 self-start rounded-control border border-primary-fill px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary-fill hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
           @click="resetFilters"
         >
           {{ t("experiences.view_all") }}
@@ -30,7 +30,7 @@
         </div>
         <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
           <li v-for="n in 8" :key="n" class="flex flex-col gap-3 rounded-card bg-surface p-3 shadow-card">
-            <div class="aspect-[16/10] animate-pulse rounded-[12px] bg-surface-muted" />
+            <div class="aspect-[16/10] animate-pulse rounded-xl bg-surface-muted" />
             <div class="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
             <div class="h-5 w-4/5 animate-pulse rounded bg-surface-muted" />
             <div class="h-9 w-full animate-pulse rounded bg-surface-muted" />
@@ -48,7 +48,7 @@
         <p class="text-lg text-fg-muted">{{ t("experiences.global.error") }}</p>
         <button
           type="button"
-          class="rounded-control bg-primary px-6 py-2.5 font-bold text-white transition hover:bg-primary-deep"
+          class="rounded-control bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:bg-primary-fill-hover"
           @click="() => refresh()"
         >
           {{ t("exhibitions.retry") }}
@@ -63,7 +63,7 @@
             <li v-for="c in cityChips" :key="c.key">
               <button
                 type="button"
-                class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
                 :class="
                   c.key === filters.city
                     ? 'border-transparent bg-primary-darkest text-white'
@@ -96,7 +96,7 @@
           <li v-for="d in data.domains" :key="d.key">
             <button
               type="button"
-              class="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              class="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
               :class="
                 d.key === filters.domain
                   ? 'border-primary bg-primary/5 text-primary-deep'
@@ -126,7 +126,7 @@
           </label>
           <button
             type="submit"
-            class="shrink-0 rounded-control bg-primary px-5 font-bold text-white transition hover:bg-primary-deep"
+            class="shrink-0 rounded-control bg-primary-fill px-5 font-bold text-white transition hover:bg-primary-fill-hover"
           >
             {{ t("experiences.global.search") }}
           </button>
@@ -137,7 +137,7 @@
           <h2 class="text-lg font-bold text-fg md:text-xl" aria-live="polite">
             {{ t("experiences.global.count", { count: filtered.length }, filtered.length) }}
           </h2>
-          <label class="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg-muted">
+          <label class="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg-muted focus-within:border-primary focus-within:shadow-focus-teal">
             <AppIcon :path="mdiSortVariant" :size="18" class="shrink-0" />
             <span>{{ t("experiences.sort_label") }}</span>
             <select
@@ -174,7 +174,7 @@
           <button
             v-if="isFiltered"
             type="button"
-            class="h-11 rounded-[10px] border-[1.5px] border-primary px-5 font-bold text-primary-deep transition hover:bg-primary/10"
+            class="h-11 rounded-tile border-[1.5px] border-primary px-5 font-bold text-primary-deep transition hover:bg-primary/10"
             @click="resetFilters"
           >
             {{ t("experiences.view_all") }}
@@ -281,10 +281,9 @@ const paged = computed(() => {
   return filtered.value.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 });
 
-useSeoMeta({
+usePageSeo({
   title: () => t("experiences.global.seo_title"),
+  breadcrumbs: () => [{ name: t("experiences.breadcrumb_all") }],
   description: () => t("experiences.global.subtitle"),
-  ogTitle: () => t("experiences.global.seo_title"),
-  ogDescription: () => t("experiences.global.subtitle"),
 });
 </script>

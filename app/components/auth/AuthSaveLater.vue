@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="mx-auto flex items-center gap-1.5 text-[13px] font-semibold text-[#6a7282] transition hover:text-[#101828] disabled:cursor-wait disabled:opacity-60"
+    class="mx-auto flex items-center gap-1.5 text-meta font-semibold text-ink-muted transition hover:text-ink disabled:cursor-wait disabled:opacity-60"
     :disabled="loading || disabled"
     :aria-busy="loading || undefined"
   >

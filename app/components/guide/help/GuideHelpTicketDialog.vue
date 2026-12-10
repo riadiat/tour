@@ -1,19 +1,37 @@
 <template>
   <AppDialog :open="open" :title="t('guide.help.ticket.title')" @close="close">
     <form :id="formId" class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit">
-      <p v-if="fallback" class="text-[13px] text-fg-muted">{{ t("guide.help.ticket.via_contact") }}</p>
-      <AppTextField name="subject" :label="t('guide.help.ticket.subject')" />
-      <AppTextArea name="message" :label="t('guide.help.ticket.message')" :rows="5" />
-      <p v-if="message" class="text-sm" :class="ok ? 'text-success' : 'text-danger'" :role="ok ? 'status' : 'alert'">
+      <p v-if="!lookupsPending && !departments.length" class="text-meta text-danger-deep" role="alert">
+        {{ t("guide.help.ticket.lookups_error") }}
+      </p>
+      <AppSelect
+        name="department"
+        :items="departments"
+        item-title="label"
+        item-value="value"
+        :label="t('guide.help.ticket.department')"
+        :placeholder="lookupsPending ? t('guide.loading') : t('guide.help.ticket.department_ph')"
+      />
+      <AppSelect
+        name="issue_type"
+        :items="types"
+        item-title="label"
+        item-value="value"
+        :label="t('guide.help.ticket.issue_type')"
+        :placeholder="lookupsPending ? t('guide.loading') : t('guide.help.ticket.issue_type_ph')"
+      />
+      <AppTextArea name="body" :label="t('guide.help.ticket.message')" :rows="5" />
+      <GuideHelpFiles v-model="files" :max="MAX_TICKET_FILES" :disabled="sending" />
+      <p v-if="message" class="text-sm text-danger-deep" role="alert">
         {{ message }}
       </p>
     </form>
 
     <template #footer>
-      <CompanyButton type="submit" :form="formId" :disabled="sending || ok">
+      <CompanyButton type="submit" :form="formId" :disabled="sending">
         {{ sending ? t("guide.help.ticket.sending") : t("guide.help.ticket.send") }}
       </CompanyButton>
-      <CompanyButton variant="outline" @click="close">{{ t(ok ? "guide.help.ticket.done" : "guide.help.ticket.cancel") }}</CompanyButton>
+      <CompanyButton variant="outline" @click="close">{{ t("guide.help.ticket.cancel") }}</CompanyButton>
     </template>
   </AppDialog>
 </template>
@@ -22,15 +40,19 @@
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
+import { MAX_TICKET_FILES, type SupportOption } from "~/composables/useHelpCenter";
 
 const props = defineProps<{
   open: boolean;
   sending?: boolean;
-  /** Sent through the contact form (255 characters). */
-  fallback?: boolean;
-  submit: (subject: string, message: string) => Promise<void>;
+  departments: SupportOption[];
+  issueTypes: SupportOption[];
+  lookupsPending?: boolean;
+  submit: (p: { departmentId: string; issueTypeId: string; body: string; files: File[] }) => Promise<void>;
 }>();
-const emit = defineEmits<{ close: [] }>();
+// `sent` fires after a successful submit; the dialog then resets and closes,
+// and the page shows the confirmation (the tickets list is already refreshed).
+const emit = defineEmits<{ close: []; sent: [] }>();
 
 const { t } = useI18n();
 const formId = useId();
@@ -38,39 +60,59 @@ const formId = useId();
 const schema = computed(() =>
   toTypedSchema(
     z.object({
-      subject: z.string().trim().min(3, t("guide.help.ticket.errors.subject")).max(80, t("guide.help.ticket.errors.subject")),
-      message: z
-        .string()
+      department: z.string({ error: t("guide.help.ticket.errors.department") }).min(1, t("guide.help.ticket.errors.department")),
+      issue_type: z.string({ error: t("guide.help.ticket.errors.issue_type") }).min(1, t("guide.help.ticket.errors.issue_type")),
+      body: z
+        .string({ error: t("guide.help.ticket.errors.message") })
         .trim()
-        .min(10, t("guide.help.ticket.errors.message"))
-        .max(props.fallback ? 200 : 2000, t("guide.help.ticket.errors.too_long")),
+        .min(3, t("guide.help.ticket.errors.message"))
+        .max(5000, t("guide.help.ticket.errors.too_long")),
     })
   )
 );
 
-const { handleSubmit, resetForm } = useForm({ validationSchema: schema });
+const { handleSubmit, resetForm, values, setFieldValue, setErrors } = useForm({ validationSchema: schema });
+const files = ref<File[]>([]);
+
+/** Issue types of the chosen department (all of them when they aren't tied to one). */
+const types = computed(() => {
+  const dep = values.department ? String(values.department) : "";
+  const tied = props.issueTypes.some((o) => o.departmentId);
+  return tied && dep ? props.issueTypes.filter((o) => !o.departmentId || o.departmentId === dep) : props.issueTypes;
+});
+watch(types, (list) => {
+  if (values.issue_type && !list.some((o) => o.value === String(values.issue_type))) setFieldValue("issue_type", "");
+});
 
 const message = ref("");
-const ok = ref(false);
 
 const onSubmit = handleSubmit(async (v) => {
   message.value = "";
   try {
-    await props.submit(v.subject, v.message);
-    ok.value = true;
-    message.value = t("guide.help.ticket.sent");
+    await props.submit({ departmentId: String(v.department), issueTypeId: String(v.issue_type), body: v.body, files: files.value });
+    reset();
+    emit("sent");
+    emit("close");
   } catch (e) {
-    ok.value = false;
-    message.value = (e as { data?: { message?: string } })?.data?.message || t("guide.help.ticket.error");
+    const { message: msg, fields } = parseAuthError(e);
+    setErrors({
+      department: fields.support_department_id,
+      issue_type: fields.support_issue_type_id,
+      body: fields.body,
+    });
+    const fileError = Object.entries(fields).find(([k]) => k.startsWith("attachments"))?.[1];
+    message.value = fileError || (Object.keys(fields).length ? "" : msg) || t("guide.help.ticket.error");
   }
 });
 
+function reset() {
+  resetForm();
+  files.value = [];
+  message.value = "";
+}
+
+/** Cancel keeps a draft for the next open; only a sent ticket clears the form. */
 function close() {
   emit("close");
-  if (ok.value) {
-    resetForm();
-    ok.value = false;
-    message.value = "";
-  }
 }
 </script>

@@ -10,24 +10,24 @@
            visitorSignupAvailable). -->
       <p
         v-if="!signupAvailable"
-        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] font-semibold text-[#101828]"
+        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-meta font-semibold text-ink"
         role="status"
       >
         {{ t("auth.visitor.unavailable") }}
       </p>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
 
       <!-- ── Email OTP ─────────────────────────────────────────────── -->
       <div v-if="phase === 'otp' && signupAvailable" class="flex flex-col items-center gap-5 text-center">
         <div class="flex flex-col gap-1">
-          <h1 class="text-[26px] font-bold text-[#101828] sm:text-[28px]">{{ t("auth.otp.title_email") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.otp.subtitle_email") }}</p>
-          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-[#101828]">
+          <h1 class="text-[26px] font-bold text-ink sm:text-[28px]">{{ t("auth.otp.title_email") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.otp.subtitle_email") }}</p>
+          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-ink">
             <span dir="ltr">{{ form.email.trim() }}</span>
-            <button type="button" class="font-semibold text-accent underline" @click="editEmail">
+            <button type="button" class="font-semibold text-primary-deep underline" @click="editEmail">
               {{ t("auth.otp.edit_email") }}
             </button>
           </p>
@@ -37,9 +37,9 @@
           <AuthOtp v-model="form.otp" @complete="verifyOtp" />
         </AuthField>
 
-        <p v-if="resendError" class="text-xs font-semibold text-danger" role="alert">{{ resendError }}</p>
-        <p class="text-xs text-[#6a7282]">
-          <button v-if="otpSeconds === 0" type="button" class="font-semibold text-primary hover:underline" @click="resend">
+        <p v-if="resendError" class="text-xs font-semibold text-danger-deep" role="alert">{{ resendError }}</p>
+        <p class="text-xs text-ink-muted">
+          <button v-if="otpSeconds === 0" type="button" class="font-semibold text-primary-deep hover:underline" @click="resend">
             {{ t("auth.otp.resend") }}
           </button>
           <span v-else>{{ t("auth.otp.timer", { time: mmss }) }}</span>
@@ -47,7 +47,7 @@
 
         <button
           type="button"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:bg-primary-fill/40"
           :disabled="form.otp.length < 4 || pending"
           :aria-busy="pending || undefined"
           @click="verifyOtp"
@@ -60,8 +60,8 @@
       <!-- ── Email + name ──────────────────────────────────────────── -->
       <template v-else>
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828] sm:text-[28px]">{{ t("auth.visitor.title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.visitor.subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink sm:text-[28px]">{{ t("auth.visitor.title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.visitor.subtitle") }}</p>
         </div>
 
         <form class="flex flex-col gap-4" novalidate @submit.prevent="onSubmit" @focusout="onBlur">
@@ -87,7 +87,7 @@
 
           <button
             type="submit"
-            class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:opacity-60"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:opacity-60"
             :disabled="pending || !signupAvailable"
             :aria-busy="pending || undefined"
           >
@@ -98,9 +98,9 @@
 
         <!-- Divider -->
         <div class="flex items-center gap-2.5">
-          <span class="h-px flex-1 bg-[#eaecf0]" />
-          <span class="text-xs text-[#98a2b3]">{{ t("auth.visitor.or") }}</span>
-          <span class="h-px flex-1 bg-[#eaecf0]" />
+          <span class="h-px flex-1 bg-ink-divider" />
+          <span class="text-xs text-ink-muted">{{ t("auth.visitor.or") }}</span>
+          <span class="h-px flex-1 bg-ink-divider" />
         </div>
 
         <!-- SSO -->
@@ -109,7 +109,7 @@
             v-for="s in sso"
             :key="s.key"
             type="button"
-            class="flex items-center justify-center gap-1.5 rounded-xl border border-[#d0d5dd] bg-white py-2.5 text-sm font-semibold text-[#344054] transition hover:border-primary/50"
+            class="flex items-center justify-center gap-1.5 rounded-xl border border-ink-line bg-white py-2.5 text-sm font-semibold text-ink-body transition hover:border-primary/50"
           >
             <AppIcon v-if="s.icon" :path="s.icon" :size="18" />
             <span v-else>{{ s.glyph }}</span>
@@ -120,24 +120,24 @@
         <!-- Riadiat account -->
         <NuxtLink
           :to="localePath('/login')"
-          class="flex w-full items-center justify-between rounded-xl border border-[#d0d5dd] bg-white px-4 py-3 text-start transition hover:border-primary/50"
+          class="flex w-full items-center justify-between rounded-xl border border-ink-line bg-white px-4 py-3 text-start transition hover:border-primary/50"
         >
-          <AppIcon :path="mdiChevronLeft" :size="18" class="shrink-0 text-[#98a2b3] ltr:-scale-x-100" />
+          <AppIcon :path="mdiChevronLeft" :size="18" class="shrink-0 text-ink-subtle ltr:-scale-x-100" />
           <span class="flex items-center gap-2.5">
             <span class="flex flex-col items-start">
-              <span class="text-sm font-bold text-[#101828]">{{ t("auth.visitor.riadiat_q") }}</span>
-              <span class="text-xs text-[#6a7282]">{{ t("auth.visitor.riadiat_sub") }}</span>
+              <span class="text-sm font-bold text-ink">{{ t("auth.visitor.riadiat_q") }}</span>
+              <span class="text-xs text-ink-muted">{{ t("auth.visitor.riadiat_sub") }}</span>
             </span>
             <span class="text-lg leading-none">✦</span>
           </span>
         </NuxtLink>
 
         <!-- Helper notes -->
-        <div class="flex flex-col gap-1.5 rounded-xl bg-[#f9fafb] p-4 text-[12px] text-[#475467]">
+        <div class="flex flex-col gap-1.5 rounded-xl bg-ink-faint p-4 text-xs text-ink-body">
           <p v-for="(n, i) in notes" :key="i" class="flex items-center gap-1.5">
-            <AppIcon :path="mdiCheck" :size="14" class="shrink-0 text-primary" />{{ n }}
+            <AppIcon :path="mdiCheck" :size="14" class="shrink-0 text-primary-deep" />{{ n }}
           </p>
-          <p class="mt-1 text-[#98a2b3]">{{ t("auth.visitor.note_terms") }}</p>
+          <p class="mt-1 text-ink-muted">{{ t("auth.visitor.note_terms") }}</p>
         </div>
       </template>
     </div>

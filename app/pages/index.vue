@@ -13,6 +13,9 @@
     <!-- Selected tours carousel -->
     <LazyHomeTours hydrate-on-visible />
 
+    <!-- Tours around the world (international tours) -->
+    <LazyHomeWorldTours hydrate-on-visible />
+
     <!-- How booking works: 3 steps + CTAs -->
     <LazyHomeHowItWorks hydrate-on-visible />
 
@@ -47,5 +50,13 @@
 
 <script setup lang="ts">
 // The home page is a pure composition of section components; each owns its own
-// data and i18n, so this page needs no script state of its own.
+// data and i18n. It carries the site-level title/description and the
+// Organization + WebSite structured data.
+const { t } = useI18n();
+
+usePageSeo({
+  title: () => t("seo.title"),
+  description: () => t("seo.description"),
+});
+useOrganizationJsonLd();
 </script>

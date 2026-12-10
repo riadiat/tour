@@ -13,7 +13,7 @@
     <NuxtLink
       v-if="to && cta"
       :to="to"
-      class="mt-6 rounded-control bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary-deep"
+      class="mt-6 rounded-control bg-primary-fill px-6 py-3 font-bold text-white transition hover:bg-primary-fill-hover"
     >
       {{ cta }}
     </NuxtLink>

@@ -12,7 +12,7 @@
         class="flex items-center justify-between gap-3 rounded-control border px-4 py-3 text-start transition"
         :class="
           selected === opt.id
-            ? 'border-primary bg-primary/5 ring-1 ring-primary'
+            ? 'border-primary-fill bg-primary/5 ring-1 ring-primary-fill'
             : 'border-border hover:border-primary/40'
         "
         :aria-pressed="selected === opt.id"
@@ -34,7 +34,7 @@
     <button
       type="button"
       disabled
-      class="mt-4 w-full cursor-not-allowed rounded-control bg-primary/40 py-3.5 text-sm font-bold text-white"
+      class="mt-4 w-full cursor-not-allowed rounded-control bg-primary-fill/40 py-3.5 text-sm font-bold text-white"
     >
       {{ t("guides.detail.book_soon") }}
     </button>

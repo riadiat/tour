@@ -5,7 +5,7 @@
     >
       <!-- Success badge -->
       <div
-        class="flex size-24 items-center justify-center rounded-full bg-primary/10 text-primary"
+        class="flex size-24 items-center justify-center rounded-full bg-primary/10 text-primary-deep"
       >
         <AppIcon :path="mdiCheck" :size="44" />
       </div>
@@ -14,7 +14,7 @@
         {{ t("cities.guide.success.title") }}
       </h1>
 
-      <p class="max-w-xl text-base leading-relaxed text-fg-muted md:text-[17px]">
+      <p class="max-w-xl text-base leading-relaxed text-fg-muted md:text-lead">
         {{ t("cities.guide.success.subtitle") }}
       </p>
 
@@ -28,13 +28,13 @@
           <h2 class="text-lg font-bold text-fg">
             {{ guide.title || t("cities.guide.title", { city: guide.name }) }}
           </h2>
-          <p class="text-[13px] text-fg-muted">
+          <p class="text-meta text-fg-muted">
             <template v-if="price != null">
               {{ t("cities.guide.success.order", { order: order.order_number, price: number(price) }) }}
             </template>
             <template v-else>#{{ order.order_number }}</template>
           </p>
-          <p class="text-[13px] text-fg-muted">
+          <p class="text-meta text-fg-muted">
             {{ t("cities.guide.success.downloads", { count: downloads }) }}
           </p>
         </div>
@@ -43,7 +43,7 @@
           <button
             type="button"
             :disabled="downloading"
-            class="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-[22px] py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
+            class="inline-flex items-center justify-center gap-2 rounded-control bg-primary-fill px-[22px] py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
             @click="emit('download')"
           >
             <AppIcon :path="mdiTrayArrowDown" :size="20" class="shrink-0" />
@@ -54,14 +54,14 @@
             :href="appUrl"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center justify-center rounded-control border border-border bg-surface px-[22px] py-3.5 text-base font-bold text-fg transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            class="inline-flex items-center justify-center rounded-control border border-border bg-surface px-[22px] py-3.5 text-base font-bold text-fg transition hover:border-primary hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
           >
             {{ t("cities.guide.success.open_app") }}
           </a>
         </div>
       </div>
 
-      <p v-if="downloadError" role="alert" class="-mt-2 text-sm text-danger">
+      <p v-if="downloadError" role="alert" class="-mt-2 text-sm text-danger-deep">
         {{ downloadError }}
       </p>
 
@@ -78,7 +78,7 @@
         </p>
         <NuxtLink
           :to="localePath(`/cities/${guide.regionId}`) + '#city-tours'"
-          class="inline-flex items-center rounded-control bg-accent px-[22px] py-3.5 text-base font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+          class="inline-flex items-center rounded-control bg-primary-fill px-[22px] py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
         >
           {{ t("cities.guide.success.discount_cta", { city: guide.name }) }}
         </NuxtLink>

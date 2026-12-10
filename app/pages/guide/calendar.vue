@@ -10,7 +10,7 @@
       </template>
     </CompanyPageHeader>
 
-    <p v-if="saveError" class="rounded-[10px] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
+    <p v-if="saveError" class="rounded-tile border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger-deep" role="alert">
       {{ saveError }}
     </p>
 

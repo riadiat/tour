@@ -14,7 +14,9 @@
  *  - Submit: `POST tours/trip-requests` 🔒 (guests get 401: login is required).
  *    It accepts our field names and maps them onto its own: `destination_id` →
  *    `city_id`, `date` → `date_from`, `date_mode: "flexible"` →
- *    `dates_flexible`, `budget_from/to` → `budget_min/max`, `name` →
+ *    `dates_flexible`. Flexible sends the month (`date` = its 1st day);
+ *    "specific dates" sends the picked range as `date` / `date_from` +
+ *    `date_to` with `date_mode: "specific"`. Also `budget_from/to` → `budget_min/max`, `name` →
  *    `contact_name`, `phone_code + phone` → `contact_phone`,
  *    `contact_channels[0]` → `contact_method`. `type` and `adults` are required.
  *    The response carries `reference` (= `code`) and `offers_deadline`.
@@ -52,9 +54,12 @@ interface TripRequestForm {
   requestType: Choice;
   /** A city id from the options (sent as `destination_id`). */
   destination: Choice;
-  /** Month, "2026-12". */
+  /** Month, "2026-12" (flexible mode). */
   date: Choice;
   dateMode: "specific" | "flexible";
+  /** Specific mode: first and last day, "YYYY-MM-DD". */
+  dateFrom: string;
+  dateTo: string;
   adults: number;
   children: number;
   duration: Choice;
@@ -96,14 +101,14 @@ interface TripRequestOptions {
 const MONTH_OPTIONS = 12;
 /** Field order on the page: the first invalid one gets scrolled to and focused. */
 const FIELD_ORDER: TripRequestField[] = [
-  "requestType", "destination", "date", "adults", "children", "duration",
+  "requestType", "destination", "date", "dateFrom", "dateTo", "adults", "children", "duration",
   "budgetFrom", "budgetTo", "interests", "services", "notes", "name", "phone", "contact",
 ];
 /** API field (as in a 422 `errors` key) → form field. */
 const API_FIELDS: Record<string, TripRequestField> = {
   type: "requestType",
   destination: "destination", destination_id: "destination", city_id: "destination",
-  date: "date", date_from: "date", date_mode: "date", dates_flexible: "date",
+  date: "date", date_from: "dateFrom", date_to: "dateTo", date_mode: "date", dates_flexible: "date",
   adults: "adults", children: "children", duration: "duration",
   budget_from: "budgetFrom", budget_min: "budgetFrom", budget_to: "budgetTo", budget_max: "budgetTo",
   interests: "interests", services: "services", notes: "notes",
@@ -112,6 +117,11 @@ const API_FIELDS: Record<string, TripRequestField> = {
   contact_channels: "contact", contact_method: "contact",
 };
 const DRAFT_KEY = "trip_request_draft";
+
+/** Today in Riyadh as "YYYY-MM-DD" (the earliest trip date). */
+function riyadhToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE }).format(new Date());
+}
 
 /** "2026-12" — stable option value for a calendar month. */
 function monthValue(d: Date) {
@@ -151,6 +161,8 @@ export function useTripRequest() {
     destination: "",
     date: "",
     dateMode: "flexible",
+    dateFrom: "",
+    dateTo: "",
     adults: 2,
     children: 0,
     duration: "",
@@ -259,9 +271,15 @@ export function useTripRequest() {
   // ---- Section 3: budget & interests -----------------------------------
   const budgetSteps = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000];
   const budgetLabel = (n: number) => (ar.value ? `${fmt(n)} ر.س` : `SAR ${fmt(n)}`);
-  const budgetOptions = computed<RequestOption[]>(() =>
-    budgetSteps.map((n) => ({ value: n, label: budgetLabel(n) }))
-  );
+  // A budget carried over from /plan (e.g. 500) is offered too, so it shows.
+  const budgetOptions = computed<RequestOption[]>(() => {
+    const extra = [form.value.budgetFrom, form.value.budgetTo].filter(
+      (n): n is number => n !== "" && !budgetSteps.includes(n)
+    );
+    return [...new Set([...budgetSteps, ...extra])]
+      .sort((a, b) => a - b)
+      .map((n) => ({ value: n, label: budgetLabel(n) }));
+  });
   // "To" never offers less than "from".
   const budgetToOptions = computed<RequestOption[]>(() => {
     const from = form.value.budgetFrom;
@@ -305,9 +323,18 @@ export function useTripRequest() {
     const f = form.value;
     const type = requestTypes.value.find((r) => r.value === f.requestType);
     const month = labelOf(dates.value, f.date);
-    const dateLabel = month
-      ? month + (f.dateMode === "flexible" ? (ar.value ? " (مرن ± 3 أيام)" : " (flexible ± 3 days)") : "")
-      : "";
+    const day = (iso: string) =>
+      formatDisplayDate(`${iso}T12:00:00+03:00`, locale.value, { day: "numeric", month: "long", year: "numeric" });
+    const dateLabel =
+      f.dateMode === "specific"
+        ? f.dateFrom
+          ? f.dateTo && f.dateTo !== f.dateFrom
+            ? `${day(f.dateFrom)} – ${day(f.dateTo)}`
+            : day(f.dateFrom)
+          : ""
+        : month
+          ? month + (ar.value ? " (مرن ± 3 أيام)" : " (flexible ± 3 days)")
+          : "";
 
     const people = ar.value
       ? `${f.adults} بالغين · ${f.children} أطفال`
@@ -343,6 +370,19 @@ export function useTripRequest() {
   const rules: Partial<Record<TripRequestField, () => string | undefined>> = {
     requestType: () => (form.value.requestType ? undefined : t("request.errors.type")),
     destination: () => (form.value.destination ? undefined : t("request.errors.destination_required")),
+    // Specific dates: a from/to range, not in the past (Riyadh's today).
+    dateFrom: () => {
+      const f = form.value;
+      if (f.dateMode !== "specific") return undefined;
+      if (!f.dateFrom) return t("request.errors.required");
+      return f.dateFrom < riyadhToday() ? t("request.errors.date_past") : undefined;
+    },
+    dateTo: () => {
+      const f = form.value;
+      if (f.dateMode !== "specific") return undefined;
+      if (!f.dateTo) return t("request.errors.required");
+      return f.dateFrom && f.dateTo < f.dateFrom ? t("request.errors.date_range") : undefined;
+    },
     adults: () => (form.value.adults >= 1 ? undefined : t("request.errors.required")),
     budgetTo: () => {
       const { budgetFrom: from, budgetTo: to } = form.value;
@@ -417,6 +457,42 @@ export function useTripRequest() {
     }
   }
 
+  /**
+   * Prefill from the "Plan your trip" hand-off (`/request?from=plan&…`, built
+   * by usePlanner's `requestLink`). Malformed values are skipped. True when
+   * the query came from /plan.
+   */
+  function prefillFromPlan(query: Record<string, unknown>) {
+    const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
+    const str = (v: unknown) => (typeof one(v) === "string" ? (one(v) as string).trim() : "");
+    if (str(query.from) !== "plan") return false;
+    const f = { ...form.value };
+    const int = (v: unknown) => (/^\d+$/.test(str(v)) ? Number(str(v)) : null);
+    const day = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(str(v)) ? str(v) : "");
+
+    if (int(query.destination)) f.destination = str(query.destination);
+    const adults = int(query.adults);
+    if (adults) f.adults = Math.min(adults, 12);
+    if (/^\d{4}-\d{2}$/.test(str(query.month))) {
+      f.dateMode = "flexible";
+      f.date = str(query.month);
+    } else if (day(query.date_from)) {
+      f.dateMode = "specific";
+      f.dateFrom = day(query.date_from);
+      f.dateTo = day(query.date_to) || f.dateFrom;
+    }
+    if (str(query.duration)) f.duration = str(query.duration);
+    const from = int(query.budget_from);
+    const to = int(query.budget_to);
+    if (from !== null) f.budgetFrom = from;
+    if (to !== null) f.budgetTo = to;
+    const interests = str(query.interests).split(",").map((v) => v.trim()).filter(Boolean);
+    if (interests.length) f.interests = interests;
+    if (str(query.notes)) f.notes = str(query.notes).slice(0, 2000);
+    form.value = f;
+    return true;
+  }
+
   /** Fill name / phone from the account where still empty (kept editable). */
   function prefillContact() {
     const u = user.value;
@@ -440,7 +516,13 @@ export function useTripRequest() {
     return {
       type: f.requestType,
       destination_id: Number(f.destination),
-      ...(f.date ? { date: `${f.date}-01`, date_mode: f.dateMode } : {}),
+      ...(f.dateMode === "specific"
+        ? f.dateFrom
+          ? { date: f.dateFrom, date_from: f.dateFrom, date_to: f.dateTo || f.dateFrom, date_mode: "specific" }
+          : {}
+        : f.date
+          ? { date: `${f.date}-01`, date_mode: "flexible" }
+          : {}),
       adults: f.adults,
       children: f.children,
       ...(f.duration ? { duration: f.duration } : {}),
@@ -479,7 +561,7 @@ export function useTripRequest() {
       status.value.result = { reference: d.reference ?? d.code ?? "", deadline: d.offers_deadline ?? null };
       clearDraft();
       // The account page lists the new request: drop its cached copies.
-      clearNuxtData(["my-trip-request", "my-dashboard"]);
+      clearNuxtData(["my-trip-requests", "my-dashboard"]);
       if (import.meta.client) window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       const { status: code, message, fields } = parseAuthError(e);
@@ -516,6 +598,7 @@ export function useTripRequest() {
     destinations,
     dates,
     dateModes,
+    minDate: riyadhToday,
     durations,
     adultOptions,
     childOptions,
@@ -532,6 +615,7 @@ export function useTripRequest() {
     validateField,
     validateAll,
     restoreDraft,
+    prefillFromPlan,
     prefillContact,
     submit,
     reset,

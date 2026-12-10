@@ -9,7 +9,7 @@
         :options="options.linkedTours"
       >
         <template #append>
-          <button type="button" class="rounded-full border border-border px-3.5 py-1.5 text-[13px] text-fg hover:border-primary">
+          <button type="button" class="rounded-full border border-border px-3.5 py-1.5 text-meta text-fg hover:border-primary">
             + {{ t("company.listing.experience.pick_tour") }}
           </button>
         </template>

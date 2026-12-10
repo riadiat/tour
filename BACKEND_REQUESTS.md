@@ -78,6 +78,8 @@ Found by a QA pass on the booking flow (`/tours/1` → pick a date + travellers 
 
 **Also wanted:** the `partner_type` options as `{ value, label }[]`, either inside `GET partners` or at `GET partner-requests/options`. The admin should see these requests in a list.
 
+**Update 2026-12-09:** live and wired. `POST partner-requests` returns 201, and `GET partner-requests/options` is used for the type dropdown. One open question: the form used to collect a **commercial register number**, but the endpoint doesn't validate a `commercial_register` field, so we assume it's dropped and have stopped asking for it. If you want it stored, add `commercial_register` (string, optional) to the rules and we'll add the field back.
+
 ### 2. Company experiences: `POST company/experiences` 🆕 🔒
 **Why:** the company dashboard has an "Add experience" form, but its submit button is disabled because the endpoint doesn't exist. Your reply said experiences don't exist yet. We need to know whether they will, and when.
 
@@ -107,7 +109,9 @@ It is multipart, the same style as `network/tour-operator`. We'd also need list,
 
 The website already sends `return_url` (that success URL, without `?order=`) in the purchase body: please honour it and append `?order={order_number}`.
 
-**Same question for tour bookings:** please confirm where `POST tours/bookings/{code}/pay` returns to. We use `/checkout/confirmed?code={code}`.
+**Tour bookings (updated 2026-12-09):** `PaymentCallbackController::redirect()` sends the browser to `{app.frontend_url}/payment/success?result=…&reference=…` (or `/payment/error`). The tours website now has both pages: success forwards to `/checkout/confirmed?reference=…`, and error offers "retry payment". Two things are needed:
+- For tour bookings, `frontend_url` must be the **tours website's** domain, not `riadiat.sa` (or pick the base per order type), and `/en/` when the user's locale is `en`.
+- `GET tours/bookings/{reference}` must keep accepting the payment reference (it does in `MyTourBookingController`), and the booking should already be `confirmed` when the browser arrives. If the webhook can land later, the page shows "awaiting payment" until a reload.
 
 ### 4. Bookings require `name` and `phone` even for a signed-in user
 **Why:** `TourBookingRequest` has `name` and `phone` as `required`. The website now sends them, but when they're missing a signed-in user is refused for no reason.
@@ -295,6 +299,35 @@ Also, please honour `per_page` on `tours/my/favorites` (max 50).
 
 **Needed:** add `city_ids[]` (we already send `city` in the URL and will switch to it), make `date_from` return tours that start on or after the date, make `search` match the Arabic text, and document `categories[]` / `price_min` / `price_max`.
 
+### 18b. Public guide profile and list: the guide's gender (QA, 2026-12-09)
+**Endpoints:** `GET tours/guides/{id}` (`headline`), `GET tours/guides` (`title` per item)
+**Why:** a female guide (`/guides/14`) is shown as "مرشد سياحي". Both fields are a fixed masculine string from the API, and neither response says the guide's gender. `is_female` is only in `tours/guide/dashboard`, which needs the guide's own token.
+
+**Needed (either one):**
+- return `is_female` (boolean) in both responses, and the website will show "مرشدة سياحية" / "مرشد سياحي" (and the English "Tour guide") itself; **or**
+- return `headline` / `title` already gendered in Arabic ("مرشدة سياحية" for a female guide).
+
+### 18c. Dashboard notifications: which tour events reach `user/notifications`? (QA, 2026-12-09)
+**Endpoints:** `GET user/notifications` 🔒, `POST user/notifications/{id}/read` 🔒, `POST user/notifications/read-all` 🔒
+**Why:** the guide dashboard bell now lists this feed, shows its `unread_count`, and marks items read. We couldn't confirm that the tour events are written to it.
+
+**Needed:** please confirm (or add) a row in `user/notifications` for: an offer accepted, a new company assignment, a new client request that matches the guide, and a reply on a support ticket. Give each one a `section` / `type` / `target_id` (e.g. `type=assignment`, `target_id=<assignment id>`), so tapping it can open the right page.
+
+### 18d. Booking ticket: Apple Wallet / Google Wallet passes (design, 2026-12-09)
+**Endpoint:** `GET tours/bookings/{code}` 🔒
+**Why:** the confirmation design has "Apple Wallet" and "Google Wallet" buttons under the ticket. The website shows them only when the API sends the links.
+
+**Needed:** on `ticket`, add `apple_wallet_url` (a signed `.pkpass` download) and `google_wallet_url` (a Google Wallet "save" link), both `null` when not available.
+
+### 18e. Tour details: gifts, private-tour checkout, stop inclusions (design, 2026-12-09)
+**Endpoints:** `GET tours/{id}`, `POST tours/{id}/quote`, `POST tours/{id}/bookings` 🔒
+**Why:** the new tour-details design adds a "Tour gifts" section (items from local brands, "add to booking") and a shared/private switch in the booking card.
+
+**Needed:**
+1. **Gifts.** On `GET tours/{id}`, add `gifts[]`: `{ id, name, seller, price, image }` (`image` may be null). Accept `gift_ids[]` on quote and booking and add a line per gift to the quote. The website already sends `gift_ids` and hides the section while `gifts` is missing.
+2. **Private tours.** Quote already honours `is_private: true` (one `private_group` line at `private_tour.price`). The website now sends `is_private` on quote **and** booking from `/checkout?type=private`: please confirm `POST tours/{id}/bookings` accepts it too, and whether `guide_id` can be sent to pick another guide.
+3. **Stop inclusions.** `places[].includes` is always `[]`: fill it (e.g. "وجبة غداء", "تذاكر الدخول"); the stop cards show it as "تشمل الزيارة".
+
 ---
 
 ## P3 — features shown as "coming soon"
@@ -309,7 +342,7 @@ Each item below is a screen or button that already exists on the website and is 
 | Payouts | `GET tours/guide/payouts` 🔒, `POST tours/guide/payouts` 🔒 | A list of `{ id, amount, status {value,label}, requested_at, paid_at }`, plus a request for an amount up to `available_balance`. |
 | Edit profile | `POST tours/guide/account` 🔒 (multipart) | The `/guide/account` page already sends: `name`, `display_name`, `email`, `phone`, `city_id`, `experience_range`, `bio`, `specialties[]`, `languages[]`, `image` (or `remove_image=1`), and the visibility switches `show_in_search`, `accept_client_requests`, `accept_assignments`, `show_phone` (`1`/`0`). Please also return all of these in `GET tours/guide/account`, plus `license { number, status, expires_at, document_url }`, `certificates[]` (same shape plus `title`), `experience_years` and `tours_count`. |
 | Licence renewal | `POST tours/guide/licence` 🔒 (multipart) | A new licence file and expiry date. It goes to admin review, and the response has `status { value, label }`. |
-| Settings | `GET/PUT tours/guide/settings` 🔒 | The `/guide/settings` page sends `notifications[] { key, app, sms, email }` for the keys `company_assignment`, `client_request`, `booking`, `tour_reminder`, `payout`, `review`, `marketing` (one switch per channel), plus `quiet_hours`, `two_factor`, `pause_requests` (booleans), `timezone` (`Asia/Riyadh`) and `currency` (`SAR`). `GET` should return the same, plus a read-only `nafath_linked` boolean. Until it ships the page shows "not available yet" and doesn't offer to save. Password change uses the live `POST user/auth/change-password { current_password, new_password, new_password_confirmation }`. **Please confirm these field names.** Deleting an account has no endpoint, so the button sends the guide to support. |
+| Settings | `GET/PUT tours/guide/settings` 🔒 | The `/guide/settings` page sends `notifications[] { key, app, sms, email }` for the keys `company_assignment`, `client_request`, `booking`, `tour_reminder`, `payout`, `review`, `marketing` (one switch per channel), plus `quiet_hours`, `two_factor`, `pause_requests` (booleans), `timezone` (`Asia/Riyadh`) and `currency` (`SAR`). `GET` should return the same, plus a read-only `nafath_linked` boolean. Until it ships the page shows "not available yet" and doesn't offer to save. Password change uses the live `POST user/auth/change-password { old_password, new_password, new_password_confirmation }` (QA 2026-12-09: `current_password` was rejected with 422 "The old password field is required"). Please return a wrong current password as `422 errors.old_password`, not `401`: the app treats an authenticated `401` as an expired session and logs the guide out. Deleting an account has no endpoint, so the button sends the guide to support. |
 | Help: support tickets | `GET tours/guide/tickets` 🔒, `POST tours/guide/tickets { subject, message }` 🔒 | List of `{ id, subject, status {value,label} (open \| pending \| closed), created_at, updated_at }`. Until it ships, `/guide/help` sends new tickets through `POST contact` (255 characters max, using the guide's name and email) and the "My tickets" card says tracking is coming soon. |
 | Help: guide FAQs | `GET faqs?type=guide` (live, returns `[]`) | Admin content: please add guide FAQs with `type = guide`, and if possible a `category` (`start`, `assignments`, `calendar`, `earnings`) so the page's category cards can filter and count them. Until then the page shows a built-in list. |
 | Calendar: month data | `GET tours/guide/availability?month=YYYY-MM` 🔒 | The response shape isn't documented. The calendar expects `days[] { date, is_available, events[] { type (tour \| assignment \| offer \| request), status, title, city } }`, so each day can show the guide's tours, company assignments, sent offers and requests awaiting a reply. |
@@ -317,6 +350,8 @@ Each item below is a screen or button that already exists on the website and is 
 | Calendar: booking preferences | `GET/PUT tours/guide/preferences` 🔒 | `{ min_notice_hours, max_tours_per_day, city_ids[] }`. |
 | Calendar: closed-day reason | `PUT tours/guide/availability` 🔒 | Accept an optional `reason` (e.g. personal, vacation) and return it in the month data; the design lists it under each closed day. A range (`from`, `to`) would also save one request per day. |
 | Calendar: Google sync | `POST tours/guide/calendar/google` 🔒 | OAuth connect + two-way sync, or an `.ics` feed URL the guide can subscribe to. |
+| Bank account | `GET/PUT tours/guide/bank-account` 🔒 | `PUT { bank_name (or bank_id from a banks list), iban, holder_name }`; `GET` returns `{ bank_name, holder_name, iban_last4, verified }` (never the full IBAN). Until it ships, the settings "Bank account" tab shows "coming soon". |
+| Client requests: item fields | `GET tours/guide/requests`, `GET tours/guide/requests/{id}` 🔒 | Each request needs `city { id, name }`, `adults`, `children`, `date_from`, `date_to`, and `date_mode` (`flexible` \| `specific`) or `dates_flexible` (boolean). QA saw the city as "—", the request type in the head-count column, and "1 January" for a flexible January 2027 request. |
 
 ### 20. Company dashboard
 | Action | Endpoint we'd call | What we need |
@@ -362,8 +397,81 @@ Each item below is a screen or button that already exists on the website and is 
 - `GET faqs?type=company` — company FAQs, ideally with `category` = `start`, `requests`, `bookings`, `account`. Until then the help page shows a built-in list.
 - No endpoint yet for notification preferences, team members (invite/edit) or changing the bank account; those cards are read-only and point to support.
 
+---
+
+### 25. Home: "Tours around the world"
+**Why:** the home page has a new "جولات حول العالم" carousel (international tours and online meetups outside Saudi Arabia). `GET tours/home` has no list for it, and `tours/schedule` can't filter "outside Saudi Arabia".
+
+**Needed:** an `international_tours[]` list in `GET tours/home`, same card shape as `featured_tours`, plus two display-ready, localized strings per tour:
+- `visa` — e.g. "التأشيرة: حسب الجنسية", or "بدون سفر ولا تأشيرة" for online meetups.
+- `note` — e.g. "الطيران غير مشمول · تبدأ من المنامة", or "رابط اللقاء يوصلك بعد الحجز".
+
+The section stays hidden until the list arrives. A way to open the schedule page filtered to international tours (for the "كل الجولات الدولية" button) would also help; for now the button goes to `/tours`.
+
+### 26. Guide account: codes, bio, localization, licence renewal
+
+**Endpoint:** `GET tours/guide/account` 🔒 (and the `POST` that answers with the same shape)
+**Why:** QA 2026-12-09. The GET returns `languages`, `specialties` and `category` as English **labels** (`"Arabic"`, `"History & heritage"`, `"4 - 7 years"`) and `cities` as names, but the POST validates **codes / ids** (`ar`, `heritage`, city ids), so sending the form back unchanged answered 422 "The selected languages.0 is invalid." The website now maps labels → codes through `guide-registration/options` (read in ar and en) and city names → ids through `user/cities`. That works, but it breaks as soon as a label is reworded.
+
+**Needed:**
+- `languages`, `specialties` as `[{ value, label }]` (or bare codes), `category` / experience as `{ value, label }`, and coverage cities as `[{ id, name }]` (or `coverage_city_ids[]`). The website already reads all of these shapes.
+- A `bio` field. Today the account page reads it from the public `GET tours/guides/{id}` (`about`).
+- Localize the response from the request language like `tours/guides/{id}` does. The website sends `lang`, `locale`, `x-localization` and (now) `Accept-Language`. If the account endpoint still answers in English with `Accept-Language: ar`, it isn't reading any of them.
+- `title` is free text ("Certified tour guide"). If it's a generated default rather than what the guide typed, please return it empty (or localized), as `tours/guides/{id}` does with `headline`.
+- `country_id` (the guide's country). The city list falls back to the guide application, then Saudi Arabia (250).
+- Licence renewal: an endpoint to upload a new licence (number, expiry, document). "تحديث الترخيص" stays disabled until it exists; the expiry banner sends the guide to a support ticket.
+
+### 27. Tour dates page: month, budget, duration and provider facets
+**Endpoint:** `GET tours/schedule`
+**Why:** the redesigned tours page has a month strip ("كل المواعيد 80 · ديسمبر 2026 12 · …") and sidebar groups for budget, provider and duration, each with counts. Today:
+- **Months:** we send `date_from` = 1st and `date_to` = last day of the month (this works), but only the active tab's count is known. The other tabs show no number.
+- **Budget:** fixed ranges sent as `price_min` / `price_max` (this works), but without counts.
+- **Provider (مقدّم الجولة: company / guide) and duration (ساعة–3 ساعات، نصف يوم، يوم كامل، عدة أيام):** no filter params exist, so these groups are hidden.
+
+**Needed:** in `filters`, each with the same `{ all, options[] { value, label, count } }` shape as `categories`, and counted with every *other* filter applied:
+- `months` — `value` = `YYYY-MM`, for the next few months that have sessions.
+- `budget` — the four ranges (`lt500`, `b500_1500`, `b1500_3000`, `gt3000`), or let us know your preferred buckets.
+- `providers` + a `providers[]` param (`company` | `guide`).
+- `durations` + a `durations[]` param.
+
+---
+
 ## Questions
 
 1. **`GET riadiat-tours`:** what is it for? No website screen matches it.
 2. **Older endpoints:** can we treat `tours/cities/*` (including `nominations` and `guidebook`), `network/tours`, `operator-upcoming-tours`, `operator-completed-tours`, `tour-statistics` and `network/sign-as-tour` as replaced by the newer ones? The website doesn't call them.
 3. **Event detail and magazines:** `GET upcoming-event-tour/{id}` and `GET tour-magazines` exist, but there are no pages for them yet. Are those pages planned? If so, which fields should they show?
+
+### Custom requests → offers → accept (QA 2026-12-09)
+Checked against live responses (customer RQ-2026-0002, guide 14). The frontend now reads what exists today; these are what it still needs:
+
+| # | Endpoint | What we need |
+|---|---|---|
+| 1 | `GET tours/guide/offers?status=sent\|accepted\|expired\|declined` 🔒 (404 today) | The guide's sent offers: `{ id, status {value,label}, price_per_person, total_price, created_at, request { id, code, city {id,name}, date_from, date_to, dates_flexible, people {adults,children,total}, type {value,label} }, customer { first_name } }`, plus optional `meta.stats { sent, accepted, win_rate }`. `/guide/requests` tabs (sent / accepted / ended), its KPIs and the dashboard's "accepted offer" card are built against this behind `GUIDE_OFFERS_AVAILABLE` in `useGuideRequests.ts`; until then they say "coming soon" and show "—". |
+| 2 | `GET tours/guide/requests/{id}` 🔒 | Must not answer 422 `already_offered` / 404 for a request the guide offered on: return it with the guide's own offer. |
+| 3 | `GET tours/guide/availability` 🔒 | Return the accepted offer's day(s) as `booked_days[]` (bare dates or `{ date, city, title }`); the calendar already marks them. |
+| 4 | Offer object (`offers[]` in `tours/trip-requests…`) | Add `provider.id` (to link `/guides/{id}`), `provider.rating`, `reviews_count`, `years_experience`, `is_female`. Add a real `duration` (today it arrives as `accommodation`). `program` as `[{ time, title }]` (today `"09:00 title"` strings, which we split). `valid_until` as an ISO datetime with offset. If children are priced differently, a `child_price`. |
+| 5 | Trip request | `offers_count` is 0 once an offer is accepted (counts pending only); please document or count all. `duration_days` is null although the form sends `duration`: please persist it. |
+| 6 | `POST tours/trip-requests` | "Specific dates" now sends `date` = `date_from` + `date_to` + `date_mode: "specific"`; please store `date_to` (it's null today). Flexible still sends the month's 1st day + `date_mode: "flexible"`. |
+| 7 | `PUT guide-registration/profile` | Registration step 2 now sends the guide's gender as both `gender` (`male`\|`female`) and `is_female` (boolean). Please confirm which one you store, return it in `GET guide-registration`, and expose `is_female` on public guide objects (`tours/guides`, `tours/guides/{id}`, home / related guides) so the cards can say "مرشدة سياحية". Every guide is `is_female: false` today. |
+
+
+### Untranslated enum labels in English (QA 2026-12-10)
+With `lang: en`, support tickets (`status.label`) come back as the raw key `enums.ticket_status.open` (Arabic is translated). Please add the English `enums.ticket_status.*` strings (and check the other `enums.*` groups) in the Laravel `lang/en` files. The website now ignores labels that look like raw keys and uses its own wording, so this is cosmetic until fixed.
+
+### Feminine-only wording in API content (QA 2026-12-10)
+Product decision: the site addresses everyone in the general (masculine/neutral) form, e.g. "مرشدك". The frontend copy is fixed; these strings come from the API (`GET tours/home`, Arabic) and still use the feminine form:
+- `hero.slides[0].title`: "اكتشفي السعودية بعين جديدة" → "اكتشف السعودية بعين جديدة" (the slide's badge "رحلات للنساء" describes the product and stays).
+- `planner.subtitle`: "قولي لنا وش في بالك…" → "قل لنا وش في بالك…".
+- `planner.steps[0].title`: "قولي وش في بالك" → "قل لنا وش في بالك".
+- `planner.note`: "…بعد ما تراجعن الاقتراح وتوافقن." → "…بعد ما تراجع الاقتراح وتوافق.".
+
+Please check the other CMS texts (slides, FAQ, how-it-works) for the same pattern.
+
+### SEO: translations, dates and slugs (2026-12-10)
+The website now canonicalizes an English page to its Arabic URL (and drops hreflang) when the API's content for it is Arabic only. To do this properly on both sides, and to enrich the sitemap:
+- **Which translations exist.** Add `available_locales: ["ar","en"]` (or `has_en: bool`) to the detail and list payloads of tours, guides, exhibitions, network experiences, company experiences, workspaces, regions and city guides. Today the API silently falls back to Arabic, so the Arabic page still advertises an `/en` alternate the site can't verify, and the sitemap lists `/en/...` URLs that canonicalize back to Arabic.
+- **Region names in English.** `GET tours/regions/{id}` (used by `/en/cities/{id}/experiences`) returns the Arabic name with `Accept-Language: en`, while `tours/home` gives "Riyadh". Many `tours/{id}` fields (`about`, `subtitle`, stop titles), guide `name`/`about`, and workspace titles are Arabic-only too.
+- **`updated_at` on list rows** (tours/schedule, tours/guides, upcoming-event-tour, workspaces, region experiences) so the sitemap can emit `<lastmod>`.
+- **Slugs (optional).** Numeric URLs (`/tours/1`) work; a stable slug per item (`/tours/1-historic-diriyah`) would add keywords to URLs. Only worth it if slugs never change, or old ones 301.
+- **Event dates.** Some exhibitions/experiences have no `starts_at`; those pages emit no Event structured data (it requires a start date).

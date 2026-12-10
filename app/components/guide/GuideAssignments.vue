@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+  <section class="rounded-panel border border-border bg-surface p-5 sm:p-6">
     <div class="flex items-center justify-between gap-3 pb-2">
       <h2 class="text-xl font-bold text-primary-darkest">
         {{ t("guide.assignments_title") }}
@@ -32,7 +32,7 @@
         <!-- Opens the request on the assignments page, where it can be answered. -->
         <NuxtLink
           :to="localePath({ path: '/guide/assignments', query: { id: request.id } })"
-          class="shrink-0 rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-white transition hover:brightness-105"
+          class="shrink-0 rounded-xl bg-primary-fill px-5 py-2.5 text-center text-sm font-bold text-white transition hover:brightness-105"
         >
           {{ t("guide.assignments.view_details") }}
         </NuxtLink>

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex flex-col items-center gap-4 text-center text-[13px] text-footer-muted lg:flex-row lg:justify-between lg:text-start"
+    class="flex flex-col items-center gap-4 text-center text-meta text-footer-muted lg:flex-row lg:justify-between lg:text-start"
   >
     <p>{{ t("footer.copyright", { year }) }}</p>
 
@@ -25,7 +25,7 @@
           :href="social.href"
           :aria-label="social.label"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="flex size-8 items-center justify-center rounded-full font-bold transition hover:bg-white/10"
         >
           <img v-if="social.icon" :src="social.icon" alt="" width="20" height="20" loading="lazy" />

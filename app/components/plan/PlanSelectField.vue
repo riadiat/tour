@@ -10,7 +10,7 @@
       <AppIcon
         :path="icon"
         :size="18"
-        class="pointer-events-none absolute start-3 text-fg-subtle"
+        class="pointer-events-none absolute start-3 text-fg-muted"
       />
       <select
         :id="id"

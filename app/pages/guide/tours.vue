@@ -12,7 +12,7 @@
       <div class="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <div v-for="n in 4" :key="n" class="h-[104px] animate-pulse rounded-card bg-surface-muted" />
       </div>
-      <div class="h-11 animate-pulse rounded-[10px] bg-surface-muted" />
+      <div class="h-11 animate-pulse rounded-tile bg-surface-muted" />
       <div class="h-80 animate-pulse rounded-card bg-surface-muted" />
     </div>
 
@@ -46,7 +46,7 @@
             v-model="search"
             type="search"
             :placeholder="t('guide.tours.search')"
-            class="h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+            class="h-11 w-full rounded-tile border border-border bg-surface px-3.5 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
           />
         </label>
       </div>

@@ -28,7 +28,7 @@
         <slot name="suffix" />
       </span>
     </div>
-    <p v-if="error" :id="`${id}-error`" class="text-xs text-danger">{{ error }}</p>
+    <p v-if="error" :id="`${id}-error`" class="text-xs text-danger-deep">{{ error }}</p>
   </div>
 </template>
 

@@ -5,10 +5,10 @@
   <component
     :is="to ? NuxtLink : 'article'"
     :to="to"
-    class="group flex h-full flex-col gap-4 overflow-hidden rounded-[12px] bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group flex h-full flex-col gap-4 overflow-hidden rounded-xl bg-surface pb-4 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
     <!-- Cover: fixed height so the carousel arrows can center on it reliably. -->
-    <div class="relative h-[220px] w-full shrink-0 overflow-hidden rounded-t-[12px]">
+    <div class="relative h-[220px] w-full shrink-0 overflow-hidden rounded-t-xl">
       <NuxtImg
         :src="image"
         :alt="imageAlt ?? title"
@@ -25,7 +25,7 @@
       <!-- Badge (tour type) -->
       <span
         v-if="badge"
-        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold capitalize leading-none text-danger"
+        class="inline-flex w-fit items-center rounded-surface bg-accent/20 px-3 py-1.5 text-xs font-bold capitalize leading-none text-danger-deep"
       >
         {{ badge }}
       </span>
@@ -46,6 +46,10 @@
           <AppIcon :path="mdiAccountGroupOutline" :size="20" class="shrink-0" />
           <span>{{ seats }}</span>
         </li>
+        <li v-if="visa" class="flex items-center gap-2.5">
+          <AppIcon :path="mdiAccountGroupOutline" :size="20" class="shrink-0" />
+          <span>{{ visa }}</span>
+        </li>
       </ul>
 
       <!-- Guide / rating line -->
@@ -54,7 +58,7 @@
       <!-- Price -->
       <p v-if="price" class="mt-auto font-bold capitalize leading-[26.4px] text-fg">
         <span class="text-xl">{{ price }}</span>
-        <span v-if="priceUnit" class="text-[13px] text-fg-muted"> / {{ priceUnit }}</span>
+        <span v-if="priceUnit" class="text-meta text-fg-muted"> / {{ priceUnit }}</span>
       </p>
     </div>
   </component>
@@ -80,6 +84,8 @@ defineProps<{
   /** Location, optionally joined with the duration ("العلا · يوم واحد"). */
   location?: string;
   seats?: string;
+  /** Visa requirement line for international tours ("التأشيرة: حسب الجنسية"). */
+  visa?: string;
   /** Guide + rating line, e.g. "مع المرشدة العنود · ★ 4.8 (64)". */
   host?: string;
   /** Display-ready price incl. currency ("950 ر.س") + its unit ("للشخص"). */

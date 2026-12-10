@@ -1,13 +1,13 @@
 <template>
-  <section class="flex flex-col gap-5 rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+  <section class="flex flex-col gap-5 rounded-panel border border-border bg-surface p-5 sm:p-6">
     <div class="flex items-center justify-between gap-3">
       <h2 class="text-xl font-bold text-primary-darkest">{{ t("profile.details_title") }}</h2>
-      <button type="button" class="text-sm font-semibold text-primary-deep transition hover:text-primary" @click="emit('close')">
+      <button type="button" class="text-sm font-semibold text-primary-deep transition hover:text-primary-deep" @click="emit('close')">
         {{ t("profile.details_back") }}
       </button>
     </div>
 
-    <p v-if="loadFailed" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+    <p v-if="loadFailed" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
       {{ t("profile.details_load_error") }}
     </p>
 
@@ -32,17 +32,17 @@
         </template>
       </AuthField>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
-      <p v-if="savedOk" class="rounded-xl bg-primary/10 px-4 py-3 text-[13px] font-semibold text-primary-deep" role="status">
+      <p v-if="savedOk" class="rounded-xl bg-primary/10 px-4 py-3 text-meta font-semibold text-primary-deep" role="status">
         {{ t("profile.details_saved") }}
       </p>
 
       <div class="flex justify-end">
         <button
           type="submit"
-          class="flex min-w-36 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-deep disabled:cursor-wait disabled:opacity-60"
+          class="flex min-w-36 items-center justify-center gap-2 rounded-xl bg-primary-fill px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-fill-hover disabled:cursor-wait disabled:opacity-60"
           :disabled="saving || !dirty"
           :aria-busy="saving || undefined"
         >

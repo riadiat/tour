@@ -19,7 +19,7 @@
             v-if="i < breadcrumb.length - 1"
             :path="mdiChevronLeft"
             :size="16"
-            class="shrink-0 text-fg-subtle ltr:-scale-x-100"
+            class="shrink-0 text-fg-muted ltr:-scale-x-100"
           />
         </template>
       </nav>

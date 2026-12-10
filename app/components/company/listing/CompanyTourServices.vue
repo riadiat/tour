@@ -38,19 +38,19 @@
           <span
             v-for="opt in selectedServices"
             :key="opt.value"
-            class="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 py-1.5 pe-2 ps-3.5 text-[13px] text-fg"
+            class="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 py-1.5 pe-2 ps-3.5 text-meta text-fg"
           >
             {{ opt.label }}
             <button
               type="button"
-              class="grid size-5 place-items-center rounded-full text-fg-muted hover:bg-danger/10 hover:text-danger"
+              class="grid size-5 place-items-center rounded-full text-fg-muted hover:bg-danger/10 hover:text-danger-deep"
               :aria-label="t('company.common.remove')"
               @click="removeService(opt.value)"
             >
               <AppIcon :path="mdiClose" :size="13" />
             </button>
           </span>
-          <button type="button" class="rounded-full border border-border px-3.5 py-1.5 text-[13px] text-fg hover:border-primary">
+          <button type="button" class="rounded-full border border-border px-3.5 py-1.5 text-meta text-fg hover:border-primary">
             + {{ t("company.listing.tour.add_service") }}
           </button>
         </div>

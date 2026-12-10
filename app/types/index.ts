@@ -108,16 +108,20 @@ export interface ContactPayload {
 }
 
 /** POST partner-requests — "Be a partner" lead form (see pages/partner.vue). */
+/** Body of POST /partner-requests (field names as the API validates them). */
 export interface PartnerPayload {
-  type: string;
-  company: string;
-  city: string;
-  commercial_register: string;
-  phone: string;
-  manager: string;
-  website?: string;
+  name: string;
+  company_name: string;
   email: string;
-  about?: string;
+  /** Dial code without "+", e.g. "966". */
+  phone_code: string;
+  /** National number, digits only, no leading 0 or country code. */
+  phone: string;
+  /** One of `GET partner-requests/options → partner_types[].value`. */
+  partner_type: string;
+  city_id?: number;
+  website?: string;
+  message?: string;
 }
 
 /* ─────────────────────────── Auth ────────────────────────────────────────
@@ -225,6 +229,9 @@ export interface GuideProfilePayload {
   coverage_city_ids?: number[];
   other_cities?: string[];
   bio?: string | { ar?: string; en?: string };
+  /** BACKEND: confirm the stored field (`gender` and/or `is_female`). */
+  gender?: "female" | "male";
+  is_female?: boolean;
   save_draft?: boolean;
 }
 
@@ -290,6 +297,11 @@ export interface TourCardData {
   price?: number | string | null;
   seats_remaining?: number | null;
   attendees_count?: number | null;
+  /** Saved to the signed-in visitor's favourites (false when signed out). */
+  is_favorite?: boolean | null;
+  /** International tours only: display-ready visa line + a short note line. */
+  visa?: string | null;
+  note?: string | null;
 }
 
 export interface HomeHeroSlide {
@@ -438,6 +450,8 @@ export interface ToursHome {
   planner?: { destinations?: HomePlannerDestinations; [key: string]: unknown };
   categories?: HomeCategories;
   featured_tours?: TourCardData[];
+  /** "Tours around the world" — requested in BACKEND_REQUESTS.md #25. */
+  international_tours?: TourCardData[];
   city_highlights?: HomeCityHighlights;
   how_it_works?: HomeHowItWorks;
   guides?: HomeGuide[];

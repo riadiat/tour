@@ -7,7 +7,7 @@
           <p class="text-sm font-bold text-fg">{{ m.name }}</p>
           <p v-if="m.role" class="text-xs text-fg-muted">{{ m.role }}</p>
         </div>
-        <NuxtLink :to="to('/help')" class="text-sm font-semibold text-primary hover:text-primary-deep">{{ t("company.settings.edit") }}</NuxtLink>
+        <NuxtLink :to="to('/help')" class="text-sm font-semibold text-primary-deep hover:underline">{{ t("company.settings.edit") }}</NuxtLink>
       </li>
     </ul>
     <p class="text-xs text-fg-muted">{{ t("company.settings.team_note") }}</p>

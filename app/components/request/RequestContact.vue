@@ -36,7 +36,7 @@
         @click="pickContact(String(opt.value))"
       />
     </div>
-    <p v-if="errors.contact" class="-mt-3 text-xs text-danger">{{ errors.contact }}</p>
+    <p v-if="errors.contact" class="-mt-3 text-xs text-danger-deep">{{ errors.contact }}</p>
   </div>
 </template>
 

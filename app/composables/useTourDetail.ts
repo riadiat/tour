@@ -49,8 +49,14 @@ export interface TourGuide {
 
 export interface TourStop {
   title: string;
-  /** Short chips, e.g. "اليوم الأول". */
-  tags: string[];
+  /** When the stop happens, e.g. "اليوم الأول · صباحًا". */
+  day: string;
+  /** Area / city of the stop. */
+  area: string;
+  /** Time spent there, e.g. "4 ساعات". */
+  duration: string;
+  /** What the visit includes ("تشمل الزيارة"). */
+  includes: string[];
   desc: string;
   image: string;
   /** Google Maps link from the API (`places[].map_link`), if any. */
@@ -62,6 +68,22 @@ export interface TourReview {
   date: string;
   text: string;
   rating: number;
+}
+
+/** Booking the whole tour privately (`private_tour`): one price for the group. */
+export interface TourPrivateOption {
+  price: number;
+  /** Largest group the private price covers; null ⇒ no stated limit. */
+  maxPeople: number | null;
+}
+
+/** An optional gift from local brands, added to the booking (`gifts[]`). */
+export interface TourGift {
+  id: string;
+  name: string;
+  seller: string;
+  price: number;
+  image: string;
 }
 
 export interface TourFaq {
@@ -84,6 +106,8 @@ export interface TourDetail {
   isFavorite: boolean;
   /** Per-person price, numeric so the booking card can compute totals. */
   price: number;
+  /** Private-tour option; null when the tour is only sold per seat. */
+  privateTour: TourPrivateOption | null;
   facts: TourFact[];
   about: string;
   highlights: string[];
@@ -106,6 +130,7 @@ export interface TourDetail {
   /** Timed program lines, e.g. "17:30 بيت نصيف". */
   program: string[];
   stops: TourStop[];
+  gifts: TourGift[];
   reviews: { average: number; count: number; items: TourReview[] };
   faqs: TourFaq[];
 }
@@ -173,6 +198,16 @@ interface ApiTourDetail {
     map_link?: string | null;
     lat?: string | number | null;
     lng?: string | number | null;
+    includes?: ApiListItem[];
+  }[];
+  private_tour?: { price?: number | string | null; max_people?: number | null } | null;
+  /** Not served yet (see BACKEND_REQUESTS.md): optional gifts to add to a booking. */
+  gifts?: {
+    id: number | string;
+    name: string;
+    seller?: string | null;
+    price: number | string;
+    image?: string | null;
   }[];
   start_time?: string | null;
   meeting_point?: { name: string; map_link?: string | null } | null;
@@ -210,8 +245,13 @@ export function useTourDetail(id: string) {
     async () => {
       try {
         return (await api<{ data: ApiTourDetail }>(`tours/${id}`)).data ?? null;
-      } catch {
-        return null;
+      } catch (err) {
+        // Only a real 404 means "no such tour". Any other failure (timeout,
+        // 5xx) must not become a 404, or crawlers would drop a live tour.
+        const status = (err as { status?: number; statusCode?: number })?.status
+          ?? (err as { statusCode?: number })?.statusCode;
+        if (status === 404) return null;
+        throw err;
       }
     },
     { watch: [locale] }
@@ -233,14 +273,7 @@ export function useTourDetail(id: string) {
 
   /** Render an ISO date in the active locale; pass through anything else. */
   function formatDate(value?: string | null) {
-    if (!value) return "";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return value;
-    return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(d);
+    return formatDisplayDate(value, locale.value);
   }
 
   /** "6 seats left" / "Seats available" (null ⇒ no seat limit). */
@@ -252,16 +285,7 @@ export function useTourDetail(id: string) {
 
   /** "15 ديسمبر 2026" or "15 – 17 ديسمبر 2026" for multi-day departures. */
   function formatRange(from: string, to?: string | null) {
-    if (!to || to === from) return formatDate(from);
-    const a = new Date(from);
-    const b = new Date(to);
-    if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return formatDate(from);
-    const fmt = new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-    return fmt.formatRange(a, b);
+    return formatDisplayDateRange(from, to, locale.value);
   }
 
   const itemText = (i: ApiListItem) =>
@@ -301,11 +325,16 @@ export function useTourDetail(id: string) {
       totalPhotos: gallery.length,
       isFavorite: !!d.is_favorite,
       price: Number(d.price) || 0,
+      privateTour:
+        Number(d.private_tour?.price) > 0
+          ? { price: Number(d.private_tour!.price), maxPeople: d.private_tour!.max_people ?? null }
+          : null,
       facts: [
-        { key: "destination" as const, value: d.destination ?? d.location ?? "" },
-        { key: "seats" as const, value: seatsValue(d.seats?.remaining) },
-        { key: "duration" as const, value: d.duration ?? "" },
+        // Reading order (start edge first): when, how long, seats, where.
         { key: "startDate" as const, value: formatRange(d.date_from ?? "", d.date_to) },
+        { key: "duration" as const, value: d.duration ?? "" },
+        { key: "seats" as const, value: seatsValue(d.seats?.remaining) },
+        { key: "destination" as const, value: d.destination ?? d.location ?? "" },
       ].filter((f) => f.value),
       about: d.overview?.description ?? "",
       highlights: d.overview?.why_choose ?? [],
@@ -351,13 +380,25 @@ export function useTourDetail(id: string) {
       freeCancellationDays: d.cancellation_policy?.free_cancellation_days ?? null,
       stops: (d.places ?? []).map((p) => ({
         title: p.location_name,
-        tags: [p.day_label, p.area, p.duration].filter(Boolean) as string[],
+        day: p.day_label ?? "",
+        area: p.area ?? "",
+        duration: p.duration ?? "",
+        includes: list(p.includes),
         desc: p.description ?? "",
         image: p.image ?? "",
         mapLink:
           p.map_link ||
           (p.lat != null && p.lng != null ? `https://www.google.com/maps?q=${p.lat},${p.lng}` : ""),
       })),
+      gifts: (d.gifts ?? [])
+        .map((g) => ({
+          id: String(g.id),
+          name: g.name,
+          seller: g.seller ?? "",
+          price: Number(g.price) || 0,
+          image: g.image ?? "",
+        }))
+        .filter((g) => g.name),
       reviews: {
         average: rv?.summary?.average ?? d.rating?.average ?? 0,
         count: rv?.summary?.count ?? d.rating?.count ?? 0,
@@ -374,5 +415,5 @@ export function useTourDetail(id: string) {
   /** Resolves once both requests settle (await it in the page's setup). */
   const ready = Promise.all([detailReq, reviewsReq]).then(() => undefined);
 
-  return { tour, ready };
+  return { tour, ready, error: detailReq.error };
 }

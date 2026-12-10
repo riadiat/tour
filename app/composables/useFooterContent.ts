@@ -51,6 +51,16 @@ const SOCIAL_PLATFORMS: Record<string, { label: string; icon: string }> = {
   x: { label: "X", icon: "/icons/social/x.svg" },
 };
 const SOCIAL_ALIASES: Record<string, string> = { twitter: "x" };
+
+/**
+ * Official accounts. Always shown, and they win over a URL the API sends for the
+ * same platform. Also the Organization `sameAs` in the home page JSON-LD.
+ */
+export const OFFICIAL_SOCIAL_LINKS: Record<string, string> = {
+  instagram: "https://www.instagram.com/jawlatapp.sa",
+  x: "https://x.com/jawlatapp_sa",
+  tiktok: "https://www.tiktok.com/@jawlatapp.sa",
+};
 const SOCIAL_ORDER = Object.keys(SOCIAL_PLATFORMS);
 
 function toSocialEntries(raw: HomeFooter["social"]): [string, string][] {
@@ -142,15 +152,17 @@ export function useFooterContent() {
     return badges.filter((b): b is FooterStoreBadge => !!b.href);
   });
 
-  const socialLinks = computed<FooterSocialLink[]>(() =>
-    toSocialEntries(footer.value?.social)
-      .map(([key, href]) => {
-        const platform = SOCIAL_ALIASES[key.toLowerCase()] ?? key.toLowerCase();
-        const known = SOCIAL_PLATFORMS[platform];
-        return { platform, label: known?.label ?? key, icon: known?.icon ?? null, href };
-      })
-      .sort((a, b) => rank(a.platform) - rank(b.platform))
-  );
+  const socialLinks = computed<FooterSocialLink[]>(() => {
+    const byPlatform = new Map<string, FooterSocialLink>();
+    const add = (key: string, href: string) => {
+      const platform = SOCIAL_ALIASES[key.toLowerCase()] ?? key.toLowerCase();
+      const known = SOCIAL_PLATFORMS[platform];
+      byPlatform.set(platform, { platform, label: known?.label ?? key, icon: known?.icon ?? null, href });
+    };
+    for (const [key, href] of toSocialEntries(footer.value?.social)) add(key, href);
+    for (const [key, href] of Object.entries(OFFICIAL_SOCIAL_LINKS)) add(key, href);
+    return [...byPlatform.values()].sort((a, b) => rank(a.platform) - rank(b.platform));
+  });
 
   return { newsletterCopy, licenseText, linkGroups, contactItems, storeBadges, socialLinks };
 }

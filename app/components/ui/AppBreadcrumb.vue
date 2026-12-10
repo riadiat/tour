@@ -6,7 +6,7 @@
           v-if="i > 0"
           :path="mdiChevronLeft"
           :size="16"
-          class="shrink-0 text-fg-subtle ltr:rotate-180"
+          class="shrink-0 text-fg-muted ltr:rotate-180"
         />
         <NuxtLink
           v-if="item.to && i < items.length - 1"
@@ -24,8 +24,16 @@
 <script setup lang="ts">
 import { mdiChevronLeft } from "@mdi/js";
 
-defineProps<{ items: { label: string; to?: string }[] }>();
+const props = defineProps<{ items: { label: string; to?: string }[] }>();
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+
+// BreadcrumbList JSON-LD mirroring the visible trail (last crumb = this page).
+useBreadcrumbJsonLd(() =>
+  props.items.map((item, i) => ({
+    name: item.label,
+    path: i < props.items.length - 1 ? item.to : undefined,
+  }))
+);
 </script>

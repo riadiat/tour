@@ -8,62 +8,91 @@
         v-model="query"
         type="search"
         :placeholder="t('company.help.search')"
-        class="w-full rounded-[12px] border border-border bg-surface px-[18px] py-3.5 text-[15px] text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+        class="w-full rounded-xl border border-border bg-surface px-[18px] py-3.5 text-ui text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
       />
     </label>
 
-    <CompanyHelpCategories v-model="category" :counts="counts" />
+    <p
+      v-if="ticketSent"
+      class="rounded-tile border border-success/40 bg-success/10 px-4 py-3 text-sm text-success-deep"
+      role="status"
+    >
+      {{ t("guide.help.ticket.sent") }}
+    </p>
+
+    <GuideHelpCategories v-model="category" :items="categories" />
 
     <!-- FAQ leads on the start edge; contact and tickets trail. -->
     <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <GuideHelpFaq :items="filtered" :loading="faqPending && !faqs.length" @ask="ticketOpen = true" />
+      <GuideHelpFaq :items="filtered" :loading="faqPending && !faqs.length" @ask="openNew" />
 
       <div class="flex flex-col gap-5">
-        <GuideHelpContact @open-ticket="ticketOpen = true" />
-        <GuideHelpTickets :items="tickets" :loading="ticketsPending" :unavailable="ticketsUnavailable" />
+        <GuideHelpContact @open-ticket="openNew" />
+        <GuideHelpTickets
+          :items="tickets"
+          :loading="ticketsPending && !tickets.length"
+          :error="ticketsError"
+          @open="threadId = $event"
+        />
       </div>
     </div>
 
     <GuideHelpTicketDialog
       :open="ticketOpen"
       :sending="sending"
-      :fallback="ticketsUnavailable"
+      :departments="departments"
+      :issue-types="issueTypes"
+      :lookups-pending="lookupsPending"
       :submit="openTicket"
       @close="ticketOpen = false"
+      @sent="ticketSent = true"
     />
+    <GuideHelpTicketThread :ticket-id="threadId" :load="loadTicket" :send="replyTicket" @close="threadId = null" />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { CompanyHelpCategory } from "~/composables/useCompanyHelp";
-
-// The FAQ / contact / tickets cards are shared with the guide's help page.
+// The help cards are shared by the guide and company dashboards (useHelpCenter).
 definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const { t } = useI18n();
-const { faqs, faqPending, tickets, ticketsPending, ticketsUnavailable, sending, openTicket } = useCompanyHelp();
+const {
+  faqs,
+  categories,
+  faqPending,
+  tickets,
+  ticketsPending,
+  ticketsError,
+  departments,
+  issueTypes,
+  lookupsPending,
+  loadLookups,
+  sending,
+  openTicket,
+  loadTicket,
+  replyTicket,
+} = useHelpCenter("company");
 
 const query = ref("");
-const category = ref<CompanyHelpCategory | "">("");
+const category = ref("");
 const ticketOpen = ref(false);
+const ticketSent = ref(false);
+const threadId = ref<string | null>(null);
 
-const counts = computed(() => {
-  const c: Partial<Record<CompanyHelpCategory, number>> = {};
-  for (const f of faqs.value) if (f.category) c[f.category] = (c[f.category] ?? 0) + 1;
-  return c;
-});
+function openNew() {
+  ticketSent.value = false;
+  ticketOpen.value = true;
+  loadLookups();
+}
 
-/** Category narrows the list; the search matches question or answer. The
- *  shared FAQ card only needs id / question / answer. */
+/** Category narrows the list; the search matches question or answer. */
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
-  return faqs.value
-    .filter(
-      (f) =>
-        (!category.value || f.category === category.value) &&
-        (!q || f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q))
-    )
-    .map((f) => ({ ...f, category: "" as const }));
+  return faqs.value.filter(
+    (f) =>
+      (!category.value || f.category === category.value) &&
+      (!q || f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q))
+  );
 });
 
 useSeoMeta({ title: () => t("company.help.title") });

@@ -15,16 +15,40 @@
     --c-brand: 31 185 179; /* #1fb9b3 */
     --c-brand-deep: 10 113 109; /* #0a716d — text-safe teal */
     --c-brand-darkest: 11 59 56; /* #0b3b38 — cinematic deep teal (hero wash, segmented controls) */
+    --c-brand-fill: 11 123 118; /* #0b7b76 — solid fill under white text (5.1:1), constant */
+    --c-brand-fill-hover: 8 92 89; /* #085c59 — 7.8:1 under white, constant */
+    --c-brand-light: 126 227 221; /* #7ee3dd — teal ink on dark-teal surfaces, constant */
 
     /* Brand — Secondary (atelier ember) */
     --c-accent: 242 99 28; /* #f2631c */
     --c-accent-deep: 154 56 24; /* #9a3818 — text-safe burnt ember */
+    --c-accent-fill: 154 56 24; /* #9a3818 — badge fill under white text, constant */
 
-    /* Status */
+    /* Status — DEFAULT hues are fills/tints/dots; -deep are text-safe inks (≥4.5:1) */
     --c-success: 23 149 79; /* #17954f */
     --c-warning: 230 171 8; /* #e6ab08 */
     --c-danger: 245 81 87; /* #f55157 */
     --c-info: 33 150 243; /* #2196f3 */
+    --c-success-deep: 19 122 65; /* #137a41 */
+    --c-warning-deep: 181 71 8; /* #b54708 */
+    --c-danger-deep: 192 38 45; /* #c0262d */
+    --c-info-deep: 21 101 192; /* #1565c0 */
+
+    /* Categorical — a fourth data hue for schedules/statuses only (offers on
+       the guide calendar, the "purple" badge tone). Never interactive. */
+    --c-plum: 105 65 198; /* #6941c6 */
+    --c-plum-deep: 105 65 198; /* #6941c6 — 6.6:1 on white */
+
+    /* Fixed light ink ramp for always-light surfaces (auth flow, white
+       controls on dark sections). Never flips in .dark. */
+    --c-ink: 16 24 40; /* #101828 — headings */
+    --c-ink-body: 52 64 84; /* #344054 — labels / body */
+    --c-ink-muted: 106 114 130; /* #6a7282 — secondary text, 4.8:1 */
+    --c-ink-subtle: 152 162 179; /* #98a2b3 — placeholders / icons only */
+    --c-ink-line: 208 213 221; /* #d0d5dd — control borders */
+    --c-ink-divider: 234 236 240; /* #eaecf0 — dividers */
+    --c-ink-faint: 249 250 251; /* #f9fafb — disabled / inset fill */
+    --c-ink-wash: 242 244 247; /* #f2f4f7 — soft wash */
 
     /* Neutral ramp — light theme */
     --c-bg: 245 245 245; /* page background */
@@ -49,6 +73,12 @@
 
   .dark {
     --c-brand-deep: 45 199 193; /* lighten teal ink for AA on dark surfaces */
+    --c-accent-deep: 255 154 102; /* #ff9a66 */
+    --c-success-deep: 92 214 144; /* #5cd690 */
+    --c-warning-deep: 245 196 69; /* #f5c445 */
+    --c-danger-deep: 255 138 143; /* #ff8a8f */
+    --c-info-deep: 100 181 246; /* #64b5f6 */
+    --c-plum-deep: 180 161 238; /* #b4a1ee */
 
     --c-bg: 18 18 18; /* #121212 */
     --c-surface: 30 30 30; /* #1e1e1e */
@@ -57,6 +87,31 @@
     --c-fg-muted: 163 163 163;
     --c-fg-subtle: 115 115 115;
     --c-border: 45 45 48;
+  }
+
+  /* The Always-Light Rule: a subtree that stays white in dark mode (hero
+     search card + pickers, auth shell, white controls over photography)
+     carries `theme-light`, which pins every flipping token back to its light
+     value. Without it, text-fg / text-primary-deep flip light and vanish on
+     white. Must come after `.dark` so it wins at equal specificity. */
+  .theme-light,
+  .dark .theme-light {
+    color-scheme: light;
+    color: rgb(var(--c-fg));
+    --c-brand-deep: 10 113 109;
+    --c-accent-deep: 154 56 24;
+    --c-success-deep: 19 122 65;
+    --c-warning-deep: 181 71 8;
+    --c-danger-deep: 192 38 45;
+    --c-info-deep: 21 101 192;
+    --c-plum-deep: 105 65 198;
+    --c-bg: 245 245 245;
+    --c-surface: 255 255 255;
+    --c-surface-2: 249 250 251;
+    --c-fg: 51 51 51;
+    --c-fg-muted: 102 102 102;
+    --c-fg-subtle: 166 166 166;
+    --c-border: 236 239 240;
   }
 
   html {
@@ -135,14 +190,14 @@
    auth fields. */
 @layer components {
   .auth-control {
-    @apply w-full rounded-[10px] border border-[#d0d5dd] bg-white px-3.5 py-3 text-[15px] leading-6 text-[#101828] outline-none transition;
-    @apply placeholder:text-[#98a2b3] focus:border-primary focus:shadow-focus-teal;
-    @apply disabled:cursor-not-allowed disabled:bg-[#f9fafb] disabled:opacity-70;
+    @apply w-full rounded-tile border border-ink-line bg-white px-3.5 py-3 text-ui leading-6 text-ink outline-none transition;
+    @apply placeholder:text-ink-subtle focus:border-primary focus:shadow-focus-teal;
+    @apply disabled:cursor-not-allowed disabled:bg-ink-faint disabled:opacity-70;
   }
   .auth-control.is-error {
     @apply border-danger focus:border-danger;
   }
   .auth-label {
-    @apply text-[13px] font-semibold text-[#344054];
+    @apply text-meta font-semibold text-ink-body;
   }
 }

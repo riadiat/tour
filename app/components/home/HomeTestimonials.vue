@@ -21,7 +21,7 @@
             :aria-label="t('home.testimonials.prev')"
             @click="swiperInstance?.slidePrev()"
           >
-            <AppIcon :path="mdiArrowRight" :size="24" class="text-accent-deep transition-colors group-hover:text-white" />
+            <AppIcon :path="mdiArrowRight" :size="24" class="ltr:-scale-x-100 text-accent-deep transition-colors group-hover:text-white" />
           </button>
           <button
             type="button"
@@ -29,7 +29,7 @@
             :aria-label="t('home.testimonials.next')"
             @click="swiperInstance?.slideNext()"
           >
-            <AppIcon :path="mdiArrowLeft" :size="24" class="text-accent-deep transition-colors group-hover:text-white" />
+            <AppIcon :path="mdiArrowLeft" :size="24" class="ltr:-scale-x-100 text-accent-deep transition-colors group-hover:text-white" />
           </button>
         </div>
       </div>
@@ -49,7 +49,7 @@
           <SwiperSlide v-for="item in testimonials" :key="item.id">
             <template #default="{ isActive } = {}">
               <article
-                class="flex w-full flex-col gap-4 rounded-2xl bg-surface p-6 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_0_6px_rgba(0,0,0,0.07)] transition-all duration-[400ms] ease-out min-[600px]:rounded-[20px] min-[600px]:p-8"
+                class="flex w-full flex-col gap-4 rounded-2xl bg-surface p-6 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_0_6px_rgba(0,0,0,0.07)] transition-[transform,opacity] duration-[400ms] ease-out motion-reduce:transition-none min-[600px]:rounded-panel min-[600px]:p-8"
                 :class="isActive
                   ? 'z-[2] scale-100 opacity-100 min-[960px]:scale-[1.08]'
                   : 'scale-90 opacity-40'"
@@ -61,7 +61,7 @@
                 <div class="flex items-center justify-between pt-4">
                   <div class="flex items-center gap-4">
                     <span
-                      class="block shrink-0 overflow-hidden rounded-full bg-surface-muted transition-all duration-[400ms]"
+                      class="block shrink-0 overflow-hidden rounded-full bg-surface-muted transition-[width,height] duration-[400ms] motion-reduce:transition-none"
                       :class="isActive ? 'size-12 min-[960px]:size-[60px]' : 'size-12'"
                     >
                       <NuxtImg

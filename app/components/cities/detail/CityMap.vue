@@ -42,7 +42,7 @@
           >
             <div class="flex flex-col">
               <span class="font-bold text-fg">{{ p.name }}</span>
-              <span class="text-xs text-fg-subtle">{{ p.type }}</span>
+              <span class="text-xs text-fg-muted">{{ p.type }}</span>
             </div>
             <span
               class="size-2.5 shrink-0 rounded-full"

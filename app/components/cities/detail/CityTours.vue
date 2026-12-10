@@ -8,7 +8,7 @@
         <template #actions>
           <NuxtLink
             :to="localePath('/tours')"
-            class="inline-flex items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep"
+            class="inline-flex items-center gap-1.5 font-semibold text-primary-deep transition hover:text-primary-deep"
           >
             <span>{{ t("cities.view_all") }}</span>
             <AppIcon :path="mdiArrowLeft" :size="18" class="ltr:rotate-180" />

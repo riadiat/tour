@@ -52,12 +52,11 @@
         <button
           v-if="i === thumbs.length - 1 && remaining > 0"
           type="button"
-          class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55 text-white transition hover:bg-black/65"
+          class="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-xl font-bold text-white transition hover:bg-black/55"
           @click="$emit('viewAll')"
         >
-          <AppIcon :path="mdiImageMultipleOutline" :size="24" />
-          <span class="text-lg font-bold">+{{ remaining }}</span>
-          <span class="text-xs">{{ t("tours.detail.gallery_all") }}</span>
+          <span>+ {{ t("tours.detail.gallery_count", { count: remaining }) }}</span>
+          <span>{{ t("tours.detail.gallery_all") }}</span>
         </button>
       </div>
     </div>

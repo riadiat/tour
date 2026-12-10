@@ -45,6 +45,10 @@ export interface QuoteBody extends DepartureRef {
   adults: number;
   children?: number;
   coupon?: string | null;
+  /** Book the whole tour privately: one group price (`private_tour.price`). */
+  is_private?: boolean;
+  /** Tour gifts added to the booking (not accepted by the API yet). */
+  gift_ids?: string[];
 }
 
 /** POST tours/{id}/quote `data` — the authoritative price breakdown. */
@@ -67,6 +71,8 @@ export interface CreateBookingBody extends DepartureRef {
   adults: number;
   children?: number;
   coupon?: string | null;
+  is_private?: boolean;
+  gift_ids?: string[];
   payment_method: string;
   name?: string;
   phone?: string;
@@ -111,7 +117,14 @@ export interface BookingDetail {
     held_until?: string | null;
   } | null;
   /** Present only once the booking is confirmed (otherwise null). */
-  ticket?: { qr_value: string; pdf_url?: string | null; calendar_url?: string | null } | null;
+  ticket?: {
+    qr_value: string;
+    pdf_url?: string | null;
+    calendar_url?: string | null;
+    /** Wallet passes (requested from the backend; buttons show only when sent). */
+    apple_wallet_url?: string | null;
+    google_wallet_url?: string | null;
+  } | null;
   before_trip?: {
     meeting_point?: { name: string; map_link?: string | null } | null;
     guide?: { name: string; photo?: string | null; phone?: string | null } | null;

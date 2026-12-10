@@ -15,7 +15,7 @@
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? errorId : undefined"
         class="w-full appearance-none bg-transparent py-3.5 pe-10 ps-4 text-start text-sm outline-none"
-        :class="model === '' ? 'text-fg-subtle' : 'text-fg'"
+        :class="model === '' ? 'text-fg-muted' : 'text-fg'"
       >
         <!-- "Nothing chosen" — selectable for optional fields, a prompt only
              for required ones. -->
@@ -41,6 +41,8 @@
       :inputmode="inputmode"
       :autocomplete="autocomplete"
       :placeholder="placeholder"
+      :min="min"
+      :max="max"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="error ? errorId : undefined"
       class="rounded-control border bg-surface px-4 py-3.5 text-start text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
@@ -48,7 +50,7 @@
       @blur="emit('blur')"
     />
 
-    <p v-if="error" :id="errorId" class="text-xs text-danger">{{ error }}</p>
+    <p v-if="error" :id="errorId" class="text-xs text-danger-deep">{{ error }}</p>
   </div>
 </template>
 
@@ -64,6 +66,9 @@ defineProps<{
   inputmode?: "text" | "tel" | "numeric";
   autocomplete?: string;
   placeholder?: string;
+  /** Date inputs: earliest / latest allowed day ("YYYY-MM-DD"). */
+  min?: string;
+  max?: string;
   /** Form field name: the scroll / focus target when it's the first error. */
   field?: string;
   /** Validation message shown under the field (and marks it invalid). */

@@ -25,17 +25,17 @@
           @click="selectAll"
         >
           <span
-            class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition"
+            class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition"
             :class="
               isAll
-                ? 'border-primary bg-primary text-white'
+                ? 'border-primary-fill bg-primary-fill text-white'
                 : 'border-fg-subtle/50 bg-surface'
             "
           >
             <AppIcon v-if="isAll" :path="mdiCheck" :size="12" />
           </span>
           <span class="flex-1 text-sm text-fg">{{ t("tours.all") }}</span>
-          <span class="text-sm text-fg-muted">({{ group.all }})</span>
+          <span v-if="group.all != null" class="text-sm text-fg-muted">({{ group.all }})</span>
         </button>
       </li>
 
@@ -46,17 +46,17 @@
           @click="toggle(opt.value)"
         >
           <span
-            class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border transition"
+            class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition"
             :class="
               isChecked(opt.value)
-                ? 'border-primary bg-primary text-white'
+                ? 'border-primary-fill bg-primary-fill text-white'
                 : 'border-fg-subtle/50 bg-surface'
             "
           >
             <AppIcon v-if="isChecked(opt.value)" :path="mdiCheck" :size="12" />
           </span>
           <span class="flex-1 text-sm text-fg-muted">{{ opt.label }}</span>
-          <span class="text-sm text-fg-subtle">({{ opt.count }})</span>
+          <span v-if="opt.count != null" class="text-sm text-fg-muted">({{ opt.count }})</span>
         </button>
       </li>
     </ul>
@@ -67,7 +67,7 @@
 import { mdiChevronDown, mdiCheck } from "@mdi/js";
 import type { FilterGroup } from "~/composables/useToursCatalog";
 
-defineProps<{ group: FilterGroup }>();
+const props = defineProps<{ group: FilterGroup }>();
 const selected = defineModel<string[]>({ required: true });
 
 const { t } = useI18n();
@@ -83,6 +83,11 @@ function selectAll() {
   selected.value = [];
 }
 function toggle(value: string) {
+  // Single-choice groups (budget) swap the pick; clicking it again clears it.
+  if (props.group.single) {
+    selected.value = isChecked(value) ? [] : [value];
+    return;
+  }
   selected.value = isChecked(value)
     ? selected.value.filter((v) => v !== value)
     : [...selected.value, value];

@@ -5,7 +5,7 @@
   <component
     :is="to ? NuxtLink : 'div'"
     :to="to ? localePath(to) : undefined"
-    class="group flex h-full w-full flex-col gap-4 rounded-card bg-surface p-2 shadow-card transition duration-300 ease-state hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group flex h-full w-full flex-col gap-4 rounded-card bg-surface p-2 shadow-card transition duration-300 ease-state hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
     <!-- Cover -->
     <div class="aspect-[3/2] overflow-hidden rounded bg-surface-muted">
@@ -38,13 +38,13 @@
 
       <!-- Meta block -->
       <div class="mt-auto flex flex-col gap-2">
-        <p v-if="date" class="inline-flex items-center gap-1 text-sm text-fg-subtle">
+        <p v-if="date" class="inline-flex items-center gap-1 text-sm text-fg-muted">
           <AppIcon :path="mdiCalendarBlankOutline" :size="18" />
           <span>{{ date }}</span>
         </p>
 
         <div class="flex items-center justify-between gap-3">
-          <p class="inline-flex min-w-0 items-center gap-1 text-sm text-fg-subtle">
+          <p class="inline-flex min-w-0 items-center gap-1 text-sm text-fg-muted">
             <AppIcon :path="mdiMapMarkerOutline" :size="18" class="shrink-0" />
             <span class="truncate">{{ exhibition.city }}</span>
           </p>
@@ -55,7 +55,7 @@
               <span>{{ exhibition.price }}</span>
               <AppRiyal :size="22" />
             </template>
-            <span v-else class="text-base text-success">{{ t("exhibitions.free") }}</span>
+            <span v-else class="text-base text-success-deep">{{ t("exhibitions.free") }}</span>
           </p>
         </div>
       </div>

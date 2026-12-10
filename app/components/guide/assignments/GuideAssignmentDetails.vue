@@ -2,12 +2,12 @@
   <div class="flex flex-col gap-5">
     <!-- Company + title lead; the state badge sits under them. -->
     <div class="flex items-start gap-3.5">
-      <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary">
-        <img v-if="item.companyLogo" :src="item.companyLogo" :alt="item.company" class="size-full object-cover" />
+      <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary-deep">
+        <NuxtImg v-if="item.companyLogo" :src="item.companyLogo" :alt="item.company" width="48" height="48" format="webp" loading="lazy" class="size-full object-cover" />
         <template v-else>{{ initial }}</template>
       </span>
       <div class="flex min-w-0 flex-col items-start gap-1">
-        <p v-if="item.company" class="text-[13px] font-semibold text-fg-muted">{{ item.company }}</p>
+        <p v-if="item.company" class="text-meta font-semibold text-fg-muted">{{ item.company }}</p>
         <h3 class="text-lg font-bold text-fg">{{ item.title }}</h3>
         <CompanyStatusBadge :label="statusLabel" :tone="assignmentStatusTone(item.status)" />
       </div>
@@ -22,7 +22,7 @@
 
     <p
       v-if="item.deadline"
-      class="self-start rounded-surface px-2.5 py-1 text-[13px] font-bold"
+      class="self-start rounded-surface px-2.5 py-1 text-meta font-bold"
       :class="item.urgency === 'normal' ? 'bg-surface-muted text-fg-muted' : 'bg-accent/10 text-accent-deep'"
     >
       {{ item.deadline }}

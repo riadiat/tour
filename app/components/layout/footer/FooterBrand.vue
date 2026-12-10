@@ -13,8 +13,8 @@
 
     <p class="max-w-[320px] text-sm leading-relaxed text-white">{{ t("footer.brand_desc") }}</p>
 
-    <p v-if="licenseText" class="inline-flex items-center gap-2 rounded-[10px] bg-white/[0.08] px-3 py-2">
-      <span class="text-[13px] font-semibold text-white">{{ licenseText }}</span>
+    <p v-if="licenseText" class="inline-flex items-center gap-2 rounded-tile bg-white/[0.08] px-3 py-2">
+      <span class="text-meta font-semibold text-white">{{ licenseText }}</span>
       <AppIcon :path="mdiCheck" :size="16" class="shrink-0 text-primary" />
     </p>
 

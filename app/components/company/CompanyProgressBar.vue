@@ -7,7 +7,13 @@
     aria-valuemin="0"
     aria-valuemax="100"
   >
-    <div class="h-full rounded-full transition-[width] duration-500" :class="barClass" :style="{ width: `${clamped}%` }" />
+    <!-- Full-width fill scaled from the start edge: transform-only, so the
+         change animates on the compositor instead of re-laying out. -->
+    <div
+      class="h-full w-full transition-transform duration-500 ease-state ltr:origin-left rtl:origin-right"
+      :class="barClass"
+      :style="{ transform: `scaleX(${clamped / 100})` }"
+    />
   </div>
 </template>
 

@@ -22,8 +22,8 @@
     </template>
 
     <template #cell-rating="{ row }">
-      <span v-if="row.rating" class="whitespace-nowrap font-semibold text-warning">★ {{ row.rating.toFixed(1) }}</span>
-      <span v-else class="font-semibold text-fg-subtle">—</span>
+      <span v-if="row.rating" class="whitespace-nowrap font-semibold text-warning-deep">★ {{ row.rating.toFixed(1) }}</span>
+      <span v-else class="font-semibold text-fg-muted">—</span>
     </template>
 
     <template #cell-status="{ row }">
@@ -49,7 +49,7 @@
     <template #footer>
       <!-- Count leads on the start; prev/next trail on the end. -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-[13px] text-fg-muted">{{ t("guide.tours.showing", { shown: pageRows.length, total: rows.length }) }}</p>
+        <p class="text-meta text-fg-muted">{{ t("guide.tours.showing", { shown: pageRows.length, total: rows.length }) }}</p>
         <div v-if="pages > 1" class="flex items-center gap-2">
           <CompanyButton variant="outline" class="!font-semibold" :disabled="page === 1" @click="page--">
             {{ t("guide.tours.prev") }}

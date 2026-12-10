@@ -2,7 +2,7 @@
   <div class="relative">
     <span
       v-if="$slots.prefix"
-      class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-[15px] text-[#667085]"
+      class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-ui text-ink-muted"
     >
       <slot name="prefix" />
     </span>
@@ -24,7 +24,7 @@
     <button
       v-if="isPassword"
       type="button"
-      class="absolute inset-y-0 end-0 flex items-center pe-3 text-[#667085] transition hover:text-[#101828]"
+      class="absolute inset-y-0 end-0 flex items-center pe-3 text-ink-muted transition hover:text-ink"
       :aria-label="visible ? 'Hide password' : 'Show password'"
       :aria-pressed="visible"
       @click="visible = !visible"

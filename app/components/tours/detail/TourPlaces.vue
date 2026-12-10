@@ -1,44 +1,74 @@
 <template>
-  <section id="tour-places" class="scroll-mt-24">
+  <section id="tour-places" class="scroll-mt-24 border-t border-border pt-10">
     <header class="text-start">
-      <h2 class="text-2xl font-bold text-fg md:text-3xl">
+      <h2 class="text-2xl font-semibold text-fg">
         {{ t("tours.detail.places_title") }}
       </h2>
-      <p class="mt-2 text-fg-muted">{{ t("tours.detail.places_subtitle") }}</p>
+      <p class="mt-3 text-base text-fg-muted md:text-xl">{{ t("tours.detail.places_subtitle") }}</p>
     </header>
 
-    <!-- Stops lead on the start edge (right in RTL); the map trails on the end
-         edge and sticks while the list scrolls. Stacks on small screens.
-         Picking a stop points the map at that place. -->
-    <div class="mt-6 flex flex-col gap-5 lg:flex-row lg:items-start">
-      <ol class="flex min-w-0 flex-1 flex-col gap-4">
-        <li v-for="(stop, i) in stops" :key="i" class="relative">
-          <TourStopCard :stop="stop" :index="i" :active="i === active" />
-          <!-- Whole-card hit area (a button can't wrap the card's headings). -->
-          <button
-            type="button"
-            class="absolute inset-0 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-            :aria-label="t('tours.detail.map_of', { place: stop.title })"
-            :aria-pressed="i === active"
-            @click="active = i"
-          />
+    <!-- What the price covers at every stop (the tour's first inclusions). -->
+    <div
+      v-if="strip.length"
+      class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-card border border-primary/25 bg-primary/5 px-6 py-[18px]"
+    >
+      <div class="text-start">
+        <p class="text-lg font-bold text-fg">{{ t("tours.detail.trip_includes_title") }}</p>
+        <p class="text-meta text-fg-muted">{{ t("tours.detail.trip_includes_sub") }}</p>
+      </div>
+      <ul class="flex flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <li v-for="(item, i) in strip" :key="i" class="flex items-center gap-2.5">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-tile bg-surface text-primary-deep">
+            <AppIcon :path="mdiCheckDecagramOutline" :size="22" />
+          </span>
+          <span class="text-ui font-semibold text-fg">{{ item }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Stops lead on the start edge (right in RTL) as a numbered timeline;
+         the route map trails on the end edge and sticks while the list
+         scrolls. Picking a stop points the map at that place. -->
+    <div class="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
+      <ol class="flex min-w-0 flex-1 flex-col">
+        <li v-for="(stop, i) in stops" :key="i" class="flex gap-4 pb-4 last:pb-0">
+          <!-- Timeline indicator: number + connector to the next stop. -->
+          <div class="flex shrink-0 flex-col items-center gap-1.5 self-stretch" aria-hidden="true">
+            <span
+              class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-primary text-sm font-bold"
+              :class="i === active ? 'bg-primary-fill text-white' : 'bg-surface text-primary-deep'"
+            >
+              {{ i + 1 }}
+            </span>
+            <span v-if="i < stops.length - 1" class="w-0.5 flex-1 bg-primary/35" />
+          </div>
+
+          <div class="relative min-w-0 flex-1">
+            <TourStopCard :stop="stop" :index="i" :active="i === active" />
+            <!-- Whole-card hit area (a button can't wrap the card's headings). -->
+            <button
+              type="button"
+              class="absolute inset-0 rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+              :aria-label="t('tours.detail.map_of', { place: stop.title })"
+              :aria-pressed="i === active"
+              @click="active = i"
+            />
+          </div>
         </li>
       </ol>
 
-      <div class="w-full lg:sticky lg:top-24 lg:w-[340px] lg:shrink-0">
-        <div class="overflow-hidden rounded-card border border-border bg-surface">
-          <div class="border-b border-border px-4 py-3 text-start">
-            <p class="text-sm font-bold text-fg">
-              <span class="me-1 text-primary">{{ active + 1 }}.</span>{{ current?.title }}
-            </p>
-            <p v-if="stops.length > 1" class="mt-0.5 text-xs text-fg-muted">
-              {{ t("tours.detail.map_hint") }}
-            </p>
+      <div class="w-full lg:sticky lg:top-24 lg:w-[440px] lg:shrink-0">
+        <div class="flex flex-col gap-3.5 rounded-card border border-border bg-surface p-4 shadow-card">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-lg font-bold text-fg">{{ t("tours.detail.route_title") }}</p>
+            <span class="rounded-md bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary-deep">
+              {{ t("tours.detail.stops_count", { count: stops.length }, stops.length) }}
+            </span>
           </div>
 
           <!-- Keyless Google Maps embed of the active stop. Lazy so it costs
                nothing until the section scrolls into view. -->
-          <div class="relative h-56 bg-surface-muted sm:h-64">
+          <div class="relative h-64 overflow-hidden rounded-control bg-surface-muted sm:h-80 lg:h-[440px]">
             <iframe
               v-if="embedUrl"
               :key="embedUrl"
@@ -51,17 +81,15 @@
             />
           </div>
 
-          <div class="p-4">
-            <a
-              :href="openUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex w-full items-center justify-center gap-2 rounded-control border border-border py-2.5 text-sm font-bold text-fg transition hover:border-primary hover:text-primary"
-            >
-              <AppIcon :path="mdiMapOutline" :size="18" />
-              {{ t("tours.detail.view_on_maps") }}
-            </a>
-          </div>
+          <a
+            :href="openUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center justify-center gap-2 rounded-surface border border-primary px-4 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary/5"
+          >
+            <AppIcon :path="mdiOpenInNew" :size="14" />
+            {{ t("tours.detail.view_on_maps") }}
+          </a>
         </div>
       </div>
     </div>
@@ -69,10 +97,15 @@
 </template>
 
 <script setup lang="ts">
-import { mdiMapOutline } from "@mdi/js";
+import { mdiCheckDecagramOutline, mdiOpenInNew } from "@mdi/js";
 import type { TourStop } from "~/composables/useTourDetail";
 
-const props = defineProps<{ stops: TourStop[] }>();
+const props = withDefaults(defineProps<{ stops: TourStop[]; includes?: string[] }>(), {
+  includes: () => [],
+});
+
+// The strip shows the tour's headline inclusions (at most four).
+const strip = computed(() => props.includes.slice(0, 4));
 
 const { t, locale } = useI18n();
 

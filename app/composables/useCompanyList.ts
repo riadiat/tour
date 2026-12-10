@@ -4,25 +4,41 @@
  * The list endpoints' paging isn't documented: when the response carries a
  * Laravel `meta { current_page, last_page, total }` the pager drives the
  * server's `page` param; otherwise the whole list is paged in the browser.
- * Tabs and search filter the loaded rows (see each screen's composable).
+ * Tabs and search filter the loaded rows (see each screen's composable);
+ * `query` adds server-side filters (e.g. `{ status, q }`), and a change in it
+ * starts again from page 1.
  */
-export function useCompanyList(key: string, path: string, listKeys: string[] = []) {
+export function useCompanyList(
+  key: string,
+  path: string,
+  listKeys: string[] = [],
+  query: () => Record<string, string | undefined> = () => ({})
+) {
   const api = useApi();
   const { locale } = useI18n();
 
   const serverPage = ref(1);
+  // Empty values aren't sent.
+  const filters = computed(() =>
+    Object.fromEntries(Object.entries(query()).filter(([, v]) => v != null && v !== "")) as Record<string, string>
+  );
+  watch(filters, () => (serverPage.value = 1));
 
   const request = useAsyncData(
-    () => `company-${key}-${locale.value}-${serverPage.value}`,
-    () => api<unknown>(path, { query: { page: serverPage.value } }),
-    { watch: [locale, serverPage] }
+    () => `company-${key}-${locale.value}-${serverPage.value}-${new URLSearchParams(filters.value)}`,
+    () => api<unknown>(path, { query: { ...filters.value, page: serverPage.value } }),
+    { watch: [locale, serverPage, filters] }
   );
 
   const parsed = computed(() => rawList(request.data.value, ...listKeys));
 
-  const meta = computed(() => {
+  const rawMeta = computed(() => {
     const root = rawObj(request.data.value);
-    const m = rawObj(root?.meta) ?? rawObj(rawObj(root?.data)?.meta);
+    return rawObj(root?.meta) ?? rawObj(rawObj(root?.data)?.meta);
+  });
+
+  const meta = computed(() => {
+    const m = rawMeta.value;
     const last = rawNum(m?.last_page);
     if (!m || last == null) return null;
     return { last, total: rawNum(m.total) ?? 0, perPage: rawNum(m.per_page) ?? 0 };
@@ -31,8 +47,11 @@ export function useCompanyList(key: string, path: string, listKeys: string[] = [
   const status = computed(() => rawStatus(request.error.value));
 
   return {
+    /** The whole response, for fields beside the list (totals, rates…). */
+    raw: request.data,
     items: computed(() => parsed.value.items),
-    stats: computed(() => parsed.value.stats),
+    /** `stats` / `summary` / `totals` beside the list, else `meta.counts`. */
+    stats: computed(() => parsed.value.stats ?? rawObj(rawMeta.value?.counts)),
     meta,
     serverPage,
     pending: request.pending,
@@ -41,6 +60,18 @@ export function useCompanyList(key: string, path: string, listKeys: string[] = [
     unavailable: computed(() => status.value === 404 || status.value === 405),
     refresh: request.refresh,
   };
+}
+
+/** The search box's text, trimmed and settled for 300 ms, for a `?q=` param. */
+export function useDebouncedSearch(search: Ref<string>, delay = 300) {
+  const settled = ref(search.value.trim());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  watch(search, (v) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => (settled.value = v.trim()), delay);
+  });
+  if (getCurrentScope()) onScopeDispose(() => clearTimeout(timer));
+  return settled;
 }
 
 /** Pager state for a table: "showing 1–7 of 17" plus previous / next. */

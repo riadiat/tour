@@ -47,7 +47,10 @@ export function useAuth() {
       body: { token },
     });
     signedIn.value = true;
-    user.value = account ?? res.data?.user ?? null;
+    // `GET user/me` (fetched by the server just now) is authoritative, e.g. for
+    // `type`, which decides where the user lands; the login payload fills gaps.
+    const me = res.data?.user ?? null;
+    user.value = me || account ? ({ ...(account ?? {}), ...(me ?? {}) } as User) : null;
     guideRegistrationLoaded.value = false;
   }
 
@@ -66,15 +69,21 @@ export function useAuth() {
    * Load the signed-in account from `GET user/me` (→ `{ id, name, email,
    * phone_code, phone, image, locale, type }`). Reuses the cached user when it
    * already carries a `type`; returns `null` when signed out or when the
-   * request fails (a rejected token is handled by the API plugin's 401 hook).
+   * request fails. Only a 401 (token rejected) ends the local session, so
+   * callers can tell "signed out" (`isAuthenticated` false) from a transient
+   * failure (429 throttle, 5xx, network), which must not look like a logout.
    */
   async function fetchUser(force = false): Promise<User | null> {
     if (!signedIn.value) return null;
     if (!force && user.value?.type) return user.value;
     try {
-      const res = await useApi()<ApiResponse<User>>("user/me");
+      // The caller (auth middleware) decides where a rejected session goes.
+      const res = await useApi()<ApiResponse<User>>("user/me", { skipAuthRedirect: true } as Record<string, unknown>);
       user.value = res.data ?? null;
-    } catch {
+    } catch (err) {
+      const status = (err as { status?: number; statusCode?: number })?.status ??
+        (err as { statusCode?: number })?.statusCode;
+      if (status === 401) dropLocalSession();
       return null;
     }
     return user.value;

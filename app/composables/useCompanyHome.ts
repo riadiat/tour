@@ -63,6 +63,7 @@ export function useCompanyHome() {
   const api = useApi();
   const { t, locale } = useI18n();
   const { sar, number } = useMoney();
+  const localePath = useLocalePath();
 
   const summary = useCompanySummary();
   const reviewsReq = useAsyncData(
@@ -122,7 +123,7 @@ export function useCompanyHome() {
     return [
       { key: "bookings", value: bookings == null ? "—" : number(bookings), caption: t("company.home.stats.month_bookings"), tone: "info" },
       { key: "revenue", value: revenue == null ? "—" : sar(revenue), caption: t("company.home.stats.month_revenue"), tone: "success" },
-      { key: "requests", value: requests == null ? "—" : number(requests), caption: t("company.home.stats.new_requests"), tone: "accent" },
+      { key: "requests", value: requests == null ? "—" : number(requests), caption: t("company.home.stats.new_requests"), tone: "accent", to: localePath("/company/requests") },
       { key: "rating", value: rating == null ? "—" : `★ ${rating.toFixed(1)}`, caption: t("company.home.stats.rating"), tone: "purple" },
     ];
   });

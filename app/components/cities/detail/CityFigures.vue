@@ -27,7 +27,7 @@
             </p>
             <button
               type="button"
-              class="inline-flex items-center gap-1 text-sm font-semibold text-primary transition hover:text-primary-deep"
+              class="inline-flex items-center gap-1 text-sm font-semibold text-primary-deep transition hover:text-primary-deep"
             >
               {{ t("cities.figures.suggest_cta") }}
             </button>

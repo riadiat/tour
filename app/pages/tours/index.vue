@@ -8,8 +8,10 @@
 // pure composition point (mirrors app/pages/index.vue).
 const { t } = useI18n();
 
-useSeoMeta({
+usePageSeo({
   title: () => t("tours.seo_title"),
   description: () => t("tours.seo_description"),
+  // Mirrors the visible trail in <ToursListing>: Home → Tours.
+  breadcrumbs: () => [{ name: t("tours.title") }],
 });
 </script>

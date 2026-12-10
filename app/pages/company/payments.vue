@@ -4,31 +4,47 @@
          (BACKEND_REQUESTS.md #20), so they aren't offered. -->
     <CompanyPageHeader :title="t('company.payments.title')" />
 
-    <!-- GET company/payments isn't wired yet (see useCompanyPayments). -->
-    <CompanyComingSoon v-if="!available" section />
+    <!-- 404 / 405: the endpoint isn't live in this environment. -->
+    <CompanyComingSoon v-if="unavailable" section />
 
     <template v-else>
-    <CompanyStatGrid :stats="stats" />
+      <CompanyStatGrid :stats="stats" />
 
-    <section class="flex flex-col gap-4">
-      <h2 class="text-lg font-bold text-fg">{{ t("company.payments.transactions") }}</h2>
+      <section class="flex flex-col gap-4">
+        <h2 class="text-lg font-bold text-fg">{{ t("company.payments.transactions") }}</h2>
 
-      <CompanyDataTable :columns="columns" :rows="transactions" row-key="id">
-        <template #cell-booking="{ row }">
-          <NuxtLink :to="bookingTo(row.booking)" class="hover:text-primary-deep hover:underline">{{ row.booking }}</NuxtLink>
-        </template>
-        <template #cell-amount="{ row }">
-          {{ sar(row.amount) }}<span v-if="row.isDeposit" class="text-fg-muted"> ({{ t("company.payments.deposit") }})</span>
-        </template>
-        <template #cell-commission="{ value }">{{ value == null ? "—" : sar(value) }}</template>
-        <template #cell-net="{ value }">{{ value == null ? "—" : sar(value) }}</template>
-        <template #cell-status="{ row }">
-          <CompanyStatusBadge :tone="STATUS_TONES[row.status]" :label="t(`company.payments.status.${row.status}`)" />
-        </template>
-      </CompanyDataTable>
-    </section>
+        <CompanyLoadState
+          :pending="pending && !transactions.length"
+          :error="error"
+          :empty="!transactions.length"
+          :empty-text="t('company.payments.empty')"
+          @retry="refresh()"
+        >
+          <CompanyDataTable :columns="columns" :rows="visible" row-key="id">
+            <template #cell-date="{ value }">{{ value || "—" }}</template>
+            <template #cell-booking="{ row }">
+              <NuxtLink v-if="row.booking" :to="to(`/bookings/${row.booking}`)" class="hover:text-primary-deep hover:underline" dir="ltr">
+                #{{ row.booking }}
+              </NuxtLink>
+              <span v-else>—</span>
+            </template>
+            <template #cell-customer="{ value }">{{ value || "—" }}</template>
+            <template #cell-amount="{ row }">
+              {{ sar(row.amount) }}<span v-if="row.isDeposit" class="text-fg-muted"> ({{ t("company.payments.deposit") }})</span>
+            </template>
+            <template #cell-commission="{ value }">{{ value == null ? "—" : sar(value) }}</template>
+            <template #cell-net="{ value }">{{ value == null ? "—" : sar(value) }}</template>
+            <template #cell-status="{ row }">
+              <CompanyStatusBadge :tone="STATUS_TONES[row.status]" :label="t(`company.payments.status.${row.status}`)" />
+            </template>
+            <template #footer>
+              <CompanyPagerBar :pager="pager" />
+            </template>
+          </CompanyDataTable>
+        </CompanyLoadState>
+      </section>
 
-    <CompanyNotice tone="info">{{ t("company.payments.note") }}</CompanyNotice>
+      <CompanyNotice tone="info">{{ t("company.payments.note") }}</CompanyNotice>
     </template>
   </div>
 </template>
@@ -49,10 +65,7 @@ const STATUS_TONES: Record<PaymentStatus, BadgeTone> = {
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
 const { sar } = useMoney();
-const { available, stats, transactions } = useCompanyPayments();
-
-/** "#BK-0418 · العلا" → /company/bookings/418 */
-const bookingTo = (label: string) => to(`/bookings/${label.match(/BK-0*(\d+)/)?.[1] ?? ""}`);
+const { stats, transactions, visible, pager, pending, error, unavailable, refresh } = useCompanyPayments();
 
 const columns = computed<TableColumn[]>(() => [
   { key: "date", label: t("company.payments.cols.date") },

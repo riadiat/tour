@@ -9,6 +9,9 @@
         <template #badge>
           <CompanyStatusBadge :label="booking.status.label" :tone="booking.status.tone" />
         </template>
+        <template #actions>
+          <CompanyButton variant="outline" @click="messageOpen = true">{{ t("company.booking.message.action") }}</CompanyButton>
+        </template>
       </CompanyPageHeader>
 
       <CompanyBookingStepper :steps="booking.steps" :label="t('company.booking.steps_label')" />
@@ -42,9 +45,15 @@
       <CompanyPageHeader
         :title="t('company.booking.title')"
         :breadcrumb="[{ label: t('company.nav.bookings'), to: to('/bookings') }, { label: `#${id}` }]"
-      />
+      >
+        <template #actions>
+          <CompanyButton variant="outline" @click="messageOpen = true">{{ t("company.booking.message.action") }}</CompanyButton>
+        </template>
+      </CompanyPageHeader>
       <CompanyComingSoon section />
     </template>
+
+    <CompanyBookingMessageDialog :code="messageOpen ? id : null" @close="messageOpen = false" />
   </div>
 </template>
 
@@ -57,6 +66,7 @@ const { to } = useCompanyDashboard();
 
 const id = computed(() => String(route.params.id));
 const { booking, payout } = useCompanyBooking(id);
+const messageOpen = ref(false);
 const travelersTo = computed(() => to(`/bookings/${id.value}/travelers`));
 
 const customerRows = computed(() =>

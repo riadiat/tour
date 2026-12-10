@@ -9,14 +9,11 @@
         <p class="text-sm font-bold text-fg">{{ t("guide.account.personal.photo") }}</p>
         <p class="text-xs text-fg-muted">{{ t("guide.account.personal.photo_hint") }}</p>
         <div class="flex items-center gap-2">
-          <CompanyButton v-if="photo" variant="outline" :disabled="disabled" @click="emit('remove')">
-            {{ t("guide.account.personal.photo_remove") }}
-          </CompanyButton>
           <CompanyButton variant="outline" :disabled="disabled" @click="input?.click()">
             {{ t("guide.account.personal.photo_change") }}
           </CompanyButton>
         </div>
-        <p v-if="photoError" class="text-xs text-danger">{{ photoError }}</p>
+        <p v-if="photoError" class="text-xs text-danger-deep">{{ photoError }}</p>
       </div>
 
       <img v-if="photo" :src="photo" alt="" class="size-20 rounded-full object-cover" />
@@ -25,29 +22,28 @@
       <input ref="input" type="file" accept="image/jpeg,image/png" class="sr-only" tabindex="-1" @change="onPick" />
     </div>
 
-    <!-- Pairs read start → end, as in the design (full name, then display name…). -->
-    <div class="grid gap-4 sm:grid-cols-2">
-      <AppTextField name="name" :label="t('guide.account.personal.full_name')" autocomplete="name" />
-      <AppTextField name="display_name" :label="t('guide.account.personal.display_name')" />
-      <AppTextField name="email" type="email" :label="t('guide.account.personal.email')" autocomplete="email" dir="ltr" class="rtl:text-right" />
-      <AppTextField name="phone" type="tel" :label="t('guide.account.personal.phone')" autocomplete="tel" dir="ltr" class="rtl:text-right" />
-      <AppSelect
-        name="city_id"
-        :items="cities"
-        item-title="label"
-        item-value="value"
-        :label="t('guide.account.personal.city')"
-        :placeholder="t('guide.account.personal.city_ph')"
-      />
-      <AppSelect
-        name="experience_range"
-        :items="experiences"
-        item-title="label"
-        item-value="value"
-        :label="t('guide.account.personal.experience')"
-        :placeholder="t('guide.account.personal.experience_ph')"
-      />
-    </div>
+    <!-- Account details: tied to the account, not editable from this page. -->
+    <dl v-if="details.length" class="grid gap-3 rounded-tile bg-surface-muted p-4 sm:grid-cols-2">
+      <div v-for="d in details" :key="d.key" class="flex min-w-0 flex-col gap-0.5">
+        <dt class="text-xs text-fg-muted">{{ d.label }}</dt>
+        <dd class="truncate text-sm font-semibold text-fg" :dir="d.ltr ? 'ltr' : undefined" :class="d.ltr ? 'rtl:text-right' : ''">
+          {{ d.value }}
+        </dd>
+      </div>
+      <p class="text-xs text-fg-muted sm:col-span-2">{{ t("guide.account.personal.locked_note") }}</p>
+    </dl>
+
+    <AppTextField name="job_title" :label="t('guide.account.personal.job_title')" :placeholder="t('guide.account.personal.job_title_ph')" />
+
+    <!-- Coverage cities: multi-select, like the registration step. -->
+    <CompanyChipField
+      v-if="cities.length"
+      name="coverage_city_ids"
+      multiple
+      :options="cities"
+      :label="t('guide.account.personal.coverage')"
+      :hint="t('guide.account.personal.coverage_hint')"
+    />
 
     <AppTextArea name="bio" :rows="3" :label="t('guide.account.personal.bio')" />
   </section>
@@ -56,16 +52,27 @@
 <script setup lang="ts">
 import type { Option } from "~/types";
 
-defineProps<{
+const props = defineProps<{
   photo: string;
   cities: Option[];
-  experiences: Option[];
+  /** Read-only account details (name, email, phone, experience). */
+  info: { name: string; email: string; phone: string; experience: string };
   disabled?: boolean;
 }>();
 
-const emit = defineEmits<{ pick: [file: File]; remove: [] }>();
+const emit = defineEmits<{ pick: [file: File] }>();
 
 const { t } = useI18n();
+
+const details = computed(() =>
+  [
+    { key: "name", label: t("guide.account.personal.full_name"), value: props.info.name, ltr: false },
+    { key: "email", label: t("guide.account.personal.email"), value: props.info.email, ltr: true },
+    { key: "phone", label: t("guide.account.personal.phone"), value: props.info.phone, ltr: true },
+    { key: "experience", label: t("guide.account.personal.experience"), value: props.info.experience, ltr: false },
+  ].filter((d) => d.value)
+);
+
 const input = ref<HTMLInputElement | null>(null);
 const photoError = ref("");
 

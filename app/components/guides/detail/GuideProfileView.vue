@@ -4,7 +4,7 @@
       <!-- Breadcrumb: guides index → this guide. In RTL the chevron points the
            natural reading way via ltr:rotate-180. -->
       <nav class="flex items-center gap-1.5 text-sm text-fg-muted">
-        <NuxtLink :to="localePath('/guides')" class="transition hover:text-primary">
+        <NuxtLink :to="localePath('/guides')" class="transition hover:text-primary-deep">
           {{ t("guides.detail.breadcrumb") }}
         </NuxtLink>
         <AppIcon :path="mdiChevronLeft" :size="16" class="ltr:rotate-180" />

@@ -1,18 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 
-// Logged-in / transactional sections that must not be indexed. robots.txt
-// matches by prefix, so the guide dashboard is written as "/guide$" + "/guide/"
-// to avoid also blocking the public /guides/:id profiles.
-const PRIVATE_ROUTES = [
-  "/company",
-  "/guide$",
-  "/guide/",
-  "/profile",
-  "/checkout",
-  "/login",
-  "/register",
-  "/forgot-password",
-];
+import { PRIVATE_PATH_PREFIXES, SITE_URL_DEFAULT, robotsDisallowRules } from "./shared/utils/seo";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
@@ -20,21 +8,18 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      // Locale-aware title/description + Open Graph text live in app.vue via
-      // useSeoMeta (they react to the active language). Static, language-neutral
-      // tags stay here.
-      titleTemplate: "%s",
+      // Locale-aware title template, description, Open Graph, canonical and
+      // hreflang live in useSiteSeo() (app.vue) and usePageSeo() (pages).
+      // Static, language-neutral tags stay here.
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { name: "theme-color", content: "#1fb9b3" },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
       ],
       link: [
+        { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-        { rel: "apple-touch-icon", href: "/favicon.svg" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       ],
     },
   },
@@ -48,17 +33,33 @@ export default defineNuxtConfig({
     "@nuxtjs/sitemap",
   ],
 
-  // Canonical origin for sitemap/robots/canonical URLs. Set NUXT_SITE_URL in
-  // .env (e.g. https://example.com) — nuxt-site-config reads it automatically.
+  // Canonical origin for sitemap, robots.txt, canonical/hreflang and JSON-LD
+  // URLs. Production is jawlat.riadiat.sa; override with NUXT_SITE_URL (and set
+  // NUXT_SITE_ENV=staging on non-production deploys so they serve noindex).
   site: {
+    url: SITE_URL_DEFAULT,
     name: "Riadiat Tours",
   },
 
-  // Private / transactional areas: keep them out of search results (robots
-  // adds `X-Robots-Tag: noindex` + a robots.txt Disallow, and the sitemap
-  // skips them). The module adds the /en-prefixed variants itself via i18n.
+  // Private / transactional areas (shared/utils/seo.ts): robots.txt Disallow +
+  // `X-Robots-Tag: noindex` / meta robots, and the sitemap skips them. The
+  // module adds the /en-prefixed variants itself via i18n.
   robots: {
-    disallow: PRIVATE_ROUTES,
+    disallow: robotsDisallowRules(),
+  },
+
+  // sitemap_index.xml → one sitemap per locale, each URL with its ar/en/
+  // x-default alternates. Static pages come from the pages dir; detail pages
+  // (tours, guides, exhibitions, experiences, places, cities) from
+  // server/api/__sitemap__/urls.ts, which reads the live API.
+  sitemap: {
+    sources: ["/api/__sitemap__/urls"],
+    exclude: [
+      ...PRIVATE_PATH_PREFIXES.flatMap((p) => [p, `${p}/**`]),
+      "/cities/*/guide/success",
+    ],
+    // The API list endpoints are slow-ish; rebuild at most every 30 minutes.
+    cacheMaxAgeSeconds: 1800,
   },
 
   // No routeRules caching for HTML on purpose: the header varies by the auth
@@ -111,7 +112,10 @@ export default defineNuxtConfig({
   image: {
     // Source images live in app/assets/images (kept out of the deployed dist).
     // `dir` is resolved against srcDir (app/), and its contents are served at the
-    // root path — so a src of "/hero/tour-1.jpg" maps to app/assets/images/hero/tour-1.jpg.
+    // root path — so a src of "/img/hero/tour-1.jpg" maps to app/assets/images/img/hero/tour-1.jpg.
+    // Keep everything under img/: a top-level folder named like a page route
+    // (tours/, guides/…) makes the dev static server 301 "/tours" → "/tours/",
+    // which loops with server/middleware/seo-redirects.ts.
     dir: "assets/images",
     // API-hosted images (tours, guides, cities…) must be listed here, otherwise
     // <NuxtImg> passes them through untouched: no resize, no WebP, full bytes.

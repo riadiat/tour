@@ -44,8 +44,8 @@
               class="text-warning"
             />
           </div>
-          <p class="flex-1 text-sm leading-relaxed text-fg">{{ review.text }}</p>
-          <p class="text-xs text-fg-muted">{{ review.name }} · {{ review.date }}</p>
+          <p class="flex-1 text-ui leading-[1.7] text-fg">{{ review.text }}</p>
+          <p class="text-meta font-semibold text-fg-muted">{{ review.name }} · {{ review.date }}</p>
         </li>
       </ul>
     </div>
@@ -69,7 +69,7 @@
             role="radio"
             :aria-checked="rating === i"
             :aria-label="t('tours.detail.review_form.stars', { count: i })"
-            class="rounded-control p-0.5 text-warning transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            class="rounded-control p-0.5 text-warning transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
             @click="rating = i"
           >
             <AppIcon :path="i <= rating ? mdiStar : mdiStarOutline" :size="28" />
@@ -81,20 +81,21 @@
           rows="3"
           maxlength="1000"
           :placeholder="t('tours.detail.review_form.comment')"
-          class="w-full rounded-control border border-border bg-bg px-4 py-3 text-sm text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          :aria-label="t('tours.detail.review_form.comment')"
+          class="w-full rounded-control border border-border bg-bg px-4 py-3 text-sm text-fg placeholder:text-fg-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-fill"
         />
 
-        <p v-if="error" class="text-sm text-danger" role="alert">
+        <p v-if="error" class="text-sm text-danger-deep" role="alert">
           {{ error === "generic" ? t("tours.detail.review_form.error") : error }}
         </p>
-        <p v-else-if="success" class="text-sm text-success" role="status">
+        <p v-else-if="success" class="text-sm text-success-deep" role="status">
           {{ t("tours.detail.review_form.success") }}
         </p>
 
         <button
           type="submit"
           :disabled="!rating || pending"
-          class="self-start rounded-control bg-primary px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+          class="self-start rounded-control bg-primary-fill px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-fill/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {{ pending ? t("tours.detail.review_form.sending") : t("tours.detail.review_form.submit") }}
         </button>
@@ -102,7 +103,7 @@
 
       <p v-else class="mt-2 text-sm text-fg-muted">
         {{ t("tours.detail.review_form.login_hint") }}
-        <NuxtLink :to="localePath('/login')" class="font-semibold text-primary hover:underline">
+        <NuxtLink :to="localePath('/login')" class="font-semibold text-primary-deep hover:underline">
           {{ t("actions.login") }}
         </NuxtLink>
       </p>

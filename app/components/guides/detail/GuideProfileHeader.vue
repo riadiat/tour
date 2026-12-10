@@ -24,7 +24,7 @@
 
       <div class="min-w-0">
         <h1 class="text-xl font-bold text-fg md:text-2xl">{{ guide.name }}</h1>
-        <p v-if="guide.headline" class="mt-1 text-sm text-fg-muted">{{ guide.headline }}</p>
+        <p class="mt-1 text-sm text-fg-muted">{{ guide.headline || t(guideRoleKey(guide as { is_female?: unknown; gender?: unknown })) }}</p>
 
         <!-- Credential badges — each one only when the API sends it. -->
         <ul class="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -38,7 +38,7 @@
               {{ t("guides.detail.reviews_count", { count: guide.reviews_count ?? 0 }, guide.reviews_count ?? 0) }}
             </span>
           </li>
-          <li v-if="guide.license" class="flex items-center gap-1 rounded-surface bg-success/10 px-2.5 py-1 text-success">
+          <li v-if="guide.license" class="flex items-center gap-1 rounded-surface bg-success/10 px-2.5 py-1 text-success-deep">
             <AppIcon :path="mdiCheckDecagram" :size="14" />
             <span>
               {{ t("guides.detail.license", { no: guide.license.number }) }}<template v-if="guide.license.status?.label">
@@ -53,7 +53,7 @@
     <div v-if="canBook" class="flex shrink-0 flex-col gap-2.5 md:w-[180px]">
       <a
         href="#guide-booking"
-        class="rounded-control bg-primary px-5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        class="rounded-control bg-primary-fill px-5 py-2.5 text-center text-sm font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       >
         {{ t("guides.detail.book_private") }}
       </a>

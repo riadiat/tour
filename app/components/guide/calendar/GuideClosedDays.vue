@@ -5,7 +5,7 @@
       <h2 class="text-lg font-bold text-fg">{{ t("guide.calendar.closed.title") }}</h2>
       <button
         type="button"
-        class="text-sm font-semibold text-primary-deep transition hover:text-primary"
+        class="text-sm font-semibold text-primary-deep transition hover:text-primary-deep"
         @click="$emit('add')"
       >
         + {{ t("guide.calendar.closed.add") }}
@@ -18,7 +18,7 @@
         <button
           v-if="day.date >= today"
           type="button"
-          class="shrink-0 text-[13px] font-semibold text-danger transition hover:opacity-80 disabled:opacity-50"
+          class="shrink-0 text-meta font-semibold text-danger-deep transition hover:opacity-80 disabled:opacity-50"
           :disabled="saving.has(day.date)"
           :aria-label="`${t('guide.calendar.closed.remove')} — ${label(day.date)}`"
           @click="$emit('remove', day.date)"

@@ -1,5 +1,5 @@
 <template>
-  <nav class="rounded-[20px] border border-border bg-surface p-2">
+  <nav class="rounded-panel border border-border bg-surface p-2">
     <!-- Sections are links (deep-linkable, `?section=`); actions such as
          language / log out are buttons. -->
     <component
@@ -9,7 +9,7 @@
       :to="item.to"
       :type="item.to ? undefined : 'button'"
       :aria-current="item.active ? 'page' : undefined"
-      class="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-start transition"
+      class="flex w-full items-center justify-between gap-2 rounded-xl px-4 py-3 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
       :class="
         item.active
           ? 'bg-primary/10'
@@ -21,10 +21,10 @@
       <span class="flex items-center gap-2.5">
         <span class="text-base leading-none">{{ item.icon }}</span>
         <span
-          class="text-[15px]"
+          class="text-ui"
           :class="
             item.danger
-              ? 'text-danger font-semibold'
+              ? 'text-danger-deep font-semibold'
               : item.active
                 ? 'font-bold text-primary-darkest'
                 : 'text-fg'
@@ -40,8 +40,8 @@
         class="inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold"
         :class="
           item.badgeTone === 'teal'
-            ? 'bg-primary text-white'
-            : 'bg-accent/10 text-accent'
+            ? 'bg-primary-fill text-white'
+            : 'bg-accent/10 text-accent-deep'
         "
       >
         {{ item.badge }}

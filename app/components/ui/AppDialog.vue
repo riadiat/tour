@@ -25,7 +25,7 @@
             <h2 :id="titleId" class="min-w-0 text-lg font-bold text-fg">{{ title }}</h2>
             <button
               type="button"
-              class="-me-1.5 grid size-9 shrink-0 place-items-center rounded-full text-fg-muted transition hover:bg-bg hover:text-fg"
+              class="-me-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full text-fg-muted transition hover:bg-bg hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
               :aria-label="t('common.close')"
               @click="close"
             >
@@ -74,8 +74,28 @@ function close() {
   emit("close");
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === "Escape") close();
+  if (e.key === "Escape") return close();
+  // aria-modal promises the rest of the page is inert: keep Tab cycling
+  // inside the panel instead of escaping to the page underneath.
+  if (e.key !== "Tab" || !panel.value) return;
+  const items = [...panel.value.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => el.offsetParent !== null
+  );
+  if (!items.length) return e.preventDefault();
+  const first = items[0]!;
+  const last = items[items.length - 1]!;
+  const active = document.activeElement;
+  if (e.shiftKey && (active === first || active === panel.value)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 watch(

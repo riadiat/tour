@@ -34,7 +34,7 @@
       <div class="mt-10 flex justify-center">
         <NuxtLink
           :to="localePath(`/cities/${cityId}/experiences`)"
-          class="inline-flex items-center gap-2 rounded-control border border-primary px-6 py-3 font-semibold text-primary transition hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="inline-flex items-center gap-2 rounded-control border border-primary-fill px-6 py-3 font-semibold text-primary-deep transition hover:bg-primary-fill hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           {{ t("cities.experiences.more", { city: name }) }}
           <AppIcon :path="mdiArrowLeft" :size="18" class="ltr:rotate-180" />

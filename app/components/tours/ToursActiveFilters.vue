@@ -16,7 +16,7 @@
 
     <button
       type="button"
-      class="text-sm font-semibold text-primary transition hover:text-primary-deep"
+      class="text-sm font-semibold text-primary-deep transition hover:text-primary-deep"
       @click="emit('clear')"
     >
       {{ t("tours.clear_all") }}

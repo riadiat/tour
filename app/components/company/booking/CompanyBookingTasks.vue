@@ -11,13 +11,13 @@
           :path="task.done ? mdiCheck : mdiCircleOutline"
           :size="18"
           class="shrink-0"
-          :class="task.done ? 'text-success' : 'text-fg-subtle'"
+          :class="task.done ? 'text-success-deep' : 'text-fg-muted'"
         />
         <div class="min-w-0 flex-1">
-          <p class="font-bold" :class="task.done ? 'text-success' : 'text-fg'">{{ task.title }}</p>
-          <p class="mt-0.5 text-[13px] text-fg-muted">{{ task.detail }}</p>
+          <p class="font-bold" :class="task.done ? 'text-success-deep' : 'text-fg'">{{ task.title }}</p>
+          <p class="mt-0.5 text-meta text-fg-muted">{{ task.detail }}</p>
         </div>
-        <span v-if="task.done" class="shrink-0 text-sm font-semibold text-success">{{ t("company.booking.task_done") }}</span>
+        <span v-if="task.done" class="shrink-0 text-sm font-semibold text-success-deep">{{ t("company.booking.task_done") }}</span>
         <NuxtLink
           v-else-if="actions[task.id]"
           :to="actions[task.id]"

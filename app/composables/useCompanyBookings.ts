@@ -51,11 +51,17 @@ export function useCompanyBookings() {
   const { t, te, locale } = useI18n();
   const { number } = useMoney();
   const route = useRoute();
-  const list = useCompanyList("bookings", "company/bookings", ["bookings"]);
 
   const filter = ref<BookingFilter>("upcoming");
   const search = ref(typeof route.query.q === "string" ? route.query.q : "");
   if (search.value) filter.value = "all";
+  const q = useDebouncedSearch(search);
+
+  // Tabs → ?status=, search → ?q= (the server filters and pages).
+  const list = useCompanyList("bookings", "company/bookings", ["bookings"], () => ({
+    status: filter.value === "all" ? undefined : filter.value,
+    q: q.value,
+  }));
 
   const fmt = (d: Date, withMonth: boolean) =>
     formatDisplayDate(d, locale.value, {
@@ -122,7 +128,10 @@ export function useCompanyBookings() {
 
   const rows = computed(() => list.items.value.map(toRow).filter((r) => r.code));
 
+  // A server-paged list is already filtered by ?status= / ?q=. A whole list
+  // returned at once (no `meta`) is filtered here instead.
   const filtered = computed(() => {
+    if (list.meta.value) return rows.value;
     const q = search.value.trim().toLowerCase();
     return rows.value.filter(
       (r) =>

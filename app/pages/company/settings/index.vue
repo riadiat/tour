@@ -24,7 +24,7 @@
       <p
         v-if="saveMessage"
         class="rounded-xl border px-4 py-3 text-sm"
-        :class="saveOk ? 'border-success/40 bg-success/10 text-success' : 'border-danger/40 bg-danger/10 text-danger'"
+        :class="saveOk ? 'border-success/40 bg-success/10 text-success-deep' : 'border-danger/40 bg-danger/10 text-danger-deep'"
         :role="saveOk ? 'status' : 'alert'"
       >
         {{ saveMessage }}
