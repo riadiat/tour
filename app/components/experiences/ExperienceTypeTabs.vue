@@ -12,11 +12,11 @@
         type="button"
         role="tab"
         :aria-selected="type.key === modelValue"
-        class="flex w-full flex-col items-center justify-center gap-2 rounded-card border px-3 py-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        class="flex w-full flex-col items-center justify-center gap-2 rounded-card border px-3 py-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         :class="
           type.key === modelValue
             ? 'border-transparent bg-primary-darkest text-white shadow-card'
-            : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary'
+            : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary-deep'
         "
         @click="emit('update:modelValue', type.key)"
       >

@@ -151,6 +151,16 @@ export function parseAvailability(payload: unknown): Map<string, CalendarDay> {
     }
   }
 
+  // Days booked by an accepted offer / confirmed tour: `booked_days[]` as bare
+  // dates or `{ date, city?, title? }`. They hold the day like an own tour.
+  for (const v of arr(root.booked_days) ?? []) {
+    const r = obj(v);
+    const date = isoDay(r ? r.date ?? r.start_date ?? r.day : v);
+    if (!date) continue;
+    const d = touch(date);
+    if (!d.events.some((e) => e.kind === "own")) d.events.push(r ? { ...readEvent(r)!, kind: "own" } : { kind: "own", title: "" });
+  }
+
   // Flat event lists carrying their own date.
   for (const key of EVENT_LISTS) {
     for (const v of arr(root[key]) ?? []) {

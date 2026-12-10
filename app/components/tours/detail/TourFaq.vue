@@ -13,18 +13,18 @@
         <!-- Question on the start edge, toggle icon on the end edge. -->
         <button
           type="button"
-          class="flex w-full items-center justify-between gap-3 px-5 py-4 text-start"
+          class="flex w-full items-center justify-between gap-3 px-[22px] py-4 text-start"
           :aria-expanded="open === i"
           @click="open = open === i ? -1 : i"
         >
-          <span class="text-sm font-bold text-fg md:text-base">{{ item.q }}</span>
+          <span class="text-sm font-semibold text-fg md:text-base">{{ item.q }}</span>
           <AppIcon
             :path="open === i ? mdiMinus : mdiPlus"
             :size="20"
-            class="shrink-0 text-primary"
+            class="shrink-0 text-primary-deep"
           />
         </button>
-        <p v-show="open === i" class="px-5 pb-4 text-sm leading-relaxed text-fg-muted">
+        <p v-show="open === i" class="px-[22px] pb-4 text-sm leading-relaxed text-fg-muted">
           {{ item.a }}
         </p>
       </li>
@@ -40,6 +40,6 @@ defineProps<{ faqs: TourFaq[] }>();
 
 const { t } = useI18n();
 
-// First question open by default; -1 means all collapsed.
-const open = ref(0);
+// All questions start collapsed; -1 means none open.
+const open = ref(-1);
 </script>

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h3 class="flex items-center gap-2 text-[15px] font-bold text-fg">
+    <h3 class="flex items-center gap-2 text-ui font-bold text-fg">
       <AppIcon v-if="icon" :path="icon" :size="18" class="text-fg-muted" />
       {{ title }}
     </h3>

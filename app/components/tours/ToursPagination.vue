@@ -10,18 +10,18 @@
          by direction automatically since we use the logical prev/next icons. -->
     <button
       type="button"
-      class="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+      class="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep disabled:cursor-not-allowed disabled:opacity-40"
       :disabled="modelValue === 1"
       :aria-label="t('tours.prev')"
       @click="go(modelValue - 1)"
     >
-      <AppIcon :path="mdiChevronRight" :size="20" />
+      <AppIcon :path="mdiChevronRight" :size="20" class="ltr:-scale-x-100" />
     </button>
 
     <template v-for="(page, i) in pages" :key="page ?? `gap-${i}`">
       <span
         v-if="page === null"
-        class="flex h-10 min-w-6 items-end justify-center pb-2 text-sm text-fg-subtle"
+        class="flex h-10 min-w-6 items-end justify-center pb-2 text-sm text-fg-muted"
         aria-hidden="true"
       >…</span>
       <button
@@ -30,8 +30,8 @@
         class="flex h-10 min-w-10 items-center justify-center rounded-control border px-3 text-sm font-semibold transition"
         :class="
           page === modelValue
-            ? 'border-primary bg-primary text-white'
-            : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary'
+            ? 'border-primary-fill bg-primary-fill text-white'
+            : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary-deep'
         "
         :aria-current="page === modelValue ? 'page' : undefined"
         @click="go(page)"
@@ -42,12 +42,12 @@
 
     <button
       type="button"
-      class="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+      class="flex h-10 w-10 items-center justify-center rounded-control border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep disabled:cursor-not-allowed disabled:opacity-40"
       :disabled="modelValue === totalPages"
       :aria-label="t('tours.next')"
       @click="go(modelValue + 1)"
     >
-      <AppIcon :path="mdiChevronLeft" :size="20" />
+      <AppIcon :path="mdiChevronLeft" :size="20" class="ltr:-scale-x-100" />
     </button>
   </nav>
 </template>

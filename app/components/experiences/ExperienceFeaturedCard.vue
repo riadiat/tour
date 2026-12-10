@@ -4,7 +4,7 @@
   <article
     class="flex h-full flex-col gap-3 rounded-card bg-surface p-4 text-start shadow-card"
   >
-    <div class="aspect-[16/9] overflow-hidden rounded-[12px] bg-surface-muted">
+    <div class="aspect-[16/9] overflow-hidden rounded-xl bg-surface-muted">
       <NuxtImg
         :src="item.image"
         :alt="item.title"

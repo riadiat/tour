@@ -1,15 +1,16 @@
 /**
- * State + sample content for the "Plan your trip" page (`/plan`).
+ * State + content for the "Plan your trip" page (`/plan`).
  *
  * Mirrors the project convention (composables + `useState`, no Pinia): the
  * user's selections live in one SSR-safe `useState` bag so every `Plan*`
  * component can read/write the same form without prop-drilling, while the
- * option lists and demo suggestions are localized `computed`s co-located here
- * (same pattern as `useTourDetail`). Reusable chrome labels stay in i18n
- * (`plan.*`); only content — option labels, the matched tours — lives here.
+ * option lists are localized `computed`s co-located here (same pattern as
+ * `useTourDetail`). Reusable chrome labels stay in i18n (`plan.*`).
  *
- * The shape is API-ready: swapping the suggestions for a `useAsyncData` fetch
- * later is a drop-in change.
+ * Destinations are the API's planner cities (`tours/home → planner`), and the
+ * interest values are the API's tour categories, so a selection maps straight
+ * onto `GET tours/schedule` (see `usePlanSuggestions`) and onto the `/request`
+ * form (see `requestLink`).
  */
 import {
   mdiMapMarkerOutline,
@@ -18,6 +19,7 @@ import {
   mdiWalletOutline,
   mdiTagOutline,
 } from "@mdi/js";
+import type { Paginated, TourCardData } from "~/types";
 
 export interface PlanOption {
   value: string;
@@ -33,14 +35,15 @@ export interface BudgetPreset {
   max: number;
 }
 
+/** A real tour from `tours/schedule`, with the criteria it was verified to meet. */
 export interface PlanSuggestion {
-  id: string;
+  id: number;
   image: string;
-  match: number;
   tags: string[];
   title: string;
-  provider: string;
+  location: string;
   duration: string;
+  /** Labels of the request criteria this tour actually meets. */
   reasons: string[];
   price: number;
 }
@@ -72,20 +75,98 @@ interface PlannerForm {
   interests: string[];
 }
 
+// ---- Criteria helpers (pure) ---------------------------------------------
+
+/** Planner duration → the `/request` form's duration value (API `durations[]`). */
+const REQUEST_DURATION: Record<string, string> = {
+  dhalf: "one_day",
+  d1_3: "1_3",
+  d4_7: "4_7",
+  dweek: "over_week",
+};
+
+/** Longest tour (in hours) that fits each planner duration; null ⇒ any length. */
+const DURATION_MAX_HOURS: Record<string, number | null> = {
+  dhalf: 6,
+  d1_3: 3 * 24,
+  d4_7: 7 * 24,
+  dweek: null,
+};
+
+/**
+ * A tour's display duration ("3 ساعات", "يومان / ليلة", "2 days") in hours.
+ * The API only sends this label, so it is parsed; null when it can't be read.
+ */
+export function durationHours(label?: string | null): number | null {
+  if (!label) return null;
+  const s = label.toLowerCase();
+  const num = (re: RegExp) => {
+    const m = s.match(re);
+    return m ? Number(m[1]) : null;
+  };
+  // Longest unit first: "يومان / ليلة" is two days, not one night.
+  const weeks = num(/(\d+)\s*(?:أسبوع|اسبوع|أسابيع|week)/) ?? (/أسبوع|اسبوع|\bweek\b/.test(s) ? 1 : null);
+  if (weeks !== null) return weeks * 7 * 24;
+  const days = num(/(\d+)\s*(?:يوم|أيام|ايام|day)/) ?? (/يومان|يومين/.test(s) ? 2 : /يوم|\bday\b/.test(s) ? 1 : null);
+  if (days !== null) return days * 24;
+  return num(/(\d+(?:\.\d+)?)\s*(?:ساع|hour|hr)/) ?? (/ساعتان|ساعتين/.test(s) ? 2 : /ساعة|\bhour\b/.test(s) ? 1 : null);
+}
+
+/** Today in Riyadh as "YYYY-MM-DD". */
+function riyadhIsoToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE }).format(new Date());
+}
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+
+/**
+ * The planner's date choice as a date window ("YYYY-MM-DD"), or null when it
+ * sets none ("specific" has no date picker on this page).
+ *  - flex_dec / flex_jan → the next such month, from today if it's the current one
+ *  - weekend → the coming Friday–Saturday (today included when it's the weekend)
+ */
+export function plannerDateWindow(choice: string): { from: string; to: string; month?: string } | null {
+  const today = riyadhIsoToday();
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const monthWindow = (target: number) => {
+    const year = m <= target ? y : y + 1;
+    const first = new Date(Date.UTC(year, target - 1, 1));
+    const last = new Date(Date.UTC(year, target, 0));
+    const from = isoDay(first) < today ? today : isoDay(first);
+    return { from, to: isoDay(last), month: isoDay(first).slice(0, 7) };
+  };
+  if (choice === "flex_dec") return monthWindow(12);
+  if (choice === "flex_jan") return monthWindow(1);
+  if (choice === "weekend") {
+    const now = new Date(Date.UTC(y, m - 1, d));
+    const dow = now.getUTCDay(); // 5 = Friday, 6 = Saturday
+    const friday = new Date(now);
+    if (dow === 6) friday.setUTCDate(d - 1);
+    else friday.setUTCDate(d + ((5 - dow + 7) % 7));
+    const saturday = new Date(friday);
+    saturday.setUTCDate(friday.getUTCDate() + 1);
+    return { from: isoDay(friday) < today ? today : isoDay(friday), to: isoDay(saturday) };
+  }
+  return null;
+}
+
 export function usePlanner() {
   const { locale } = useI18n();
   const ar = computed(() => locale.value === "ar");
+  const localePath = useLocalePath();
+  const { data: home } = useToursHome();
 
-  // Shared, SSR-safe selection state. Defaults mirror the Figma mock.
+  // Shared, SSR-safe selection state. Defaults mirror the Figma mock; no
+  // destination is preselected (the cities come from the API).
   const form = useState<PlannerForm>("planner-form", () => ({
     prompt: "",
     duration: "d1_3",
     people: "p3",
     date: "flex_dec",
-    destination: "riyadh",
+    destination: "",
     budgetMin: 500,
     budgetMax: 1500,
-    interests: ["business", "heritage"],
+    interests: ["entrepreneurship", "heritage"],
   }));
 
   const fmt = (n: number) => n.toLocaleString("en-US");
@@ -141,23 +222,15 @@ export function usePlanner() {
         ]
   );
 
-  const destinations = computed<PlanOption[]>(() =>
-    ar.value
-      ? [
-          { value: "riyadh", label: "الرياض والمنطقة الوسطى" },
-          { value: "makkah", label: "مكة والمدينة" },
-          { value: "east", label: "المنطقة الشرقية" },
-          { value: "alula", label: "العلا وتبوك" },
-          { value: "asir", label: "عسير والجنوب" },
-        ]
-      : [
-          { value: "riyadh", label: "Riyadh & the Central Region" },
-          { value: "makkah", label: "Makkah & Madinah" },
-          { value: "east", label: "Eastern Province" },
-          { value: "alula", label: "AlUla & Tabuk" },
-          { value: "asir", label: "Asir & the South" },
-        ]
-  );
+  // The API's planner cities (ids the tours / request endpoints accept),
+  // led by "any destination".
+  const destinations = computed<PlanOption[]>(() => [
+    { value: "", label: ar.value ? "أي وجهة" : "Any destination" },
+    ...(home.value?.planner?.destinations?.cities ?? []).map((c) => ({
+      value: String(c.id),
+      label: c.name,
+    })),
+  ]);
 
   // ---- Prompt quick-fill chips -----------------------------------------
   const promptSuggestions = computed<string[]>(() =>
@@ -203,26 +276,27 @@ export function usePlanner() {
   );
 
   // ---- Interests (multi-select) ----------------------------------------
+  // Values are the API's tour categories (`categories[]`, request `interests`).
   const interestOptions = computed<PlanOption[]>(() =>
     ar.value
       ? [
-          { value: "wellness", label: "سياحة علاجية" },
+          { value: "medical", label: "سياحة علاجية" },
           { value: "shopping", label: "تسوق ومعارض" },
           { value: "food", label: "طعام ومأكولات" },
           { value: "religious", label: "دينية" },
-          { value: "culture", label: "ثقافية وفنية" },
-          { value: "nature", label: "طبيعة ومغامرات" },
-          { value: "business", label: "ريادة أعمال وزيارات مؤسسية", short: "ريادة أعمال" },
+          { value: "culture_art", label: "ثقافية وفنية" },
+          { value: "nature_adventure", label: "طبيعة ومغامرات" },
+          { value: "entrepreneurship", label: "ريادة أعمال وزيارات مؤسسية", short: "ريادة أعمال" },
           { value: "heritage", label: "تاريخية وتراثية", short: "تراثية" },
         ]
       : [
-          { value: "wellness", label: "Wellness tourism" },
+          { value: "medical", label: "Wellness tourism" },
           { value: "shopping", label: "Shopping & expos" },
           { value: "food", label: "Food & cuisine" },
           { value: "religious", label: "Religious" },
-          { value: "culture", label: "Culture & arts" },
-          { value: "nature", label: "Nature & adventure" },
-          { value: "business", label: "Entrepreneurship & corporate visits", short: "Business" },
+          { value: "culture_art", label: "Culture & arts" },
+          { value: "nature_adventure", label: "Nature & adventure" },
+          { value: "entrepreneurship", label: "Entrepreneurship & corporate visits", short: "Business" },
           { value: "heritage", label: "History & heritage", short: "Heritage" },
         ]
   );
@@ -231,7 +305,7 @@ export function usePlanner() {
   const steps = computed<PlanStep[]>(() =>
     ar.value
       ? [
-          { title: "قولي وش في بالك", sub: "الوجهة والميزانية والاهتمامات" },
+          { title: "قل لنا وش في بالك", sub: "الوجهة والميزانية والاهتمامات" },
           { title: "نقترح أو نجمع عروض", sub: "جولات جاهزة أو عروض مرشدات وشركات" },
           { title: "راجع واختر", sub: "قارن السعر والبرنامج" },
           { title: "أكّد وادفع", sub: "بعد التأكد من التوفر" },
@@ -241,81 +315,6 @@ export function usePlanner() {
           { title: "We suggest or gather offers", sub: "Ready tours or guide & company offers" },
           { title: "Review and choose", sub: "Compare price and programme" },
           { title: "Confirm and pay", sub: "After availability is confirmed" },
-        ]
-  );
-
-  // ---- Matched tours (sample results) ----------------------------------
-  const suggestions = computed<PlanSuggestion[]>(() =>
-    ar.value
-      ? [
-          {
-            id: "diriyah",
-            image: "/hero/diriyah.png",
-            match: 95,
-            tags: ["تاريخية وتراثية", "حضورية"],
-            title: "جولة الدرعية التاريخية مع رائدات من حي الطريف",
-            provider: "مرشدة: رهف محمد",
-            duration: "يوم واحد",
-            reasons: ["ضمن ميزانيتك", "تاريخية وتراثية", "لقاء رائدات أعمال"],
-            price: 850,
-          },
-          {
-            id: "majmaah",
-            image: "/hero/hegra.png",
-            match: 88,
-            tags: ["تاريخية وتراثية", "حضورية"],
-            title: "رحلة الرياض – المجمعة – الدوادمي",
-            provider: "شركة: فلاورد للسياحة",
-            duration: "3 أيام / ليلتان",
-            reasons: ["ضمن ميزانيتك", "تراث + طبيعة", "إقامة مشمولة"],
-            price: 1400,
-          },
-          {
-            id: "corporate",
-            image: "/hero/riyadh.png",
-            match: 82,
-            tags: ["ريادة أعمال", "حضورية"],
-            title: "زيارات مؤسسية: مصانع ومشاريع نسائية في الرياض",
-            provider: "شركة: رياديات للأعمال",
-            duration: "يوم واحد",
-            reasons: ["ضمن ميزانيتك", "ريادة أعمال", "مناسبة للمجموعات"],
-            price: 600,
-          },
-        ]
-      : [
-          {
-            id: "diriyah",
-            image: "/hero/diriyah.png",
-            match: 95,
-            tags: ["History & heritage", "In-person"],
-            title: "Historic Diriyah tour with pioneers from At-Turaif",
-            provider: "Guide: Rahaf Mohammed",
-            duration: "One day",
-            reasons: ["Within your budget", "History & heritage", "Meet women entrepreneurs"],
-            price: 850,
-          },
-          {
-            id: "majmaah",
-            image: "/hero/hegra.png",
-            match: 88,
-            tags: ["History & heritage", "In-person"],
-            title: "Riyadh – Al-Majma'ah – Al-Duwadimi journey",
-            provider: "Company: Floward Tourism",
-            duration: "3 days / 2 nights",
-            reasons: ["Within your budget", "Heritage + nature", "Accommodation included"],
-            price: 1400,
-          },
-          {
-            id: "corporate",
-            image: "/hero/riyadh.png",
-            match: 82,
-            tags: ["Entrepreneurship", "In-person"],
-            title: "Corporate visits: women-led factories & projects in Riyadh",
-            provider: "Company: Riadiat Business",
-            duration: "One day",
-            reasons: ["Within your budget", "Entrepreneurship", "Great for groups"],
-            price: 600,
-          },
         ]
   );
 
@@ -376,6 +375,32 @@ export function usePlanner() {
     // × is a no-op on them for now (kept for visual parity with the design).
   }
 
+  /** People option ("p3") → head-count; "p5" means 5 or more. */
+  const partySize = computed(() => Number(form.value.people.replace(/\D/g, "")) || 1);
+
+  /**
+   * `/request`, prefilled with this request (read by `useTripRequest`'s
+   * `prefillFromPlan`), so the visitor doesn't retype it.
+   */
+  const requestLink = computed(() => {
+    const f = form.value;
+    const win = plannerDateWindow(f.date);
+    const query: Record<string, string> = { from: "plan", adults: String(partySize.value) };
+    if (f.destination) query.destination = f.destination;
+    if (win?.month) query.month = win.month;
+    else if (win) {
+      query.date_from = win.from;
+      query.date_to = win.to;
+    }
+    const duration = REQUEST_DURATION[f.duration];
+    if (duration) query.duration = duration;
+    if (f.budgetMin > BUDGET_MIN) query.budget_from = String(f.budgetMin);
+    if (f.budgetMax < BUDGET_MAX) query.budget_to = String(f.budgetMax);
+    if (f.interests.length) query.interests = f.interests.join(",");
+    if (f.prompt.trim()) query.notes = f.prompt.trim();
+    return localePath({ path: "/request", query });
+  });
+
   return {
     form,
     durations,
@@ -388,11 +413,109 @@ export function usePlanner() {
     activeBudget,
     interestOptions,
     steps,
-    suggestions,
     requestSummary,
+    partySize,
+    requestLink,
     applyPrompt,
     selectBudget,
     toggleInterest,
     removeSummaryChip,
   };
+}
+
+/** Set once "Suggest trips for me" is pressed; the results section shows from then on. */
+export const usePlanSubmitted = () => useState("planner-submitted", () => false);
+
+/**
+ * Real tours for the current request, from the same `GET tours/schedule`
+ * endpoint the /tours list and the home search use:
+ *  - destination → `city_ids[]`
+ *  - interests   → `categories[]` (any of them)
+ *  - budget      → `price_max` (a cheaper tour is still within budget)
+ *  - date        → `date_from` / `date_to` (the API moves a recurring tour to
+ *                  its next session in the window and drops it otherwise)
+ *  - people      → client-side, against `seats_remaining` when the API sends it
+ *  - duration    → client-side, against the tour's parsed `duration` label
+ *
+ * Every returned tour meets the criteria it could be checked against. They are
+ * ranked by how many criteria were actually verified (a tour whose duration or
+ * seats are unknown ranks below one where they're confirmed), then by date.
+ * No match percentage is shown: the reasons list says what matched.
+ *
+ * Call only from a component mounted after the first submit (client-side).
+ */
+export function usePlanSuggestions() {
+  const api = useApi();
+  const { t, locale } = useI18n();
+  const { form, partySize } = usePlanner();
+
+  const params = computed(() => {
+    const f = form.value;
+    const win = plannerDateWindow(f.date);
+    return {
+      "city_ids[]": f.destination ? [Number(f.destination)] : undefined,
+      "categories[]": f.interests.length ? f.interests : undefined,
+      price_max: f.budgetMax < BUDGET_MAX ? f.budgetMax : undefined,
+      date_from: win?.from,
+      date_to: win?.to,
+      sort: "soonest",
+      per_page: 50,
+    };
+  });
+
+  const { data, status, error, refresh } = useAsyncData(
+    "planner-suggestions",
+    () => api<Paginated<TourCardData>>("tours/schedule", { params: params.value }),
+    { watch: [params, locale], server: false }
+  );
+
+  const suggestions = computed<PlanSuggestion[]>(() => {
+    const f = form.value;
+    const maxHours = DURATION_MAX_HOURS[f.duration] ?? null;
+    const ranked: { item: PlanSuggestion; score: number; date: string }[] = [];
+
+    for (const tour of data.value?.data ?? []) {
+      const price = Number(tour.price ?? 0);
+      const category = typeof tour.category === "string" ? null : tour.category;
+      const hours = durationHours(tour.duration);
+      const seats = tour.seats_remaining;
+
+      // Hard checks the API can't do (or might not have applied).
+      if (f.budgetMax < BUDGET_MAX && price > f.budgetMax) continue;
+      if (f.interests.length && category && !f.interests.includes(category.value)) continue;
+      if (maxHours !== null && hours !== null && hours > maxHours) continue;
+      if (seats != null && seats < partySize.value) continue;
+
+      // What we could actually confirm, in display order.
+      const reasons: string[] = [];
+      if (f.interests.length && category) reasons.push(category.label);
+      if (f.budgetMax < BUDGET_MAX && price > 0) reasons.push(t("plan.suggestions.reasons.budget"));
+      if (f.duration && hours !== null) reasons.push(t("plan.suggestions.reasons.duration"));
+      if (seats != null) reasons.push(t("plan.suggestions.reasons.seats", { count: partySize.value }, partySize.value));
+      if (f.date && plannerDateWindow(f.date) && tour.date_from) reasons.push(t("plan.suggestions.reasons.date"));
+
+      ranked.push({
+        score: reasons.length,
+        date: tour.date_from ?? "",
+        item: {
+          id: tour.id,
+          image: tour.image,
+          tags: [category?.label, tour.attendance?.label].filter(Boolean) as string[],
+          title: tour.title,
+          location: tour.location ?? "",
+          duration: tour.duration ?? "",
+          reasons,
+          price,
+        },
+      });
+    }
+
+    return ranked
+      .sort((a, b) => b.score - a.score || a.date.localeCompare(b.date))
+      .map((r) => r.item);
+  });
+
+  const pending = computed(() => status.value === "pending" || status.value === "idle");
+
+  return { suggestions, pending, error, refresh };
 }

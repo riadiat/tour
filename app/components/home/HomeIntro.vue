@@ -30,13 +30,13 @@
           <!-- Soft teal blob behind the portrait (brand hue at 10% — reads
                correctly in both light and dark). -->
           <img
-            src="/home/intro-blob.svg"
+            src="/img/home/intro-blob.svg"
             alt=""
             aria-hidden="true"
             class="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[135%] max-w-none -translate-x-1/2 -translate-y-1/2 select-none"
           />
           <NuxtImg
-            src="/home/intro-portrait.png"
+            src="/img/home/intro-portrait.png"
             :alt="t('home.intro.image_alt')"
             width="379"
             height="467"
@@ -65,7 +65,7 @@
 
           <NuxtLink
             :to="localePath('/about')"
-            class="inline-flex items-center justify-center rounded-card bg-primary px-8 py-4 text-lg font-semibold text-white shadow-card transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="inline-flex items-center justify-center rounded-card bg-primary-fill px-8 py-4 text-lg font-semibold text-white shadow-card transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           >
             {{ t("home.intro.cta") }}
           </NuxtLink>

@@ -27,31 +27,31 @@ colors:
   hairline: "#eceff0"
 typography:
   display:
-    fontFamily: "Cairo, system-ui, sans-serif"
+    fontFamily: "Somar, 'Somar Fallback', Arial, sans-serif"
     fontSize: "clamp(2.25rem, 5vw, 4.5rem)"
     fontWeight: 900
     lineHeight: 1.02
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Cairo, system-ui, sans-serif"
+    fontFamily: "Somar, 'Somar Fallback', Arial, sans-serif"
     fontSize: "clamp(1.75rem, 3vw, 2.5rem)"
     fontWeight: 800
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Cairo, system-ui, sans-serif"
+    fontFamily: "Somar, 'Somar Fallback', Arial, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 700
     lineHeight: 1.3
     letterSpacing: "normal"
   body:
-    fontFamily: "Cairo, system-ui, sans-serif"
+    fontFamily: "Somar, 'Somar Fallback', Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
     letterSpacing: "normal"
   label:
-    fontFamily: "Cairo, system-ui, sans-serif"
+    fontFamily: "Somar, 'Somar Fallback', Arial, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.2
@@ -59,8 +59,10 @@ typography:
 rounded:
   control: "7px"
   surface: "8px"
+  tile: "10px"
   cover: "12px"
   card: "16px"
+  panel: "20px"
   pill: "9999px"
 spacing:
   xs: "4px"
@@ -109,7 +111,7 @@ components:
 
 Tour behaves like a discreet, expert concierge: it does the quiet work of orienting and reassuring, then steps back so the destination is what you remember. The interface earns trust through precision and restraint, not through noise. Surfaces are calm and near-white, type is set with confidence, and a single **Calm Teal** carries almost every interactive cue. Warmth arrives in small, deliberate doses: photography that fills the frame, and a rare spark of **Atelier Ember** when something genuinely wants a second glance.
 
-The system is bilingual to the bone. Arabic (RTL) is the default and English (LTR) is a full equal; every layout is authored in logical directions so it mirrors cleanly. Cairo is the single voice across both scripts, so the personality holds no matter which language is on screen. Density is generous rather than packed: whitespace is a feature, and rhythm comes from varying it, never from cramming.
+The system is bilingual to the bone. Arabic (RTL) is the default and English (LTR) is a full equal; every layout is authored in logical directions so it mirrors cleanly. Somar is the single voice across both scripts, so the personality holds no matter which language is on screen. Density is generous rather than packed: whitespace is a feature, and rhythm comes from varying it, never from cramming.
 
 What this system rejects is as important as what it embraces. It is not a budget OTA (no red urgency banners, no "2 left!" scarcity, no coupon clutter). It is not a cold enterprise dashboard (even signed-in surfaces feel like the brand, never a control panel). And it refuses the generic-AI tells: identical icon-heading-text card grids, gradient text, decorative glass, and hero-metric templates are all out.
 
@@ -138,6 +140,7 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 ### Tertiary
 - **Status set**, for feedback only, never decoration: **Success** (`#17954f`), **Warning** (`#e6ab08`), **Danger** (`#f55157`), **Info** (`#2196f3`). Danger doubles as the destructive-action and form-error color.
 - **Status inks** (`text-danger-deep` `#c0262d`, `text-success-deep` `#137a41`, `text-info-deep` `#1565c0`, `text-warning-deep` `#b54708`): the bright status hues are fills, tints and dots only; as text they are 2.1 to 3.9:1 on white. Any status-colored text (form errors, badges, notices, inline confirmations) uses the `-deep` ink, which clears 4.5:1 on white, the page and its own tint, and lightens in dark mode. The one exception is star-rating glyphs, which stay bright Warning as decoration beside a printed rating.
+- **Plum** (`#6941c6`, `bg-plum` / `text-plum-deep`, ink `#b4a1ee` in dark): a categorical data hue, not a status and never an action. It marks offers on the guide calendar and the "purple" badge tone, where a fourth category needs to stay distinct from teal, ember and the status set.
 
 ### Neutral
 - **Page Background** (`#f5f5f5` light / `#121212` dark): the base canvas behind everything.
@@ -147,9 +150,9 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 - **Ink Muted** (`#666666` light / `#a3a3a3` dark): secondary text, nav labels, meta rows.
 - **Ink Subtle** (`#a6a6a6` light / `#737373` dark): placeholders, disabled text, leading icons on meta rows.
 - **Hairline** (`#eceff0` light / `#2d2d30` dark): borders and dividers, always thin.
-- **Fixed ink ramp** (`ink`, `ink-body`, `ink-muted`, `ink-subtle`, `ink-line`, `ink-divider`, `ink-faint`, `ink-wash`): a light ramp that never flips, for always-light surfaces (the auth flow, white controls on dark sections). `ink-subtle` is for placeholders only; readable secondary text is `ink-muted` (4.8:1).
+- **Fixed ink ramp** (`ink`, `ink-body`, `ink-muted`, `ink-subtle`, `ink-line`, `ink-divider`, `ink-faint`, `ink-wash`): a light ramp that never flips, for always-light surfaces (the auth flow, white controls on dark sections). Values: `#101828`, `#344054`, `#6a7282`, `#98a2b3`, `#d0d5dd`, `#eaecf0`, `#f9fafb`, `#f2f4f7`. `ink-subtle` is for placeholders and decorative icons only; readable secondary text is `ink-muted` (4.8:1).
 
-**The Always-Light Rule.** A surface that stays white in dark mode (the auth layout, the hero search card) carries the `theme-light` class, which pins the light values of every semantic token in that subtree. Without it, `text-primary-deep` and `text-fg` flip to their dark-mode values and vanish on white.
+**The Always-Light Rule.** A surface that stays white in dark mode (the auth layout, the hero search card and its tabs, white CTAs over photography) carries the `theme-light` class (defined in `main.css`), which pins the light values of every semantic token in that subtree. Without it, `text-primary-deep` and `text-fg` flip to their dark-mode values and vanish on white.
 
 ### Named Rules
 **The One Teal Voice Rule.** Teal is the only color that means "interactive." Do not introduce a second accent for buttons or links. If two things are both teal, they are both actionable; if something is teal and not actionable, it is a bug.
@@ -160,11 +163,11 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 
 ## 3. Typography
 
-**Display Font:** Cairo (with system-ui, sans-serif fallback)
-**Body Font:** Cairo (same family)
-**Label Font:** Cairo (same family, tracked and uppercased)
+**Display Font:** Somar (self-hosted in `app/assets/css/fonts.css`, with a metric-matched "Somar Fallback" face, then Arial)
+**Body Font:** Somar (same family)
+**Label Font:** Somar (same family, tracked and uppercased)
 
-**Character:** One family, two scripts, one personality. Cairo was chosen because it carries Arabic and Latin with equal grace, so the brand voice is identical whether the page is RTL or LTR. Hierarchy is built entirely from weight and scale, not from mixing typefaces. Cairo's weight range is wide (400 to 900), and the system uses the extremes: airy body text against heavy, confident display.
+**Character:** One family, two scripts, one personality. Somar was chosen because it carries Arabic and Latin with equal grace, so the brand voice is identical whether the page is RTL or LTR. Hierarchy is built entirely from weight and scale, not from mixing typefaces. Somar's weight range is wide (100 to 900), and the system uses the extremes: airy body text against heavy, confident display.
 
 ### Hierarchy
 - **Display** (900, `clamp(2.25rem, 5vw, 4.5rem)`, line-height 1.02, `-0.02em`): hero headlines only. Black weight, tight leading, a subtle text-shadow when set over photography.
@@ -172,9 +175,10 @@ A tinted-neutral canvas ruled by one teal voice, with ember reserved as a rare a
 - **Title** (700, `1.125rem`, line-height 1.3): card titles, dialog titles, grouped-content headers.
 - **Body** (400, `1rem`, line-height 1.625): paragraphs and descriptions. Cap measure at 65 to 75ch for comfortable reading.
 - **Label** (700, `0.75rem`, `0.22em` tracking, uppercase): editorial kickers, eyebrows, and small structural labels. The wide tracking is what makes them read as labels rather than shouting.
+- **UI steps** (`text-meta` 13px, `text-ui` 15px, `text-lead` 17px): the in-between sizes from the design spec, defined in `tailwind.config.ts` as rem (size only, no line-height). Use these instead of `text-[13px]`-style arbitrary values. Nothing smaller than `text-xs` (12px).
 
 ### Named Rules
-**The One Family Rule.** Cairo does all the work. Do not pair a second display or mono typeface; contrast comes from weight (400 vs 800 to 900) and scale (a 1.25+ ratio between steps), never from a new font.
+**The One Family Rule.** Somar does all the work. Do not pair a second display or mono typeface; contrast comes from weight (400 vs 800 to 900) and scale (a 1.25+ ratio between steps), never from a new font.
 
 **The Heavy-Display Rule.** Display and headline lean on 800 to 900 weights. A thin or medium hero reads as timid; the brand's confidence lives in the weight.
 
@@ -206,7 +210,7 @@ Flat by default, teal-tinted lift on interaction. At rest, surfaces sit almost f
 - **State:** presentational only; badges label, they do not toggle.
 
 ### Cards / Containers
-- **Corner Style:** generous `16px` (card radius); image covers inside use `12px` (cover radius).
+- **Corner Style:** generous `16px` (card radius); image covers inside use `12px` (cover radius). Compact tiles, menus and small buttons use `rounded-tile` (10px); large panels such as the hero search use `rounded-panel` (20px).
 - **Background:** Surface (`#ffffff` / `#1e1e1e`), with a small internal padding frame (`8px`) around a full-bleed cover.
 - **Shadow Strategy:** Card rest at rest, Card hover on hover, paired with a subtle `-translate-y-1` lift and a slow (500ms) image zoom. See Elevation.
 - **Border:** none by default; the faint shadow does the separating. Focus shows a teal ring with a page-colored offset.
@@ -231,7 +235,7 @@ A pill that lives collapsed as a single `40px` teal-hover icon button, then anim
 - **Do** make Calm Teal (`#1fb9b3`) the single voice of interactivity: buttons, links, active states, focus rings.
 - **Do** keep surfaces flat at rest and reserve elevation for hover, focus, and true overlays (the Flat-At-Rest Rule).
 - **Do** build every layout in logical directions (`ps`/`pe`, `ms`/`me`, `start`/`end`) and mirror directional icons, so Arabic RTL and English LTR are both first-class.
-- **Do** drive hierarchy with Cairo's weight and scale (400 body against 800 to 900 display), never a second typeface.
+- **Do** drive hierarchy with Somar's weight and scale (400 body against 800 to 900 display), never a second typeface.
 - **Do** let photography fill the frame and carry the warmth; keep the UI around it quiet.
 - **Do** tint hover shadows green-black (`rgba(6,36,27,...)`) so depth feels brand-native.
 - **Do** ration Atelier Ember to well under 10% of any screen.

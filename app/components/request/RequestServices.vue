@@ -10,7 +10,7 @@
         @click="toggle('services', String(opt.value))"
       />
     </div>
-    <p v-if="errors.services" class="-mt-4 text-xs text-danger">{{ errors.services }}</p>
+    <p v-if="errors.services" class="-mt-4 text-xs text-danger-deep">{{ errors.services }}</p>
 
     <!-- Optional free-text notes. -->
     <div class="flex flex-col gap-1.5">
@@ -26,7 +26,7 @@
         class="resize-none rounded-control border bg-surface px-4 py-3 text-start text-sm leading-relaxed text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
         :class="errors.notes ? 'border-danger' : 'border-border'"
       />
-      <p v-if="errors.notes" class="text-xs text-danger">{{ errors.notes }}</p>
+      <p v-if="errors.notes" class="text-xs text-danger-deep">{{ errors.notes }}</p>
     </div>
   </div>
 </template>

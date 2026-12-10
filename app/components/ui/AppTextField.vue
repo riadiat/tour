@@ -7,7 +7,7 @@
     <div class="relative">
       <span
         v-if="icon || $slots.prefix"
-        class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-fg-subtle"
+        class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-fg-muted"
       >
         <slot name="prefix">
           <AppIcon v-if="icon" :path="icon" :size="20" />
@@ -38,7 +38,7 @@
       </span>
     </div>
 
-    <p v-if="hasError" class="text-xs text-danger">{{ errorMessage }}</p>
+    <p v-if="hasError" class="text-xs text-danger-deep">{{ errorMessage }}</p>
     <p v-else-if="hint" class="text-xs text-fg-muted">{{ hint }}</p>
   </div>
 </template>

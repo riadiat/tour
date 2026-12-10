@@ -19,7 +19,7 @@
         :aria-label="t('brand')"
       >
         <NuxtImg
-          :src="useWhiteLogo ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'"
+          :src="useWhiteLogo ? '/img/brand/logo-dark.svg' : '/img/brand/logo-light.svg'"
           :alt="t('brand')"
           width="172"
           height="64"
@@ -105,6 +105,7 @@
             type="text"
             class="min-w-0 flex-1 bg-transparent pe-3 text-sm text-fg outline-none placeholder:text-fg-subtle"
             :placeholder="t('actions.search_placeholder')"
+            :aria-label="t('actions.search')"
             :tabindex="searchOpen ? 0 : -1"
             @keyup.enter="submitSearch"
             @keyup.esc="searchOpen = false"
@@ -148,7 +149,7 @@
 
                 <button
                   type="button"
-                  class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger transition hover:bg-danger/10"
+                  class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-danger-deep transition hover:bg-danger/10"
                   @click="logout"
                 >
                   <AppIcon :path="mdiLogout" :size="18" />
@@ -161,13 +162,13 @@
             <NuxtLink
               :to="localePath('/login')"
               class="rounded-control px-3 py-2 text-sm transition"
-              :class="overlay ? 'text-white hover:bg-white/10' : 'text-primary-deep hover:bg-primary/10'"
+              :class="overlay ? 'text-white hover:bg-white/10' : 'text-primary-deep hover:bg-primary-fill/10'"
             >
               {{ t("actions.login") }}
             </NuxtLink>
             <NuxtLink
               :to="localePath('/register')"
-              class="rounded-control bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-deep"
+              class="rounded-control bg-primary-fill px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-fill-hover"
             >
               {{ t("actions.register") }}
             </NuxtLink>
@@ -215,7 +216,7 @@
       >
         <div class="flex items-center justify-between border-b border-border p-4">
           <NuxtImg
-            :src="isDark ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'"
+            :src="isDark ? '/img/brand/logo-dark.svg' : '/img/brand/logo-light.svg'"
             :alt="t('brand')"
             width="172"
             height="64"
@@ -298,7 +299,7 @@
             </NuxtLink>
             <button
               type="button"
-              class="flex items-center justify-center gap-2 rounded-control border border-danger py-2.5 text-danger transition hover:bg-danger/10"
+              class="flex items-center justify-center gap-2 rounded-control border border-danger py-2.5 text-danger-deep transition hover:bg-danger/10"
               @click="logout"
             >
               <AppIcon :path="mdiLogout" :size="18" />
@@ -308,7 +309,7 @@
           <template v-else>
             <NuxtLink
               :to="localePath('/register')"
-              class="rounded-control bg-primary py-2.5 text-center font-medium text-white transition hover:bg-primary-deep"
+              class="rounded-control bg-primary-fill py-2.5 text-center font-medium text-white transition hover:bg-primary-fill-hover"
               @click="drawer = false"
             >
               {{ t("actions.register") }}

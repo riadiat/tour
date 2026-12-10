@@ -7,17 +7,17 @@
         <span
           class="flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold transition"
           :class="i + 1 < current
-            ? 'border-primary bg-primary text-white'
+            ? 'border-primary-fill bg-primary-fill text-white'
             : i + 1 === current
               ? 'border-primary bg-white text-primary-deep ring-4 ring-primary/15'
-              : 'border-[#e5e7eb] bg-white text-[#98a2b3]'"
+              : 'border-ink-divider bg-white text-ink-muted'"
         >
           <AppIcon v-if="i + 1 < current" :path="mdiCheck" :size="16" />
           <template v-else>{{ i + 1 }}</template>
         </span>
         <span
-          class="text-center text-[11px] font-semibold leading-tight sm:text-xs"
-          :class="i + 1 <= current ? 'text-[#101828]' : 'text-[#98a2b3]'"
+          class="text-center text-xs font-semibold leading-tight"
+          :class="i + 1 <= current ? 'text-ink' : 'text-ink-muted'"
         >
           {{ label }}
         </span>
@@ -25,7 +25,7 @@
       <span
         v-if="i < steps.length - 1"
         class="mt-4 h-0.5 flex-1 rounded-full transition"
-        :class="i + 1 < current ? 'bg-primary' : 'bg-[#e5e7eb]'"
+        :class="i + 1 < current ? 'bg-primary' : 'bg-ink-divider'"
       />
     </template>
   </ol>

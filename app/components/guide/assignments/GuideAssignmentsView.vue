@@ -31,13 +31,13 @@
           <AppIcon
             :path="mdiMagnify"
             :size="18"
-            class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg-subtle"
+            class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-fg-muted"
           />
           <input
             v-model="query"
             type="search"
             :placeholder="t('guide.assignments.search')"
-            class="h-11 w-full rounded-[10px] border border-border bg-surface pe-3.5 ps-10 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+            class="h-11 w-full rounded-tile border border-border bg-surface pe-3.5 ps-10 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
           />
         </label>
       </div>
@@ -80,7 +80,7 @@
           {{ t(`guide.assignments.confirm.${confirm.action}_body`, { title: confirm.item.title, company: confirm.item.company || "—" }) }}
         </p>
         <p v-if="confirm.action === 'accept' && confirm.item.when" class="font-semibold text-fg">{{ confirm.item.when }}</p>
-        <p v-if="confirmError" class="rounded-surface bg-danger/10 px-3 py-2 font-semibold text-danger" role="alert">
+        <p v-if="confirmError" class="rounded-surface bg-danger/10 px-3 py-2 font-semibold text-danger-deep" role="alert">
           {{ confirmError }}
         </p>
       </div>

@@ -72,10 +72,10 @@
               <div
                 v-for="fact in facts"
                 :key="fact.key"
-                class="flex items-center gap-3.5 rounded-[10px] border border-border bg-surface px-5 py-4"
+                class="flex items-center gap-3.5 rounded-tile border border-border bg-surface px-5 py-4"
                 :class="{ 'sm:col-span-2': fact.wide }"
               >
-                <span class="flex size-11 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary-deep">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-tile bg-primary/10 text-primary-deep">
                   <AppIcon :path="fact.icon" :size="20" />
                 </span>
                 <div class="flex min-w-0 flex-col gap-0.5">
@@ -130,7 +130,7 @@
                 <template v-if="exhibition.price > 0">
                   {{ exhibition.price }} <AppRiyal :size="24" />
                 </template>
-                <span v-else class="text-success">{{ t("exhibitions.free") }}</span>
+                <span v-else class="text-success-deep">{{ t("exhibitions.free") }}</span>
               </span>
             </div>
 
@@ -299,7 +299,7 @@ const facts = computed(() => {
   @apply flex flex-col gap-4 border-t border-border pt-8 text-start;
 }
 .cta {
-  @apply flex h-14 items-center justify-center gap-2 rounded-control bg-primary px-4 text-lg font-bold text-white transition hover:bg-primary-deep active:scale-[0.98];
+  @apply flex h-14 items-center justify-center gap-2 rounded-control bg-primary-fill px-4 text-lg font-bold text-white transition hover:bg-primary-fill-hover active:scale-[0.98];
 }
 .detail-title {
   @apply text-xl font-bold text-fg md:text-2xl;

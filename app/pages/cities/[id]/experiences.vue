@@ -7,7 +7,7 @@
 // GET tours/regions/{id} + /experiences (see useCityExperiences). An unknown
 // city is a 404; any other failure shows the error page.
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const id = computed(() => String(route.params.id));
 const { data, error } = await useCityExperiences(id);
@@ -21,10 +21,14 @@ if (!data.value) {
 
 const city = computed(() => data.value?.name ?? "");
 
-useSeoMeta({
+usePageSeo({
   title: () => t("experiences.seo_title", { city: city.value }),
   description: () => t("experiences.seo_description", { city: city.value }),
-  ogTitle: () => t("experiences.title_accent", { city: city.value }),
-  ogDescription: () => t("experiences.subtitle", { city: city.value }),
+  contentText: () => city.value,
+  // Mirrors <CityExperiencesView>'s trail: Home → city → all experiences.
+  breadcrumbs: () => [
+    { name: city.value, path: `/cities/${id.value}` },
+    { name: t("experiences.breadcrumb_all") },
+  ],
 });
 </script>

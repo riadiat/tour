@@ -14,7 +14,7 @@
       <button
         v-if="chip.removable"
         type="button"
-        class="-m-2 shrink-0 rounded-full p-2 text-fg-subtle transition hover:text-danger focus-visible:outline-none focus-visible:text-danger"
+        class="-m-2 shrink-0 rounded-full p-2 text-fg-muted transition hover:text-danger-deep focus-visible:outline-none focus-visible:text-danger-deep"
         :aria-label="t('tours.clear_all')"
         @click="removeSummaryChip(chip.key)"
       >

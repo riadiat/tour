@@ -48,7 +48,7 @@
     <template #footer>
       <!-- Count leads on the start; prev/next trail on the end. -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-[13px] text-fg-muted">
+        <p class="text-meta text-fg-muted">
           {{ t(matched ? "guide.requests.showing_matched" : "guide.requests.showing", { shown: pageRows.length, total: rows.length }) }}
         </p>
         <div class="flex items-center gap-2">

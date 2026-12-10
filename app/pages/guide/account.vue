@@ -18,8 +18,8 @@
 
     <p
       v-if="saveMessage"
-      class="rounded-[10px] border px-4 py-3 text-sm"
-      :class="saveOk ? 'border-success/40 bg-success/10 text-success' : 'border-danger/40 bg-danger/10 text-danger'"
+      class="rounded-tile border px-4 py-3 text-sm"
+      :class="saveOk ? 'border-success/40 bg-success/10 text-success-deep' : 'border-danger/40 bg-danger/10 text-danger-deep'"
       :role="saveOk ? 'status' : 'alert'"
     >
       {{ saveMessage }}
@@ -64,12 +64,11 @@
         <GuideAccountPersonal
           :photo="photoUrl"
           :cities="cityOptions"
-          :experiences="experienceOptions"
+          :info="info"
           :disabled="saving"
           @pick="pickPhoto"
-          @remove="removePhoto"
         />
-        <GuideAccountLicence :documents="documents" />
+        <GuideAccountLicence :documents="documents" :help-path="localePath({ path: '/guide/help', query: { ticket: 'licence' } })" />
         <GuideAccountSkills
           :specialties="specialtyOptions"
           :languages="languageOptions"
@@ -79,10 +78,10 @@
 
       <div class="flex flex-col gap-5 lg:sticky lg:top-8">
         <GuideAccountPreview
-          :name="values.display_name || values.name || ''"
+          :name="account.displayName || account.name"
           :headline="headline"
           :photo="photoUrl"
-          :bio="values.bio || ''"
+          :bio="values.bio ?? ''"
           :female="female"
           :licensed="account.licence?.status === 'verified'"
           :years="account.years"
@@ -90,7 +89,6 @@
           :rating="account.rating"
           :url="publicUrl"
         />
-        <GuideAccountVisibility v-model="visibility" :disabled="saving" />
       </div>
     </div>
   </form>
@@ -100,7 +98,6 @@
 import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
-import type { GuideVisibility } from "~/composables/useGuideAccount";
 
 definePageMeta({ layout: "guide", middleware: "auth", role: "guide" });
 
@@ -112,9 +109,9 @@ const {
   account,
   specialtyOptions,
   languageOptions,
-  experienceOptions,
   maxSpecialties,
   cityOptions,
+  formSource,
   saving,
   save,
   loaded,
@@ -122,79 +119,89 @@ const {
   error,
   unavailable,
   refresh,
+  ready,
 } = useGuideAccount();
 
 const schema = computed(() =>
   toTypedSchema(
     z.object({
-      name: z.string().trim().min(2, t("guide.account.errors.name")),
-      display_name: z.string().trim().min(2, t("guide.account.errors.display_name")),
-      email: z.string().trim().email(t("guide.account.errors.email")),
-      phone: z.string().trim().regex(/^\+?[\d\s-]{8,16}$/, t("guide.account.errors.phone")),
-      city_id: z.string().optional().default(""),
-      experience_range: z.string().optional().default(""),
-      bio: z.string().trim().max(600, t("guide.account.errors.bio")).optional().default(""),
-      specialties: z.array(z.string()).default([]),
+      // No `.default()`: @vee-validate/zod 4.15 reads zod v3's `_def.defaultValue()`
+      // and crashes on zod v4. Starting values come from `initialValues` below.
+      job_title: z.string().trim().max(100, t("guide.account.errors.job_title")).optional(),
+      bio: z.string().trim().max(600, t("guide.account.errors.bio")).optional(),
+      specialties: z.array(z.string()).optional(),
       languages: z.array(z.string()).min(1, t("guide.account.errors.languages")),
+      coverage_city_ids: z.array(z.string()).optional(),
     })
   )
 );
 
-const { handleSubmit, resetForm, values } = useForm({ validationSchema: schema });
-const visibility = ref<GuideVisibility>({ searchable: true, clientRequests: true, companyAssignments: true, showPhone: false });
+/** Form values (codes / ids) from the account, resolved against the lookups. */
+function formValues(f: typeof formSource.value) {
+  return {
+    job_title: f?.job_title ?? "",
+    bio: f?.bio ?? "",
+    specialties: f?.specialties ?? [],
+    languages: f?.languages ?? [],
+    coverage_city_ids: f?.coverage_city_ids ?? [],
+  };
+}
 
-// Photo: a picked file previews locally; `null` marks it for removal.
-const newPhoto = ref<File | null | undefined>(undefined);
+const { handleSubmit, resetForm, setFieldError, values, meta } = useForm({
+  validationSchema: schema,
+  initialValues: formValues(formSource.value),
+});
+
+// Photo: a picked file previews locally until it's saved.
+const newPhoto = ref<File | undefined>(undefined);
 const localPreview = ref("");
-const photoUrl = computed(() =>
-  newPhoto.value === null ? "" : localPreview.value || account.value?.photo || ""
-);
+const photoUrl = computed(() => localPreview.value || account.value?.photo || "");
 
 function pickPhoto(file: File) {
   if (localPreview.value) URL.revokeObjectURL(localPreview.value);
   newPhoto.value = file;
   localPreview.value = URL.createObjectURL(file);
 }
-function removePhoto() {
-  if (localPreview.value) URL.revokeObjectURL(localPreview.value);
-  localPreview.value = "";
-  newPhoto.value = null;
-}
 onBeforeUnmount(() => localPreview.value && URL.revokeObjectURL(localPreview.value));
 
-// Fill the form from the API (and again after a successful save).
+// Fill the form from the API (and again after a successful save). The lookups
+// that turn labels / names into codes / ids may land after the account: keep
+// refilling until they've all settled, unless the guide already started editing.
 watch(
-  account,
-  (a) => {
-    if (!a) return;
-    resetForm({
-      values: {
-        name: a.name,
-        display_name: a.displayName,
-        email: a.email,
-        phone: a.phone,
-        city_id: a.cityId,
-        experience_range: a.experience,
-        bio: a.bio,
-        specialties: a.specialties,
-        languages: a.languages,
-      },
-    });
-    visibility.value = { ...a.visibility };
+  formSource,
+  (f, old) => {
+    if (!f) return;
+    if (meta.value.dirty && old?.ready) return;
+    resetForm({ values: formValues(f) });
   },
-  { immediate: true }
+  { deep: true }
 );
+
+// SSR: the account lands after setup and watchers don't run on the server, so
+// without this the HTML had every chip unselected. Hydration patches the chips'
+// aria-pressed but never `class`, so selected chips kept the unselected look.
+onServerPrefetch(async () => {
+  await ready();
+  if (formSource.value) resetForm({ values: formValues(formSource.value) });
+});
 
 // Gendered copy ("كمرشدة" / "كمرشد").
 const female = computed(() => account.value?.female || dashboard.value.user.female);
 const subtitle = computed(() => t(female.value ? "guide.account.subtitle_f" : "guide.account.subtitle_m"));
 
-/** "Licensed guide · Riyadh" unless the API sends its own headline. */
+/** Read-only details shown above the editable fields. */
+const info = computed(() => {
+  const a = account.value;
+  return { name: a?.name ?? "", email: a?.email ?? "", phone: a?.phone ?? "", experience: a?.experienceLabel ?? "" };
+});
+
+/** "Licensed guide · Riyadh" unless the guide wrote a job title. */
 const headline = computed(() => {
   const a = account.value;
   if (!a) return "";
+  if (values.job_title?.trim()) return values.job_title.trim();
   if (a.headline) return a.headline;
-  const city = cityOptions.value.find((c) => c.value === values.city_id)?.label || a.city;
+  const city = cityOptions.value.find((c) => c.value === values.coverage_city_ids?.[0])?.label || a.city;
   const role = t(female.value ? "guide.account.preview.role_f" : "guide.account.preview.role_m");
   return [role, city].filter(Boolean).join(" · ");
 });
@@ -214,32 +221,61 @@ const onSubmit = handleSubmit(async (v) => {
   saveMessage.value = "";
   try {
     await save({
-      name: v.name,
-      display_name: v.display_name,
-      email: v.email,
-      phone: v.phone,
-      city_id: v.city_id ?? "",
-      experience_range: v.experience_range ?? "",
+      job_title: v.job_title ?? "",
+      city_id: "",
       bio: v.bio ?? "",
       specialties: v.specialties ?? [],
       languages: v.languages,
-      visibility: visibility.value,
-      image: newPhoto.value,
+      coverage_city_ids: v.coverage_city_ids ?? [],
+      photo: newPhoto.value,
     });
+    // Saved values become the new baseline (clears `dirty`, so later API
+    // refills, e.g. the re-read bio, apply again).
+    resetForm({ values: { ...v, bio: v.bio ?? "", job_title: v.job_title ?? "" } });
     newPhoto.value = undefined;
     if (localPreview.value) URL.revokeObjectURL(localPreview.value);
     localPreview.value = "";
     saveOk.value = true;
     saveMessage.value = t("guide.account.saved");
   } catch (e) {
-    const status = (e as { statusCode?: number; status?: number })?.statusCode ?? (e as { status?: number })?.status;
     saveOk.value = false;
-    saveMessage.value =
-      status === 404 || status === 405
-        ? t("guide.account.save_unavailable")
-        : (e as { data?: { message?: string } })?.data?.message || t("guide.account.save_error");
+    const { status, fields } = parseAuthError(e);
+    // 422: our own wording under each field, never the API's (English) text.
+    const shown = status === 422 ? showFieldErrors(fields) : 0;
+    saveMessage.value = !shown
+      ? t("guide.account.save_error")
+      : Object.keys(fields).some((k) => k.startsWith("photo"))
+        ? t("guide.account.errors.photo_invalid")
+        : t("guide.account.errors.fix_fields");
   }
 });
+
+/** API field (`languages.0`, `coverage_city_ids.1`…) → form field + Arabic message. */
+const FIELD_ERRORS: Record<string, { field: "job_title" | "bio" | "specialties" | "languages" | "coverage_city_ids"; key: string }> = {
+  languages: { field: "languages", key: "language_invalid" },
+  specialties: { field: "specialties", key: "specialty_invalid" },
+  coverage_city_ids: { field: "coverage_city_ids", key: "city_invalid" },
+  city_id: { field: "coverage_city_ids", key: "city_invalid" },
+  job_title: { field: "job_title", key: "job_title" },
+  bio: { field: "bio", key: "bio" },
+};
+
+function showFieldErrors(fields: Record<string, string>): number {
+  let shown = 0;
+  for (const name of Object.keys(fields)) {
+    const base = name.split(".")[0] ?? name;
+    if (base === "photo") {
+      shown++;
+      continue;
+    }
+    const hit = FIELD_ERRORS[base];
+    if (hit) {
+      setFieldError(hit.field, t(`guide.account.errors.${hit.key}`));
+      shown++;
+    }
+  }
+  return shown;
+}
 
 useSeoMeta({ title: () => t("guide.account.title") });
 </script>

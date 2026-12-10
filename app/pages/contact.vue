@@ -23,12 +23,12 @@
         <div class="rounded-card border border-border bg-surface p-6 md:p-10">
           <!-- Success state -->
           <div v-if="submitted" class="flex flex-col items-center gap-4 py-6 text-center" role="status">
-            <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary" />
+            <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary-deep" />
             <h2 class="text-xl font-bold text-fg">{{ t("contact.success_title") }}</h2>
             <p class="max-w-sm text-fg-muted">{{ t("contact.success_body") }}</p>
             <button
               type="button"
-              class="rounded-control bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
+              class="rounded-control bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:opacity-90"
               @click="reset"
             >
               {{ t("contact.success_again") }}
@@ -72,7 +72,7 @@
 
             <button
               type="submit"
-              class="inline-flex h-12 min-w-40 items-center justify-center self-start rounded-control bg-primary-deep px-9 font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              class="inline-flex h-12 min-w-40 items-center justify-center self-start rounded-control bg-primary-fill px-9 font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               :disabled="loading"
               :aria-busy="loading"
             >
@@ -80,7 +80,7 @@
               <span v-else>{{ t("contact.submit") }}</span>
             </button>
 
-            <p v-if="serverError" class="text-sm text-danger" role="alert">{{ serverError }}</p>
+            <p v-if="serverError" class="text-sm text-danger-deep" role="alert">{{ serverError }}</p>
           </form>
         </div>
 
@@ -236,7 +236,7 @@ function reset() {
   serverError.value = "";
 }
 
-useSeoMeta({
+usePageSeo({
   title: () => t("contact.seo_title"),
   description: () => t("contact.seo_description"),
 });

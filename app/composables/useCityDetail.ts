@@ -171,7 +171,7 @@ export function useCityDetail(id: string) {
         chips: ar
           ? ["12 جولة متاحة", "العاصمة", "حي الطريف — تراث عالمي"]
           : ["12 tours available", "The capital", "At-Turaif — World Heritage"],
-        image: "/hero/riyadh.png",
+        image: "/img/hero/riyadh.png",
         guidePrice: 29,
       },
 
@@ -232,7 +232,7 @@ export function useCityDetail(id: string) {
                 description:
                   "قلعة طينية في قلب الرياض القديمة ومن أشهر معالم المدينة، تروي قصة استرداد الرياض.",
                 meta: "وسط البلد · الديرة",
-                image: "/tours/riyadh.png",
+                image: "/img/tours/riyadh.png",
               },
               {
                 id: "turaif",
@@ -243,7 +243,7 @@ export function useCityDetail(id: string) {
                 description:
                   "حيّ طيني في الدرعية مسجّل في قائمة التراث العالمي، عاصمة الدولة السعودية الأولى.",
                 meta: "أفضل وقت: المغرب",
-                image: "/hero/diriyah.png",
+                image: "/img/hero/diriyah.png",
               },
               {
                 id: "national-museum",
@@ -253,7 +253,7 @@ export function useCityDetail(id: string) {
                 description:
                   "متحف يحكي تاريخ الجزيرة العربية والمملكة عبر قاعات تفاعلية ومقتنيات نادرة.",
                 meta: "مركز الملك عبدالعزيز التاريخي",
-                image: "/hero/hegra.png",
+                image: "/img/hero/hegra.png",
               },
               {
                 id: "bait-altin",
@@ -263,7 +263,7 @@ export function useCityDetail(id: string) {
                 description:
                   "قهوة سعودية وتمر في أجواء نجدية أصيلة على بُعد دقائق من المصمك.",
                 meta: "اعرض الموقع",
-                image: "/experiences/riyadh.png",
+                image: "/img/experiences/riyadh.png",
               },
               {
                 id: "wadi-hanifah",
@@ -273,7 +273,7 @@ export function useCityDetail(id: string) {
                 description:
                   "متنزه طبيعي ممتد يشق الرياض، مثالي للمشي وركوب الدراجات عند الغروب.",
                 meta: "غرب الرياض",
-                image: "/hero/alula.png",
+                image: "/img/hero/alula.png",
               },
               {
                 id: "imam-turki-mosque",
@@ -283,7 +283,7 @@ export function useCityDetail(id: string) {
                 description:
                   "الجامع الكبير وسط الرياض بعمارته النجدية، ملاصق لقصر الحكم التاريخي.",
                 meta: "قصر الحكم",
-                image: "/hero/abha.png",
+                image: "/img/hero/abha.png",
               },
             ]
           : [
@@ -295,7 +295,7 @@ export function useCityDetail(id: string) {
                 description:
                   "A mud-brick fortress at the heart of old Riyadh and one of the city's most famous landmarks.",
                 meta: "Downtown · Ad-Dirah",
-                image: "/tours/riyadh.png",
+                image: "/img/tours/riyadh.png",
               },
               {
                 id: "turaif",
@@ -306,7 +306,7 @@ export function useCityDetail(id: string) {
                 description:
                   "A UNESCO-listed mud-brick district in Diriyah, capital of the first Saudi state.",
                 meta: "Best time: sunset",
-                image: "/hero/diriyah.png",
+                image: "/img/hero/diriyah.png",
               },
               {
                 id: "national-museum",
@@ -316,7 +316,7 @@ export function useCityDetail(id: string) {
                 description:
                   "Tells the story of the Arabian Peninsula and the kingdom through interactive halls and rare artefacts.",
                 meta: "King Abdulaziz Historical Center",
-                image: "/hero/hegra.png",
+                image: "/img/hero/hegra.png",
               },
               {
                 id: "bait-altin",
@@ -326,7 +326,7 @@ export function useCityDetail(id: string) {
                 description:
                   "Saudi coffee and dates in an authentic Najdi setting, minutes from Masmak.",
                 meta: "View location",
-                image: "/experiences/riyadh.png",
+                image: "/img/experiences/riyadh.png",
               },
               {
                 id: "wadi-hanifah",
@@ -336,7 +336,7 @@ export function useCityDetail(id: string) {
                 description:
                   "A long natural park cutting through Riyadh — perfect for walking and cycling at sunset.",
                 meta: "West Riyadh",
-                image: "/hero/alula.png",
+                image: "/img/hero/alula.png",
               },
               {
                 id: "imam-turki-mosque",
@@ -346,7 +346,7 @@ export function useCityDetail(id: string) {
                 description:
                   "The grand mosque in central Riyadh with Najdi architecture, beside the historic Qasr Al-Hukm.",
                 meta: "Qasr Al-Hukm",
-                image: "/hero/abha.png",
+                image: "/img/hero/abha.png",
               },
             ],
       },
@@ -490,7 +490,7 @@ export function useCityDetail(id: string) {
               {
                 id: "turaif-nights",
                 categoryKey: "tours",
-                image: "/hero/diriyah.png",
+                image: "/img/hero/diriyah.png",
                 title: "ليالي الطريف بالدرعية",
                 location: "الدرعية · الرياض",
                 schedule: "يومياً · مساءً",
@@ -499,7 +499,7 @@ export function useCityDetail(id: string) {
               {
                 id: "masmak-walk",
                 categoryKey: "visits",
-                image: "/tours/riyadh.png",
+                image: "/img/tours/riyadh.png",
                 title: "جولة المصمك والديرة",
                 location: "وسط الرياض",
                 schedule: "كل خميس",
@@ -508,7 +508,7 @@ export function useCityDetail(id: string) {
               {
                 id: "najdi-table",
                 categoryKey: "food",
-                image: "/experiences/riyadh.png",
+                image: "/img/experiences/riyadh.png",
                 title: "مائدة نجدية مع طاهية محلية",
                 location: "حي السفارات",
                 schedule: "عطلة نهاية الأسبوع",
@@ -519,7 +519,7 @@ export function useCityDetail(id: string) {
               {
                 id: "turaif-nights",
                 categoryKey: "tours",
-                image: "/hero/diriyah.png",
+                image: "/img/hero/diriyah.png",
                 title: "At-Turaif nights in Diriyah",
                 location: "Diriyah · Riyadh",
                 schedule: "Daily · evenings",
@@ -528,7 +528,7 @@ export function useCityDetail(id: string) {
               {
                 id: "masmak-walk",
                 categoryKey: "visits",
-                image: "/tours/riyadh.png",
+                image: "/img/tours/riyadh.png",
                 title: "Masmak & Ad-Dirah walk",
                 location: "Central Riyadh",
                 schedule: "Every Thursday",
@@ -537,7 +537,7 @@ export function useCityDetail(id: string) {
               {
                 id: "najdi-table",
                 categoryKey: "food",
-                image: "/experiences/riyadh.png",
+                image: "/img/experiences/riyadh.png",
                 title: "A Najdi table with a local cook",
                 location: "Diplomatic Quarter",
                 schedule: "Weekends",
@@ -550,7 +550,7 @@ export function useCityDetail(id: string) {
         ? [
             {
               id: "edge-of-world",
-              image: "/hero/alula.png",
+              image: "/img/hero/alula.png",
               status: "متاح",
               title: "غروب حافة العالم",
               subtitle: "نصف يوم · طبيعة",
@@ -559,7 +559,7 @@ export function useCityDetail(id: string) {
             },
             {
               id: "riyadh-diriyah-3d",
-              image: "/hero/diriyah.png",
+              image: "/img/hero/diriyah.png",
               status: "12 مقعد",
               title: "الرياض والدرعية في 3 أيام",
               subtitle: "3 أيام · تاريخية وتراثية",
@@ -568,7 +568,7 @@ export function useCityDetail(id: string) {
             },
             {
               id: "historic-riyadh",
-              image: "/tours/riyadh.png",
+              image: "/img/tours/riyadh.png",
               status: "8 مقاعد متبقية",
               title: "جولة الرياض التاريخية",
               subtitle: "يوم واحد · تاريخية وتراثية",
@@ -579,7 +579,7 @@ export function useCityDetail(id: string) {
         : [
             {
               id: "edge-of-world",
-              image: "/hero/alula.png",
+              image: "/img/hero/alula.png",
               status: "Available",
               title: "Edge of the World sunset",
               subtitle: "Half day · nature",
@@ -588,7 +588,7 @@ export function useCityDetail(id: string) {
             },
             {
               id: "riyadh-diriyah-3d",
-              image: "/hero/diriyah.png",
+              image: "/img/hero/diriyah.png",
               status: "12 seats",
               title: "Riyadh & Diriyah in 3 days",
               subtitle: "3 days · history & heritage",
@@ -597,7 +597,7 @@ export function useCityDetail(id: string) {
             },
             {
               id: "historic-riyadh",
-              image: "/tours/riyadh.png",
+              image: "/img/tours/riyadh.png",
               status: "8 seats left",
               title: "Historic Riyadh tour",
               subtitle: "One day · history & heritage",
@@ -613,21 +613,21 @@ export function useCityDetail(id: string) {
               name: "ريم السبيعي",
               specialty: "تاريخ الرياض والعمارة النجدية",
               rating: 4.9,
-              image: "/guides/guide-1.png",
+              image: "/img/guides/guide-1.png",
             },
             {
               id: "fahad",
               name: "فهد الدوسري",
               specialty: "جولات الدرعية وطويق",
               rating: 4.8,
-              image: "/guides/guide-4.png",
+              image: "/img/guides/guide-4.png",
             },
             {
               id: "alanoud",
               name: "العنود محمد",
               specialty: "قصص الديرة والأسواق",
               rating: 4.7,
-              image: "/guides/guide-2.jpg",
+              image: "/img/guides/guide-2.jpg",
             },
           ]
         : [
@@ -636,21 +636,21 @@ export function useCityDetail(id: string) {
               name: "Reem Al-Subaie",
               specialty: "Riyadh history & Najdi architecture",
               rating: 4.9,
-              image: "/guides/guide-1.png",
+              image: "/img/guides/guide-1.png",
             },
             {
               id: "fahad",
               name: "Fahad Al-Dosari",
               specialty: "Diriyah & Tuwaiq tours",
               rating: 4.8,
-              image: "/guides/guide-4.png",
+              image: "/img/guides/guide-4.png",
             },
             {
               id: "alanoud",
               name: "Al-Anoud Mohammed",
               specialty: "Stories of Ad-Dirah & the souqs",
               rating: 4.7,
-              image: "/guides/guide-2.jpg",
+              image: "/img/guides/guide-2.jpg",
             },
           ],
 
@@ -717,14 +717,7 @@ export function useCityDetail(id: string) {
   const liveTours = toursReq.data;
 
   function formatDate(value?: string | null) {
-    if (!value) return "";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return value;
-    return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(d);
+    return formatDisplayDate(value, locale.value);
   }
 
   /** "All" chip + one chip per category present in the items, in API order. */

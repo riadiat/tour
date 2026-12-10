@@ -13,7 +13,7 @@
 
         <NuxtLink
           :to="localePath('/guides')"
-          class="inline-flex shrink-0 items-center gap-1.5 text-lg font-semibold text-primary transition hover:text-primary-deep md:text-xl"
+          class="inline-flex shrink-0 items-center gap-1.5 text-lg font-semibold text-primary-deep transition hover:text-primary-deep md:text-xl"
         >
           {{ t("home.guides.more") }}
           <AppIcon :path="mdiChevronLeft" :size="22" class="ltr:rotate-180" />
@@ -48,7 +48,7 @@ const guides = computed<TourGuide[]>(() =>
   (home.value?.guides ?? []).map((g) => ({
     id: g.id,
     name: g.name,
-    role: g.title || t("home.guides.role"),
+    role: g.title || t(guideRoleKey(g as { is_female?: unknown; gender?: unknown })),
     city: g.city ?? "",
     image: g.photo || "",
     rating: g.rating ?? null,

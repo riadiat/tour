@@ -19,7 +19,7 @@
         </p>
         <a
           href="#exhibitions-all"
-          class="inline-flex h-12 min-w-[150px] items-center justify-center rounded-control bg-primary px-7 font-bold text-white transition hover:bg-primary-deep"
+          class="inline-flex h-12 min-w-[150px] items-center justify-center rounded-control bg-primary-fill px-7 font-bold text-white transition hover:bg-primary-fill-hover"
         >
           {{ t("exhibitions.hero.browse") }}
         </a>
@@ -64,7 +64,7 @@
           <p class="text-lg text-fg-muted">{{ t("exhibitions.error") }}</p>
           <button
             type="button"
-            class="rounded-control bg-primary px-6 py-2.5 font-bold text-white transition hover:bg-primary-deep"
+            class="rounded-control bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:bg-primary-fill-hover"
             @click="() => refresh()"
           >
             {{ t("exhibitions.retry") }}
@@ -126,10 +126,9 @@ const featured = computed(() => {
 });
 const gridItems = computed(() => items.value.filter((e) => e.id !== featured.value?.id));
 
-useSeoMeta({
+usePageSeo({
   title: () => t("exhibitions.seo_title"),
+  breadcrumbs: () => [{ name: t("exhibitions.title") }],
   description: () => t("exhibitions.seo_description"),
-  ogTitle: () => t("exhibitions.seo_title"),
-  ogDescription: () => t("exhibitions.seo_description"),
 });
 </script>

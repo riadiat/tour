@@ -4,13 +4,13 @@
     <AppIcon
       :path="mdiMagnify"
       :size="18"
-      class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-subtle"
+      class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-muted"
     />
     <input
       :value="modelValue"
       type="search"
       :placeholder="placeholder"
-      class="w-full rounded-[10px] border border-border bg-surface py-2.5 pe-3.5 ps-10 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
+      class="w-full rounded-tile border border-border bg-surface py-2.5 pe-3.5 ps-10 text-sm text-fg outline-none transition placeholder:text-fg-subtle focus:border-primary focus:shadow-focus-teal"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
   </label>

@@ -4,15 +4,15 @@
   >
     <!-- Company initial + tour info lead on the start (right) edge. -->
     <div class="flex min-w-0 items-start gap-3.5">
-      <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary">
-        <img v-if="item.companyLogo" :src="item.companyLogo" :alt="item.company" class="size-full object-cover" />
+      <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-lg font-bold text-primary-deep">
+        <NuxtImg v-if="item.companyLogo" :src="item.companyLogo" :alt="item.company" width="48" height="48" format="webp" loading="lazy" class="size-full object-cover" />
         <template v-else>{{ initial }}</template>
       </span>
 
       <div class="flex min-w-0 flex-col gap-0.5">
-        <p v-if="item.company" class="text-[13px] font-semibold text-fg-muted">{{ item.company }}</p>
+        <p v-if="item.company" class="text-meta font-semibold text-fg-muted">{{ item.company }}</p>
         <h3 class="text-base font-bold text-fg">{{ item.title }}</h3>
-        <div class="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-fg">
+        <div class="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-meta text-fg">
           <span v-if="item.group" class="inline-flex items-center gap-1.5">
             <AppIcon :path="mdiAccountGroupOutline" :size="15" class="shrink-0 text-fg-subtle" />
             {{ item.group }}

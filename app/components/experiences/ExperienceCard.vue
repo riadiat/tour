@@ -6,7 +6,7 @@
     class="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface p-3 shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-primary"
   >
     <!-- Cover + floating date badge -->
-    <div class="relative aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] bg-surface-muted">
+    <div class="relative aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-surface-muted">
       <NuxtImg
         v-if="item.image"
         :src="item.image"
@@ -20,7 +20,7 @@
       />
       <div
         v-if="item.date"
-        class="absolute start-3 top-3 flex w-11 flex-col items-center rounded-[10px] bg-surface/95 px-2 py-1.5 text-center shadow-card backdrop-blur"
+        class="absolute start-3 top-3 flex w-11 flex-col items-center rounded-tile bg-surface/95 px-2 py-1.5 text-center shadow-card backdrop-blur"
       >
         <span class="text-lg font-bold leading-none text-fg">{{ item.date.day }}</span>
         <span class="mt-0.5 text-xs leading-none text-fg-muted">{{ item.date.month }}</span>
@@ -93,12 +93,12 @@
 
         <div v-if="item.price != null" class="ms-auto flex shrink-0 flex-col items-end text-end">
           <template v-if="item.price > 0">
-            <span class="text-sm font-extrabold text-primary" dir="ltr">
+            <span class="text-sm font-extrabold text-primary-deep" dir="ltr">
               {{ item.price }} {{ currency }}
             </span>
             <span class="text-xs text-fg-muted">{{ perPerson }}</span>
           </template>
-          <span v-else class="text-sm font-extrabold text-primary">{{ t("experiences.free") }}</span>
+          <span v-else class="text-sm font-extrabold text-primary-deep">{{ t("experiences.free") }}</span>
         </div>
       </div>
     </div>

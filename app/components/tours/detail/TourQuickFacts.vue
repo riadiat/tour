@@ -5,11 +5,11 @@
     <li
       v-for="fact in items"
       :key="fact.key"
-      class="flex flex-col items-center gap-1.5 rounded-card border border-border bg-surface px-3 py-4 text-center"
+      class="flex flex-col items-center gap-2 rounded-card border border-border bg-surface px-4 py-4 text-center"
     >
-      <AppIcon :path="iconFor(fact.key)" :size="22" class="text-primary" />
-      <span class="text-xs text-fg-muted">{{ t(`tours.detail.fact_${fact.key}`) }}</span>
-      <span class="text-sm font-bold text-fg">{{ fact.value }}</span>
+      <AppIcon :path="iconFor(fact.key)" :size="24" class="text-primary-deep" />
+      <span class="text-sm text-fg-muted">{{ t(`tours.detail.fact_${fact.key}`) }}</span>
+      <span class="text-base font-bold text-fg">{{ fact.value }}</span>
     </li>
   </ul>
 </template>

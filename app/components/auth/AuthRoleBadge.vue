@@ -1,11 +1,11 @@
 <template>
   <span
     class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
-    :class="tone === 'company' ? 'bg-[#e3f5f4] text-[#0f766e]' : 'bg-[#fdeee6] text-[#c2571f]'"
+    :class="tone === 'company' ? 'bg-primary/10 text-primary-deep' : 'bg-accent/10 text-accent-deep'"
   >
     <span
       class="h-1.5 w-1.5 rounded-full"
-      :class="tone === 'company' ? 'bg-[#0f766e]' : 'bg-[#c2571f]'"
+      :class="tone === 'company' ? 'bg-primary-fill' : 'bg-accent-fill'"
     />
     {{ label }}
   </span>

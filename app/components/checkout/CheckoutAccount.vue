@@ -9,7 +9,7 @@
       </div>
       <NuxtLink
         :to="localePath('/login')"
-        class="shrink-0 text-sm font-semibold text-primary hover:underline"
+        class="shrink-0 text-sm font-semibold text-primary-deep hover:underline"
       >
         {{ t("checkout.account.have_account") }}
       </NuxtLink>
@@ -37,7 +37,7 @@
     <!-- Divider -->
     <div class="mt-5 flex items-center gap-3">
       <span class="h-px flex-1 bg-border" />
-      <span class="text-xs text-fg-subtle">{{ t("checkout.account.divider") }}</span>
+      <span class="text-xs text-fg-muted">{{ t("checkout.account.divider") }}</span>
       <span class="h-px flex-1 bg-border" />
     </div>
 

@@ -45,7 +45,7 @@
             <CheckoutNotice :text="bookingError" />
             <NuxtLink
               :to="changeDateLink"
-              class="self-start text-sm font-semibold text-primary hover:underline"
+              class="self-start text-sm font-semibold text-primary-deep hover:underline"
             >
               {{ t("checkout.summary.change_booking") }}
             </NuxtLink>
@@ -80,6 +80,12 @@ import type { TourQuote } from "~/composables/useBooking";
 // as `member`, everyone else as `guest`. The summary + payment unlock when the
 // account is `ready`. Tour, departure and travellers arrive as query params
 // from the tour's booking card (?tour=&departure=&adults=&children=).
+//
+// Without a valid booking there is nothing to pay, so the page never renders
+// the payment form for one: no / an unknown tour goes to /tours; a missing or
+// unknown date, an invalid party size, a past date or a sold-out date go back
+// to the tour page. Each redirect carries a `?notice=` that <AppNoticeToast>
+// shows ("اختر الجولة والموعد أولاً", …).
 const { t, locale } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
@@ -131,11 +137,29 @@ const contactMissing = computed(() => accountState.value === "member" && !booker
 
 const tourId = computed(() => String(route.query.tour ?? ""));
 const departureParam = computed(() => String(route.query.departure ?? ""));
+const validTourId = /^\d+$/.test(tourId.value);
+// Travellers must come from the booking card as whole numbers (adults ≥ 1).
+const validParty =
+  /^\d+$/.test(String(route.query.adults ?? "")) &&
+  Number(route.query.adults) >= 1 &&
+  (route.query.children == null || /^\d+$/.test(String(route.query.children)));
 // The URL's party size is only a request: it's checked against the date's
 // seats below and by the quote API before anything can be paid.
 const adults = computed(() => Math.max(1, Math.floor(Number(route.query.adults)) || 1));
 const children = computed(() => Math.max(0, Math.floor(Number(route.query.children)) || 0));
 const party = computed(() => adults.value + children.value);
+// From the tour's booking card: a private booking and any gifts added.
+const isPrivate = computed(() => route.query.type === "private");
+const giftIds = computed(() =>
+  String(route.query.gifts ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+);
+const extras = computed(() => ({
+  ...(isPrivate.value ? { is_private: true } : {}),
+  ...(giftIds.value.length ? { gift_ids: giftIds.value } : {}),
+}));
 
 interface ApiDeparture {
   id: number | null;
@@ -149,7 +173,7 @@ interface ApiDeparture {
 const tourReq = useAsyncData(
   () => `checkout-tour-${tourId.value}`,
   async () => {
-    if (!tourId.value) return null;
+    if (!validTourId) return null;
     try {
       return (
         await api<{
@@ -190,25 +214,46 @@ const departure = computed(
 
 // Never default to another date: with no / an unknown `?departure=`, send the
 // visitor back to the tour to pick one.
-const changeDateLink = computed(() =>
+const tourLink = (notice?: string) =>
   localePath({
     path: `/tours/${tourId.value}`,
-    query: { departure: departureParam.value || undefined, pick_date: "1" },
-  })
-);
-if (tourId.value && tour.value && !departure.value) {
-  await navigateTo(changeDateLink.value, { replace: true });
+    query: {
+      departure: departureParam.value || undefined,
+      type: isPrivate.value ? "private" : undefined,
+      gifts: giftIds.value.length ? giftIds.value.join(",") : undefined,
+      pick_date: "1",
+      notice,
+    },
+  });
+const changeDateLink = computed(() => tourLink());
+
+/** Today in Riyadh, "YYYY-MM-DD" (tour dates are Riyadh dates). */
+const riyadhToday = new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE }).format(new Date());
+/** A date-only departure is past from the next Riyadh day; a timed one once it starts. */
+function isPast(from: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(from)) return from < riyadhToday;
+  const ts = Date.parse(from);
+  return !Number.isNaN(ts) && ts < Date.now();
 }
+
+/** Where an unbookable request goes instead of the payment form (null ⇒ stay). */
+const redirectTo = (() => {
+  if (!validTourId || !tour.value) return localePath({ path: "/tours", query: { notice: "pick_tour" } });
+  if (!departure.value || !validParty) return tourLink("pick_tour");
+  if (isPast(departure.value.date_from)) return tourLink("slot_past");
+  return null;
+})();
+if (redirectTo) await navigateTo(redirectTo, { replace: true });
 
 // Live price box for the chosen departure — recomputed whenever the departure
 // or party changes. A rejected quote (e.g. 422 "not enough seats") keeps the
 // API's message for the page instead of silently showing no price.
 const quoteReq = useAsyncData(
   () =>
-    `checkout-quote-${tourId.value}-${departureParam.value}-${adults.value}-${children.value}`,
+    `checkout-quote-${tourId.value}-${departureParam.value}-${adults.value}-${children.value}-${isPrivate.value ? "p" : "s"}-${giftIds.value.join(".")}`,
   async (): Promise<{ quote: TourQuote | null; error: string | null }> => {
     const dep = departure.value;
-    if (!tourId.value || !dep) return { quote: null, error: null };
+    if (!tourId.value || !dep || redirectTo) return { quote: null, error: null };
     try {
       return {
         quote: await fetchQuote(tourId.value, {
@@ -216,6 +261,7 @@ const quoteReq = useAsyncData(
           date: dep.date_from,
           adults: adults.value,
           children: children.value,
+          ...extras.value,
         }),
         error: null,
       };
@@ -230,7 +276,7 @@ const quoteReq = useAsyncData(
       };
     }
   },
-  { watch: [tourId, departureParam, adults, children] }
+  { watch: [tourId, departureParam, adults, children, isPrivate, giftIds] }
 );
 const { data: quoteRes } = await quoteReq;
 const quote = computed(() => quoteRes.value?.quote ?? null);
@@ -239,14 +285,7 @@ const quoteError = computed(() => quoteRes.value?.error ?? null);
 const departureLabel = computed(() => {
   const dep = departure.value;
   if (!dep) return "";
-  const tag = dateLocaleTag(locale.value);
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
-  const from = new Date(dep.date_from);
-  const to = dep.date_to ? new Date(dep.date_to) : null;
-  if (to && dep.date_to !== dep.date_from && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime())) {
-    return new Intl.DateTimeFormat(tag, opts).formatRange(from, to);
-  }
-  return formatDisplayDate(dep.date_from, locale.value, opts);
+  return formatDisplayDateRange(dep.date_from, dep.date_to, locale.value);
 });
 
 const tourHeader = computed(() => {
@@ -277,6 +316,12 @@ const bookingError = computed<string | null>(() => {
   return null;
 });
 
+// A date with no seats left can't be booked at all: back to the tour to pick
+// another one (a party merely too big stays here, with "change booking").
+if (!redirectTo && seatsLeft.value != null && seatsLeft.value <= 0) {
+  await navigateTo(tourLink("sold_out"), { replace: true });
+}
+
 // Never show a price for a party that can't be booked (e.g. 50 travellers on a
 // date with 12 seats): the summary falls back to "—" until it's fixed.
 const priceableQuote = computed(() => (bookingError.value ? null : quote.value));
@@ -295,6 +340,7 @@ const payError = ref<string | null>(null);
 async function onPay() {
   if (!tourId.value || !departure.value || paying.value) return;
   if (bookingError.value || !quote.value?.bookable || contactMissing.value) return;
+  if (!(Number(quote.value.total) > 0)) return;
   paying.value = true;
   payError.value = null;
   try {
@@ -310,6 +356,7 @@ async function onPay() {
       date: departure.value.date_from,
       adults: adults.value,
       children: children.value,
+      ...extras.value,
       payment_method: METHOD_MAP[selectedPayment.value] ?? "card",
     });
     if (res.payment?.url) {

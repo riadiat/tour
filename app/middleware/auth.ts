@@ -40,8 +40,16 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!role) return;
 
   const user = await fetchUser();
-  // Token present but the account can't be loaded (expired / revoked): sign in again.
-  if (!user) return toLogin();
+  if (!user) {
+    // Token rejected (401: fetchUser ended the session): sign in again.
+    if (!isAuthenticated.value) return toLogin();
+    // Still signed in, but `user/me` failed for another reason (429 throttle
+    // right after a burst of reloads / a locale switch, 5xx, network). That
+    // is not a logout: let the page load (the backend still authorizes each
+    // request, and the page shows its own load error) instead of bouncing a
+    // valid session to /login.
+    return;
+  }
 
   if (user.type !== role) {
     const home = ROLE_HOME[user.type as UserRole] ?? "/";

@@ -4,7 +4,7 @@
       <li
         v-for="(field, i) in fields"
         :key="field.key"
-        class="grid grid-cols-2 items-center gap-3 rounded-xl bg-danger/5 px-4 py-3 sm:grid-cols-[1fr_90px_140px_auto]"
+        class="grid grid-cols-2 items-center gap-3 rounded-xl bg-danger/5 px-4 py-3 transition focus-within:ring-2 focus-within:ring-primary-fill sm:grid-cols-[1fr_90px_140px_auto]"
       >
         <input
           v-model="field.value.date"
@@ -20,7 +20,7 @@
           <input v-model.number="field.value.price" type="number" min="0" class="w-14 bg-transparent outline-none" />
           <span class="font-normal text-fg-muted">{{ t("tours.currency") }} {{ t("tours.per_person") }}</span>
         </label>
-        <button type="button" class="justify-self-end text-xs font-semibold text-danger hover:underline" @click="remove(i)">
+        <button type="button" class="justify-self-end text-xs font-semibold text-danger-deep hover:underline" @click="remove(i)">
           {{ t("company.common.delete") }}
         </button>
       </li>

@@ -1,5 +1,5 @@
 <template>
-  <section class="rounded-[20px] border border-border bg-surface p-5 sm:p-6">
+  <section class="rounded-panel border border-border bg-surface p-5 sm:p-6">
     <h2 class="pb-2 text-xl font-bold text-primary-darkest text-start">
       {{ t("guide.upcoming_title") }}
     </h2>

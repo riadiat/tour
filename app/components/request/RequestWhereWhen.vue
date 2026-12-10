@@ -11,7 +11,9 @@
         required
         :error="errors.destination"
       />
+      <!-- Flexible: a month. Specific: a from/to range, not in the past. -->
       <RequestField
+        v-if="form.dateMode === 'flexible'"
         v-model="form.date"
         field="date"
         :label="t('request.fields.date')"
@@ -19,6 +21,24 @@
         :empty-label="t('request.fields.not_set')"
         :error="errors.date"
       />
+      <div v-else class="grid grid-cols-2 gap-3">
+        <RequestField
+          v-model="form.dateFrom"
+          field="dateFrom"
+          type="date"
+          :min="minDate()"
+          :label="t('request.fields.date_from')"
+          :error="errors.dateFrom"
+        />
+        <RequestField
+          v-model="form.dateTo"
+          field="dateTo"
+          type="date"
+          :min="form.dateFrom || minDate()"
+          :label="t('request.fields.date_to')"
+          :error="errors.dateTo"
+        />
+      </div>
     </div>
 
     <!-- Date flexibility: label leads, then the two mode chips. -->
@@ -63,6 +83,15 @@
 
 <script setup lang="ts">
 const { t } = useI18n();
-const { form, errors, destinations, dates, dateModes, adultOptions, childOptions, durations } =
+const { form, errors, destinations, dates, dateModes, minDate, adultOptions, childOptions, durations } =
   useTripRequest();
+
+// Moving "من" past "إلى" would leave an inverted range: clear "إلى" so the
+// guest picks it again (its picker now starts at the new "من").
+watch(
+  () => form.value.dateFrom,
+  (from) => {
+    if (from && form.value.dateTo && form.value.dateTo < from) form.value.dateTo = "";
+  }
+);
 </script>

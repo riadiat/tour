@@ -93,8 +93,7 @@ import type {
 
 const props = defineProps<{ tourId: string }>();
 
-const { t, locale } = useI18n();
-const localePath = useLocalePath();
+const { t } = useI18n();
 
 const { data: related } = useTourRelated(props.tourId);
 
@@ -114,22 +113,11 @@ const labelOf = (v?: string | Labeled | null) =>
 const cityOf = (v?: string | { name: string } | null) =>
   !v ? "" : typeof v === "string" ? v : v.name;
 
-function formatDate(value?: string | null) {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(d);
-}
-
 const guides = computed<TourGuide[]>(() =>
   (related.value?.guides ?? []).map((g) => ({
     id: g.id,
     name: g.name,
-    role: g.title || t("home.guides.role"),
+    role: g.title || t(guideRoleKey(g as { is_female?: unknown; gender?: unknown })),
     city: g.city ?? "",
     image: g.photo || "",
     rating: g.rating ?? null,
@@ -141,7 +129,7 @@ const accommodations = computed(() =>
     const gallery = (w.images ?? [])
       .map((i) => (typeof i === "string" ? i : i?.image))
       .filter(Boolean) as string[];
-    const images = gallery.length ? gallery : [w.image || "/places/hotel.png"];
+    const images = gallery.length ? gallery : [w.image || "/img/places/hotel.png"];
     return {
       id: w.id,
       props: {
@@ -160,26 +148,12 @@ const accommodations = computed(() =>
   })
 );
 
+const toCardProps = useTourScheduleCardProps();
 const cityTours = computed(() =>
-  (related.value?.city_tours ?? []).map((tour: TourCardData) => {
-    const online = tour.attendance?.value === "online";
-    return {
-      key: tour.id,
-      props: {
-        image: tour.image,
-        title: tour.title,
-        subtitle: tour.subtitle ?? undefined,
-        badge: tour.attendance?.label ?? "",
-        badgeTone: (online ? "online" : "inperson") as "online" | "inperson",
-        date: formatDate(tour.date_from),
-        location: tour.location ?? "",
-        durationLabel: tour.duration ?? "",
-        description: tour.description ?? "",
-        price: Number(tour.price) || 0,
-        to: localePath(`/tours/${tour.id}`),
-      },
-    };
-  })
+  (related.value?.city_tours ?? []).map((tour: TourCardData) => ({
+    key: tour.id,
+    props: toCardProps(tour),
+  }))
 );
 
 const exhibitions = computed<Exhibition[]>(() =>
@@ -189,7 +163,7 @@ const exhibitions = computed<Exhibition[]>(() =>
     category: labelOf(e.category) || labelOf(e.type) || String(e.categoryName ?? ""),
     description: e.description || e.desc || e.bio || "",
     city: placeLabel(e.address, e.location, cityOf(e.city)),
-    image: e.image || "/exhibitions/exhibition-1.jpg",
+    image: e.image || "/img/exhibitions/exhibition-1.jpg",
     price: Number(e.price) || 0,
   }))
 );

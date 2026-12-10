@@ -3,8 +3,8 @@
     <div class="flex flex-col gap-5">
       <!-- Heading -->
       <div class="flex flex-col items-center gap-1.5 text-center">
-        <h1 class="text-[28px] font-bold text-[#101828] sm:text-[30px]">{{ t("auth.login.title") }}</h1>
-        <p class="text-sm text-[#6a7282]">{{ t("auth.login.subtitle") }}</p>
+        <h1 class="text-[28px] font-bold text-ink sm:text-[30px]">{{ t("auth.login.title") }}</h1>
+        <p class="text-sm text-ink-muted">{{ t("auth.login.subtitle") }}</p>
       </div>
 
       <!-- Sign-in method shortcuts -->
@@ -13,22 +13,24 @@
           v-for="m in methods"
           :key="m.key"
           type="button"
-          class="flex w-full items-center justify-between rounded-xl px-4 py-3 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          class="flex w-full items-center justify-between rounded-xl px-4 py-3 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
           :class="m.primary
-            ? 'bg-[#0b3b38] text-white hover:bg-[#0d4a46]'
+            ? 'bg-primary-darkest text-white hover:bg-primary-darkest/90'
             : m.mode === mode
-              ? 'border border-primary bg-primary/5 ring-1 ring-primary'
-              : 'border border-[#d0d5dd] bg-white hover:border-primary/60'"
+              ? 'border border-primary-fill bg-primary/5 ring-1 ring-primary-fill'
+              : 'border border-ink-line bg-white hover:border-primary/60'"
           :aria-pressed="m.mode ? m.mode === mode : undefined"
+          :disabled="m.key === 'nafath' && nafathPending"
+          :aria-busy="(m.key === 'nafath' && nafathPending) || undefined"
           @click="selectMethod(m.key)"
         >
           <span class="flex items-center gap-2.5">
             <span class="text-lg leading-none">{{ m.emoji }}</span>
             <span class="flex flex-col items-start text-start">
-              <span class="text-[15px] font-bold" :class="m.primary ? 'text-white' : 'text-[#101828]'">
+              <span class="text-ui font-bold" :class="m.primary ? 'text-white' : 'text-ink'">
                 {{ t(m.title) }}
               </span>
-              <span class="text-xs" :class="m.primary ? 'text-white/80' : 'text-[#6a7282]'">
+              <span class="text-xs" :class="m.primary ? 'text-white/80' : 'text-ink-muted'">
                 {{ t(m.sub) }}
               </span>
             </span>
@@ -37,15 +39,15 @@
             :path="mdiChevronLeft"
             :size="18"
             class="shrink-0 ltr:-scale-x-100"
-            :class="m.primary ? 'text-white/80' : 'text-[#98a2b3]'"
+            :class="m.primary ? 'text-white/80' : 'text-ink-muted'"
           />
         </button>
       </div>
 
-      <!-- Nafath has no backend endpoint yet: say so instead of a dead button. -->
+      <!-- Nafath could not start (API refused or unreachable). -->
       <p
         v-if="notice"
-        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] font-semibold text-[#101828]"
+        class="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-meta font-semibold text-ink"
         role="status"
       >
         {{ notice }}
@@ -53,14 +55,14 @@
 
       <!-- Divider -->
       <div class="flex items-center gap-2.5">
-        <span class="h-px flex-1 bg-[#eaecf0]" />
-        <span class="text-xs text-[#98a2b3]">
+        <span class="h-px flex-1 bg-ink-divider" />
+        <span class="text-xs text-ink-muted">
           {{ mode === "otp" ? t("auth.login.or_email_code") : t("auth.login.or_email") }}
         </span>
-        <span class="h-px flex-1 bg-[#eaecf0]" />
+        <span class="h-px flex-1 bg-ink-divider" />
       </div>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
 
@@ -91,11 +93,11 @@
 
       <!-- ── Email code: 2 · code ──────────────────────────────────── -->
       <div v-else-if="mode === 'otp'" class="flex flex-col items-center gap-5 text-center">
-        <p class="text-sm text-[#6a7282]">
+        <p class="text-sm text-ink-muted">
           {{ t("auth.otp.subtitle_email") }}
-          <span class="mt-1 flex items-center justify-center gap-2 font-semibold text-[#101828]">
+          <span class="mt-1 flex items-center justify-center gap-2 font-semibold text-ink">
             <span dir="ltr">{{ email }}</span>
-            <button type="button" class="font-semibold text-accent underline" @click="editOtpEmail">
+            <button type="button" class="font-semibold text-primary-deep underline" @click="editOtpEmail">
               {{ t("auth.otp.edit_email") }}
             </button>
           </span>
@@ -105,11 +107,11 @@
           <AuthOtp v-model="form.code" @complete="onVerifyCode" />
         </AuthField>
 
-        <p class="text-xs text-[#6a7282]">
+        <p class="text-xs text-ink-muted">
           <button
             v-if="otpSeconds === 0"
             type="button"
-            class="font-semibold text-primary hover:underline"
+            class="font-semibold text-primary-deep hover:underline"
             :disabled="pending"
             @click="onResend"
           >
@@ -153,16 +155,16 @@
         </AuthField>
 
         <div class="flex items-center justify-between">
-          <label class="flex cursor-pointer items-center gap-2 text-[13px] text-[#344054]">
+          <label class="flex cursor-pointer items-center gap-2 text-meta text-ink-body">
             <input v-model="form.remember" type="checkbox" class="peer sr-only" />
             <span
-              class="flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border border-[#d0d5dd] text-white transition peer-checked:border-primary peer-checked:bg-primary"
+              class="flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border border-ink-line text-white transition peer-checked:border-primary-fill peer-checked:bg-primary-fill"
             >
               <AppIcon v-show="form.remember" :path="mdiCheck" :size="12" />
             </span>
             {{ t("auth.login.remember") }}
           </label>
-          <NuxtLink :to="localePath('/forgot-password')" class="text-[13px] font-semibold text-primary hover:underline">
+          <NuxtLink :to="localePath('/forgot-password')" class="text-meta font-semibold text-primary-deep hover:underline">
             {{ t("auth.login.forgot") }}
           </NuxtLink>
         </div>
@@ -173,11 +175,11 @@
         </button>
       </form>
 
-      <p class="flex items-center justify-center gap-1.5 text-[13px]">
-        <NuxtLink :to="localePath('/register')" class="font-bold text-primary hover:underline">
+      <p class="flex items-center justify-center gap-1.5 text-meta">
+        <NuxtLink :to="localePath('/register')" class="font-bold text-primary-deep hover:underline">
           {{ t("auth.login.signup_now") }}
         </NuxtLink>
-        <span class="text-[#6a7282]">{{ t("auth.login.no_account") }}</span>
+        <span class="text-ink-muted">{{ t("auth.login.no_account") }}</span>
       </p>
     </div>
   </AuthShell>
@@ -191,16 +193,18 @@ definePageMeta({ layout: "auth" });
 const { t } = useI18n();
 const localePath = useLocalePath();
 const route = useRoute();
-const { startSession } = useAuth();
+const { startSession, user: account } = useAuth();
 
 // Where to go after signing in: the page the auth middleware bounced the user
 // from (`?redirect=/company/...`). Only same-site paths are honoured — never a
 // protocol-relative (`//evil`) or absolute URL — so it can't be an open redirect.
+// Without one (empty here), the account's own home: guide → /guide,
+// company → /company, visitor → / (see `signInHome`).
 const redirectTarget = computed(() => {
   const raw = route.query.redirect;
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return localePath("/");
+    return "";
   }
   return value;
 });
@@ -210,12 +214,12 @@ const guideRegistration = useGuideRegistration();
 useHead({ title: () => `${t("auth.login.title")} | ${t("brand")}` });
 
 const primaryBtn =
-  "flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-wait disabled:opacity-60";
+  "flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill disabled:cursor-wait disabled:opacity-60";
 
 // The three sign-in shortcuts. `mode` is the form each one opens below the
 // divider: the email-code flow, or the email + password form (a Riadiat
-// account is the same account, so it signs in there). Nafath has no backend
-// endpoint yet, so it only shows a notice.
+// account is the same account, so it signs in there). Nafath leaves for the
+// Nafath site and comes back on /auth/nafath/callback (useNafath).
 type Mode = "password" | "otp";
 type MethodKey = "nafath" | "otp" | "riadiat";
 const methods: { key: MethodKey; title: string; sub: string; emoji: string; primary: boolean; mode?: Mode }[] = [
@@ -249,7 +253,7 @@ function selectMethod(key: MethodKey) {
   // Leaving (or restarting) the code step: a reload must not bring it back.
   if (key !== "nafath") pendingCode.clear();
   if (key === "nafath") {
-    notice.value = t("auth.login.nafath_soon");
+    void startNafath();
     return;
   }
   if (key === "otp") {
@@ -261,13 +265,31 @@ function selectMethod(key: MethodKey) {
   nextTick(() => emailInput.value?.$el?.querySelector("input")?.focus());
 }
 
+const nafath = useNafath();
+const nafathPending = ref(false);
+
+/** POST user/auth/nafath/web/session, then off to Nafath's page. */
+async function startNafath() {
+  if (nafathPending.value) return;
+  nafathPending.value = true;
+  try {
+    await nafath.start(redirectTarget.value);
+    // The browser is leaving: keep the button busy.
+  } catch (err) {
+    nafathPending.value = false;
+    notice.value = rateLimitMessage(err, t) ?? parseAuthError(err).message ?? t("auth.login.nafath_error");
+  }
+}
+
 /** Store the session and leave the page; false when the response had no token. */
 async function finishSignIn(data: Parameters<typeof authApi.normalizeSession>[0]) {
   const { token, user } = authApi.normalizeSession(data);
   if (!token) return false;
   await startSession(token, user);
   pendingCode.clear();
-  await navigateTo((await unfinishedGuideTarget()) ?? redirectTarget.value);
+  await navigateTo(
+    (await unfinishedGuideTarget()) ?? (redirectTarget.value || localePath(signInHome(account.value?.type)))
+  );
   return true;
 }
 
@@ -332,13 +354,11 @@ function editOtpEmail() {
 }
 
 /**
- * Email the sign-in code. `resend-code` only re-sends ACTIVATION codes (an
- * active account gets `success: false` and nothing is sent), so this uses
- * the request-code endpoint; see `useAuthApi().requestLoginCode`. The name
- * is required by the backend but ignored for an existing account.
+ * Email the sign-in code: `POST user/auth/login-code` (any active account,
+ * never creates one); see `useAuthApi().requestLoginCode`.
  */
 async function sendLoginCode() {
-  const sent = await authApi.requestLoginCode(email.value, t("auth.login.code_placeholder_name"));
+  const sent = await authApi.requestLoginCode(email.value);
   pendingCode.save(email.value, "code", { ttl: sent?.expires_in });
 }
 

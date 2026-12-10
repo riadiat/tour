@@ -8,11 +8,24 @@
         type="button"
         disabled
         :title="t('guide.modes.soon')"
-        class="text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-60"
+        class="text-sm font-semibold text-primary-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {{ t("guide.account.licence.update") }}
       </button>
     </header>
+
+    <!-- Renewal reminder: within 60 days of the licence's expiry, or once past it. -->
+    <div
+      v-if="warning"
+      class="flex flex-wrap items-center justify-between gap-2 rounded-tile border px-3.5 py-2.5 text-meta"
+      :class="warning.expired ? 'border-danger/40 bg-danger/10 text-danger-deep' : 'border-warning/40 bg-warning/10 text-warning-deep'"
+      role="alert"
+    >
+      <span class="font-semibold">⚠️ {{ warning.text }}</span>
+      <NuxtLink v-if="helpPath" :to="helpPath" class="font-bold underline underline-offset-2">
+        {{ t("guide.account.licence.warn_cta") }}
+      </NuxtLink>
+    </div>
 
     <p
       v-if="!documents.length"
@@ -48,22 +61,32 @@
         :href="doc.url"
         target="_blank"
         rel="noopener"
-        class="text-sm font-semibold text-primary transition hover:text-primary-deep"
+        class="text-sm font-semibold text-primary-deep transition hover:text-primary-deep"
       >
         {{ t("guide.account.licence.view") }}
       </a>
     </div>
 
-    <p class="rounded-[10px] bg-info/10 px-3.5 py-2.5 text-[13px] text-info">
+    <p class="rounded-tile bg-info/10 px-3.5 py-2.5 text-meta text-info-deep">
       ℹ️ {{ t("guide.account.licence.note") }}
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
-import { guideDocTone, type GuideDocument } from "~/composables/useGuideAccount";
+import { guideDocTone, LICENCE_WARN_DAYS, type GuideDocument } from "~/composables/useGuideAccount";
 
-defineProps<{ documents: GuideDocument[] }>();
+const props = defineProps<{ documents: GuideDocument[]; helpPath?: string }>();
 
 const { t } = useI18n();
+
+/** The first document (the licence) drives the banner. */
+const warning = computed(() => {
+  const doc = props.documents[0];
+  const n = doc?.daysLeft;
+  if (n == null || n > LICENCE_WARN_DAYS) return null;
+  if (n < 0) return { expired: true, text: t("guide.account.licence.warn_expired") };
+  if (n === 0) return { expired: false, text: t("guide.account.licence.warn_today") };
+  return { expired: false, text: t("guide.account.licence.warn_days", { n, date: doc!.expires }) };
+});
 </script>

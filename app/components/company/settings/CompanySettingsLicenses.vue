@@ -7,17 +7,17 @@
       <li
         v-for="doc in items"
         :key="doc.key"
-        class="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border px-4 py-3"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border px-4 py-3"
       >
         <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
-            <p class="text-[15px] font-bold text-fg">{{ doc.title }}</p>
+            <p class="text-ui font-bold text-fg">{{ doc.title }}</p>
             <CompanyStatusBadge :label="doc.status.label" :tone="doc.status.tone" />
           </div>
           <p v-if="doc.meta" class="mt-0.5 text-xs text-fg-muted">{{ doc.meta }}</p>
         </div>
         <CompanyButton v-if="doc.expiring" variant="outline" :to="helpTo">{{ t("company.settings.renew") }}</CompanyButton>
-        <a v-else-if="doc.url" :href="doc.url" target="_blank" rel="noopener" class="text-sm font-semibold text-primary hover:text-primary-deep">
+        <a v-else-if="doc.url" :href="doc.url" target="_blank" rel="noopener" class="text-sm font-semibold text-primary-deep hover:underline">
           {{ t("company.settings.view") }}
         </a>
       </li>

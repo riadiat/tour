@@ -1,24 +1,17 @@
 <template>
   <div class="flex flex-wrap gap-2">
-    <button
+    <AppChip
       v-for="opt in normalized"
       :key="opt.value"
-      type="button"
-      class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      :class="isSelected(opt.value)
-        ? 'border-primary bg-[#e8f7f6] text-primary-deep'
-        : 'border-[#d0d5dd] bg-white text-[#344054] hover:border-primary/50'"
-      :aria-pressed="isSelected(opt.value)"
+      :selected="isSelected(opt.value)"
       @click="toggle(opt.value)"
     >
-      <AppIcon v-if="isSelected(opt.value)" :path="mdiCheck" :size="14" class="shrink-0" />
       {{ opt.label }}
-    </button>
+    </AppChip>
   </div>
 </template>
 
 <script setup lang="ts">
-import { mdiCheck } from "@mdi/js";
 import type { Option } from "~/types";
 
 const props = withDefaults(

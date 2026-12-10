@@ -4,7 +4,7 @@
       <!-- Title / breadcrumb -->
       <header class="flex flex-col gap-2 text-start">
         <nav class="flex items-center gap-1.5 text-sm text-fg-muted">
-          <NuxtLink :to="localePath('/tours')" class="transition hover:text-primary">
+          <NuxtLink :to="localePath('/tours')" class="transition hover:text-primary-deep">
             {{ t("tours.title") }}
           </NuxtLink>
           <AppIcon :path="mdiChevronLeft" :size="16" class="ltr:rotate-180" />
@@ -26,7 +26,7 @@
             class="inline-flex items-center rounded-surface px-3 py-1.5 text-xs font-bold"
             :class="
               tour.attendance.value === 'online'
-                ? 'bg-warning/15 text-warning'
+                ? 'bg-warning/15 text-warning-deep'
                 : 'bg-surface-muted text-fg-muted'
             "
           >
@@ -63,28 +63,45 @@
 
       <!-- Main (facts + overview) leads on the start edge (right in RTL); the
            booking sidebar trails on the end edge and sticks on large screens. -->
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
-        <div id="tour-overview" class="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-6">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-5">
+        <!-- A hairline on the end edge separates the content from the sidebar. -->
+        <div
+          id="tour-overview"
+          class="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-6 lg:border-e lg:border-border lg:py-6 lg:pe-6"
+        >
           <TourQuickFacts :items="facts" />
           <TourOverviewCard :about="tour.about" :highlights="tour.highlights" :program="tour.program" />
         </div>
 
         <aside
-          class="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:w-[360px] lg:shrink-0"
+          class="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:w-[400px] lg:shrink-0"
         >
           <TourBookingCard
             v-model:selected-date="selectedDate"
+            v-model:type="tourType"
             :id="tour.id"
             :price="tour.price"
             :dates="tour.dates"
             :seats-badge="seatsBadge"
             :free-cancellation-days="tour.freeCancellationDays"
+            :private-tour="tour.privateTour"
+            :gifts="selectedGifts"
           />
-          <TourGuideCard v-if="tour.guide" :guide="tour.guide" />
+          <TourGuideCard
+            v-if="tour.guide"
+            :guide="tour.guide"
+            :can-choose="!!tour.privateTour"
+            @choose-guide="chooseGuide"
+          />
         </aside>
       </div>
 
-      <LazyTourPlaces hydrate-on-visible v-if="tour.stops.length" :stops="tour.stops" />
+      <LazyTourPlaces
+        hydrate-on-visible
+        v-if="tour.stops.length"
+        :stops="tour.stops"
+        :includes="tour.includes"
+      />
       <LazyTourBeforeBooking
         hydrate-on-visible
         :stay="tour.stay"
@@ -96,7 +113,11 @@
         :meeting-link="tour.meetingLink"
         :cancellation="tour.cancellation"
         :requirements="tour.requirements"
-      />
+      >
+        <template v-if="tour.gifts.length" #gifts>
+          <TourGifts v-model="giftIds" :gifts="tour.gifts" />
+        </template>
+      </LazyTourBeforeBooking>
       <LazyTourReviews hydrate-on-visible :tour-id="tour.id" :reviews="tour.reviews" />
       <LazyTourFaq hydrate-on-visible v-if="tour.faqs.length" :faqs="tour.faqs" />
     </div>
@@ -126,6 +147,27 @@ const initialDate =
   props.tour.dates[0];
 const selectedDate = ref(initialDate?.id ?? "");
 const selected = computed(() => props.tour.dates.find((d) => d.id === selectedDate.value) ?? null);
+
+// Shared or private booking (`?type=private` when checkout sent the visitor back).
+const tourType = ref<"shared" | "private">(
+  props.tour.privateTour && route.query.type === "private" ? "private" : "shared"
+);
+
+// Gifts added from the gifts section; priced into the booking card's total.
+const giftIds = ref<string[]>(
+  String(route.query.gifts ?? "")
+    .split(",")
+    .filter((id) => props.tour.gifts.some((g) => g.id === id))
+);
+const selectedGifts = computed(() => props.tour.gifts.filter((g) => giftIds.value.includes(g.id)));
+
+// "Choose another guide": a private tour, then the city's other guides below.
+function chooseGuide() {
+  tourType.value = "private";
+  const list = document.getElementById("tour-related-guides");
+  if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+  else navigateTo(localePath("/guides"));
+}
 
 // "Start date" and "seats" describe the selected departure, not the tour's base date.
 const facts = computed(() => {

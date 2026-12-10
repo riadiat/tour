@@ -16,7 +16,7 @@
       </span>
       <button
         type="button"
-        class="shrink-0 text-sm font-semibold text-primary hover:underline"
+        class="shrink-0 text-sm font-semibold text-primary-deep hover:underline"
         @click="emit('change')"
       >
         {{ t("checkout.account.change_account") }}

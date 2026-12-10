@@ -1,6 +1,6 @@
 <template>
   <article
-    class="relative flex flex-col gap-3 rounded-[20px] border bg-surface p-5 text-start transition"
+    class="relative flex flex-col gap-3 rounded-panel border bg-surface p-5 text-start transition"
     :class="[
       mode.tone === 'featured' ? 'border-primary bg-primary/5' : 'border-border',
       mode.to && 'hover:border-primary focus-within:border-primary',
@@ -8,7 +8,7 @@
   >
     <h3 class="font-bold text-primary-darkest">
       <!-- Stretched link: the whole card is the hit area. -->
-      <NuxtLink v-if="mode.to" :to="mode.to" class="outline-none after:absolute after:inset-0 after:rounded-[20px]">
+      <NuxtLink v-if="mode.to" :to="mode.to" class="outline-none after:absolute after:inset-0 after:rounded-panel">
         {{ mode.title }}
       </NuxtLink>
       <template v-else>{{ mode.title }}</template>

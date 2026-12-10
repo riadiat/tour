@@ -14,15 +14,15 @@
           class="transition"
           :class="
             link.key === active
-              ? 'font-semibold text-primary'
-              : 'text-fg-muted hover:text-primary'
+              ? 'font-semibold text-primary-deep'
+              : 'text-fg-muted hover:text-primary-deep'
           "
           :aria-current="link.key === active ? 'page' : undefined"
         >
           {{ t(`legal.common.sidebar.${link.key}`) }}
         </NuxtLink>
         <!-- Routes not published yet: shown for context, not clickable. -->
-        <span v-else class="text-fg-subtle">
+        <span v-else class="text-fg-muted">
           {{ t(`legal.common.sidebar.${link.key}`) }}
         </span>
       </template>
@@ -37,12 +37,12 @@
       <!-- Official channels from the site settings only (useContactInfo); when
            none are set yet, point to the contact form instead. -->
       <p class="mt-2 flex flex-col gap-1 text-sm leading-6 text-fg-muted">
-        <a v-if="contact.whatsapp" :href="contactLinks.whatsapp!" target="_blank" rel="noopener" class="hover:text-primary">
+        <a v-if="contact.whatsapp" :href="contactLinks.whatsapp!" target="_blank" rel="noopener" class="hover:text-primary-deep">
           {{ t("legal.common.sidebar.help_whatsapp") }} <span dir="ltr">{{ contact.whatsapp }}</span>
         </a>
-        <a v-if="contact.email" :href="contactLinks.email!" class="hover:text-primary" dir="ltr">{{ contact.email }}</a>
+        <a v-if="contact.email" :href="contactLinks.email!" class="hover:text-primary-deep" dir="ltr">{{ contact.email }}</a>
         <span v-if="contact.hours">{{ contact.hours }}</span>
-        <NuxtLink v-if="!hasAny" :to="localePath('/contact')" class="font-semibold text-primary hover:underline">
+        <NuxtLink v-if="!hasAny" :to="localePath('/contact')" class="font-semibold text-primary-deep hover:underline">
           {{ t("legal.common.sidebar.help_contact") }}
         </NuxtLink>
       </p>

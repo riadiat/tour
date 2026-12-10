@@ -13,8 +13,10 @@
 <script setup lang="ts">
 const { t } = useI18n();
 
-useSeoMeta({
+usePageSeo({
   title: () => t("legal.refund.seo_title"),
   description: () => t("legal.refund.seo_description"),
+  // Mirrors <LegalHero>'s trail: Home → this page.
+  breadcrumbs: () => [{ name: t("legal.refund.breadcrumb") }],
 });
 </script>

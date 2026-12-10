@@ -1,13 +1,13 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
+  <section class="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-5">
     <!-- Title leads on the start; the year picker trails on the end. -->
-    <header class="flex items-center justify-between gap-3">
+    <header class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-lg font-bold text-fg">{{ t("guide.earnings.monthly_title") }}</h2>
       <label class="relative">
         <span class="sr-only">{{ t("guide.earnings.year") }}</span>
         <select
           :value="year"
-          class="h-8 cursor-pointer appearance-none rounded-lg border border-border bg-surface pe-7 ps-2.5 text-[13px] font-semibold text-fg outline-none transition focus:border-primary"
+          class="h-8 cursor-pointer appearance-none rounded-lg border border-border bg-surface pe-7 ps-2.5 text-meta font-semibold text-fg outline-none transition focus:border-primary"
           @change="emit('update:year', Number(($event.target as HTMLSelectElement).value))"
         >
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
@@ -24,15 +24,15 @@
         class="flex min-w-0 flex-1 flex-col items-center gap-1.5"
         :title="`${m.label}: ${sar(m.net)}`"
       >
-        <span class="h-4 text-[11px] font-semibold text-primary">
+        <span class="h-4 text-xs font-semibold text-primary-deep">
           {{ m.month === highlight && m.net > 0 ? compact(m.net) : "" }}
         </span>
         <span
-          class="w-full max-w-7 rounded-t-md transition-[height] duration-500"
+          class="w-full max-w-7 rounded-t-md"
           :class="m.month === highlight ? 'bg-primary' : 'bg-primary/30'"
           :style="{ height: `${barHeight(m.net)}px` }"
         />
-        <span class="max-w-full truncate text-[11px] text-fg-muted">{{ m.label }}</span>
+        <span class="max-w-full truncate text-xs text-fg-muted">{{ m.label }}</span>
       </li>
     </ol>
 

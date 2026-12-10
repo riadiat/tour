@@ -4,7 +4,7 @@
   <div class="flex flex-wrap items-center gap-2" role="group" :aria-label="label">
     <button
       type="button"
-      class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold text-fg transition hover:border-primary hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      class="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-bold text-fg transition hover:border-primary hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
       @click="copy"
     >
       <AppIcon :path="copied ? mdiCheck : mdiLinkVariant" :size="18" />
@@ -17,7 +17,7 @@
       :href="net.href"
       target="_blank"
       rel="noopener noreferrer"
-      class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
       :aria-label="t('common.share.via', { network: net.name })"
     >
       <AppIcon :path="net.icon" :size="20" />

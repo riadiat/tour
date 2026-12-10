@@ -21,7 +21,7 @@
 
     <div class="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-xl border border-dashed border-primary/60 px-4 py-3 text-sm font-semibold">
       <button type="button" class="text-primary-deep hover:underline">+ {{ t("company.listing.tour.add_place") }}</button>
-      <button type="button" class="text-info hover:underline">+ {{ t("company.listing.tour.add_platform_service") }}</button>
+      <button type="button" class="text-info-deep hover:underline">+ {{ t("company.listing.tour.add_platform_service") }}</button>
     </div>
   </CompanySectionCard>
 </template>

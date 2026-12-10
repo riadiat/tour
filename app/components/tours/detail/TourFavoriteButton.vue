@@ -1,18 +1,30 @@
 <template>
-  <div class="flex flex-col items-end gap-1">
+  <div class="flex flex-col gap-1" :class="overlay ? 'relative items-center' : 'items-end'">
     <button
       type="button"
-      class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface transition hover:border-danger/40 hover:bg-danger/5 disabled:opacity-60"
-      :class="favorite ? 'text-danger' : 'text-fg-muted'"
+      class="inline-flex shrink-0 items-center justify-center rounded-full transition disabled:opacity-60"
+      :class="[
+        overlay
+          ? 'size-10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:scale-105'
+          : 'size-11 border border-border bg-surface hover:border-danger/40 hover:bg-danger/5',
+        favorite ? 'text-danger-deep' : overlay ? 'text-ink' : 'text-fg-muted',
+      ]"
       :aria-pressed="favorite"
       :aria-label="favorite ? t('tours.favorite_remove') : t('tours.favorite_add')"
       :title="favorite ? t('tours.favorite_remove') : t('tours.favorite_add')"
       :disabled="busy"
-      @click="toggle"
+      @click.stop.prevent="toggle"
     >
-      <AppIcon :path="favorite ? mdiHeart : mdiHeartOutline" :size="22" />
+      <AppIcon :path="favorite ? mdiHeart : mdiHeartOutline" :size="overlay ? 20 : 22" />
     </button>
-    <p v-if="error" class="text-xs text-danger" role="alert">{{ error }}</p>
+    <p
+      v-if="error"
+      class="text-xs text-danger-deep"
+      :class="overlay && 'absolute top-full mt-1 w-max max-w-[200px] rounded-control bg-white px-2 py-1 shadow-dropdown'"
+      role="alert"
+    >
+      {{ error }}
+    </p>
   </div>
 </template>
 
@@ -20,10 +32,14 @@
 import { mdiHeart, mdiHeartOutline } from "@mdi/js";
 
 /**
- * Heart toggle on the tour page: `POST` / `DELETE tours/{id}/favorite`.
+ * Heart toggle: `POST` / `DELETE tours/{id}/favorite`. Used on the tour page
+ * and, as `overlay`, floating over a tour card's cover.
  * Signed-out visitors are sent to the login page, which brings them back here.
  */
-const props = defineProps<{ tourId: string; initial: boolean }>();
+const props = withDefaults(
+  defineProps<{ tourId: string | number; initial: boolean; overlay?: boolean }>(),
+  { overlay: false }
+);
 
 const { t } = useI18n();
 const localePath = useLocalePath();

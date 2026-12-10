@@ -18,21 +18,12 @@
       <p
         v-if="message"
         class="text-sm"
-        :class="ok ? 'text-success' : 'text-danger'"
+        :class="ok ? 'text-success-deep' : 'text-danger-deep'"
         :role="ok ? 'status' : 'alert'"
       >
         {{ message }}
       </p>
     </form>
-
-    <GuideSettingsRow :title="t('guide.settings.security.two_factor')" :description="t('guide.settings.security.two_factor_desc')">
-      <AppToggle
-        :model-value="twoFactor"
-        :aria-label="t('guide.settings.security.two_factor')"
-        :disabled="disabled"
-        @update:model-value="emit('update:twoFactor', $event)"
-      />
-    </GuideSettingsRow>
 
     <GuideSettingsRow
       v-if="nafathLinked != null"
@@ -41,7 +32,7 @@
     >
       <span
         class="rounded-lg px-2 py-0.5 text-xs font-bold"
-        :class="nafathLinked ? 'bg-success/10 text-success' : 'bg-surface-muted text-fg-muted'"
+        :class="nafathLinked ? 'bg-success/10 text-success-deep' : 'bg-surface-muted text-fg-muted'"
       >
         {{ t(nafathLinked ? "guide.settings.security.linked" : "guide.settings.security.not_linked") }}
       </span>
@@ -54,34 +45,51 @@ import { useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
 import { z } from "zod";
 
-defineProps<{
-  twoFactor: boolean;
-  nafathLinked: boolean | null;
-  disabled?: boolean;
-}>();
-
-const emit = defineEmits<{
-  "update:twoFactor": [value: boolean];
-}>();
+// `nafathLinked`: shown only when known (the settings API doesn't say today).
+withDefaults(defineProps<{ nafathLinked?: boolean | null }>(), { nafathLinked: null });
 
 const { t } = useI18n();
 const { busy, changePassword } = useChangePassword();
 
+// Same rule as guide sign-up (and the backend): 8+ characters with a digit,
+// an uppercase and a lowercase letter. The new password must differ from the current one.
 const schema = computed(() =>
   toTypedSchema(
-    z.object({
-      current_password: z.string().min(1, t("guide.settings.security.errors.current")),
-      new_password: z.string().min(8, t("guide.settings.security.errors.new")),
-    })
+    z
+      .object({
+        current_password: z.string({ error: t("auth.required") }).min(1, t("auth.required")),
+        new_password: z
+          .string({ error: t("auth.required") })
+          .min(1, t("auth.required"))
+          .refine((v) => v.length >= 8 && /\d/.test(v) && /[A-Z]/.test(v) && /[a-z]/.test(v), t("auth.err_password")),
+      })
+      .refine((v) => !v.new_password || v.new_password !== v.current_password, {
+        path: ["new_password"],
+        message: t("guide.settings.security.errors.same"),
+      })
   )
 );
 
-const { handleSubmit, resetForm, setErrors } = useForm({ validationSchema: schema });
+const { handleSubmit, resetForm, setErrors } = useForm({
+  validationSchema: schema,
+  initialValues: { current_password: "", new_password: "" },
+});
 
 const message = ref("");
 const ok = ref(false);
 
-type ApiError = { statusCode?: number; data?: { message?: string; errors?: Record<string, string[]> } };
+/**
+ * The backend's field messages arrive half-translated ("old password مطلوب"),
+ * so they're mapped to our own wording instead of being shown as-is.
+ */
+function currentError(raw: string) {
+  return /required|مطلوب/i.test(raw) ? t("auth.required") : t("guide.settings.security.errors.current_wrong");
+}
+function newError(raw: string) {
+  if (/required|مطلوب/i.test(raw)) return t("auth.required");
+  if (/same|different|مختلف|تختلف|تطابق/i.test(raw)) return t("guide.settings.security.errors.same");
+  return t("auth.err_password");
+}
 
 const onSubmit = handleSubmit(async (v) => {
   message.value = "";
@@ -89,16 +97,23 @@ const onSubmit = handleSubmit(async (v) => {
     await changePassword(v.current_password, v.new_password);
     ok.value = true;
     message.value = t("guide.settings.security.updated");
-    resetForm();
+    resetForm({ values: { current_password: "", new_password: "" } });
   } catch (error) {
-    const e = error as ApiError;
-    const errors = e.data?.errors ?? {};
-    const first = (...keys: string[]) => keys.map((k) => errors[k]?.[0]).find(Boolean);
-    const current = first("current_password", "old_password");
-    const next = first("new_password", "password");
     ok.value = false;
-    if (current || next) setErrors({ current_password: current, new_password: next });
-    else message.value = e.data?.message || t("guide.settings.security.update_error");
+    const { message: serverMessage, fields } = parseAuthError(error);
+    const current = fields.old_password || fields.current_password;
+    const next = fields.new_password || fields.password || fields.new_password_confirmation;
+    if (current || next) {
+      setErrors({
+        current_password: current ? currentError(current) : undefined,
+        new_password: next ? newError(next) : undefined,
+      });
+    } else if (serverMessage && /old|current|incorrect|wrong|الحالية|غير صحيح/i.test(serverMessage)) {
+      // Some backends answer a wrong password with only a message.
+      setErrors({ current_password: t("guide.settings.security.errors.current_wrong") });
+    } else {
+      message.value = t("guide.settings.security.update_error");
+    }
   }
 });
 </script>

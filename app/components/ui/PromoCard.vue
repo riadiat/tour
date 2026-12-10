@@ -75,15 +75,15 @@ const styles = computed(() =>
   props.accent === "accent"
     ? {
         badge: "bg-accent/15 text-accent-deep",
-        button: "bg-accent hover:bg-accent-deep",
+        button: "bg-accent-fill hover:brightness-90",
         overlay: "bg-gradient-to-t from-accent/35 via-accent/5 to-transparent",
         ring: "focus-visible:ring-accent",
       }
     : {
         badge: "bg-primary/15 text-primary-deep",
-        button: "bg-primary hover:bg-primary-deep",
+        button: "bg-primary-fill hover:bg-primary-fill-hover",
         overlay: "bg-gradient-to-t from-primary/35 via-primary/5 to-transparent",
-        ring: "focus-visible:ring-primary",
+        ring: "focus-visible:ring-primary-fill",
       }
 );
 </script>

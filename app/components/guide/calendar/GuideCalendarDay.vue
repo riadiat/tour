@@ -6,7 +6,7 @@
     :aria-label="editable ? ariaLabel : undefined"
     :title="editable ? hint : undefined"
     :aria-busy="busy || undefined"
-    class="flex min-w-0 flex-col items-start gap-1 overflow-hidden rounded-[10px] text-start transition"
+    class="flex min-w-0 flex-col items-start gap-1 overflow-hidden rounded-tile text-start transition"
     :class="[
       large ? 'min-h-[160px] p-4' : 'h-[72px] p-1.5 sm:h-[86px] sm:p-2',
       isToday ? 'border-2 border-primary' : 'border border-border',
@@ -14,19 +14,23 @@
       editable ? 'cursor-pointer hover:border-primary focus-visible:shadow-focus-teal outline-none' : '',
       busy ? 'animate-pulse' : '',
     ]"
-    @click="editable && $emit('toggle', day)"
+    @click="editable && !busy && $emit('toggle', day)"
   >
     <span
       class="text-sm font-semibold"
-      :class="isToday ? 'text-primary-deep' : inMonth ? 'text-fg' : 'text-fg-subtle'"
+      :class="isToday ? 'text-primary-deep' : inMonth ? 'text-fg' : 'text-fg-muted'"
     >
       {{ number }}
     </span>
 
-    <span v-if="isToday" class="text-[11px] font-semibold text-primary-deep" :class="large ? '' : 'hidden sm:block'">
+    <span v-if="isToday" class="text-xs font-semibold text-primary-deep" :class="large ? '' : 'hidden sm:block'">
       {{ t("guide.calendar.today") }}
     </span>
-    <span v-if="!day.available" class="truncate text-[11px] text-fg-muted" :class="large ? '' : 'hidden sm:block'">
+    <!-- The PUT can take a few seconds: say so, so the day isn't clicked again. -->
+    <span v-if="busy" class="truncate text-xs font-semibold text-primary-deep" role="status">
+      {{ t("guide.calendar.saving") }}
+    </span>
+    <span v-else-if="!day.available" class="truncate text-xs text-fg-muted" :class="large ? '' : 'hidden sm:block'">
       {{ offLabel }}
     </span>
 
@@ -38,12 +42,12 @@
     <span
       v-for="(ev, i) in shown"
       :key="i"
-      class="max-w-full truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold"
+      class="max-w-full truncate rounded-md px-1.5 py-0.5 text-xs font-semibold"
       :class="[TONES[ev.kind], large ? '' : 'hidden sm:block']"
     >
       {{ chipLabel(ev) }}
     </span>
-    <span v-if="hidden > 0" class="text-[11px] text-fg-muted" :class="large ? '' : 'hidden sm:block'">+{{ hidden }}</span>
+    <span v-if="hidden > 0" class="text-xs text-fg-muted" :class="large ? '' : 'hidden sm:block'">+{{ hidden }}</span>
   </component>
 </template>
 
@@ -68,14 +72,14 @@ const { t, locale } = useI18n();
 const TONES: Record<CalendarEventKind, string> = {
   own: "bg-success/10 text-success-deep",
   company: "bg-info/10 text-info-deep",
-  offer: "bg-[#6941c6]/10 text-[#6941c6] dark:text-[#b4a1ee]",
+  offer: "bg-plum/10 text-plum-deep",
   pending: "bg-accent/10 text-accent-deep",
 };
 
 const DOTS: Record<CalendarEventKind, string> = {
   own: "bg-success",
   company: "bg-info",
-  offer: "bg-[#6941c6]",
+  offer: "bg-plum",
   pending: "bg-accent",
 };
 

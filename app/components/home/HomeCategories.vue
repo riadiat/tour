@@ -18,7 +18,7 @@
 
         <NuxtLink
           :to="localePath('/tours')"
-          class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-deep transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           <span>{{ t("home.categories.more") }}</span>
           <AppIcon :path="mdiArrowLeft" :size="18" class="ltr:rotate-180" />
@@ -33,10 +33,10 @@
           <!-- Figma "cat" card: mint tile, white icon disc, bold title, teal count. -->
           <NuxtLink
             :to="cat.to"
-            class="group flex h-full flex-col items-start gap-3 rounded-[18px] bg-[#e6f6f5] p-4 transition duration-300 ease-state hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-3.5 sm:p-6 dark:bg-primary/10"
+            class="group flex h-full flex-col items-start gap-3 rounded-[18px] bg-primary/10 p-4 transition duration-300 ease-state hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:gap-3.5 sm:p-6"
           >
             <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#13877f] transition-transform duration-300 ease-state group-hover:scale-110 sm:size-11 dark:bg-surface dark:text-primary-deep"
+              class="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-primary-deep transition-transform duration-300 ease-state group-hover:scale-110 sm:size-11"
               aria-hidden="true"
             >
               <img
@@ -49,10 +49,10 @@
               >
               <AppIcon v-else :path="cat.icon" :size="24" class="size-5 sm:size-6" />
             </span>
-            <span class="text-base font-bold text-[#101828] sm:text-xl dark:text-fg">
+            <span class="text-base font-bold text-fg sm:text-xl">
               {{ cat.title }}
             </span>
-            <span class="text-sm font-medium text-[#13877f] sm:text-[15px] dark:text-primary-deep">
+            <span class="text-sm font-medium text-primary-deep sm:text-ui">
               {{ cat.count }}
             </span>
           </NuxtLink>

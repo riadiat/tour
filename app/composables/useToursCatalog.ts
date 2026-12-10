@@ -6,9 +6,11 @@ import type { Paginated, TourCardData } from "~/types";
  * The endpoint owns filtering, sorting and pagination server-side and returns
  * the sidebar counts alongside the page of results, so this composable holds
  * the reactive query state, fires one `useAsyncData` fetch keyed by it, and
- * exposes the derived cards / filter groups / pagination. The collection only
- * supports three sidebar facets (country, attendance, category), `search`,
- * three sort orders, and page/per_page.
+ * exposes the derived cards / filter groups / pagination. The API returns
+ * counts for three sidebar facets (country, attendance, category); the budget
+ * group uses fixed ranges (`price_min`/`price_max`, no counts) and the month
+ * strip sends `date_from`/`date_to`. Plus `search`, three sort orders, and
+ * page/per_page.
  *
  * The home hero search hands its choices over in the URL (`/tours?city=…`).
  * Those are read once here and sent as extra, chip-only filters:
@@ -24,7 +26,7 @@ import type { Paginated, TourCardData } from "~/types";
  * render `filters` verbatim rather than recomputing anything on the client.
  */
 
-export type FilterGroupKey = "location" | "attendance" | "category";
+export type FilterGroupKey = "category" | "budget" | "location" | "attendance";
 
 /** Single-value filters that only the home hero sets; shown as chips, not in the sidebar. */
 export type ExtraFilterKey = "city" | "price" | "date";
@@ -35,7 +37,8 @@ export interface FilterOption {
   value: string;
   /** Already-localized label from the API. */
   label: string;
-  count: number;
+  /** Omitted when the backend has no count for the option (e.g. budget). */
+  count?: number;
 }
 
 export interface FilterGroup {
@@ -43,9 +46,31 @@ export interface FilterGroup {
   /** Already-localized section title. */
   title: string;
   /** The backend's "all" count for the facet (not necessarily the option sum). */
-  all: number;
+  all?: number;
+  /** Radio-like: picking an option replaces the previous one. */
+  single?: boolean;
   options: FilterOption[];
 }
+
+/**
+ * Budget per person (design: الميزانية للشخص). The API has no budget facet, so
+ * the ranges are fixed here and sent as `price_min` / `price_max`.
+ */
+const BUDGET_RANGES: Record<string, { min?: number; max?: number }> = {
+  lt500: { max: 500 },
+  b500_1500: { min: 500, max: 1500 },
+  b1500_3000: { min: 1500, max: 3000 },
+  gt3000: { min: 3000 },
+};
+
+/** One tab of the month strip: "YYYY-MM" plus its localized label. */
+export interface MonthOption {
+  value: string;
+  label: string;
+}
+
+/** How many months the strip offers, starting with the current one. */
+const MONTH_COUNT = 5;
 
 export interface SortOption {
   value: string;
@@ -63,7 +88,7 @@ export interface ActiveChip {
 }
 
 export function emptySelection(): ToursSelection {
-  return { location: [], attendance: [], category: [] };
+  return { category: [], budget: [], location: [], attendance: [] };
 }
 
 /** The three sort orders the `tours/schedule` endpoint accepts. */
@@ -133,6 +158,8 @@ export function useToursCatalog() {
   const search = ref("");
   const sort = ref("newest");
   const page = ref(1);
+  /** "YYYY-MM" from the month strip; "" ⇒ all dates. */
+  const month = ref("");
 
   // Debounce the free-text search so typing doesn't fire a request per keystroke.
   const searchTerm = ref("");
@@ -144,18 +171,45 @@ export function useToursCatalog() {
     }, 350);
   });
 
-  const params = computed(() => ({
-    search: searchTerm.value || undefined,
-    "country_ids[]": selection.location.length ? selection.location.map(Number) : undefined,
-    "attendance[]": selection.attendance.length ? selection.attendance : undefined,
-    "categories[]": selection.category.length ? selection.category : undefined,
-    "region_ids[]": extras.region ? [Number(extras.region)] : undefined,
-    price_max: extras.price ? Number(extras.price) : undefined,
-    date_from: extras.date || undefined,
-    sort: sort.value,
-    per_page: PER_PAGE,
-    page: page.value,
-  }));
+  const params = computed(() => {
+    // A sidebar budget range wins over the hero's single "up to" price.
+    const budget = BUDGET_RANGES[selection.budget[0] ?? ""];
+    // A month tab is sent as that month's first and last day. The API moves
+    // each recurring tour to its next session on/after `date_from` and drops
+    // those past `date_to`.
+    let dateFrom = extras.date || undefined;
+    let dateTo: string | undefined;
+    if (month.value) {
+      const [y, m] = month.value.split("-").map(Number) as [number, number];
+      const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      dateFrom = `${month.value}-01`;
+      dateTo = `${month.value}-${String(last).padStart(2, "0")}`;
+    }
+    return {
+      search: searchTerm.value || undefined,
+      "country_ids[]": selection.location.length ? selection.location.map(Number) : undefined,
+      "attendance[]": selection.attendance.length ? selection.attendance : undefined,
+      "categories[]": selection.category.length ? selection.category : undefined,
+      "region_ids[]": extras.region ? [Number(extras.region)] : undefined,
+      price_min: budget?.min,
+      price_max: budget ? budget.max : extras.price ? Number(extras.price) : undefined,
+      date_from: dateFrom,
+      date_to: dateTo,
+      sort: sort.value,
+      per_page: PER_PAGE,
+      page: page.value,
+    };
+  });
+
+  /** The current month and the next few, labelled like "ديسمبر 2026". */
+  const monthOptions = computed<MonthOption[]>(() => {
+    const now = new Date();
+    return Array.from({ length: MONTH_COUNT }, (_, i) => {
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1));
+      const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+      return { value, label: formatDisplayDate(d, locale.value, { month: "long", year: "numeric", timeZone: "UTC" }) };
+    });
+  });
 
   // Errors are allowed to surface (not swallowed into `null`) so the UI can
   // tell "no tours" apart from "request failed" and offer a retry. The key is
@@ -172,7 +226,7 @@ export function useToursCatalog() {
 
   // Any change to the query (except the page itself) returns to page 1.
   watch(
-    () => [JSON.stringify(selection), JSON.stringify(extras), searchTerm.value, sort.value],
+    () => [JSON.stringify(selection), JSON.stringify(extras), searchTerm.value, sort.value, month.value],
     () => {
       page.value = 1;
     }
@@ -185,7 +239,31 @@ export function useToursCatalog() {
   const filterGroups = computed<FilterGroup[]>(() => {
     const f = data.value?.filters;
     if (!f) return [];
+    // Design order: type, budget, place, attendance.
     return [
+      ...(f.categories
+        ? [
+            {
+              key: "category" as const,
+              title: t("tours.groups.type"),
+              all: f.categories.all ?? 0,
+              options: f.categories.options.map((c) => ({
+                value: c.value,
+                label: c.label,
+                count: c.count,
+              })),
+            },
+          ]
+        : []),
+      {
+        key: "budget",
+        title: t("tours.groups.budget"),
+        single: true,
+        options: Object.keys(BUDGET_RANGES).map((value) => ({
+          value,
+          label: t(`tours.options.budget.${value}`),
+        })),
+      },
       {
         key: "location",
         title: t("tours.groups.location"),
@@ -206,20 +284,6 @@ export function useToursCatalog() {
           count: a.count,
         })),
       },
-      ...(f.categories
-        ? [
-            {
-              key: "category" as const,
-              title: t("tours.groups.type"),
-              all: f.categories.all ?? 0,
-              options: f.categories.options.map((c) => ({
-                value: c.value,
-                label: c.label,
-                count: c.count,
-              })),
-            },
-          ]
-        : []),
     ];
   });
 
@@ -253,14 +317,7 @@ export function useToursCatalog() {
 
   /** Format a date the API may send as ISO ("2026-12-15") into the active locale. */
   function formatDate(value?: string | null) {
-    if (!value) return "";
-    const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return value;
-    return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).format(d);
+    return formatDisplayDate(value, locale.value);
   }
 
   return {
@@ -270,6 +327,8 @@ export function useToursCatalog() {
     search,
     sort,
     page,
+    month,
+    monthOptions,
     // results
     tours,
     total,

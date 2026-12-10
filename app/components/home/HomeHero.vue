@@ -127,12 +127,12 @@
             type="button"
             class="flex flex-col items-start rounded-t-[14px] px-4 pb-3 pt-2.5 text-start transition sm:px-5"
             :class="activeTab === tb
-              ? 'bg-white text-primary-deep'
+              ? 'theme-light bg-white text-primary-deep'
               : 'bg-primary-darkest/55 text-white backdrop-blur-sm hover:bg-primary-darkest/70'"
             :aria-pressed="activeTab === tb"
             @click="activeTab = tb"
           >
-            <span class="text-base font-bold sm:text-[17px]">
+            <span class="text-base font-bold sm:text-lead">
               {{ t(`home.hero.tabs.${tb}.title`) }}
             </span>
             <span
@@ -149,7 +149,7 @@
              URL, where the listing turns them into tours/schedule filters. -->
         <form
           ref="formEl"
-          class="flex flex-col gap-2 rounded-b-[20px] rounded-se-[20px] bg-white p-2.5 shadow-[0_12px_40px_0_rgba(0,0,0,0.18)] lg:flex-row lg:items-center lg:p-3"
+          class="theme-light flex flex-col gap-2 rounded-b-panel rounded-se-panel bg-white p-2.5 shadow-[0_12px_40px_0_rgba(0,0,0,0.18)] lg:flex-row lg:items-center lg:p-3"
           @submit.prevent="onSearch"
           @keydown.esc="openField = null"
         >
@@ -158,17 +158,17 @@
               <div class="relative" :class="f.wide ? 'lg:min-w-[240px]' : 'lg:min-w-[150px]'">
                 <button
                   type="button"
-                  class="flex w-full flex-col items-start gap-1 rounded-[12px] px-4 py-2.5 text-start transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:px-6"
+                  class="flex w-full flex-col items-start gap-1 rounded-xl px-4 py-2.5 text-start transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill lg:px-6"
                   :aria-expanded="openField === f.key"
                   :aria-controls="`hero-field-${f.key}`"
                   @click="toggleField(f.key)"
                 >
-                  <span class="text-[13px] font-semibold text-primary-deep">
+                  <span class="text-meta font-semibold text-primary-deep">
                     {{ t(`home.hero.fields.${f.key}.label`) }}
                   </span>
                   <span
-                    class="line-clamp-1 text-[15px] font-medium sm:text-base"
-                    :class="fieldHasValue(f.key) ? 'text-fg' : 'text-[#4a5565]'"
+                    class="line-clamp-1 text-ui font-medium sm:text-base"
+                    :class="fieldHasValue(f.key) ? 'text-fg' : 'text-fg-muted'"
                   >
                     {{ fieldText(f.key) }}
                   </span>
@@ -178,7 +178,7 @@
                 <div
                   v-if="openField === f.key"
                   :id="`hero-field-${f.key}`"
-                  class="absolute bottom-full start-0 z-30 mb-2 w-full min-w-[260px] rounded-[16px] bg-white p-2 text-fg shadow-dropdown lg:w-auto"
+                  class="absolute bottom-full start-0 z-30 mb-2 w-full min-w-[260px] rounded-card bg-white p-2 text-fg shadow-dropdown lg:w-auto"
                 >
                   <!-- Destination / type: single-choice lists -->
                   <ul
@@ -191,12 +191,12 @@
                         type="button"
                         role="option"
                         :aria-selected="selected[f.key] === opt.value"
-                        class="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-start text-[15px] transition hover:bg-primary/5"
+                        class="flex w-full items-center justify-between gap-3 rounded-tile px-3 py-2.5 text-start text-ui transition hover:bg-primary/5"
                         :class="selected[f.key] === opt.value ? 'font-semibold text-primary-deep' : ''"
                         @click="choose(f.key, opt.value)"
                       >
                         {{ opt.label }}
-                        <AppIcon v-if="selected[f.key] === opt.value" :path="mdiCheck" :size="18" class="shrink-0 text-primary" />
+                        <AppIcon v-if="selected[f.key] === opt.value" :path="mdiCheck" :size="18" class="shrink-0 text-primary-deep" />
                       </button>
                     </li>
                   </ul>
@@ -207,12 +207,13 @@
                       v-model="selected.date"
                       type="date"
                       :min="today"
-                      class="w-full rounded-[10px] border border-border px-3 py-2.5 text-[15px] text-fg outline-none focus:border-primary"
+                      :aria-label="t('home.hero.fields.date.label')"
+                      class="w-full rounded-tile border border-border px-3 py-2.5 text-ui text-fg outline-none focus:border-primary"
                       @change="openField = null"
                     />
                     <button
                       type="button"
-                      class="self-start text-sm font-semibold text-primary hover:text-primary-deep"
+                      class="self-start text-sm font-semibold text-primary-deep hover:underline"
                       @click="choose('date', '')"
                     >
                       {{ t("home.hero.fields.date.value") }}
@@ -236,7 +237,7 @@
                     />
                     <button
                       type="button"
-                      class="self-start text-sm font-semibold text-primary hover:text-primary-deep"
+                      class="self-start text-sm font-semibold text-primary-deep hover:underline"
                       @click="choose('budget', '')"
                     >
                       {{ t("home.hero.fields.budget.any") }}
@@ -247,14 +248,14 @@
               <span
                 v-if="i < fields.length - 1"
                 aria-hidden="true"
-                class="h-px w-full bg-[#e5e7eb] lg:h-11 lg:w-px"
+                class="h-px w-full bg-border lg:h-11 lg:w-px"
               />
             </template>
           </div>
 
           <button
             type="submit"
-            class="flex items-center justify-center gap-2 rounded-[14px] bg-primary px-6 py-3.5 text-base font-bold text-white shadow-glow-teal transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:px-9"
+            class="flex items-center justify-center gap-2 rounded-[14px] bg-primary-fill px-6 py-3.5 text-base font-bold text-white shadow-glow-teal transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 lg:px-9"
           >
             <AppIcon :path="mdiMagnify" :size="20" />
             {{ t("home.hero.search_cta") }}
@@ -294,7 +295,7 @@
               >
                 <span
                   aria-hidden="true"
-                  class="h-2.5 rounded-full transition-all"
+                  class="h-2.5 rounded-full transition-[width,background-color] duration-300 ease-state motion-reduce:transition-none"
                   :class="i === activeIndex ? 'w-7 bg-accent' : 'w-2.5 bg-white/50 hover:bg-white/80'"
                 />
               </button>
@@ -324,12 +325,12 @@ const { data: home } = useToursHome();
 
 // Six Saudi landmarks — images live in app/assets/images/hero, served at /hero.
 const LOCAL_SLIDES = [
-  { key: "riyadh", img: "/hero/riyadh.png" },
-  { key: "alula", img: "/hero/alula.png" },
-  { key: "hegra", img: "/hero/hegra.png" },
-  { key: "diriyah", img: "/hero/diriyah.png" },
-  { key: "jeddah", img: "/hero/jeddah.png" },
-  { key: "abha", img: "/hero/abha.png" },
+  { key: "riyadh", img: "/img/hero/riyadh.png" },
+  { key: "alula", img: "/img/hero/alula.png" },
+  { key: "hegra", img: "/img/hero/hegra.png" },
+  { key: "diriyah", img: "/img/hero/diriyah.png" },
+  { key: "jeddah", img: "/img/hero/jeddah.png" },
+  { key: "abha", img: "/img/hero/abha.png" },
 ] as const;
 
 const slides = computed(() => {
@@ -472,13 +473,7 @@ function fieldText(key: FieldKey) {
     case "type":
       return listOptions("type").find((o) => o.value === v)?.label ?? t("home.hero.fields.type.value");
     case "date":
-      return v
-        ? new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          }).format(new Date(v))
-        : t("home.hero.fields.date.value");
+      return v ? formatDisplayDate(v, locale.value) : t("home.hero.fields.date.value");
     case "budget":
       return v
         ? t("home.hero.fields.budget.up_to", { price: money(Number(v)) })

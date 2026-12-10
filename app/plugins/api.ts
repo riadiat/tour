@@ -37,12 +37,18 @@ export default defineNuxtPlugin((nuxtApp) => {
       // its payload. Resolved at request time so it tracks locale switches.
       // Sent under every name the backend uses: `locale`, `lang` (the one the
       // API actually honours today) and `x-localization` (in the collection).
+      // `Accept-Language` too: without it the proxy forwarded the BROWSER's
+      // own header (e.g. `en-US`), so endpoints that read only that one
+      // answered in English on the Arabic UI. A caller may pin a language with
+      // the `apiLocale` option (e.g. to read a lookup's labels in both).
+      const pinned = (options as { apiLocale?: string }).apiLocale;
       const locale = (nuxtApp as unknown as { $i18n?: { locale: unknown } }).$i18n?.locale;
-      const lang = (isRef(locale) ? locale.value : locale) as string | undefined;
+      const lang = pinned ?? ((isRef(locale) ? locale.value : locale) as string | undefined);
       if (lang === "ar" || lang === "en") {
         options.headers.set("locale", lang);
         options.headers.set("lang", lang);
         options.headers.set("x-localization", lang);
+        options.headers.set("Accept-Language", lang);
       }
 
       if (import.meta.server) {
@@ -73,7 +79,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       // session themselves pass `skipAuthRedirect` (plugins/auth-user.server.ts).
       if ((options as { skipAuthRedirect?: boolean }).skipAuthRedirect) return;
       if (response.status === 401 && (import.meta.server ? await serverToken() : await signedIn())) {
-        nuxtApp.runWithContext(() => navigateTo("/login"));
+        // Localized, so an English page doesn't drop to the Arabic login.
+        nuxtApp.runWithContext(() => navigateTo(useLocalePath()("/login")));
       }
     },
   });

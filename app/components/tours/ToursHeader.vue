@@ -24,8 +24,8 @@
           class="flex h-10 w-10 items-center justify-center rounded-[5px] transition md:h-8 md:w-8"
           :class="
             view === opt.value
-              ? 'bg-primary text-white'
-              : 'text-fg-subtle hover:text-fg'
+              ? 'bg-primary-fill text-white'
+              : 'text-fg-muted hover:text-fg'
           "
           :aria-label="t(opt.labelKey)"
           :aria-pressed="view === opt.value"
@@ -37,7 +37,7 @@
 
       <!-- Sort -->
       <div
-        class="relative flex items-center rounded-control border border-border bg-surface ps-3 pe-9"
+        class="relative flex items-center rounded-control border border-border bg-surface ps-3 pe-9 transition focus-within:border-primary focus-within:shadow-focus-teal"
       >
         <select
           v-model="sort"
@@ -51,7 +51,7 @@
         <AppIcon
           :path="mdiChevronDown"
           :size="18"
-          class="pointer-events-none absolute end-2.5 text-fg-subtle"
+          class="pointer-events-none absolute end-2.5 text-fg-muted"
         />
       </div>
     </div>

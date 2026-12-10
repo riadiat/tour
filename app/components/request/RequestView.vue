@@ -6,7 +6,7 @@
         <NuxtLink :to="localePath('/')" class="transition hover:text-fg">
           {{ t("nav.home") }}
         </NuxtLink>
-        <span class="text-fg-subtle">›</span>
+        <span class="text-fg-muted">›</span>
         <span class="font-semibold text-fg">{{ t("request.breadcrumb") }}</span>
       </nav>
 
@@ -29,7 +29,7 @@
         <div class="flex flex-wrap gap-3">
           <NuxtLink
             :to="localePath('/profile')"
-            class="rounded-control bg-primary px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-deep"
+            class="rounded-control bg-primary-fill px-6 py-3 text-sm font-bold text-white transition hover:bg-primary-fill-hover"
           >
             {{ t("request.success.to_profile") }}
           </NuxtLink>
@@ -49,7 +49,7 @@
         <div class="flex min-w-0 flex-1 flex-col gap-4">
           <p
             v-if="optionsFailed"
-            class="rounded-surface bg-danger/10 px-4 py-3 text-sm font-semibold text-danger"
+            class="rounded-surface bg-danger/10 px-4 py-3 text-sm font-semibold text-danger-deep"
             role="alert"
           >
             {{ t("request.errors.options") }}
@@ -72,8 +72,13 @@
 const { t, locale } = useI18n();
 const localePath = useLocalePath();
 const { user } = useAuth();
-const { form, status, optionsFailed, validateField, validateAll, restoreDraft, prefillContact, reset } =
+const route = useRoute();
+const { form, status, optionsFailed, validateField, validateAll, restoreDraft, prefillFromPlan, prefillContact, reset } =
   useTripRequest();
+
+// Arriving from /plan: start from the visitor's planner choices (SSR included,
+// so the form paints filled) instead of retyping them.
+prefillFromPlan(route.query);
 
 const deadlineLabel = computed(() => {
   const d = status.value.result?.deadline;
@@ -95,8 +100,9 @@ watch(
 watch(user, prefillContact);
 
 onMounted(() => {
-  // Back from the login detour (or a reload): bring the saved draft back.
-  restoreDraft();
+  // Back from the login detour (or a reload): bring the saved draft back —
+  // unless this visit is the /plan hand-off, which is the fresher request.
+  if (route.query.from !== "plan") restoreDraft();
   prefillContact();
 });
 // A sent request is done: coming back to /request starts a fresh one.

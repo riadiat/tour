@@ -2,14 +2,15 @@
   <div class="flex w-full flex-col items-stretch gap-1.5">
     <label v-if="label" :for="id" class="auth-label flex items-center gap-1">
       {{ label }}
-      <span v-if="required" class="text-danger">*</span>
-      <span v-else-if="optional" class="font-normal text-[#98a2b3]">({{ t("auth.optional") }})</span>
+      <span v-if="required" class="text-danger-deep">*</span>
+      <span v-else-if="optional" class="font-normal text-ink-muted">({{ t("auth.optional") }})</span>
     </label>
 
     <slot :id="id" :invalid="!!error" />
 
-    <p v-if="error" class="text-xs text-danger">{{ error }}</p>
-    <p v-else-if="hint" class="text-xs leading-5 text-[#6a7282]">{{ hint }}</p>
+    <!-- data-field-error: lets a form scroll to its first invalid field. -->
+    <p v-if="error" class="text-xs text-danger-deep" data-field-error>{{ error }}</p>
+    <p v-else-if="hint" class="text-xs leading-5 text-ink-muted">{{ hint }}</p>
   </div>
 </template>
 

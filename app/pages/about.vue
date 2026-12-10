@@ -99,7 +99,7 @@
                   v-for="link in sideLinks"
                   :key="link.label"
                   :to="link.to"
-                  class="rounded-lg px-3 py-2.5 text-[15px] transition"
+                  class="rounded-lg px-3 py-2.5 text-ui transition"
                   :class="link.active
                     ? 'bg-primary/10 font-bold text-primary-deep'
                     : 'text-fg-muted hover:bg-surface-muted hover:text-fg'"
@@ -129,7 +129,7 @@ import { mdiChevronLeft } from "@mdi/js";
 const { t } = useI18n();
 const localePath = useLocalePath();
 
-useSeoMeta({
+usePageSeo({
   title: () => t("about.seo_title"),
   description: () => t("about.seo_description"),
 });

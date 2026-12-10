@@ -6,14 +6,14 @@
           <AppIcon :path="is404 ? mdiMapSearchOutline : mdiAlertCircleOutline" :size="40" />
         </span>
 
-        <p class="mt-6 text-sm font-bold tracking-wide text-primary" dir="ltr">{{ statusCode }}</p>
+        <p class="mt-6 text-sm font-bold tracking-wide text-primary-deep" dir="ltr">{{ statusCode }}</p>
         <h1 class="mt-2 text-3xl font-bold text-fg md:text-4xl">{{ title }}</h1>
         <p class="mt-3 max-w-md text-fg-muted md:text-lg">{{ body }}</p>
 
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            class="rounded-control bg-primary px-6 py-3 font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="rounded-control bg-primary-fill px-6 py-3 font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             @click="goHome"
           >
             {{ t("errors.home") }}
@@ -21,7 +21,7 @@
           <button
             v-if="!is404"
             type="button"
-            class="rounded-control border border-primary px-6 py-3 font-bold text-primary transition hover:bg-primary/5"
+            class="rounded-control border border-primary px-6 py-3 font-bold text-primary-deep transition hover:bg-primary/5"
             @click="retry"
           >
             {{ t("errors.retry") }}
@@ -90,6 +90,10 @@ const dir = computed(() => {
   const current = (locales.value as { code: string; dir?: string }[]).find((l) => l.code === locale.value);
   return current?.dir ?? (locale.value === "ar" ? "rtl" : "ltr");
 });
+
+// Error pages are never indexable and carry no canonical/hreflang (app.vue,
+// which adds those, isn't mounted here). The HTTP status is the real 404/5xx.
+useSeoMeta({ robots: "noindex, follow" });
 
 useHead({
   title: () => `${title.value} | ${t("brand")}`,

@@ -1,9 +1,9 @@
 <template>
   <div
-    class="flex flex-col items-start gap-2 rounded-[20px] bg-primary-darkest p-5 text-start"
+    class="flex flex-col items-start gap-2 rounded-panel bg-primary-darkest p-5 text-start"
   >
     <p class="text-base font-bold text-white">{{ t("profile.help_title") }}</p>
-    <p class="text-[13px] leading-relaxed text-white/80">
+    <p class="text-meta leading-relaxed text-white/80">
       {{ t("profile.help_text") }}
     </p>
     <button

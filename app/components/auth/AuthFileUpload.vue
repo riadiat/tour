@@ -4,41 +4,41 @@
     <button
       v-if="!modelValue"
       type="button"
-      class="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-      :class="dragging ? 'border-primary bg-[#e8f7f6]' : 'border-[#d0d5dd] bg-[#fbfbfb] hover:border-primary/60'"
+      class="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
+      :class="dragging ? 'border-primary bg-primary/10' : 'border-ink-line bg-ink-faint hover:border-primary/60'"
       @click="input?.click()"
       @dragover.prevent="dragging = true"
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
     >
-      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary-deep">
         <AppIcon :path="mdiTrayArrowUp" :size="22" />
       </span>
-      <span class="text-sm text-[#344054]">
-        <span class="font-bold text-primary">{{ t("auth.upload_cta") }}</span>
+      <span class="text-sm text-ink-body">
+        <span class="font-bold text-primary-deep">{{ t("auth.upload_cta") }}</span>
         {{ " " }}{{ t("auth.upload_drag") }}
       </span>
-      <span class="text-xs text-[#98a2b3]">{{ formats || t("auth.upload_formats") }}</span>
+      <span class="text-xs text-ink-muted">{{ formats || t("auth.upload_formats") }}</span>
     </button>
 
     <!-- Uploaded state -->
     <div
       v-else
-      class="flex items-center gap-3 rounded-xl border border-[#d0d5dd] bg-white p-3"
+      class="flex items-center gap-3 rounded-xl border border-ink-line bg-white p-3"
     >
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-deep">
         <AppIcon :path="mdiFileCheckOutline" :size="22" />
       </span>
       <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-semibold text-[#101828]" dir="ltr">{{ modelValue.name }}</p>
-        <p class="text-xs text-[#6a7282]">
+        <p class="truncate text-sm font-semibold text-ink" dir="ltr">{{ modelValue.name }}</p>
+        <p class="text-xs text-ink-muted">
           <span dir="ltr">{{ prettySize }}</span>
-          <span class="text-primary"> · {{ t("auth.upload_done") }}</span>
+          <span class="text-primary-deep"> · {{ t("auth.upload_done") }}</span>
         </p>
       </div>
       <button
         type="button"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#98a2b3] transition hover:bg-danger/10 hover:text-danger"
+        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted transition hover:bg-danger/10 hover:text-danger-deep relative before:absolute before:-inset-1.5 before:content-['']"
         :aria-label="t('auth.upload_remove')"
         @click="clear"
       >

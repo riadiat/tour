@@ -29,9 +29,9 @@ const props = withDefaults(
 );
 
 const TONES: Record<Tone, string> = {
-  info: "bg-info/10 text-info",
+  info: "bg-info/10 text-info-deep",
   warning: "bg-warning/10 text-[rgb(var(--c-accent-deep))]",
-  success: "bg-success/10 text-success",
+  success: "bg-success/10 text-success-deep",
   neutral: "bg-surface-muted text-fg-muted",
 };
 

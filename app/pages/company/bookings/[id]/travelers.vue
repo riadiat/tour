@@ -24,7 +24,7 @@
         <template #cell-name="{ value }">{{ value ?? "—" }}</template>
         <template #cell-idUploaded="{ value }">
           <span v-if="value" class="inline-flex items-center gap-1">
-            <AppIcon :path="mdiCheck" :size="15" class="text-success" />{{ t("company.travelers.uploaded") }}
+            <AppIcon :path="mdiCheck" :size="15" class="text-success-deep" />{{ t("company.travelers.uploaded") }}
           </span>
           <template v-else>—</template>
         </template>

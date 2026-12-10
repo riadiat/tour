@@ -10,7 +10,7 @@
       <NuxtLink
         v-if="backTo"
         :to="backTo"
-        class="group inline-flex items-center gap-2.5 self-start text-[15px] font-medium text-[#414042] transition hover:text-[#101828]"
+        class="group inline-flex items-center gap-2.5 self-start text-ui font-medium text-ink-body transition hover:text-ink"
       >
         <span
           class="flex h-7 w-7 items-center justify-center rounded-full border border-accent/50 text-accent transition group-hover:bg-accent/10"
@@ -22,7 +22,7 @@
       <button
         v-else
         type="button"
-        class="group inline-flex items-center gap-2.5 self-start text-[15px] font-medium text-[#414042] transition hover:text-[#101828]"
+        class="group inline-flex items-center gap-2.5 self-start text-ui font-medium text-ink-body transition hover:text-ink"
         @click="emit('back')"
       >
         <span

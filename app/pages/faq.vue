@@ -25,7 +25,7 @@
                 type="button"
                 role="tab"
                 :aria-selected="cat.key === activeCat"
-                class="rounded-full px-5 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                class="rounded-full px-5 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 :class="
                   cat.key === activeCat
                     ? 'bg-primary-darkest text-white'
@@ -49,7 +49,7 @@
                   <button
                     :id="`faq-trigger-${key}`"
                     type="button"
-                    class="flex w-full items-center gap-4 p-5 text-start transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                    class="flex w-full items-center gap-4 p-5 text-start transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-inset"
                     :aria-expanded="open === i"
                     :aria-controls="`faq-panel-${key}`"
                     @click="toggle(i)"
@@ -61,7 +61,7 @@
                     <AppIcon
                       :path="open === i ? mdiMinus : mdiPlus"
                       :size="22"
-                      class="shrink-0 text-primary"
+                      class="shrink-0 text-primary-deep"
                     />
                   </button>
                 </h3>
@@ -97,11 +97,6 @@ import { mdiPlus, mdiMinus } from "@mdi/js";
 
 const { t } = useI18n();
 
-useSeoMeta({
-  title: () => t("faq.seo_title"),
-  description: () => t("faq.seo_description"),
-});
-
 // Category → item keys. Structure lives in code; copy is localized under
 // `faq.categories.*` and `faq.items.*.{q,a}`. Keys are unique across categories.
 const categories = [
@@ -110,6 +105,23 @@ const categories = [
   { key: "cancellation", items: ["cancel_how", "cancel_window", "cancel_refund"] },
   { key: "guides", items: ["guide_who", "guide_lang", "guide_rate"] },
 ] as const;
+
+// FAQPage structured data: every question/answer the tabs on this page show.
+usePageSeo({
+  title: () => t("faq.seo_title"),
+  description: () => t("faq.seo_description"),
+  breadcrumbs: () => [{ name: t("faq.breadcrumb") }],
+  jsonLd: () => ({
+    "@type": "FAQPage",
+    mainEntity: categories.flatMap((c) =>
+      c.items.map((key) => ({
+        "@type": "Question",
+        name: t(`faq.items.${key}.q`),
+        acceptedAnswer: { "@type": "Answer", text: t(`faq.items.${key}.a`) },
+      }))
+    ),
+  }),
+});
 
 const activeCat = ref<string>("booking");
 const activeItems = computed(

@@ -15,7 +15,7 @@
           @change="toggle(opt.value)"
         />
         <span
-          class="grid size-[18px] shrink-0 place-items-center rounded border border-fg-subtle/60 text-white transition peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:shadow-focus-teal"
+          class="grid size-[18px] shrink-0 place-items-center rounded border border-fg-subtle/60 text-white transition peer-checked:border-primary-fill peer-checked:bg-primary-fill peer-focus-visible:shadow-focus-teal"
         >
           <AppIcon v-if="selected.includes(opt.value)" :path="mdiCheck" :size="14" />
         </span>

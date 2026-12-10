@@ -51,10 +51,17 @@ const TYPE_CODES: Record<string, CustomerType> = {
 export function useCompanyCustomers() {
   const { t, locale } = useI18n();
   const { number, sar } = useMoney();
-  const list = useCompanyList("customers", "company/customers", ["customers"]);
-
   const filter = ref<CustomerFilter>("all");
   const search = ref("");
+  const q = useDebouncedSearch(search);
+
+  // The tabs here are customer types, not statuses: → ?type= (or
+  // ?returning=1); search → ?q=. The server filters and pages.
+  const list = useCompanyList("customers", "company/customers", ["customers"], () => ({
+    type: filter.value === "all" || filter.value === "returning" ? undefined : filter.value,
+    returning: filter.value === "returning" ? "1" : undefined,
+    q: q.value,
+  }));
 
   const monthYear = (d: Date) => formatDisplayDate(d, locale.value, { month: "long", year: "numeric", numberingSystem: "latn" });
 
@@ -94,7 +101,9 @@ export function useCompanyCustomers() {
 
   const rows = computed(() => list.items.value.map(toRow).filter((r) => r.name));
 
+  // Server-paged results are already filtered; a whole list is filtered here.
   const filtered = computed(() => {
+    if (list.meta.value) return rows.value;
     const q = search.value.trim().toLowerCase();
     return rows.value.filter(
       (r) =>

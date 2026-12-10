@@ -2,7 +2,7 @@
   <!-- Sidebar filters for /workspaces. Stateless: reads the applied query and
        emits patches; the page owns the URL. Price is applied on submit so
        typing doesn't refetch on every keystroke. -->
-  <div class="flex flex-col rounded-[20px] border border-border bg-surface p-5 text-start">
+  <div class="flex flex-col rounded-panel border border-border bg-surface p-5 text-start">
     <div class="flex items-center justify-between gap-3 border-b border-border pb-4">
       <h2 class="flex items-center gap-2 text-lg font-bold text-fg">
         <AppIcon :path="mdiTune" :size="22" class="text-primary-deep" />
@@ -34,7 +34,7 @@
         <AppIcon
           :path="mdiChevronDown"
           :size="20"
-          class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-fg-subtle"
+          class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-fg-muted"
         />
       </div>
     </div>
@@ -81,7 +81,7 @@
         <label
           v-for="f in visibleFeatures"
           :key="f.id"
-          class="flex cursor-pointer items-center gap-3 text-[15px] text-fg"
+          class="flex cursor-pointer items-center gap-3 text-ui text-fg"
         >
           <input
             type="checkbox"

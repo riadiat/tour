@@ -17,8 +17,8 @@
         @click="toggle(service.id)"
       >
         <span class="text-sm font-bold text-fg">{{ service.title }}</span>
-        <span class="text-xs text-fg-subtle">{{ service.meta }}</span>
-        <span class="mt-1 text-[13px] font-semibold" :class="isOn(service.id) ? 'text-primary-deep' : 'text-fg'">
+        <span class="text-xs text-fg-muted">{{ service.meta }}</span>
+        <span class="mt-1 text-meta font-semibold" :class="isOn(service.id) ? 'text-primary-deep' : 'text-fg'">
           {{ isOn(service.id) ? t("company.offer.included") : `+ ${sar(service.price ?? 0)}` }}
         </span>
       </button>

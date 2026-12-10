@@ -20,7 +20,7 @@
           :key="v"
           type="button"
           :aria-pressed="view === v"
-          class="rounded-lg px-3 py-1.5 text-[13px] font-semibold transition"
+          class="rounded-lg px-3 py-1.5 text-meta font-semibold transition"
           :class="view === v ? 'bg-primary-darkest text-white' : 'border border-border text-fg hover:border-primary'"
           @click="$emit('update:view', v)"
         >
@@ -104,7 +104,7 @@ const { t, locale } = useI18n();
 const VIEWS: CalendarView[] = ["day", "week", "month"];
 
 const arrowClass =
-  "grid size-[46px] place-items-center rounded-[10px] border border-fg-subtle/50 bg-surface text-fg transition hover:border-primary hover:text-primary-deep";
+  "grid size-[46px] place-items-center rounded-tile border border-fg-subtle/50 bg-surface text-fg transition hover:border-primary hover:text-primary-deep";
 
 const weeks = computed(() => (props.view === "week" ? [weekOf(props.focus)] : monthWeeks(props.focus)));
 
@@ -129,7 +129,7 @@ const weekdayNames = computed(() =>
 const legend = computed(() => [
   { key: "own", label: t("guide.calendar.legend.own"), dot: "bg-success" },
   { key: "company", label: t("guide.calendar.legend.company"), dot: "bg-info" },
-  { key: "offer", label: t("guide.calendar.legend.offer"), dot: "bg-[#6941c6]" },
+  { key: "offer", label: t("guide.calendar.legend.offer"), dot: "bg-plum" },
   { key: "pending", label: t("guide.calendar.legend.pending"), dot: "bg-accent" },
   { key: "off", label: props.offLabel, dot: "bg-fg-subtle" },
 ]);

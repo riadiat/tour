@@ -9,7 +9,7 @@
       <h2
         id="home-faq-title"
         data-reveal="self"
-        class="text-center text-3xl font-semibold capitalize leading-tight text-primary md:text-4xl lg:text-5xl"
+        class="text-center text-3xl font-semibold capitalize leading-tight text-primary-deep md:text-4xl lg:text-5xl"
       >
         {{ t("home.faq.title") }}
       </h2>
@@ -19,12 +19,12 @@
         <li
           v-for="(item, i) in items"
           :key="item.key"
-          class="overflow-hidden rounded-[10px] bg-surface shadow-card"
+          class="overflow-hidden rounded-tile bg-surface shadow-card"
         >
           <h3>
             <button
               type="button"
-              class="group flex w-full items-center gap-3 px-5 py-5 text-start transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset md:px-8 md:py-6"
+              class="group flex w-full items-center gap-3 px-5 py-5 text-start transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-inset md:px-8 md:py-6"
               :aria-expanded="open === i"
               :aria-controls="`faq-panel-${i}`"
               :id="`faq-trigger-${i}`"
@@ -38,7 +38,7 @@
               <AppIcon
                 :path="mdiChevronDown"
                 :size="24"
-                class="shrink-0 text-primary transition-transform duration-300 ease-state group-active:scale-90"
+                class="shrink-0 text-primary-deep transition-transform duration-300 ease-state group-active:scale-90"
                 :class="open === i ? '-rotate-180' : 'group-hover:translate-y-0.5'"
               />
             </button>

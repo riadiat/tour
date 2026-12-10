@@ -43,6 +43,11 @@ export default <Partial<Config>>{
           DEFAULT: "rgb(var(--c-info) / <alpha-value>)",
           deep: "rgb(var(--c-info-deep) / <alpha-value>)",
         },
+        // Categorical data hue (calendar offers, "purple" badge tone). Never an action.
+        plum: {
+          DEFAULT: "rgb(var(--c-plum) / <alpha-value>)",
+          deep: "rgb(var(--c-plum-deep) / <alpha-value>)",
+        },
 
         // Theme-dependent neutrals (flip in .dark)
         bg: "rgb(var(--c-bg) / <alpha-value>)",
@@ -89,7 +94,17 @@ export default <Partial<Config>>{
       borderRadius: {
         control: "7px",
         surface: "8px",
+        tile: "10px", // small cards, menus, compact buttons
         card: "16px",
+        panel: "20px", // large panels and hero search surfaces
+      },
+      // Intermediate UI sizes from the design spec, between Tailwind's steps.
+      // Size only (no line-height), so they behave like the px values they
+      // replaced but scale with the user's root font size.
+      fontSize: {
+        meta: "0.8125rem", // 13px: chips, meta rows, compact labels
+        ui: "0.9375rem", // 15px: dense UI body, list items
+        lead: "1.0625rem", // 17px: prominent CTAs and lead lines
       },
       boxShadow: {
         card: "0 0 4px 0 rgba(0, 0, 0, 0.08)",

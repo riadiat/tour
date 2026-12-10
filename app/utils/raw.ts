@@ -72,3 +72,17 @@ export const rawStatus = (error: unknown): number | undefined =>
 
 /** First letter of a name, for the round avatar. */
 export const initialOf = (name: string) => name.trim().charAt(0);
+
+/**
+ * First API label that is real text. A dotted lower-case key such as
+ * `enums.ticket_status.open` is an untranslated key the backend leaked (its
+ * English strings are missing), so it is skipped and the caller falls back
+ * to its own translation.
+ */
+export function rawLabel(...values: unknown[]): string {
+  for (const v of values) {
+    const s = rawStr(v);
+    if (s && !/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/.test(s)) return s;
+  }
+  return "";
+}

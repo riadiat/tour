@@ -10,15 +10,15 @@
           class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition"
           :class="
             i === active
-              ? 'bg-primary text-white'
-              : 'bg-surface-muted text-fg-subtle'
+              ? 'bg-primary-fill text-white'
+              : 'bg-surface-muted text-fg-muted'
           "
         >
           {{ i + 1 }}
         </span>
         <span
           class="text-sm font-semibold transition"
-          :class="i === active ? 'text-primary-deep' : 'text-fg-subtle'"
+          :class="i === active ? 'text-primary-deep' : 'text-fg-muted'"
         >
           {{ label }}
         </span>

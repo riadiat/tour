@@ -3,7 +3,7 @@
        pending payment → "complete payment" (POST tours/bookings/{code}/pay),
        cancellable     → two-step cancel (POST tours/bookings/{code}/cancel),
        cancelled       → refund summary. -->
-  <div id="booking-cancel" class="scroll-mt-24 rounded-card bg-surface-muted p-6">
+  <div id="booking-cancel" class="scroll-mt-24 rounded-panel bg-surface-muted p-6">
     <!-- Pending payment -->
     <div v-if="isPending" class="mb-5 flex flex-col gap-3 border-b border-border pb-5">
       <p class="font-semibold text-fg">{{ t("checkout.confirmed.pay.title") }}</p>
@@ -35,8 +35,8 @@
 
     <!-- Default / cancellable -->
     <template v-else>
-      <p class="font-semibold text-fg">{{ t("checkout.confirmed.cancel.title") }}</p>
-      <p v-if="detail" class="mt-1 text-sm text-fg-muted">{{ detail }}</p>
+      <p class="text-base font-bold text-primary-darkest">{{ t("checkout.confirmed.cancel.title") }}</p>
+      <p v-if="detail" class="mt-2.5 text-meta text-fg-muted">{{ detail }}</p>
 
       <template v-if="c?.can_cancel">
         <div v-if="confirming" class="mt-4 flex flex-col gap-3">
@@ -48,6 +48,7 @@
             maxlength="500"
             rows="2"
             :placeholder="t('checkout.confirmed.cancel.reason_placeholder')"
+            :aria-label="t('checkout.confirmed.cancel.reason_placeholder')"
             class="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg outline-none focus:border-primary"
           />
           <div class="flex flex-wrap gap-2">
@@ -71,7 +72,7 @@
         <button
           v-else
           type="button"
-          class="mt-4 rounded-control border border-accent px-5 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent/5"
+          class="mt-4 rounded-control border border-danger-deep px-5 py-2.5 text-sm font-semibold text-danger-deep transition hover:bg-danger/5"
           @click="confirming = true"
         >
           {{ t("checkout.confirmed.cancel.cta") }}
@@ -79,7 +80,7 @@
       </template>
     </template>
 
-    <p v-if="error" role="alert" class="mt-3 text-sm text-accent">{{ error }}</p>
+    <p v-if="error" role="alert" class="mt-3 text-sm text-danger-deep">{{ error }}</p>
   </div>
 </template>
 
@@ -102,14 +103,11 @@ const money = (n: number) =>
   `${Number(n).toLocaleString("en-US")} ${props.booking?.price.currency || "SAR"}`;
 
 function formatDate(iso?: string | null, withTime = false) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
+  return formatDisplayDate(iso, locale.value, {
     day: "numeric",
     month: "long",
     ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
-  }).format(d);
+  });
 }
 
 const heldUntil = computed(() => formatDate(props.booking?.payment?.held_until, true));

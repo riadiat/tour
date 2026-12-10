@@ -142,20 +142,17 @@ export function useAuthApi() {
     /**
      * Email-code SIGN-IN ("رمز تحقق على البريد الإلكتروني" on /login).
      *
-     * There is no dedicated login-code endpoint, so this uses the visitor
-     * request-code endpoint, the only one that emails a code to an ACTIVE
-     * account (`resend-code` answers `success: false, type:
-     * account_already_verified` and sends nothing). The backend requires a
-     * `name` but keeps an existing account's name (backend reply 2026-12-08
-     * §1.1), so `placeholderName` (e.g. "زائر") is only stored when the email
-     * is new, which creates a visitor account the user can rename in "بياناتي".
-     * Then `verifyCode({ email, pin_code })` returns the token.
-     * See BACKEND_REQUESTS.md for the dedicated endpoint we asked for.
+     * POST user/auth/login-code { email } (backend reply 2026-12-09 §4): emails
+     * a 4-digit code to any existing, active account (visitor, guide,
+     * company). It never creates or changes an account and answers the same
+     * `200` for every email. Limits: 3/min + 10/hour per email, 10/min per IP
+     * (`429`). Then `verifyCode({ email, pin_code })` returns the token.
+     * `visitor/request-code` stays for the sign-UP form only.
      */
-    async requestLoginCode(email: string, placeholderName: string) {
-      const res = await api<ApiResponse<VisitorCodeSent>>("user/auth/visitor/request-code", {
+    async requestLoginCode(email: string) {
+      const res = await api<ApiResponse<VisitorCodeSent>>("user/auth/login-code", {
         method: "POST",
-        body: { email, name: placeholderName },
+        body: { email },
       });
       return res.data;
     },

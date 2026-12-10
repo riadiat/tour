@@ -19,7 +19,7 @@
         <NuxtLink
           :to="localePath(`/cities/${activeRegion}`)"
           :aria-label="t('home.landmarks.explore_city', { city: activeCityLabel })"
-          class="inline-flex shrink-0 items-center gap-3 px-2 py-1 text-base font-semibold capitalize text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:gap-6 md:text-xl md:leading-8"
+          class="inline-flex shrink-0 items-center gap-3 px-2 py-1 text-base font-semibold capitalize text-primary-deep transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:gap-6 md:text-xl md:leading-8"
         >
           <span>{{ t("home.landmarks.more") }}</span>
           <AppIcon :path="mdiChevronLeft" :size="24" class="ltr:rotate-180" />
@@ -35,10 +35,10 @@
         <li v-for="r in regions" :key="r.key" class="shrink-0">
           <button
             type="button"
-            class="whitespace-nowrap rounded-[18px] border px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="whitespace-nowrap rounded-[18px] border px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="
               activeRegion === r.key
-                ? 'border-transparent bg-primary font-bold text-white'
+                ? 'border-transparent bg-primary-fill font-bold text-white'
                 : 'border-border bg-surface font-semibold text-fg hover:border-primary/40'
             "
             :aria-pressed="activeRegion === r.key"
@@ -56,7 +56,7 @@
             v-for="m in modes"
             :key="m.key"
             type="button"
-            class="inline-flex items-center gap-2 rounded-[22px] px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:px-[22px] sm:text-base"
+            class="inline-flex items-center gap-2 rounded-[22px] px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill sm:px-[22px] sm:text-base"
             :class="
               activeMode === m.key
                 ? 'bg-primary-darkest font-bold text-white'
@@ -78,7 +78,7 @@
         <li v-for="ty in types" :key="ty.key" class="shrink-0">
           <button
             type="button"
-            class="whitespace-nowrap rounded-[10px] px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="whitespace-nowrap rounded-tile px-3.5 py-[7px] text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="
               activeType === ty.key
                 ? 'bg-primary-darkest font-bold text-white'
@@ -210,9 +210,7 @@ function formatDay(value?: string | null) {
   if (Number.isNaN(d.getTime())) return { day: undefined, month: undefined };
   return {
     day: d.getDate(),
-    month: new Intl.DateTimeFormat(locale.value === "en" ? "en-US" : "ar-SA", {
-      month: "long",
-    }).format(d),
+    month: formatDisplayDate(d, locale.value, { month: "long" }),
   };
 }
 

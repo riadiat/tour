@@ -17,7 +17,7 @@
 
       <!-- Quick-fill chips: label leads on the start edge, chips wrap after. -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-sm text-fg-subtle">{{ t("plan.form.try_label") }}</span>
+        <span class="text-sm text-fg-muted">{{ t("plan.form.try_label") }}</span>
         <PlanChip
           v-for="item in promptSuggestions"
           :key="item"

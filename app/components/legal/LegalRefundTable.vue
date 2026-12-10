@@ -25,7 +25,7 @@
             {{ row.when }}
           </td>
           <td
-            class="px-4 py-4 text-end text-[0.9375rem] font-semibold text-primary md:px-6 md:text-base"
+            class="px-4 py-4 text-end text-[0.9375rem] font-semibold text-primary-deep md:px-6 md:text-base"
           >
             {{ row.refund }}
           </td>

@@ -31,7 +31,7 @@
     <!-- Backend message with no field to sit under (or a network failure). -->
     <p
       v-if="status.formError"
-      class="mt-5 rounded-surface bg-danger/10 px-4 py-3 text-sm font-semibold text-danger"
+      class="mt-5 rounded-surface bg-danger/10 px-4 py-3 text-sm font-semibold text-danger-deep"
       role="alert"
     >
       {{ status.formError }}
@@ -43,7 +43,7 @@
       type="button"
       :disabled="status.sending"
       :aria-busy="status.sending || undefined"
-      class="mt-5 flex w-full items-center justify-center gap-2 rounded-control bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
+      class="mt-5 flex w-full items-center justify-center gap-2 rounded-control bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
       @click="submit"
     >
       <AppSpinner v-if="status.sending" />

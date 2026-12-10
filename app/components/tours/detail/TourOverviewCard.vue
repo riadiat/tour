@@ -3,18 +3,18 @@
     <!-- Segmented tabs. These jump to the matching section on the page; the
          active pill tracks the last-clicked tab. In RTL the first tab sits on
          the right automatically (document flow). -->
-    <div class="flex rounded-control bg-surface-muted p-1" role="tablist">
+    <div class="flex rounded-[14px] bg-surface-muted p-1" role="tablist">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         type="button"
         role="tab"
         :aria-selected="active === tab.id"
-        class="flex-1 rounded-[6px] px-3 py-2 text-sm font-semibold transition"
+        class="flex-1 rounded-[14px] px-3 py-2 text-sm transition"
         :class="
           active === tab.id
             ? 'bg-surface text-fg shadow-card'
-            : 'text-fg-muted hover:text-fg'
+            : 'text-fg hover:bg-surface/60'
         "
         @click="select(tab)"
       >
@@ -23,22 +23,22 @@
     </div>
 
     <!-- Overview body -->
-    <div class="mt-6">
+    <div class="mt-8">
       <h2 class="text-xl font-bold text-fg md:text-2xl">
         {{ t("tours.detail.about_title") }}
       </h2>
-      <p v-if="about" class="mt-3 leading-relaxed text-fg-muted">{{ about }}</p>
+      <p v-if="about" class="mt-4 text-base leading-relaxed text-fg md:text-lg md:leading-[1.65]">{{ about }}</p>
 
       <!-- "Why choose this trip" — brand-tinted callout with check bullets. -->
-      <div v-if="highlights.length" class="mt-5 rounded-card border border-primary/20 bg-primary/5 p-5">
-        <h3 class="text-base font-bold text-fg">{{ t("tours.detail.why_title") }}</h3>
-        <ul class="mt-3 flex flex-col gap-2.5">
+      <div v-if="highlights.length" class="mt-4 rounded-card border border-primary/40 bg-primary/5 p-6">
+        <h3 class="text-lg font-bold text-primary-darkest">{{ t("tours.detail.why_title") }}</h3>
+        <ul class="mt-3 flex flex-col gap-2">
           <li
             v-for="(item, i) in highlights"
             :key="i"
-            class="flex items-start gap-2 text-sm text-fg"
+            class="flex items-start gap-2 text-base text-primary-deep"
           >
-            <AppIcon :path="mdiCheck" :size="18" class="mt-0.5 shrink-0 text-primary" />
+            <AppIcon :path="mdiCheck" :size="20" class="mt-0.5 shrink-0 text-primary-deep" />
             <span>{{ item }}</span>
           </li>
         </ul>

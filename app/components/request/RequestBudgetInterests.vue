@@ -33,7 +33,7 @@
           @click="toggle('interests', String(opt.value))"
         />
       </div>
-      <p v-if="errors.interests" class="text-xs text-danger">{{ errors.interests }}</p>
+      <p v-if="errors.interests" class="text-xs text-danger-deep">{{ errors.interests }}</p>
     </div>
   </div>
 </template>

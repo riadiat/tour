@@ -17,7 +17,7 @@
         role="status"
         aria-live="polite"
       >
-        <span class="grid size-16 place-items-center rounded-full bg-primary/10 text-primary">
+        <span class="grid size-16 place-items-center rounded-full bg-primary/10 text-primary-deep">
           <AppIcon :path="mdiProgressClock" :size="32" class="animate-pulse" />
         </span>
         <h1 class="mt-5 text-2xl font-bold text-fg">{{ t("cities.guide.success.pending_title") }}</h1>

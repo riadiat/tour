@@ -15,21 +15,21 @@
         <AuthStepper v-if="phase !== 'otp'" :steps="steps" :current="currentStep" class="w-full max-w-sm" />
       </div>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
-      <p v-else-if="draftNotice" class="rounded-xl bg-[#e8f7f6] px-4 py-3 text-[13px] font-semibold text-[#0f766e]" role="status">
+      <p v-else-if="draftNotice" class="rounded-xl bg-primary/10 px-4 py-3 text-meta font-semibold text-primary-deep" role="status">
         {{ draftNotice }}
       </p>
 
       <!-- ── Email OTP ─────────────────────────────────────────────── -->
       <div v-if="phase === 'otp'" class="flex flex-col items-center gap-5 text-center">
         <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-bold text-[#101828]">{{ t("auth.otp.title_email") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.otp.subtitle_email") }}</p>
-          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-[#101828]">
+          <h1 class="text-2xl font-bold text-ink">{{ t("auth.otp.title_email") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.otp.subtitle_email") }}</p>
+          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-ink">
             <span dir="ltr">{{ form.email }}</span>
-            <button type="button" class="font-semibold text-accent underline" @click="editEmail">
+            <button type="button" class="font-semibold text-primary-deep underline" @click="editEmail">
               {{ t("auth.otp.edit_email") }}
             </button>
           </p>
@@ -39,11 +39,11 @@
           <AuthOtp v-model="form.otp" @complete="verifyOtp" />
         </AuthField>
 
-        <p class="text-xs text-[#6a7282]">
+        <p class="text-xs text-ink-muted">
           <button
             v-if="otpSeconds === 0"
             type="button"
-            class="font-semibold text-primary hover:underline"
+            class="font-semibold text-primary-deep hover:underline"
             @click="resend"
           >
             {{ t("auth.otp.resend") }}
@@ -53,7 +53,7 @@
 
         <button
           type="button"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:bg-primary-fill/40"
           :disabled="form.otp.length < 4 || pending"
           :aria-busy="pending || undefined"
           @click="verifyOtp"
@@ -66,12 +66,12 @@
       <!-- ── Step 1 · Account ──────────────────────────────────────── -->
       <form v-else-if="phase === 'account'" class="flex flex-col gap-4" novalidate @submit.prevent="next" @focusout="onBlur">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.guide.s1_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.guide.s1_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.guide.s1_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.guide.s1_subtitle") }}</p>
         </div>
 
         <!-- Nafath promo -->
-        <div class="flex flex-col gap-2 rounded-xl bg-[#0b3b38] p-4 text-start text-white">
+        <div class="flex flex-col gap-2 rounded-xl bg-primary-darkest p-4 text-start text-white">
           <p class="text-sm font-bold">{{ t("auth.nafath_title") }}</p>
           <p class="text-xs text-white/75">{{ t("auth.nafath_sub") }}</p>
           <button type="button" class="mt-1 rounded-lg bg-white/15 py-2.5 text-sm font-bold text-white transition hover:bg-white/25">
@@ -80,9 +80,9 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-          <span class="h-px flex-1 bg-[#eaecf0]" />
-          <span class="text-xs text-[#98a2b3]">{{ t("auth.or_data") }}</span>
-          <span class="h-px flex-1 bg-[#eaecf0]" />
+          <span class="h-px flex-1 bg-ink-divider" />
+          <span class="text-xs text-ink-muted">{{ t("auth.or_data") }}</span>
+          <span class="h-px flex-1 bg-ink-divider" />
         </div>
 
         <AuthField :label="t('auth.guide.f_name')" required :error="errors.name">
@@ -113,16 +113,16 @@
 
         <button
           type="submit"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:cursor-wait disabled:opacity-60"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:cursor-wait disabled:opacity-60"
           :disabled="pending"
           :aria-busy="pending || undefined"
         >
           <AppSpinner v-if="pending" />
           {{ pending ? t("auth.creating_account") : t("auth.next") }}
         </button>
-        <p class="flex items-center justify-center gap-1.5 text-[13px]">
-          <NuxtLink :to="localePath('/login')" class="font-bold text-primary hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
-          <span class="text-[#6a7282]">{{ t("auth.have_account") }}</span>
+        <p class="flex items-center justify-center gap-1.5 text-meta">
+          <NuxtLink :to="localePath('/login')" class="font-bold text-primary-deep hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
+          <span class="text-ink-muted">{{ t("auth.have_account") }}</span>
         </p>
         <!-- No "save & continue later" here: until this step creates the
              account there is nothing (and no one) to save a draft for. -->
@@ -131,8 +131,8 @@
       <!-- ── Step 2 · Professional profile ─────────────────────────── -->
       <form v-else-if="phase === 'profile'" class="flex flex-col gap-5" novalidate @submit.prevent="next" @focusout="onBlur">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.guide.s2_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.guide.s2_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.guide.s2_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.guide.s2_subtitle") }}</p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -147,6 +147,13 @@
             </template>
           </AuthField>
         </div>
+
+        <!-- Drives "مرشد سياحي" / "مرشدة سياحية" across the site. -->
+        <AuthField :label="t('auth.guide.f_gender')" required :error="errors.gender">
+          <div data-field="gender">
+            <AuthChips v-model="form.gender" :options="genderOptions" />
+          </div>
+        </AuthField>
 
         <AuthField :label="t('auth.guide.f_langs')" required :error="errors.langs">
           <AuthChips v-model="form.langs" :options="langOptions" multiple />
@@ -177,11 +184,11 @@
       <!-- ── Step 3 · Verification ─────────────────────────────────── -->
       <form v-else class="flex flex-col gap-5" novalidate @submit.prevent="submit" @focusout="onBlur">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.guide.s3_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.guide.s3_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.guide.s3_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.guide.s3_subtitle") }}</p>
         </div>
 
-        <p class="flex items-center gap-2 rounded-xl bg-[#e8f7f6] p-3 text-xs text-[#0f766e]">
+        <p class="flex items-center gap-2 rounded-xl bg-primary/10 p-3 text-xs text-primary-deep">
           <AppIcon :path="mdiLockOutline" :size="16" class="shrink-0" />{{ t("auth.guide.privacy_note") }}
         </p>
 
@@ -268,13 +275,13 @@ function arr(key: string) {
 
 const form = reactive({
   name: "", phone: "", email: "", password: "",
-  city: "", country: "", langs: [] as string[], exp: "", spec: [] as string[], coverage: [] as string[], bio: "",
+  city: "", country: "", gender: "" as "" | "female" | "male", langs: [] as string[], exp: "", spec: [] as string[], coverage: [] as string[], bio: "",
   license: "", licenseExp: "", licenseFile: null as File | null, idNumber: "", photoFile: null as File | null,
   agreeTerms: false, agreePrivacy: false, otp: "",
 });
 type Field =
   | "name" | "phone" | "email" | "password"
-  | "country" | "city" | "langs" | "exp" | "spec" | "coverage"
+  | "country" | "city" | "gender" | "langs" | "exp" | "spec" | "coverage"
   | "license" | "licenseExp" | "licenseFile" | "idNumber" | "photoFile" | "consent";
 const errors = reactive<Record<string, string | undefined>>({});
 
@@ -338,6 +345,10 @@ const cityList = ref<{ id: number; name: string }[]>(savedCities.value ?? []);
 
 const langOptions = computed<Option[]>(() => options.value?.languages ?? []);
 const expOptions = computed<Option[]>(() => options.value?.experience_ranges ?? []);
+const genderOptions = computed<Option[]>(() => [
+  { value: "male", label: t("auth.guide.gender_male") },
+  { value: "female", label: t("auth.guide.gender_female") },
+]);
 const specOptions = computed<Option[]>(() => options.value?.specialties ?? []);
 const maxSpecialties = computed(() => options.value?.limits?.max_specialties ?? 3);
 const countryOptions = computed<Option[]>(() =>
@@ -356,6 +367,9 @@ function applySavedState(state: RegistrationState | null) {
   if (p) {
     form.country = idOf(p.country);
     form.city = idOf(p.city);
+    const g = String((p as Record<string, unknown>).gender ?? "").toLowerCase();
+    const isFemale = (p as Record<string, unknown>).is_female;
+    form.gender = g === "female" || g === "male" ? g : isFemale === true || isFemale === 1 ? "female" : isFemale === false || isFemale === 0 ? "male" : form.gender;
     form.langs = idsOf(p.languages);
     form.exp = idOf(p.experience_range);
     form.spec = idsOf(p.specialties);
@@ -480,6 +494,7 @@ const rules: Record<Field, () => string | undefined> = {
   },
   country: () => (form.country ? undefined : t("auth.required")),
   city: () => (form.city ? undefined : t("auth.required")),
+  gender: () => (form.gender ? undefined : t("auth.required")),
   langs: () => (form.langs.length ? undefined : t("auth.required")),
   exp: () => (form.exp ? undefined : t("auth.required")),
   spec: () => (form.spec.length ? undefined : t("auth.required")),
@@ -500,12 +515,12 @@ const rules: Record<Field, () => string | undefined> = {
 };
 const STEP_FIELDS: Record<"account" | "profile" | "docs", Field[]> = {
   account: ["name", "phone", "email", "password"],
-  profile: ["country", "city", "langs", "exp", "spec", "coverage"],
+  profile: ["country", "city", "gender", "langs", "exp", "spec", "coverage"],
   docs: ["license", "licenseExp", "licenseFile", "idNumber", "photoFile", "consent"],
 };
 const FIELD_SOURCE: Record<Field, () => unknown> = {
   name: () => form.name, phone: () => form.phone, email: () => form.email, password: () => form.password,
-  country: () => form.country, city: () => form.city, langs: () => [...form.langs], exp: () => form.exp,
+  country: () => form.country, city: () => form.city, gender: () => form.gender, langs: () => [...form.langs], exp: () => form.exp,
   spec: () => [...form.spec], coverage: () => [...form.coverage],
   license: () => form.license, licenseExp: () => form.licenseExp, licenseFile: () => form.licenseFile,
   idNumber: () => form.idNumber, photoFile: () => form.photoFile,
@@ -569,7 +584,7 @@ function applyServerError(e: unknown, map: Record<string, string> = {}, fallback
 }
 
 const PROFILE_ERROR_MAP: Record<string, string> = {
-  country_id: "country", city_id: "city", languages: "langs", experience_range: "exp",
+  country_id: "country", city_id: "city", gender: "gender", is_female: "gender", languages: "langs", experience_range: "exp",
   specialties: "spec", coverage_city_ids: "coverage",
 };
 const DOCS_ERROR_MAP: Record<string, string> = {
@@ -596,6 +611,7 @@ async function saveDraft() {
       const body: GuideProfilePayload = { save_draft: true };
       if (form.country) body.country_id = Number(form.country);
       if (form.city) body.city_id = Number(form.city);
+      if (form.gender) Object.assign(body, genderFields());
       if (form.langs.length) body.languages = form.langs;
       if (form.exp) body.experience_range = form.exp;
       if (form.spec.length) body.specialties = form.spec;
@@ -633,6 +649,14 @@ async function saveDraft() {
   }
 }
 
+/**
+ * Gender as the API may name it: `gender` (male|female) and `is_female` (the
+ * flag it already returns). BACKEND: confirm which one it stores.
+ */
+function genderFields() {
+  return { gender: form.gender as "female" | "male", is_female: form.gender === "female" };
+}
+
 async function next() {
   clearErrors();
   if (phase.value === "account") {
@@ -662,6 +686,7 @@ async function next() {
       const state = await authApi.guideProfile({
         country_id: Number(form.country),
         city_id: Number(form.city),
+        ...genderFields(),
         languages: form.langs,
         experience_range: form.exp,
         specialties: form.spec,

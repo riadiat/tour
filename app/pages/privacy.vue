@@ -22,8 +22,10 @@ const { t } = useI18n();
 // GET `privacy` → { data: LegalDoc }
 const { data: doc, pending, error, refresh } = await useLegalDoc("privacy");
 
-useSeoMeta({
+usePageSeo({
   title: () => t("legal.privacy.seo_title"),
   description: () => t("legal.privacy.seo_description"),
+  // Mirrors <LegalHero>'s trail: Home → this page.
+  breadcrumbs: () => [{ name: t("legal.privacy.breadcrumb") }],
 });
 </script>

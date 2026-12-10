@@ -10,7 +10,11 @@ import type { RawRecord } from "~/utils/raw";
  *        BACKEND_REQUESTS.md #24)
  *
  * Licences are managed by the admin (backend reply §7), so they're read-only
- * here. Bank account, team and notification preferences have no endpoint
+ * here. Today they come as `license { tourism_license_number,
+ * commercial_registration_number, expires_at }`; a later `licenses[]` /
+ * `documents[]` list is used when present. Operating cities come as
+ * `destination_city_ids` and are named with the registration wizard's
+ * `user/cities` lookup. Bank account, team and notification preferences have no endpoint
  * yet: their cards show what the profile returns and send changes to support.
  */
 export interface CompanyLicense {
@@ -77,7 +81,7 @@ export function useCompanySettings() {
     const days = exp && !Number.isNaN(exp.getTime()) ? Math.ceil((exp.getTime() - Date.now()) / 864e5) : null;
     let status: CompanyLicense["status"] = { label: t("company.settings.license.verified"), tone: "success" };
     if (days != null && days < 0) status = { label: t("company.settings.license.expired"), tone: "danger" };
-    else if (days != null && days <= 60) status = { label: t("company.settings.license.expires_in", { n: days }), tone: "accent" };
+    else if (days != null && days <= 60) status = { label: t("company.settings.license.expires_in", { n: days }, days), tone: "warning" };
     else if (statusCode && !VERIFIED.includes(statusCode)) status = { label: t("company.settings.license.pending"), tone: "info" };
     const metaParts = [
       number && t("company.settings.license.number", { n: number }),
@@ -86,9 +90,13 @@ export function useCompanySettings() {
     return { key, title, meta: metaParts.join(" · "), url, status, expiring: status.tone !== "success" };
   }
 
+  /** "••••5678": only the last four digits of a licence / registration number. */
+  const mask = (n: string) => (n.length > 4 && !/[•*x]/i.test(n) ? `••••${n.slice(-4)}` : n);
+
   function licensesOf(d: RawRecord): CompanyLicense[] {
-    if (Array.isArray(d.licenses) && d.licenses.length) {
-      return d.licenses
+    const docs = [d.licenses, d.documents].find((v) => Array.isArray(v) && v.length) as unknown[] | undefined;
+    if (docs) {
+      return docs
         .map((x) => rawObj(x))
         .filter((x): x is RawRecord => !!x)
         .map((l, i) => {
@@ -97,29 +105,82 @@ export function useCompanySettings() {
           return license(
             rawStr(l.id) || String(i),
             rawText(l.title ?? l.name, locale.value) || label || code,
-            rawStr(l.number, l.license_number),
+            mask(rawStr(l.number, l.license_number)),
             rawStr(l.expires_at, l.expiry_date),
             rawStr(l.url, l.file_url, file?.url, typeof l.file === "string" ? l.file : ""),
             rawCode(l.status)[0]
           );
         });
     }
+    // `license { … }` today; the same fields at the top level before it.
+    const lic = rawObj(d.license) ?? d;
     const out: CompanyLicense[] = [];
-    const tourism = rawStr(d.tourism_license_number);
+    const tourism = rawStr(lic.tourism_license_number, d.tourism_license_number);
     if (tourism) {
-      out.push(license("tourism", t("company.settings.license.tourism"), tourism, rawStr(d.license_expires_at), rawStr(d.activity_license_file, d.activity_license_url)));
+      out.push(
+        license(
+          "tourism",
+          t("company.settings.license.tourism"),
+          mask(tourism),
+          rawStr(lic.expires_at, lic.license_expires_at, d.license_expires_at),
+          rawStr(d.activity_license_file, d.activity_license_url)
+        )
+      );
     }
-    const cr = rawStr(d.commercial_registration_number);
+    const cr = rawStr(lic.commercial_registration_number, d.commercial_registration_number);
     if (cr) {
-      out.push(license("cr", t("company.settings.license.cr"), cr, rawStr(d.commercial_registration_expires_at), rawStr(d.commercial_registration_file, d.commercial_registration_url)));
+      out.push(
+        license(
+          "cr",
+          t("company.settings.license.cr"),
+          mask(cr),
+          rawStr(lic.commercial_registration_expires_at, d.commercial_registration_expires_at),
+          rawStr(d.commercial_registration_file, d.commercial_registration_url)
+        )
+      );
     }
     return out;
   }
 
+  const companyOf = () => {
+    const d = rawData(request.data.value);
+    return rawObj(d.company) ?? d;
+  };
+
+  // `destination_city_ids: [48644]` → names, with the same `user/cities`
+  // lookup as /register/company (Saudi Arabia unless a country is given).
+  const cityIds = computed(() => {
+    const ids = request.data.value ? companyOf().destination_city_ids : null;
+    return (Array.isArray(ids) ? ids : []).map((x) => rawStr(x)).filter(Boolean);
+  });
+  const authApi = useAuthApi();
+  const { data: cityNames } = useAsyncData(
+    () => `company-profile-cities-${locale.value}-${cityIds.value.join(",")}`,
+    async () => {
+      if (!cityIds.value.length) return "";
+      try {
+        const c = companyOf();
+        let countryId = rawNum(c.country_id, rawObj(c.country)?.id);
+        if (countryId == null) {
+          const countries = await authApi.countries();
+          countryId = rawNum(countries.find((x) => /سعود|saudi/i.test(x.name))?.id);
+        }
+        if (countryId == null) return "";
+        const cities = await authApi.cities(countryId, cityIds.value);
+        return cityIds.value
+          .map((id) => cities.find((x) => String(x.id) === id)?.name)
+          .filter(Boolean)
+          .join(locale.value === "ar" ? "، " : ", ");
+      } catch {
+        return "";
+      }
+    },
+    { watch: [cityIds, locale], default: () => "" }
+  );
+
   const profile = computed<CompanyProfile | null>(() => {
     if (!request.data.value) return null;
-    const d = rawData(request.data.value);
-    const company = rawObj(d.company) ?? d;
+    const company = companyOf();
     const trade = rawObj(company.trade_name) ?? rawObj(company.name);
     const logo = rawObj(company.logo);
     const bank = rawObj(company.bank_account) ?? rawObj(company.bank);
@@ -131,7 +192,7 @@ export function useCompanySettings() {
       nameEn: rawStr(trade?.en, company.name_en),
       email: rawStr(company.email),
       phone: rawStr(company.phone),
-      cities: names(company.destination_cities ?? company.cities ?? company.destinations),
+      cities: names(company.destination_cities ?? company.cities ?? company.destinations) || cityNames.value,
       languages: names(company.languages),
       bio: rawText(company.bio ?? company.description ?? company.about, locale.value),
       logo: rawStr(typeof company.logo === "string" ? company.logo : "", logo?.url, company.logo_url),

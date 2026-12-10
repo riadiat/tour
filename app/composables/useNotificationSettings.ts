@@ -4,12 +4,13 @@ import type { NotificationPref } from "~/composables/useProfile";
  * The signed-in visitor's notification preferences (tours-website-frontend.md
  * §3.3), 🔒:
  *
- *   GET tours/my/notification-settings → rows { key, label | title, enabled, locked, … }
- *   PUT tours/my/notification-settings { settings: [{ key, enabled }] }
+ *   GET tours/my/notification-settings → data: [{ key, label, title, channels, enabled, locked }]
+ *   PUT tours/my/notification-settings { settings: [{ key, enabled }] } → the same array, saved
  *
- * `booking_payment` is `locked` (always on; the API ignores changes to it) and
- * unknown keys are ignored. Rows are read defensively (no live sample yet):
- * `data` may be the array itself or `{ settings: [...] }`.
+ * Confirmed by the backend (reply 2026-12-09 §1): `data` is the array itself;
+ * keys today are `booking_payment` (locked, always on), `trip_reminder`,
+ * `custom_offers`, `new_tours`; `channels` is a display string ("إشعار + إيميل").
+ * Unknown keys are ignored by the API.
  *
  * Nothing is invented: when the GET fails, `items` is empty and `loadFailed`
  * is true, and the card says the settings can't be loaded instead of showing
@@ -17,7 +18,8 @@ import type { NotificationPref } from "~/composables/useProfile";
  */
 type Loose = Record<string, unknown>;
 
-function rowsOf(payload: unknown): Loose[] {
+/** Rows of `data` (the array itself; `{ settings }` / `{ items }` tolerated). */
+export function notificationRowsOf(payload: unknown): Loose[] {
   if (Array.isArray(payload)) return payload as Loose[];
   const inner = (payload as { settings?: unknown; items?: unknown } | null) ?? null;
   if (Array.isArray(inner?.settings)) return inner.settings as Loose[];
@@ -37,7 +39,8 @@ function text(...vals: unknown[]): string {
   return "";
 }
 
-function toPref(r: Loose): NotificationPref | null {
+/** One API row → the toggle row the UI shows. Shared with the guide settings. */
+export function toNotificationPref(r: Loose): NotificationPref | null {
   const key = String(r.key ?? r.id ?? "");
   if (!key) return null;
   const channels = Array.isArray(r.channels)
@@ -61,7 +64,7 @@ export function useNotificationSettings() {
     async () => {
       try {
         const res = await api<{ data?: unknown }>("tours/my/notification-settings");
-        return rowsOf(res?.data).map(toPref).filter((p): p is NotificationPref => !!p);
+        return notificationRowsOf(res?.data).map(toNotificationPref).filter((p): p is NotificationPref => !!p);
       } catch {
         return null;
       }
@@ -84,10 +87,13 @@ export function useNotificationSettings() {
     const previous = row.enabled;
     data.value = list.map((p) => (p.id === key ? { ...p, enabled } : p));
     try {
-      await api("tours/my/notification-settings", {
+      const res = await api<{ data?: unknown }>("tours/my/notification-settings", {
         method: "PUT",
         body: { settings: [{ key, enabled }] },
       });
+      // The PUT answers with every row as saved: no second GET needed.
+      const saved = notificationRowsOf(res?.data).map(toNotificationPref).filter((p): p is NotificationPref => !!p);
+      if (saved.length) data.value = saved;
     } catch (err) {
       data.value = (data.value ?? []).map((p) => (p.id === key ? { ...p, enabled: previous } : p));
       throw err;

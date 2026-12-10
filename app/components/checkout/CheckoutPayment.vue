@@ -27,7 +27,7 @@
         </div>
         <button
           type="button"
-          class="flex shrink-0 items-center justify-center rounded-control border border-primary px-5 text-sm font-bold text-primary transition hover:bg-primary/5"
+          class="flex shrink-0 items-center justify-center rounded-control border border-primary px-5 text-sm font-bold text-primary-deep transition hover:bg-primary/5"
         >
           {{ t("checkout.payment.apply") }}
         </button>

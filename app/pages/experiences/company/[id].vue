@@ -12,7 +12,7 @@
 // (useCompanyExperienceDetail), shown in the shared event layout. A draft, or
 // an experience whose company is no longer approved, answers 404.
 const route = useRoute();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const id = String(route.params.id);
 const { data: experience, error } = await useCompanyExperienceDetail(id);
@@ -24,14 +24,27 @@ if (!experience.value) {
   throw createError({ statusCode: 404, statusMessage: "Experience not found", fatal: true });
 }
 
-const description = computed(() => experience.value?.description.replace(/\s+/g, " ").slice(0, 160) ?? "");
+const abs = useAbsoluteUrl();
+const description = computed(
+  () =>
+    pickDescription([experience.value?.tagline, experience.value?.description], locale.value) ||
+    (experience.value ? t("exhibitions.detail.seo_description", { title: experience.value.title, city: experience.value.city }) : "")
+);
 
-useSeoMeta({
-  title: () => t("exhibitions.detail.seo_title", { title: experience.value?.title ?? "" }),
+usePageSeo({
+  title: () => experience.value?.title,
+  // Mirrors <ExhibitionDetailView>'s <AppBreadcrumb> (parent = all experiences).
+  breadcrumbs: () =>
+    experience.value
+      ? [{ name: t("experiences.breadcrumb_all"), path: "/experiences" }, { name: experience.value.title }]
+      : null,
   description,
-  ogTitle: () => experience.value?.title ?? "",
-  ogDescription: description,
-  ogImage: () => experience.value?.image || undefined,
-  twitterCard: "summary_large_image",
+  image: () => experience.value?.image,
+  imageAlt: () => experience.value?.title,
+  contentText: () => experience.value?.title,
+  jsonLd: () =>
+    experience.value
+      ? eventJsonLd(experience.value, { abs, url: abs(route.path)!, description: description.value })
+      : null,
 });
 </script>

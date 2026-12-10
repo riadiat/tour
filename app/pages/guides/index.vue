@@ -15,7 +15,7 @@
             <AppIcon
               :path="mdiMagnify"
               :size="18"
-              class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-subtle"
+              class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-fg-muted"
             />
             <input
               v-model="searchInput"
@@ -26,7 +26,7 @@
           </label>
           <button
             type="submit"
-            class="rounded-control bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary-deep"
+            class="rounded-control bg-primary-fill px-5 text-sm font-bold text-white transition hover:bg-primary-fill-hover"
           >
             {{ t("guides.list.search") }}
           </button>
@@ -48,7 +48,7 @@
         <p class="text-lg text-fg-muted">{{ t("guides.list.error") }}</p>
         <button
           type="button"
-          class="rounded-full bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
+          class="rounded-full bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:opacity-90"
           @click="() => refresh()"
         >
           {{ t("legal.common.retry") }}
@@ -120,7 +120,7 @@ const guides = computed<TourGuide[]>(() =>
   (data.value?.data ?? []).map((g) => ({
     id: g.id,
     name: g.name,
-    role: g.title || t("home.guides.role"),
+    role: g.title || t(guideRoleKey(g as { is_female?: unknown; gender?: unknown })),
     city: g.city ?? "",
     image: g.photo || "",
     rating: g.rating ?? null,
@@ -129,7 +129,7 @@ const guides = computed<TourGuide[]>(() =>
 );
 const lastPage = computed(() => data.value?.meta?.last_page ?? 1);
 
-useSeoMeta({
+usePageSeo({
   title: () => t("guides.list.seo_title"),
   description: () => t("guides.list.subtitle"),
 });

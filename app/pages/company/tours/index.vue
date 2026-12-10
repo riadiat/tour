@@ -27,9 +27,10 @@
           <template #cell-title="{ row }">
             <!-- Thumbnail leads on the start edge, then the name and city. -->
             <div class="flex items-center gap-3">
-              <img
+              <NuxtImg
                 v-if="row.image"
                 :src="row.image"
+                format="webp"
                 alt=""
                 width="64"
                 height="48"
@@ -55,7 +56,7 @@
           </template>
           <template #cell-actions="{ row }">
             <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <NuxtLink :to="to(`/tours/new?id=${row.id}`)" class="font-semibold text-primary hover:text-primary-deep">
+              <NuxtLink :to="to(`/tours/new?id=${row.id}`)" class="font-semibold text-primary-deep hover:underline">
                 {{ t("company.tours.edit") }}
               </NuxtLink>
               <span class="text-fg-subtle" aria-hidden="true">·</span>

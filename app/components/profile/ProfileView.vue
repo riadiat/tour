@@ -15,9 +15,9 @@
 
         <ProfileDetailsForm v-if="section === 'details'" @close="go(null)" />
 
-        <ProfileCustomRequest
+        <ProfileCustomRequests
           v-else-if="section === 'requests'"
-          :request="profile.customRequest"
+          :requests="profile.customRequests"
           :accept="acceptOffer"
         />
 
@@ -33,7 +33,7 @@
 
         <!-- Default: the dashboard (= "حجوزاتي"). -->
         <template v-else>
-          <ProfileHeader :name="profile.user.name" />
+          <ProfileHeader :name="greetingName" :full="isCompany" />
           <ProfileNextTrip v-if="profile.nextTrip" :trip="profile.nextTrip" />
           <ProfileStats :stats="profile.stats" />
           <ProfileBookings
@@ -41,11 +41,13 @@
             :bookings="profile.bookings"
             @select="setTab"
           />
-          <ProfileCustomRequest :request="profile.customRequest" :accept="acceptOffer" />
+          <!-- Custom trips and favourites are for travellers, not company accounts. -->
+          <ProfileCustomRequest v-if="!isCompany" :request="profile.customRequest" :accept="acceptOffer" />
 
-          <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div class="grid grid-cols-1 gap-6" :class="!isCompany && 'lg:grid-cols-2'">
             <ProfileNotifications />
             <ProfileFavorites
+              v-if="!isCompany"
               :favorites="profile.favorites"
               :count="profile.favoritesCount"
               :view-all-to="sectionLink('favorites')"
@@ -75,9 +77,20 @@ const route = useRoute();
 const api = useApi();
 const switchLocalePath = useSwitchLocalePath();
 
+// A company account (approved, or still under review — it keeps `type:
+// "visitor"` until then) gets no traveller-only sections or CTAs.
+const companyRegistration = useCompanyRegistration();
+const isCompany = computed(() => user.value?.type === "company" || companyRegistration.pending.value);
+const VISITOR_ONLY: readonly string[] = ["requests", "favorites"];
+/** Companies are greeted by their full trade name, not its first word. */
+const greetingName = computed(() =>
+  isCompany.value ? companyRegistration.tradeName.value || profile.value.user.name : profile.value.user.name
+);
+
 const section = computed<Section | null>(() => {
   const q = route.query.section;
-  return typeof q === "string" && (SECTIONS as readonly string[]).includes(q) ? (q as Section) : null;
+  if (typeof q !== "string" || !(SECTIONS as readonly string[]).includes(q)) return null;
+  return isCompany.value && VISITOR_ONLY.includes(q) ? null : (q as Section);
 });
 
 /** Same page, other section; keeps any other query params. */
@@ -89,7 +102,7 @@ function sectionLink(value: Section | null): RouteLocationRaw {
 }
 
 const nav = computed<ProfileNavItem[]>(() =>
-  profile.value.nav.map((item) => {
+  profile.value.nav.filter((item) => !(isCompany.value && VISITOR_ONLY.includes(item.key ?? ""))).map((item) => {
     const isSection = item.key === "bookings" || (SECTIONS as readonly string[]).includes(item.key ?? "");
     if (!isSection) return { ...item, active: false };
     const value = item.key === "bookings" ? null : (item.key as Section);

@@ -5,11 +5,11 @@
   <component
     :is="to ? NuxtLink : 'article'"
     :to="to"
-    class="group flex h-full flex-col overflow-hidden rounded-surface bg-surface p-0.5 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    class="group flex h-full flex-col overflow-hidden rounded-surface bg-surface p-0.5 text-start shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
   >
     <!-- Cover + floating date badge (pinned to the logical end corner) -->
     <div class="relative">
-      <div class="aspect-[305/220] w-full overflow-hidden rounded-[4px]">
+      <div class="aspect-[305/220] w-full overflow-hidden rounded">
         <NuxtImg
           :src="image"
           :alt="imageAlt ?? title"
@@ -23,10 +23,10 @@
       </div>
       <div
         v-if="day"
-        class="absolute bottom-3 end-3 flex flex-col items-center rounded-[10px] bg-surface px-3 py-2 text-center shadow-card"
+        class="absolute bottom-3 end-3 flex flex-col items-center rounded-tile bg-surface px-3 py-2 text-center shadow-card"
       >
         <span class="text-sm font-bold leading-none text-fg">{{ day }}</span>
-        <span class="mt-1 text-xs leading-none text-fg-subtle">{{ month }}</span>
+        <span class="mt-1 text-xs leading-none text-fg-muted">{{ month }}</span>
       </div>
     </div>
 
@@ -73,15 +73,15 @@
           </span>
           <div class="flex flex-col leading-tight">
             <span class="text-xs font-bold text-fg">{{ hostName }}</span>
-            <span class="text-xs font-semibold text-fg-subtle">{{ hostLabel }}</span>
+            <span class="text-xs font-semibold text-fg-muted">{{ hostLabel }}</span>
           </div>
         </div>
 
         <!-- `ms-auto` keeps the price on the end edge even when there's no host. -->
         <div v-if="price" class="ms-auto flex items-baseline gap-1">
-          <span class="text-base font-bold text-primary">{{ price }}</span>
-          <span class="text-sm text-primary">{{ currency }}</span>
-          <span class="text-xs text-fg-subtle">{{ priceUnit }}</span>
+          <span class="text-base font-bold text-primary-deep">{{ price }}</span>
+          <span class="text-sm text-primary-deep">{{ currency }}</span>
+          <span class="text-xs text-fg-muted">{{ priceUnit }}</span>
         </div>
       </div>
     </div>

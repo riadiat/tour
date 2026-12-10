@@ -18,7 +18,7 @@
 
         <NuxtLink
           :to="localePath('/experiences')"
-          class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-deep transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
         >
           <span>{{ t("home.experiences.more") }}</span>
           <AppIcon :path="mdiChevronLeft" :size="18" class="ltr:rotate-180" />
@@ -53,8 +53,8 @@ const localePath = useLocalePath();
 // touching PlaceCard.
 const SOURCE = [
   { key: "tunis", image: "/experiences/tunis.png" },
-  { key: "cairo", image: "/experiences/cairo.png" },
-  { key: "riyadh", image: "/experiences/riyadh.png" },
+  { key: "cairo", image: "/img/experiences/cairo.png" },
+  { key: "riyadh", image: "/img/experiences/riyadh.png" },
 ] as const;
 
 const experiences = computed(() =>

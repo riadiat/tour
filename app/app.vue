@@ -2,6 +2,7 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <AppNoticeToast />
 </template>
 
 <script setup lang="ts">
@@ -9,19 +10,12 @@
 //  - lang/dir follow the active i18n locale (ar → rtl, en → ltr)
 //  - class="dark" follows the persisted theme cookie, so SSR emits the right
 //    theme in the first paint (no flash of the wrong theme on load).
-const { t, locale, locales } = useI18n();
+const { locale, locales } = useI18n();
 const { theme } = useTheme();
 
-// Locale-aware SEO — title/description track the active language.
-useSeoMeta({
-  title: () => t("seo.title"),
-  description: () => t("seo.description"),
-  ogTitle: () => t("seo.title"),
-  ogDescription: () => t("seo.description"),
-  ogSiteName: () => t("brand"),
-  twitterTitle: () => t("seo.title"),
-  twitterDescription: () => t("seo.description"),
-});
+// Site-wide SEO: title template, default meta/OG image, canonical + hreflang.
+// Pages add their own title/description/JSON-LD through usePageSeo().
+useSiteSeo();
 
 const dir = computed(() => {
   const current = (locales.value as { code: string; dir?: string }[]).find(

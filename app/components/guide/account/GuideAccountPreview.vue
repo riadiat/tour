@@ -12,7 +12,7 @@
 
     <div class="flex flex-col items-center">
       <p class="text-xl font-bold text-fg">{{ name || "—" }}</p>
-      <p v-if="headline" class="text-[13px] text-fg-muted">{{ headline }}</p>
+      <p v-if="headline" class="text-meta text-fg-muted">{{ headline }}</p>
     </div>
 
     <div v-if="licensed || female" class="flex flex-wrap items-center justify-center gap-1.5">
@@ -27,14 +27,14 @@
       </div>
     </dl>
 
-    <p v-if="bio" class="w-full text-[13px] text-fg">{{ bio }}</p>
+    <p v-if="bio" class="w-full text-meta text-fg">{{ bio }}</p>
 
     <!-- Public link: shown only once the API gives the public id. -->
     <div
       v-if="link"
-      class="flex w-full items-center justify-between gap-3 rounded-[10px] border border-border px-3 py-2 text-[13px] font-semibold"
+      class="flex w-full items-center justify-between gap-3 rounded-tile border border-border px-3 py-2 text-meta font-semibold"
     >
-      <span class="min-w-0 truncate text-primary" dir="ltr">{{ link }}</span>
+      <span class="min-w-0 truncate text-primary-deep" dir="ltr">{{ link }}</span>
       <button type="button" class="shrink-0 text-fg transition hover:text-primary-deep" @click="copy">
         {{ copied ? t("guide.account.preview.copied") : t("guide.account.preview.copy") }}
       </button>

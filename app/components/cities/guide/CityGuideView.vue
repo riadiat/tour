@@ -12,10 +12,10 @@
         <!-- Header (start column, top) -->
         <header class="flex flex-col gap-2 text-start lg:col-start-1 lg:row-start-1">
           <nav
-            class="flex flex-wrap items-center gap-1.5 text-sm text-fg-subtle"
+            class="flex flex-wrap items-center gap-1.5 text-sm text-fg-muted"
             :aria-label="t('cities.guide.breadcrumb')"
           >
-            <NuxtLink :to="localePath('/')" class="transition hover:text-primary">
+            <NuxtLink :to="localePath('/')" class="transition hover:text-primary-deep">
               {{ t("nav.home") }}
             </NuxtLink>
             <AppIcon :path="mdiChevronLeft" :size="15" class="shrink-0 ltr:rotate-180" />
@@ -23,7 +23,7 @@
             <AppIcon :path="mdiChevronLeft" :size="15" class="shrink-0 ltr:rotate-180" />
             <NuxtLink
               :to="localePath(`/cities/${guide.regionId}`)"
-              class="transition hover:text-primary"
+              class="transition hover:text-primary-deep"
             >
               {{ guide.name }}
             </NuxtLink>
@@ -41,7 +41,7 @@
 
           <!-- Rating/buyers only when the API has them (rating is null for now). -->
           <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span v-if="guide.rating != null" class="font-semibold text-warning">
+            <span v-if="guide.rating != null" class="font-semibold text-warning-deep">
               {{ t("cities.guide.rating", { rating: Number(guide.rating).toFixed(1), count: guide.buyers_count ?? 0 }) }}
             </span>
             <span v-else-if="guide.buyers_count" class="font-semibold text-fg">
@@ -56,7 +56,7 @@
           class="w-full lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24"
         >
           <div
-            class="flex flex-col gap-3.5 rounded-[20px] border border-border bg-surface p-6"
+            class="flex flex-col gap-3.5 rounded-panel border border-border bg-surface p-6"
           >
             <!-- Cover -->
             <div
@@ -65,12 +65,12 @@
               <h2 class="text-[26px] font-bold leading-snug text-white">
                 {{ guide.title || t("cities.guide.title", { city: guide.name }) }}
               </h2>
-              <p v-if="coverMeta" class="text-[13px] text-primary">{{ coverMeta }}</p>
+              <p v-if="coverMeta" class="text-meta text-primary-deep">{{ coverMeta }}</p>
             </div>
 
             <!-- Price row -->
             <div class="flex items-center justify-between">
-              <span class="text-[13px] text-fg-muted">{{ t("cities.guide.format") }}</span>
+              <span class="text-meta text-fg-muted">{{ t("cities.guide.format") }}</span>
               <span v-if="guide.price != null" class="text-[28px] font-bold text-fg">
                 {{ priceLabel }}
               </span>
@@ -81,7 +81,7 @@
               <li
                 v-for="(item, i) in checklist"
                 :key="i"
-                class="flex items-center  gap-2 text-sm text-primary"
+                class="flex items-center  gap-2 text-sm text-primary-deep"
               >
                 <AppIcon :path="mdiCheck" :size="16" class="shrink-0" />
                 <span>{{ item }}</span>
@@ -91,16 +91,16 @@
             <!-- Payment method → POST …/city-guide/purchase → gateway.
                  Gifting has no endpoint yet (BACKEND_REQUESTS.md #22). -->
             <fieldset v-if="guide.price != null" class="mt-1 flex flex-col gap-2">
-              <legend class="mb-2 text-[13px] font-semibold text-fg">
+              <legend class="mb-2 text-meta font-semibold text-fg">
                 {{ t("cities.guide.method") }}
               </legend>
               <div class="grid grid-cols-2 gap-2">
                 <label
                   v-for="m in CITY_GUIDE_PAYMENT_METHODS"
                   :key="m"
-                  class="flex cursor-pointer items-center justify-center rounded-control border px-3 py-2.5 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
+                  class="flex cursor-pointer items-center justify-center rounded-control border px-3 py-2.5 text-sm font-semibold transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-fill"
                   :class="method === m
-                    ? 'border-primary bg-primary/10 text-primary'
+                    ? 'border-primary bg-primary/10 text-primary-deep'
                     : 'border-border text-fg hover:border-primary'"
                 >
                   <input v-model="method" type="radio" name="guide-payment-method" :value="m" class="sr-only">
@@ -113,12 +113,12 @@
               v-if="guide.price != null"
               type="button"
               :disabled="buying"
-              class="mt-1 inline-flex w-full items-center justify-center rounded-control bg-accent px-6 py-3.5 text-base font-bold text-white transition hover:bg-accent-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
+              class="mt-1 inline-flex w-full items-center justify-center rounded-control bg-primary-fill px-6 py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait disabled:opacity-70"
               @click="onBuy"
             >
               {{ buying ? t("cities.guide.buying") : t("cities.guide.buy") }}
             </button>
-            <p v-if="buyError" role="alert" class="text-sm text-danger">{{ buyError }}</p>
+            <p v-if="buyError" role="alert" class="text-sm text-danger-deep">{{ buyError }}</p>
           </div>
         </aside>
 
@@ -141,7 +141,7 @@
                 class="flex items-start gap-3.5"
               >
                 <span
-                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[15px] font-bold text-primary"
+                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-ui font-bold text-primary-deep"
                 >
                   {{ i + 1 }}
                 </span>

@@ -91,7 +91,7 @@
             <button type="button" class="lb-btn end-4 top-1/2 size-12 -translate-y-1/2" :aria-label="t('place.next_image')" @click="step(1)">
               <AppIcon :path="mdiChevronLeft" :size="26" class="ltr:rotate-180" />
             </button>
-            <span class="absolute bottom-4 end-4 rounded-full bg-black/50 px-3 py-1 text-[13px] font-bold text-white" dir="ltr">
+            <span class="absolute bottom-4 end-4 rounded-full bg-black/50 px-3 py-1 text-meta font-bold text-white" dir="ltr">
               {{ index + 1 }} / {{ images.length }}
             </span>
           </template>
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .more-badge {
-  @apply absolute bottom-2.5 end-2.5 inline-flex items-center gap-1.5 rounded-[10px] bg-primary-deep/85 px-2.5 py-1.5 text-[13px] font-bold text-white sm:bottom-3 sm:end-3;
+  @apply absolute bottom-2.5 end-2.5 inline-flex items-center gap-1.5 rounded-tile bg-primary-fill/85 px-2.5 py-1.5 text-meta font-bold text-white sm:bottom-3 sm:end-3;
 }
 .lb-btn {
   @apply absolute flex items-center justify-center rounded-full bg-black/45 text-white transition hover:bg-black/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white;

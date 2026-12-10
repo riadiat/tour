@@ -3,7 +3,7 @@
     <label
       v-for="c in items"
       :key="c.key"
-      class="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#344054]"
+      class="flex cursor-pointer items-center gap-2.5 text-meta text-ink-body"
     >
       <input
         type="checkbox"
@@ -12,19 +12,19 @@
         @change="c.model.value = ($event.target as HTMLInputElement).checked"
       />
       <span
-        class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border text-white transition peer-checked:border-primary peer-checked:bg-primary"
-        :class="error ? 'border-danger' : 'border-[#d0d5dd]'"
+        class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border text-white transition peer-checked:border-primary-fill peer-checked:bg-primary-fill"
+        :class="error ? 'border-danger' : 'border-ink-line'"
       >
         <AppIcon v-show="c.model.value" :path="mdiCheck" :size="12" />
       </span>
       <span class="flex items-center gap-1">
         {{ t("auth.agree") }}
-        <NuxtLink :to="localePath(c.to)" class="font-bold text-primary hover:underline" @click.stop>
+        <NuxtLink :to="localePath(c.to)" class="font-bold text-primary-deep hover:underline" @click.stop>
           {{ t(c.label) }}
         </NuxtLink>
       </span>
     </label>
-    <p v-if="error" class="text-xs text-danger">{{ error }}</p>
+    <p v-if="error" class="text-xs text-danger-deep">{{ error }}</p>
   </div>
 </template>
 

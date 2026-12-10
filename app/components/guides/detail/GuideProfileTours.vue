@@ -10,7 +10,7 @@
         v-for="tour in tours"
         :key="tour.id"
         :to="localePath(`/tours/${tour.id}`)"
-        class="group flex flex-col overflow-hidden rounded-card border border-border bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        class="group flex flex-col overflow-hidden rounded-card border border-border bg-surface transition duration-300 hover:-translate-y-1 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
       >
         <div class="h-[130px] w-full overflow-hidden bg-surface-muted">
           <NuxtImg

@@ -2,10 +2,10 @@
   <AuthShell variant="login" :back-to="localePath('/login')">
     <div class="flex flex-col gap-5">
       <div class="flex flex-col items-center gap-1.5 text-center">
-        <h1 class="text-[26px] font-bold text-[#101828] sm:text-[28px]">{{ t(`auth.forgot.${step}.title`) }}</h1>
-        <p class="text-sm text-[#6a7282]">
+        <h1 class="text-[26px] font-bold text-ink sm:text-[28px]">{{ t(`auth.forgot.${step}.title`) }}</h1>
+        <p class="text-sm text-ink-muted">
           {{ t(`auth.forgot.${step}.subtitle`) }}
-          <span v-if="step === 'code'" dir="ltr" class="font-semibold text-[#101828]">{{ email }}</span>
+          <span v-if="step === 'code'" dir="ltr" class="font-semibold text-ink">{{ email }}</span>
         </p>
       </div>
 
@@ -13,13 +13,13 @@
            code step always follows (no account enumeration). -->
       <p
         v-if="step === 'code' && notice"
-        class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-semibold text-[#101828]"
+        class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-meta font-semibold text-ink"
         role="status"
       >
         {{ notice }}
       </p>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
 
@@ -47,12 +47,12 @@
         <AuthField :label="t('auth.otp.label')" :error="errors.code" class="w-full items-center">
           <AuthOtp v-model="form.code" @complete="onVerify" />
         </AuthField>
-        <p class="text-xs text-[#6a7282]">
-          <button type="button" class="font-semibold text-primary hover:underline" :disabled="pending" @click="onResend">
+        <p class="text-xs text-ink-muted">
+          <button type="button" class="font-semibold text-primary-deep hover:underline" :disabled="pending" @click="onResend">
             {{ t("auth.otp.resend") }}
           </button>
           ·
-          <button type="button" class="font-semibold text-accent underline" @click="editEmail">
+          <button type="button" class="font-semibold text-primary-deep underline" @click="editEmail">
             {{ t("auth.otp.edit_email") }}
           </button>
         </p>
@@ -80,10 +80,10 @@
 
       <!-- 4 · Done -->
       <div v-else class="flex flex-col items-center gap-4 text-center" role="status">
-        <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary" />
+        <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary-deep" />
       </div>
 
-      <NuxtLink :to="localePath('/login')" class="text-center text-[13px] font-bold text-primary hover:underline">
+      <NuxtLink :to="localePath('/login')" class="text-center text-meta font-bold text-primary-deep hover:underline">
         {{ t("auth.forgot.back_to_login") }}
       </NuxtLink>
     </div>
@@ -102,7 +102,7 @@ const reset = usePasswordReset();
 useHead({ title: () => `${t("auth.forgot.request.title")} | ${t("brand")}` });
 
 const primaryBtn =
-  "w-full rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill disabled:cursor-not-allowed disabled:opacity-60";
 
 type Step = "request" | "code" | "reset" | "done";
 const step = ref<Step>("request");

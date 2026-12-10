@@ -71,13 +71,13 @@
         <div class="mt-1 flex flex-wrap gap-3">
           <NuxtLink
             :to="localePath(`/cities/${id}/guide`)"
-            class="inline-flex items-center rounded-control bg-white px-6 py-3 font-bold text-primary-deep shadow-card transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+            class="theme-light inline-flex items-center rounded-control bg-white px-6 py-3 font-bold text-primary-deep shadow-card transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
           >
             {{ t("cities.hero.guide_cta", { city: name, price: hero.guidePrice }) }}
           </NuxtLink>
           <a
             href="#city-tours"
-            class="inline-flex items-center rounded-control bg-primary px-6 py-3 font-bold text-white shadow-glow-teal transition hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
+            class="inline-flex items-center rounded-control bg-primary-fill px-6 py-3 font-bold text-white shadow-glow-teal transition hover:bg-primary-fill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-darkest"
           >
             {{ t("cities.hero.tours_cta", { city: name }) }}
           </a>

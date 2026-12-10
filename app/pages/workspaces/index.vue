@@ -29,7 +29,7 @@
               type="button"
               role="tab"
               :aria-selected="query.category === tab.id"
-              class="whitespace-nowrap rounded-control px-5 py-2 text-[15px] font-bold transition"
+              class="whitespace-nowrap rounded-control px-5 py-2 text-ui font-bold transition"
               :class="
                 query.category === tab.id
                   ? 'bg-surface text-primary-deep shadow-card'
@@ -51,7 +51,7 @@
             class="rounded-full border px-4 py-1.5 text-sm font-bold transition"
             :class="
               query.sub === chip.id
-                ? 'border-primary bg-primary text-white'
+                ? 'border-primary-fill bg-primary-fill text-white'
                 : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary-deep'
             "
             :aria-pressed="query.sub === chip.id"
@@ -91,7 +91,7 @@
           </div>
           <button
             type="button"
-            class="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-primary px-4 py-2.5 text-sm font-bold text-primary-deep lg:hidden"
+            class="inline-flex shrink-0 items-center gap-2 rounded-tile border border-primary px-4 py-2.5 text-sm font-bold text-primary-deep lg:hidden"
             :aria-expanded="filtersOpen"
             aria-controls="ws-filter-drawer"
             @click="filtersOpen = true"
@@ -100,7 +100,7 @@
             {{ t("workspaces.filters.title") }}
             <span
               v-if="activeFilterCount"
-              class="flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-white"
+              class="flex size-5 items-center justify-center rounded-full bg-primary-fill text-xs text-white"
             >{{ activeFilterCount }}</span>
           </button>
         </div>
@@ -120,7 +120,7 @@
           <p class="text-lg text-fg-muted">{{ t("workspaces.error") }}</p>
           <button
             type="button"
-            class="rounded-control bg-primary px-6 py-2.5 font-bold text-white transition hover:bg-primary-deep"
+            class="rounded-control bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:bg-primary-fill-hover"
             @click="() => refresh()"
           >
             {{ t("workspaces.retry") }}
@@ -152,7 +152,7 @@
           <p class="text-fg-muted">{{ t("workspaces.empty") }}</p>
           <button
             type="button"
-            class="h-11 rounded-[10px] border-[1.5px] border-primary px-5 font-bold text-primary-deep transition hover:bg-primary/10"
+            class="h-11 rounded-tile border-[1.5px] border-primary px-5 font-bold text-primary-deep transition hover:bg-primary/10"
             @click="resetAll"
           >
             {{ t("workspaces.reset_search") }}
@@ -201,7 +201,7 @@
             <div class="border-t border-border bg-surface p-4">
               <button
                 type="button"
-                class="h-12 w-full rounded-control bg-primary font-bold text-white transition hover:bg-primary-deep"
+                class="h-12 w-full rounded-control bg-primary-fill font-bold text-white transition hover:bg-primary-fill-hover"
                 @click="filtersOpen = false"
               >
                 {{ t("workspaces.show_results", { count: total }, total) }}
@@ -310,11 +310,10 @@ onBeforeUnmount(() => {
   document.documentElement.style.overflow = "";
 });
 
-useSeoMeta({
+usePageSeo({
   title: () => t("workspaces.seo_title"),
+  breadcrumbs: () => [{ name: t("workspaces.title") }],
   description: () => t("workspaces.seo_description"),
-  ogTitle: () => t("workspaces.seo_title"),
-  ogDescription: () => t("workspaces.seo_description"),
 });
 </script>
 

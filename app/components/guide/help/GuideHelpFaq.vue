@@ -3,7 +3,7 @@
     <!-- Title on the start edge, "all questions" link on the end. -->
     <header class="flex items-center justify-between gap-3">
       <h2 class="text-lg font-bold text-fg">{{ t("guide.help.faq.title") }}</h2>
-      <NuxtLink :to="localePath('/faq')" class="text-sm font-semibold text-primary hover:text-primary-deep">
+      <NuxtLink :to="localePath('/faq')" class="text-sm font-semibold text-primary-deep hover:underline">
         {{ t("guide.help.faq.all") }}
       </NuxtLink>
     </header>
@@ -23,7 +23,7 @@
           :aria-controls="`help-faq-panel-${item.id}`"
           @click="open = open === i ? -1 : i"
         >
-          <span class="text-[15px] font-semibold text-fg">{{ item.question }}</span>
+          <span class="text-ui font-semibold text-fg">{{ item.question }}</span>
           <AppIcon :path="open === i ? mdiMinus : mdiPlus" :size="20" class="shrink-0 text-fg-muted" />
         </button>
         <p
@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import { mdiMinus, mdiPlus } from "@mdi/js";
-import type { HelpFaq } from "~/composables/useGuideHelp";
+import type { HelpFaq } from "~/composables/useHelpCenter";
 
 const props = defineProps<{ items: HelpFaq[]; loading?: boolean }>();
 const emit = defineEmits<{ ask: [] }>();

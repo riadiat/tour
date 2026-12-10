@@ -6,7 +6,6 @@
     <CompanyChipField
       name="specialties"
       multiple
-      :check="false"
       :max="maxSpecialties"
       :options="specialties"
       :label="t('guide.account.skills.specialties')"
@@ -16,7 +15,6 @@
     <CompanyChipField
       name="languages"
       multiple
-      :check="false"
       :options="languages"
       :label="t('guide.account.skills.languages')"
     />

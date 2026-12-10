@@ -6,7 +6,7 @@
         class="flex flex-wrap items-center gap-1.5 text-sm text-fg-muted"
         :aria-label="t('experiences.breadcrumb_all')"
       >
-        <NuxtLink :to="localePath('/')" class="transition hover:text-primary">
+        <NuxtLink :to="localePath('/')" class="transition hover:text-primary-deep">
           {{ t("nav.home") }}
         </NuxtLink>
         <AppIcon :path="mdiChevronLeft" :size="16" class="shrink-0 ltr:rotate-180" />
@@ -14,7 +14,7 @@
         <AppIcon :path="mdiChevronLeft" :size="16" class="shrink-0 ltr:rotate-180" />
         <NuxtLink
           :to="localePath(`/cities/${data.id}`)"
-          class="transition hover:text-primary"
+          class="transition hover:text-primary-deep"
         >
           {{ data.name }}
         </NuxtLink>
@@ -27,7 +27,7 @@
         <div class="text-start">
           <h1 class="text-3xl font-bold leading-tight md:text-4xl">
             <span class="text-fg">{{ t("experiences.title_lead") }}</span>
-            <span class="text-primary">
+            <span class="text-primary-deep">
               {{ t("experiences.title_accent", { city: data.name }) }}</span>
           </h1>
           <p class="mt-2 max-w-2xl text-base text-fg-muted md:text-lg">
@@ -38,7 +38,7 @@
         <button
           v-if="isFiltered"
           type="button"
-          class="inline-flex shrink-0 items-center gap-2 self-start rounded-control border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+          class="inline-flex shrink-0 items-center gap-2 self-start rounded-control border border-primary-fill px-5 py-2.5 text-sm font-semibold text-primary-deep transition hover:bg-primary-fill hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
           @click="resetFilters"
         >
           {{ t("experiences.view_all") }}
@@ -59,11 +59,11 @@
             type="button"
             role="tab"
             :aria-selected="d.key === selectedDomain"
-            class="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+            class="inline-flex items-center rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
             :class="
               d.key === selectedDomain
-                ? 'border-primary bg-primary/5 text-primary'
-                : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary'
+                ? 'border-primary bg-primary/5 text-primary-deep'
+                : 'border-border bg-surface text-fg-muted hover:border-primary hover:text-primary-deep'
             "
             @click="selectedDomain = d.key"
           >
@@ -83,6 +83,7 @@
             v-model="search"
             type="search"
             :placeholder="t('experiences.search_placeholder')"
+            :aria-label="t('experiences.search_placeholder')"
             class="w-full bg-transparent py-3 text-fg outline-none placeholder:text-fg-subtle"
           />
         </div>
@@ -95,7 +96,7 @@
         </h2>
 
         <label
-          class="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg-muted"
+          class="inline-flex items-center gap-2 rounded-control border border-border bg-surface px-3 py-2 text-sm text-fg-muted focus-within:border-primary focus-within:shadow-focus-teal"
         >
           <AppIcon :path="mdiSortVariant" :size="18" class="shrink-0" />
           <span>{{ t("experiences.sort_label") }}</span>
@@ -152,12 +153,12 @@
       >
         <button
           type="button"
-          class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="page === 1"
-          :aria-label="t('experiences.sort_label')"
+          :aria-label="t('tours.prev')"
           @click="go(page - 1)"
         >
-          <AppIcon :path="mdiChevronRight" :size="22" />
+          <AppIcon :path="mdiChevronRight" :size="22" class="ltr:-scale-x-100" />
         </button>
 
         <div class="flex items-center gap-2.5">
@@ -175,12 +176,12 @@
 
         <button
           type="button"
-          class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+          class="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-fg-muted transition hover:border-primary hover:text-primary-deep disabled:cursor-not-allowed disabled:opacity-40"
           :disabled="page === totalPages"
-          :aria-label="t('experiences.sort_label')"
+          :aria-label="t('tours.next')"
           @click="go(page + 1)"
         >
-          <AppIcon :path="mdiChevronLeft" :size="22" />
+          <AppIcon :path="mdiChevronLeft" :size="22" class="ltr:-scale-x-100" />
         </button>
       </nav>
     </div>

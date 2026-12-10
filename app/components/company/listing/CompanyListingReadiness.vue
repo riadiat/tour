@@ -6,12 +6,12 @@
         {{ t("company.listing.readiness.percent", { value: percent }) }}
       </p>
 
-      <ul class="mt-4 flex flex-col gap-2.5 text-[13px]">
+      <ul class="mt-4 flex flex-col gap-2.5 text-meta">
         <li v-for="item in items" :key="item.key" class="flex items-center gap-2">
           <AppIcon
             :path="item.done ? mdiCheck : mdiCircleOutline"
             :size="15"
-            :class="item.done ? 'text-primary-deep' : 'text-fg-subtle'"
+            :class="item.done ? 'text-primary-deep' : 'text-fg-muted'"
           />
           <span :class="item.done ? 'text-primary-deep' : 'text-fg-muted'">{{ item.label }}</span>
         </li>

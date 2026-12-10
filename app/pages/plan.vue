@@ -9,7 +9,7 @@
 // English at /en/plan.
 const { t } = useI18n();
 
-useSeoMeta({
+usePageSeo({
   title: () => t("plan.seo_title"),
   description: () => t("plan.seo_description"),
 });

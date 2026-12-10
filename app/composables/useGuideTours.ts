@@ -2,13 +2,12 @@
  * "My tours" for the signed-in guide (`/guide/tours`): the guide's own
  * published tours plus the company tours they lead.
  *
- * Endpoint (requested in BACKEND_REQUESTS.md #19, not live yet):
- *   GET tours/guide/tours   guide-mode bare `{ data }`
+ *   GET tours/guide/tours 🔒 → data: [{ id, title, image, is_published, date,
+ *        price, currency, bookings }], unpublished tours included (backend
+ *        reply 2026-12-09 §5.1). `is_published: false` reads as a draft.
  *
- * The item fields aren't documented, so the mapper accepts the usual
- * spellings and leaves out whatever is missing. Nothing is ever filled with
- * sample values. Until the endpoint ships it answers 404, which the page
- * shows as "not available yet" rather than as a load error.
+ * Other spellings are still accepted so company-led tours can join the list
+ * later without a rewrite. Nothing is filled with sample values.
  */
 import type { BadgeTone } from "~/types/company";
 
@@ -141,15 +140,17 @@ export function useGuideTours() {
 
     const [code, label] = codeOf(a.status);
     let status: GuideTourStatus = kind === "company" ? "accepted" : "published";
-    if (DRAFT.includes(code)) status = "draft";
+    if (a.is_published === false || a.is_published === 0) status = "draft";
+    else if (DRAFT.includes(code)) status = "draft";
     else if (PAUSED.includes(code)) status = "paused";
     else if (PENDING.includes(code)) status = "pending";
     else if (ACCEPTED.includes(code)) status = kind === "company" ? "accepted" : "published";
     else if (PUBLISHED.includes(code)) status = "published";
 
     const cityName = str(city?.name, a.city_name, typeof a.city === "string" ? a.city : "");
-    const nextAt = str(a.next_date, a.next_trip_date, a.upcoming_date, a.next_departure, a.next_start, a.start_date);
+    const nextAt = str(a.date, a.next_date, a.next_trip_date, a.upcoming_date, a.next_departure, a.next_start, a.start_date);
     const price = num(a.price, a.price_per_person, a.price_from, tour.price);
+    const currency = str(a.currency);
 
     return {
       id: str(a.id, a.uuid, tour.id),
@@ -162,7 +163,7 @@ export function useGuideTours() {
       company: str(company?.name, a.company_name, a.operator_name),
       next: str(a.next_date_label, a.season_label) || nextLabel(nextAt),
       nextAt,
-      price: price != null && price > 0 ? sar(price) : "",
+      price: price != null && price > 0 ? (currency && currency !== "SAR" ? `${price} ${currency}` : sar(price)) : "",
       bookings: num(a.bookings_count, a.total_bookings, a.bookings, a.travelers_count),
       rating: num(a.rating, a.average_rating, a.rating_avg, tour.rating),
       assignmentId: str(a.assignment_id, obj(a.assignment)?.id),

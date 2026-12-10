@@ -18,7 +18,7 @@
 
         <NuxtLink
           :to="localePath('/workspaces')"
-          class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          class="mt-1 inline-flex shrink-0 items-center gap-1.5 font-semibold text-primary-deep transition hover:text-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           <span>{{ t("home.places.more") }}</span>
           <AppIcon :path="mdiChevronLeft" :size="18" class="ltr:rotate-180" />
@@ -54,9 +54,9 @@ const { number } = useMoney();
 const { data: live } = useFeaturedWorkspaces(3);
 
 const SAMPLE = [
-  { key: "chalet", image: "/places/chalet.png" },
+  { key: "chalet", image: "/img/places/chalet.png" },
   { key: "resort", image: "/places/resort.png" },
-  { key: "hotel", image: "/places/hotel.png" },
+  { key: "hotel", image: "/img/places/hotel.png" },
 ] as const;
 
 const places = computed(() => {

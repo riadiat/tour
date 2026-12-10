@@ -33,14 +33,14 @@
         <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <a
             href="#partner-form"
-            class="inline-flex items-center justify-center gap-2 rounded-control bg-primary px-7 py-3.5 text-[17px] font-extrabold text-white transition hover:opacity-90"
+            class="inline-flex items-center justify-center gap-2 rounded-control bg-primary-fill px-7 py-3.5 text-lead font-extrabold text-white transition hover:opacity-90"
           >
             <AppIcon :path="mdiArrowLeft" :size="20" class="ltr:rotate-180" />
             {{ t("partner.hero.cta_primary") }}
           </a>
           <NuxtLink
             :to="localePath('/contact')"
-            class="inline-flex items-center justify-center rounded-control border border-white/80 px-7 py-3.5 text-[17px] font-extrabold text-white transition hover:bg-white/10"
+            class="inline-flex items-center justify-center rounded-control border border-white/80 px-7 py-3.5 text-lead font-extrabold text-white transition hover:bg-white/10"
           >
             {{ t("partner.hero.cta_secondary") }}
           </NuxtLink>
@@ -67,7 +67,7 @@
             class="flex flex-col gap-4 rounded-card border border-border bg-surface p-6 shadow-card transition hover:-translate-y-1 hover:shadow-card-hover"
           >
             <span
-              class="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-primary/10 text-primary"
+              class="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-primary/10 text-primary-deep"
             >
               <AppIcon :path="card.icon" :size="26" />
             </span>
@@ -151,12 +151,12 @@
             class="flex flex-col items-center gap-4 py-8 text-center"
             role="status"
           >
-            <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary" />
+            <AppIcon :path="mdiCheckCircle" :size="52" class="text-primary-deep" />
             <h2 class="text-xl font-bold text-fg">{{ t("partner.form.success_title") }}</h2>
             <p class="max-w-sm text-fg-muted">{{ t("partner.form.success_body") }}</p>
             <button
               type="button"
-              class="rounded-control bg-primary-deep px-6 py-2.5 font-bold text-white transition hover:opacity-90"
+              class="rounded-control bg-primary-fill px-6 py-2.5 font-bold text-white transition hover:opacity-90"
               @click="reset"
             >
               {{ t("partner.form.success_again") }}
@@ -176,7 +176,7 @@
               <div class="grid gap-5 md:grid-cols-2">
                 <AppSelect
                   name="type"
-                  :items="typeItems"
+                  :items="typeOptions"
                   item-title="label"
                   item-value="value"
                   :label="t('partner.form.type_label')"
@@ -189,20 +189,14 @@
                 />
               </div>
 
-              <div class="grid gap-5 md:grid-cols-2">
-                <AppSelect
-                  name="city"
-                  :items="cityItems"
-                  :label="t('partner.form.city_label')"
-                  :placeholder="t('partner.form.city_placeholder')"
-                />
-                <AppTextField
-                  name="commercial_register"
-                  :label="t('partner.form.cr_label')"
-                  :placeholder="t('partner.form.cr_placeholder')"
-                  inputmode="numeric"
-                />
-              </div>
+              <AppSelect
+                name="city"
+                :items="cityOptions"
+                item-title="label"
+                item-value="value"
+                :label="t('partner.form.city_label')"
+                :placeholder="t('partner.form.city_placeholder')"
+              />
 
               <div class="grid gap-5 md:grid-cols-2">
                 <AppTextField
@@ -211,6 +205,8 @@
                   :label="t('partner.form.phone_label')"
                   :placeholder="t('partner.form.phone_placeholder')"
                   autocomplete="tel"
+                  inputmode="tel"
+                  dir="ltr"
                 />
                 <AppTextField
                   name="manager"
@@ -250,12 +246,12 @@
                 <CheckoutCheckbox v-model="agree">
                   {{ t("partner.form.agree") }}
                 </CheckoutCheckbox>
-                <p v-if="agreeError" class="mt-1.5 text-xs text-danger">{{ agreeError }}</p>
+                <p v-if="agreeError" class="mt-1.5 text-xs text-danger-deep">{{ agreeError }}</p>
               </div>
 
               <button
                 type="submit"
-                class="inline-flex h-[54px] w-full items-center justify-center rounded-control bg-primary px-9 text-[17px] font-extrabold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                class="inline-flex h-[54px] w-full items-center justify-center rounded-control bg-primary-fill px-9 text-lead font-extrabold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 :disabled="loading"
                 :aria-busy="loading"
               >
@@ -266,7 +262,7 @@
                 <span v-else>{{ t("partner.form.submit") }}</span>
               </button>
 
-              <p v-if="serverError" class="text-sm text-danger" role="alert">{{ serverError }}</p>
+              <p v-if="serverError" class="text-sm text-danger-deep" role="alert">{{ serverError }}</p>
             </form>
           </template>
         </div>
@@ -293,10 +289,11 @@ import {
   mdiSilverwareForkKnife,
 } from "@mdi/js";
 import type { PartnerPayload } from "~/types";
+import { parseAuthError, rateLimitMessage } from "~/composables/useAuthApi";
 
-const { t, tm, rt } = useI18n();
+const { t } = useI18n();
 const localePath = useLocalePath();
-const { loading, submit } = usePartner();
+const { loading, submit, typeOptions, cityOptions } = usePartner();
 
 // Partnership types — order follows natural RTL reading (right → left, top → bottom).
 const whoCards = [
@@ -314,61 +311,118 @@ const whoCards = [
 const benefitKeys = ["audience", "commission", "payments", "visibility"] as const;
 const stepKeys = ["register", "services", "review", "receive"] as const;
 
-// Select options — type labels reuse the "who" titles so copy stays in one place.
-const typeItems = computed(() =>
-  whoCards.map((c) => ({ value: c.key, label: t(`partner.who.items.${c.key}.title`) }))
-);
-// Cities are a localized string array; `tm`+`rt` resolves array messages to plain strings.
-const cityItems = computed(() => (tm("partner.cities") as unknown[]).map((c) => rt(c as string)));
-
 const submitted = ref(false);
 const serverError = ref("");
 
-// Localized schema — validation messages follow the active language.
-const schema = computed(() =>
-  toTypedSchema(
+const PHONE_CODE = "966";
+/** "+966 50 123 4567", "0501234567", "00966501234567" → "501234567". */
+function nationalPhone(raw: string) {
+  return raw.replace(/\D/g, "").replace(/^(00)?966/, "").replace(/^0+/, "");
+}
+
+// Every field starts as "" (see initialValues), so an empty required field
+// fails the `min` rule with our message instead of zod's raw type error.
+const schema = computed(() => {
+  const required = (key: string, min = 1) => z.string().trim().min(min, t(`partner.form.errors.${key}`));
+  return toTypedSchema(
     z.object({
-      type: z.string().min(1, t("partner.form.errors.type")),
-      company: z.string().min(2, t("partner.form.errors.company")),
-      city: z.string().min(1, t("partner.form.errors.city")),
-      commercial_register: z.string().min(4, t("partner.form.errors.cr")),
-      phone: z.string().min(6, t("partner.form.errors.phone")),
-      manager: z.string().min(2, t("partner.form.errors.manager")),
-      website: z.string().optional(),
-      email: z.string().regex(/.+@.+\..+/, t("partner.form.errors.email")),
-      about: z.string().optional(),
+      type: required("type"),
+      company: required("company", 2),
+      city: required("city"),
+      phone: z
+        .string()
+        .refine((v) => /^\d{7,12}$/.test(nationalPhone(v)), t("partner.form.errors.phone")),
+      manager: required("manager", 2),
+      website: z
+        .string()
+        .trim()
+        .pipe(z.union([z.literal(""), z.url({ protocol: /^https?$/, error: t("partner.form.errors.website") })])),
+      email: z.string().trim().pipe(z.email(t("partner.form.errors.email"))),
+      about: z.string().trim().max(2000, t("partner.form.errors.about")),
       agree: z.boolean().refine((v) => v === true, t("partner.form.errors.agree")),
     })
-  )
-);
+  );
+});
 
-const { handleSubmit, resetForm } = useForm({
+const emptyForm = {
+  type: "",
+  company: "",
+  city: "",
+  phone: "",
+  manager: "",
+  website: "",
+  email: "",
+  about: "",
+  agree: false,
+};
+
+const { handleSubmit, resetForm, setErrors } = useForm({
   validationSchema: schema,
-  initialValues: { website: "", about: "", agree: false },
+  initialValues: emptyForm,
 });
 
 // `agree` is driven by CheckoutCheckbox (v-model) but validated through the form.
 const { value: agree, errorMessage: agreeError } = useField<boolean>("agree");
 
+/** API field (Laravel `errors` key) → form field. */
+const apiToForm: Record<string, keyof typeof emptyForm> = {
+  name: "manager",
+  company_name: "company",
+  email: "email",
+  phone_code: "phone",
+  phone: "phone",
+  partner_type: "type",
+  city_id: "city",
+  website: "website",
+  message: "about",
+};
+
 const onSubmit = handleSubmit(async (values) => {
   serverError.value = "";
-  const { agree: _agree, ...payload } = values;
+  const payload: PartnerPayload = {
+    name: values.manager,
+    company_name: values.company,
+    email: values.email,
+    phone_code: PHONE_CODE,
+    phone: nationalPhone(values.phone),
+    partner_type: values.type,
+    city_id: values.city ? Number(values.city) : undefined,
+    website: values.website || undefined,
+    message: values.about || undefined,
+  };
   try {
-    await submit(payload as PartnerPayload);
+    await submit(payload);
     submitted.value = true;
-    if (import.meta.client) window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch {
-    serverError.value = t("partner.form.server_error");
+    if (import.meta.client) document.getElementById("partner-form")?.scrollIntoView({ behavior: "smooth" });
+  } catch (err) {
+    const { status, message, fields } = parseAuthError(err);
+    if (status === 422 && Object.keys(fields).length) {
+      // Show each backend message under its field; anything we can't place
+      // (an unknown key) is shown above the submit button instead.
+      const mapped: Partial<Record<keyof typeof emptyForm, string>> = {};
+      const unplaced: string[] = [];
+      for (const [key, msg] of Object.entries(fields)) {
+        const field = apiToForm[key];
+        if (field) mapped[field] ??= msg;
+        else unplaced.push(msg);
+      }
+      setErrors(mapped);
+      serverError.value = unplaced.join(" ");
+    } else if (status === 422 || status === 429) {
+      serverError.value = rateLimitMessage(err, t) ?? message ?? t("partner.form.server_error");
+    } else {
+      serverError.value = t("partner.form.server_error");
+    }
   }
 });
 
 function reset() {
-  resetForm();
+  resetForm({ values: emptyForm });
   submitted.value = false;
   serverError.value = "";
 }
 
-useSeoMeta({
+usePageSeo({
   title: () => t("partner.seo_title"),
   description: () => t("partner.seo_description"),
 });

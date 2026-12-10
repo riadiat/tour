@@ -1,5 +1,13 @@
 <template>
-  <AuthReview v-if="phase === 'review'" variant="company" :reference="requestNumber" />
+  <AuthReview
+    v-if="phase === 'review'"
+    variant="company"
+    :reference="requestNumber"
+    :timeline="savedState?.timeline"
+    :status-label="savedState?.status?.label"
+    :rejection-reason="savedState?.status?.value === 'rejected' ? savedState?.rejection_reason : null"
+    :edit-to="savedState?.status?.value === 'rejected' ? localePath({ path: '/register/company', query: { edit: '1' } }) : undefined"
+  />
 
   <AuthShell
     v-else
@@ -15,18 +23,18 @@
         <AuthStepper v-if="phase !== 'otp'" :steps="steps" :current="currentStep" class="w-full max-w-sm" />
       </div>
 
-      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-[13px] font-semibold text-danger" role="alert">
+      <p v-if="formError" class="rounded-xl bg-danger/10 px-4 py-3 text-meta font-semibold text-danger-deep" role="alert">
         {{ formError }}
       </p>
 
       <!-- ── Email OTP ─────────────────────────────────────────────── -->
       <div v-if="phase === 'otp'" class="flex flex-col items-center gap-5 text-center">
         <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-bold text-[#101828]">{{ t("auth.otp.title_email") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.otp.subtitle_email") }}</p>
-          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-[#101828]">
+          <h1 class="text-2xl font-bold text-ink">{{ t("auth.otp.title_email") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.otp.subtitle_email") }}</p>
+          <p class="mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-ink">
             <span dir="ltr">{{ form.email }}</span>
-            <button type="button" class="font-semibold text-accent underline" @click="phase = 'admin'">
+            <button type="button" class="font-semibold text-primary-deep underline" @click="phase = 'admin'">
               {{ t("auth.otp.edit_email") }}
             </button>
           </p>
@@ -36,8 +44,8 @@
           <AuthOtp v-model="form.otp" @complete="verifyOtp" />
         </AuthField>
 
-        <p class="text-xs text-[#6a7282]">
-          <button v-if="otpSeconds === 0" type="button" class="font-semibold text-primary hover:underline" @click="resend">
+        <p class="text-xs text-ink-muted">
+          <button v-if="otpSeconds === 0" type="button" class="font-semibold text-primary-deep hover:underline" @click="resend">
             {{ t("auth.otp.resend") }}
           </button>
           <span v-else>{{ t("auth.otp.timer", { time: mmss }) }}</span>
@@ -45,7 +53,7 @@
 
         <button
           type="button"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:bg-primary/40"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:bg-primary-fill/40"
           :disabled="form.otp.length < 4 || pending"
           :aria-busy="pending || undefined"
           @click="verifyOtp"
@@ -58,11 +66,11 @@
       <!-- ── Step 1 · Admin details ────────────────────────────────── -->
       <form v-else-if="phase === 'admin'" class="flex flex-col gap-4" novalidate @submit.prevent="next">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.company.s1_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.company.s1_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.company.s1_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.company.s1_subtitle") }}</p>
         </div>
 
-        <div class="flex flex-col gap-2 rounded-xl bg-[#0b3b38] p-4 text-start text-white">
+        <div class="flex flex-col gap-2 rounded-xl bg-primary-darkest p-4 text-start text-white">
           <p class="text-sm font-bold">{{ t("auth.nafath_title") }}</p>
           <p class="text-xs text-white/75">{{ t("auth.nafath_sub") }}</p>
           <button type="button" class="mt-1 rounded-lg bg-white/15 py-2.5 text-sm font-bold text-white transition hover:bg-white/25">
@@ -71,9 +79,9 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-          <span class="h-px flex-1 bg-[#eaecf0]" />
-          <span class="text-xs text-[#98a2b3]">{{ t("auth.or_data") }}</span>
-          <span class="h-px flex-1 bg-[#eaecf0]" />
+          <span class="h-px flex-1 bg-ink-divider" />
+          <span class="text-xs text-ink-muted">{{ t("auth.or_data") }}</span>
+          <span class="h-px flex-1 bg-ink-divider" />
         </div>
 
         <AuthField :label="t('auth.company.f_admin_name')" required :error="errors.adminName">
@@ -108,13 +116,13 @@
           </template>
         </AuthField>
 
-        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary-deep disabled:cursor-wait disabled:opacity-60" :disabled="pending" :aria-busy="pending || undefined">
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-fill py-3.5 text-base font-bold text-white transition hover:bg-primary-fill-hover disabled:cursor-wait disabled:opacity-60" :disabled="pending" :aria-busy="pending || undefined">
           <AppSpinner v-if="pending" />
           {{ pending ? t("auth.creating_account") : t("auth.next") }}
         </button>
-        <p class="flex items-center justify-center gap-1.5 text-[13px]">
-          <NuxtLink :to="localePath('/login')" class="font-bold text-primary hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
-          <span class="text-[#6a7282]">{{ t("auth.have_account") }}</span>
+        <p class="flex items-center justify-center gap-1.5 text-meta">
+          <NuxtLink :to="localePath('/login')" class="font-bold text-primary-deep hover:underline">{{ t("auth.signin_here") }}</NuxtLink>
+          <span class="text-ink-muted">{{ t("auth.have_account") }}</span>
         </p>
         <AuthSaveLater />
       </form>
@@ -122,8 +130,8 @@
       <!-- ── Step 2 · Company details ──────────────────────────────── -->
       <form v-else-if="phase === 'company'" class="flex flex-col gap-5" novalidate @submit.prevent="next">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.company.s2_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.company.s2_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.company.s2_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.company.s2_subtitle") }}</p>
         </div>
 
         <AuthField :label="t('auth.company.f_legal_name')" required :error="errors.legalName">
@@ -161,8 +169,18 @@
           <AuthChips v-model="form.guidesCount" :options="guidesCountOptions" />
         </AuthField>
 
+        <!-- ~120 cities: a searchable multi-select instead of a wall of chips. -->
         <AuthField :label="t('auth.company.f_destinations')" required :error="errors.destinations">
-          <AuthChips v-model="form.destinations" :options="cityOptions" multiple />
+          <template #default="{ id, invalid }">
+            <AuthMultiSelect
+              :id="id"
+              v-model="form.destinations"
+              :options="cityOptions"
+              :invalid="invalid"
+              :placeholder="t(form.country ? 'auth.company.f_destinations_ph' : 'auth.company.f_destinations_country_first')"
+              :selected-label="t('auth.company.f_destinations')"
+            />
+          </template>
         </AuthField>
 
         <AuthField :label="t('auth.company.f_services')" required :error="errors.services">
@@ -182,11 +200,11 @@
       <!-- ── Step 3 · Licenses & documents ─────────────────────────── -->
       <form v-else class="flex flex-col gap-5" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1 text-center">
-          <h1 class="text-[26px] font-bold text-[#101828]">{{ t("auth.company.s3_title") }}</h1>
-          <p class="text-sm text-[#6a7282]">{{ t("auth.company.s3_subtitle") }}</p>
+          <h1 class="text-[26px] font-bold text-ink">{{ t("auth.company.s3_title") }}</h1>
+          <p class="text-sm text-ink-muted">{{ t("auth.company.s3_subtitle") }}</p>
         </div>
 
-        <p class="flex items-center gap-2 rounded-xl bg-[#e8f7f6] p-3 text-xs text-[#0f766e]">
+        <p class="flex items-center gap-2 rounded-xl bg-primary/10 p-3 text-xs text-primary-deep">
           <AppIcon :path="mdiLockOutline" :size="16" class="shrink-0" />{{ t("auth.company.privacy_note") }}
         </p>
 
@@ -214,9 +232,19 @@
           <AuthFileUpload v-model="form.logoFile" accept=".png,.jpg,.jpeg,.webp" :formats="t('auth.company.f_logo_formats')" />
         </AuthField>
 
-        <AuthField :label="t('auth.company.f_tax')" optional :hint="t('auth.company.f_tax_hint')">
-          <template #default="{ id }">
-            <AuthInput :id="id" v-model="form.tax" type="tel" :placeholder="t('auth.company.f_tax_ph')" dir="ltr" />
+        <AuthField :label="t('auth.company.f_tax')" optional :hint="t('auth.company.f_tax_hint')" :error="errors.tax">
+          <template #default="{ id, invalid }">
+            <AuthInput
+              :id="id"
+              v-model="form.tax"
+              type="text"
+              inputmode="numeric"
+              maxlength="15"
+              autocomplete="off"
+              :placeholder="t('auth.company.f_tax_ph')"
+              dir="ltr"
+              :invalid="invalid"
+            />
           </template>
         </AuthField>
 
@@ -250,6 +278,25 @@ const phase = ref<Phase>(isAuthenticated.value ? "company" : "admin");
 const pending = ref(false);
 const formError = ref<string | null>(null);
 const requestNumber = ref<string | undefined>();
+
+// Back from /profile: a submitted application opens on its status timeline;
+// `?edit=1` (from "عدّل وأعد الإرسال" on a rejected one) reopens step 2.
+const route = useRoute();
+const companyRegistration = useCompanyRegistration();
+const savedState = companyRegistration.state;
+if (isAuthenticated.value) {
+  await companyRegistration.ready();
+  const s = savedState.value;
+  if (s) {
+    requestNumber.value = s.request_number ?? requestNumber.value;
+    const status = s.status?.value;
+    const editing = route.query.edit === "1" && (s.is_editable || status === "rejected");
+    if (status === "approved") await navigateTo(localePath("/company"), { replace: true });
+    // Like the guide wizard, the step decides: `status` means submitted.
+    else if (!editing && (s.current_step === "status" || status === "rejected")) phase.value = "review";
+    else if (!editing && s.current_step === "licenses") phase.value = "licenses";
+  }
+}
 
 const steps = computed(() => arr("auth.company.steps"));
 const currentStep = computed(() => (phase.value === "licenses" ? 3 : phase.value === "company" ? 2 : 1));
@@ -314,6 +361,29 @@ function startOtpTimer() {
 }
 onBeforeUnmount(() => otpTimer && clearInterval(otpTimer));
 
+// VAT number: digits only, at most 15 (the backend takes exactly 15 or none).
+watch(
+  () => form.tax,
+  (v) => {
+    const digits = v.replace(/\D/g, "").slice(0, 15);
+    if (digits !== v) form.tax = digits;
+  }
+);
+
+/** Scroll to the first field with an error and focus its input (else the top banner). */
+async function revealFirstError() {
+  if (!import.meta.client) return;
+  await nextTick();
+  const first = document.querySelector<HTMLElement>('[aria-invalid="true"], [data-field-error]');
+  if (!first) return scrollTop();
+  const field = first.matches("[data-field-error]") ? first.parentElement : first;
+  field?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const input = first.matches("input, select, textarea")
+    ? first
+    : field?.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea, button");
+  input?.focus({ preventScroll: true });
+}
+
 function err(field: string, ok: boolean) {
   errors[field] = ok ? undefined : t("auth.required");
   return ok;
@@ -327,13 +397,18 @@ function clearErrors() {
 }
 function applyServerError(e: unknown, map: Record<string, string> = {}) {
   const { message, fields } = parseAuthError(e);
-  let banner = message;
+  // A 422 shows under its fields; the top banner is only for what no field shows.
+  let banner: string | null = null;
+  let underField = false;
   for (const [apiField, value] of Object.entries(fields)) {
     const local = map[apiField] ?? apiField;
-    if (local in errors || map[apiField]) errors[local] = value;
-    else banner = banner ?? value;
+    if (local in errors || map[apiField]) {
+      errors[local] = value;
+      underField = true;
+    } else banner = banner ?? value;
   }
-  formError.value = banner ?? t("auth.err_generic");
+  formError.value = banner ?? (underField ? null : message ?? t("auth.err_generic"));
+  void revealFirstError();
 }
 
 async function next() {
@@ -343,7 +418,7 @@ async function next() {
     err("phone", form.phone.replace(/\D/g, "").length >= 9);
     err("email", /.+@.+\..+/.test(form.email));
     err("password", form.password.length >= 8);
-    if (hasErrors()) return;
+    if (hasErrors()) return revealFirstError();
     pending.value = true;
     try {
       const data = await authApi.companyAccount({
@@ -371,7 +446,7 @@ async function next() {
     err("guidesCount", !!form.guidesCount);
     err("destinations", form.destinations.length > 0);
     err("services", form.services.length > 0);
-    if (hasErrors()) return;
+    if (hasErrors()) return revealFirstError();
     pending.value = true;
     try {
       await authApi.companyDetails({
@@ -437,7 +512,8 @@ async function submit() {
   err("crFile", !!form.crFile);
   err("licenseFile", !!form.licenseFile);
   err("consent", form.agreeTerms && form.agreePrivacy);
-  if (hasErrors()) return;
+  errors.tax = form.tax && form.tax.length !== 15 ? t("auth.company.err_tax") : undefined;
+  if (hasErrors()) return revealFirstError();
   pending.value = true;
   try {
     const fd = new FormData();
@@ -452,6 +528,7 @@ async function submit() {
     const data = await authApi.companyLicenses(fd);
     requestNumber.value = data.request_number ?? requestNumber.value;
     phase.value = "review";
+    companyRegistration.refresh();
     scrollTop();
   } catch (e) {
     applyServerError(e, {
