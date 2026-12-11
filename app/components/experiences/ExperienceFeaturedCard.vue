@@ -22,7 +22,7 @@
         class="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 text-xs font-bold text-accent-deep"
       >
         <AppIcon :path="mdiFire" :size="14" />
-        {{ t("experiences.featured.seats", { count: item.seats }) }}
+        {{ plural(t, "experiences.featured.seats", item.seats) }}
       </span>
     </div>
 

@@ -5,7 +5,9 @@
  *   POST tours/guide/account                 🔒 multipart edit (backend reply
  *        2026-12-09 §5.1): updates only the fields sent and answers with the
  *        GET shape. Fields: `job_title`, `bio`, `city_id`, `languages[]`,
- *        `specialties[]`, `coverage_city_ids[]`, `photo`. Licence and ID
+ *        `specialties[]`, `coverage_city_ids[]`, `photo`, and since the offer
+ *        cycle (2026-12-10 §5.2) `gender` (male|female) and `experience_range`;
+ *        `bio` as text is written in the app language only. Licence and ID
  *        numbers aren't editable here (admin-reviewed; ignored if sent), nor
  *        are name / email / phone / experience, which the page shows read-only.
  *   GET  guide-registration/options             specialty / language / experience lists
@@ -108,6 +110,8 @@ export interface GuideAccount {
   tours: number | null;
   rating: number | null;
   bio: string;
+  /** `male` | `female`, or "" when the account never set it (treated as male). */
+  gender: "male" | "female" | "";
   female: boolean;
   specialties: string[];
   languages: string[];
@@ -138,6 +142,8 @@ export interface GuideAccountPayload {
   specialties: string[];
   languages: string[];
   coverage_city_ids: string[];
+  /** Sent only when chosen. */
+  gender?: "male" | "female" | "";
   /** New photo, or `undefined` to keep the current one. */
   photo?: File;
 }
@@ -310,6 +316,10 @@ export function useGuideAccount() {
       : optionsOf(a.coverage_city_ids);
     // `cities: ["جدة", "الرياض"]` — names only; resolved to ids against the city list.
     const coverageNames = Array.isArray(a.cities) ? (a.cities as unknown[]).map((c) => codeOf(c)[1]).filter(Boolean) : [];
+    const genderRaw = codeOf(a.gender)[0].toLowerCase();
+    const gender = genderRaw === "female" || genderRaw === "male" ? genderRaw : "";
+    // `bio_translations { ar, en }`: the bio in the app language, the one a text `bio` is saved to.
+    const bioTr = obj(a.bio_translations);
     const phone = str(a.phone, user.phone);
     const phoneCode = str(a.phone_code, user.phone_code);
 
@@ -330,8 +340,9 @@ export function useGuideAccount() {
       years: num(a.experience_years, a.years_of_experience, a.years),
       tours: num(a.tours_count, a.completed_tours, a.tours),
       rating: num(a.rating, a.average_rating),
-      bio: str(a.bio, a.about),
-      female: !!bool(a.is_female, a.female),
+      bio: bioTr ? str(bioTr[locale.value]) : str(a.bio, a.about),
+      gender,
+      female: gender ? gender === "female" : !!bool(a.is_female, a.female),
       specialties,
       languages,
       coverageCityIds: coverage.map((o) => o.value),
@@ -428,7 +439,12 @@ export function useGuideAccount() {
     },
     { watch: [() => account.value?.publicId, () => !!account.value?.bio, locale] }
   );
-  const bio = computed(() => account.value?.bio || str(publicProfile.data.value?.about, publicProfile.data.value?.bio));
+  // With `bio_translations` the account's own bio is authoritative (even empty);
+  // older replies had none, so the public profile filled in.
+  const hasBio = computed(() => !!obj(request.data.value?.bio_translations) || !!account.value?.bio);
+  const bio = computed(() =>
+    hasBio.value ? (account.value?.bio ?? "") : str(publicProfile.data.value?.about, publicProfile.data.value?.bio)
+  );
 
   /** Everything the form starts from; `ready` once the lookups it resolves against settled. */
   const formSource = computed(() => {
@@ -437,6 +453,7 @@ export function useGuideAccount() {
     return {
       ready: !options.pending.value && !optionTables.pending.value && !cities.pending.value && !publicProfile.pending.value,
       job_title: a.jobTitle,
+      gender: a.gender,
       bio: bio.value,
       specialties: a.specialties,
       languages: a.languages,
@@ -452,6 +469,7 @@ export function useGuideAccount() {
     body.append("job_title", p.job_title);
     if (p.city_id) body.append("city_id", p.city_id);
     body.append("bio", p.bio);
+    if (p.gender) body.append("gender", p.gender);
     p.specialties.forEach((s) => body.append("specialties[]", s));
     p.languages.forEach((l) => body.append("languages[]", l));
     p.coverage_city_ids.forEach((c) => body.append("coverage_city_ids[]", c));

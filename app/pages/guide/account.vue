@@ -128,6 +128,7 @@ const schema = computed(() =>
       // No `.default()`: @vee-validate/zod 4.15 reads zod v3's `_def.defaultValue()`
       // and crashes on zod v4. Starting values come from `initialValues` below.
       job_title: z.string().trim().max(100, t("guide.account.errors.job_title")).optional(),
+      gender: z.enum(["male", "female", ""]).optional(),
       bio: z.string().trim().max(600, t("guide.account.errors.bio")).optional(),
       specialties: z.array(z.string()).optional(),
       languages: z.array(z.string()).min(1, t("guide.account.errors.languages")),
@@ -140,6 +141,7 @@ const schema = computed(() =>
 function formValues(f: typeof formSource.value) {
   return {
     job_title: f?.job_title ?? "",
+    gender: f?.gender ?? "",
     bio: f?.bio ?? "",
     specialties: f?.specialties ?? [],
     languages: f?.languages ?? [],
@@ -185,8 +187,10 @@ onServerPrefetch(async () => {
   if (formSource.value) resetForm({ values: formValues(formSource.value) });
 });
 
-// Gendered copy ("كمرشدة" / "كمرشد").
-const female = computed(() => account.value?.female || dashboard.value.user.female);
+// Gendered copy ("كمرشدة" / "كمرشد"): the chosen gender, live while editing.
+const female = computed(() =>
+  values.gender ? values.gender === "female" : account.value?.female || dashboard.value.user.female
+);
 const subtitle = computed(() => t(female.value ? "guide.account.subtitle_f" : "guide.account.subtitle_m"));
 
 /** Read-only details shown above the editable fields. */
@@ -222,6 +226,7 @@ const onSubmit = handleSubmit(async (v) => {
   try {
     await save({
       job_title: v.job_title ?? "",
+      gender: v.gender ?? "",
       city_id: "",
       bio: v.bio ?? "",
       specialties: v.specialties ?? [],
@@ -231,7 +236,7 @@ const onSubmit = handleSubmit(async (v) => {
     });
     // Saved values become the new baseline (clears `dirty`, so later API
     // refills, e.g. the re-read bio, apply again).
-    resetForm({ values: { ...v, bio: v.bio ?? "", job_title: v.job_title ?? "" } });
+    resetForm({ values: { ...v, bio: v.bio ?? "", job_title: v.job_title ?? "", gender: v.gender ?? "" } });
     newPhoto.value = undefined;
     if (localPreview.value) URL.revokeObjectURL(localPreview.value);
     localPreview.value = "";
@@ -251,7 +256,8 @@ const onSubmit = handleSubmit(async (v) => {
 });
 
 /** API field (`languages.0`, `coverage_city_ids.1`…) → form field + Arabic message. */
-const FIELD_ERRORS: Record<string, { field: "job_title" | "bio" | "specialties" | "languages" | "coverage_city_ids"; key: string }> = {
+const FIELD_ERRORS: Record<string, { field: "job_title" | "gender" | "bio" | "specialties" | "languages" | "coverage_city_ids"; key: string }> = {
+  gender: { field: "gender", key: "gender" },
   languages: { field: "languages", key: "language_invalid" },
   specialties: { field: "specialties", key: "specialty_invalid" },
   coverage_city_ids: { field: "coverage_city_ids", key: "city_invalid" },

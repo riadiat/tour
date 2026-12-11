@@ -2,28 +2,43 @@ import type { BadgeTone } from "~/types/company";
 import type { RawRecord } from "~/utils/raw";
 
 /**
- * Company settings (`/company/settings`).
+ * Company settings (`/company/settings`), company-cycle doc §4.
  *
- *   GET  company/profile 🔒            the profile (fields read defensively)
- *   POST company/profile 🔒 multipart  `trade_name[ar]`, `trade_name[en]`,
- *        `email`, `phone`, `bio`, `logo` (field names to be confirmed,
- *        BACKEND_REQUESTS.md #24)
+ *   GET company/profile 🔒 (opens before approval) — old keys (`trade_name`
+ *     string, `services` raw codes) plus:
+ *     license { tourism_license_number, commercial_registration_number,
+ *       expires_at, expires_in_days, status { value: valid|expiring|expired|unknown, label } },
+ *     trade_name_translations { ar, en }, contact_name, email, phone,
+ *     specialization, guides_count_range, country, city, destinations[],
+ *     other_destinations[], service_options[], tax_number (masked),
+ *     request_number, status, approved_at, rejection_reason, can_operate,
+ *     documents[] { id, type, label, file_name, mime_type, size, url (signed,
+ *       30 min), status, expires_at, uploaded_at }
+ *   PUT/POST company/profile 🔒 (approved only) — accepts `website`,
+ *     `contact_job_title`, `destination_city_ids[]`, `services[]`, `logo`;
+ *     answers like the GET.
  *
- * Licences are managed by the admin (backend reply §7), so they're read-only
- * here. Today they come as `license { tourism_license_number,
- * commercial_registration_number, expires_at }`; a later `licenses[]` /
- * `documents[]` list is used when present. Operating cities come as
- * `destination_city_ids` and are named with the registration wizard's
- * `user/cities` lookup. Bank account, team and notification preferences have no endpoint
- * yet: their cards show what the profile returns and send changes to support.
+ * Name, contact, email, phone and cities aren't editable through the API:
+ * they're shown read-only and changed through support. Documents can't be
+ * uploaded or replaced yet (§8): the card sends that to support too.
  */
-export interface CompanyLicense {
-  key: string;
-  title: string;
-  meta: string;
+export interface CompanyDocument {
+  id: string;
+  label: string;
+  fileName: string;
+  size: string;
   url: string;
+  status: { label: string; tone: BadgeTone } | null;
+  uploadedAt: string;
+}
+
+export interface CompanyLicenseInfo {
+  tourism: string;
+  cr: string;
+  expiresAt: string;
   status: { label: string; tone: BadgeTone };
-  expiring: boolean;
+  /** Renewal is needed soon or now. */
+  attention: boolean;
 }
 
 export interface CompanyMember {
@@ -35,177 +50,133 @@ export interface CompanyMember {
 export interface CompanyProfile {
   nameAr: string;
   nameEn: string;
+  contactName: string;
+  jobTitle: string;
+  website: string;
   email: string;
   phone: string;
+  specialization: string;
   cities: string;
-  languages: string;
-  bio: string;
+  services: string;
+  taxNumber: string;
   logo: string;
-  licenses: CompanyLicense[];
-  bank: { name: string; holder: string; iban: string; verified: boolean } | null;
+  license: CompanyLicenseInfo | null;
+  documents: CompanyDocument[];
   members: CompanyMember[];
 }
 
 export interface CompanyProfilePayload {
-  nameAr: string;
-  nameEn: string;
-  email: string;
-  phone: string;
-  bio: string;
+  website: string;
+  jobTitle: string;
   logo?: File | null;
 }
 
-const VERIFIED = ["verified", "approved", "active", "valid", "accepted"];
+const STATUS_TONE: Record<string, BadgeTone> = {
+  approved: "success",
+  valid: "success",
+  pending: "info",
+  under_review: "info",
+  submitted: "info",
+  expiring: "warning",
+  expired: "danger",
+  rejected: "danger",
+  unknown: "neutral",
+};
 
 export function useCompanySettings() {
   const api = useApi();
-  const { t, locale } = useI18n();
+  const { t, te, locale } = useI18n();
+  const request = useCompanyProfileRequest();
 
-  const request = useAsyncData(
-    () => `company-profile-${locale.value}`,
-    () => api<unknown>("company/profile"),
-    { watch: [locale] }
-  );
-
+  const sep = () => (locale.value === "ar" ? "، " : ", ");
   const fmt = (v: string) =>
-    formatDisplayDate(v, locale.value, { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn" });
+    v ? formatDisplayDate(v, locale.value, { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn" }) : "";
 
   const names = (v: unknown) =>
     (Array.isArray(v) ? v : [])
       .map((x) => (rawObj(x) ? rawText(rawObj(x)!.name ?? rawObj(x)!.label ?? rawObj(x)!.title, locale.value) : rawStr(x)))
-      .filter(Boolean)
-      .join(locale.value === "ar" ? "، " : ", ");
-
-  function license(key: string, title: string, number: string, expiresAt: string, url: string, statusCode = ""): CompanyLicense {
-    const exp = expiresAt ? new Date(expiresAt) : null;
-    const days = exp && !Number.isNaN(exp.getTime()) ? Math.ceil((exp.getTime() - Date.now()) / 864e5) : null;
-    let status: CompanyLicense["status"] = { label: t("company.settings.license.verified"), tone: "success" };
-    if (days != null && days < 0) status = { label: t("company.settings.license.expired"), tone: "danger" };
-    else if (days != null && days <= 60) status = { label: t("company.settings.license.expires_in", { n: days }, days), tone: "warning" };
-    else if (statusCode && !VERIFIED.includes(statusCode)) status = { label: t("company.settings.license.pending"), tone: "info" };
-    const metaParts = [
-      number && t("company.settings.license.number", { n: number }),
-      exp && days != null && t(days < 0 ? "company.settings.license.expired_on" : "company.settings.license.valid_until", { date: fmt(expiresAt) }),
-    ].filter(Boolean);
-    return { key, title, meta: metaParts.join(" · "), url, status, expiring: status.tone !== "success" };
-  }
+      .filter(Boolean);
 
   /** "••••5678": only the last four digits of a licence / registration number. */
   const mask = (n: string) => (n.length > 4 && !/[•*x]/i.test(n) ? `••••${n.slice(-4)}` : n);
 
-  function licensesOf(d: RawRecord): CompanyLicense[] {
-    const docs = [d.licenses, d.documents].find((v) => Array.isArray(v) && v.length) as unknown[] | undefined;
-    if (docs) {
-      return docs
-        .map((x) => rawObj(x))
-        .filter((x): x is RawRecord => !!x)
-        .map((l, i) => {
-          const [code, label] = rawCode(l.type);
-          const file = rawObj(l.file);
-          return license(
-            rawStr(l.id) || String(i),
-            rawText(l.title ?? l.name, locale.value) || label || code,
-            mask(rawStr(l.number, l.license_number)),
-            rawStr(l.expires_at, l.expiry_date),
-            rawStr(l.url, l.file_url, file?.url, typeof l.file === "string" ? l.file : ""),
-            rawCode(l.status)[0]
-          );
-        });
-    }
-    // `license { … }` today; the same fields at the top level before it.
-    const lic = rawObj(d.license) ?? d;
-    const out: CompanyLicense[] = [];
-    const tourism = rawStr(lic.tourism_license_number, d.tourism_license_number);
-    if (tourism) {
-      out.push(
-        license(
-          "tourism",
-          t("company.settings.license.tourism"),
-          mask(tourism),
-          rawStr(lic.expires_at, lic.license_expires_at, d.license_expires_at),
-          rawStr(d.activity_license_file, d.activity_license_url)
-        )
-      );
-    }
-    const cr = rawStr(lic.commercial_registration_number, d.commercial_registration_number);
-    if (cr) {
-      out.push(
-        license(
-          "cr",
-          t("company.settings.license.cr"),
-          mask(cr),
-          rawStr(lic.commercial_registration_expires_at, d.commercial_registration_expires_at),
-          rawStr(d.commercial_registration_file, d.commercial_registration_url)
-        )
-      );
-    }
-    return out;
-  }
-
-  const companyOf = () => {
-    const d = rawData(request.data.value);
-    return rawObj(d.company) ?? d;
+  const size = (bytes: number | null) => {
+    if (bytes == null) return "";
+    const kb = bytes / 1024;
+    return kb < 1024 ? `${Math.max(1, Math.round(kb))} KB` : `${(kb / 1024).toFixed(1)} MB`;
   };
 
-  // `destination_city_ids: [48644]` → names, with the same `user/cities`
-  // lookup as /register/company (Saudi Arabia unless a country is given).
-  const cityIds = computed(() => {
-    const ids = request.data.value ? companyOf().destination_city_ids : null;
-    return (Array.isArray(ids) ? ids : []).map((x) => rawStr(x)).filter(Boolean);
-  });
-  const authApi = useAuthApi();
-  const { data: cityNames } = useAsyncData(
-    () => `company-profile-cities-${locale.value}-${cityIds.value.join(",")}`,
-    async () => {
-      if (!cityIds.value.length) return "";
-      try {
-        const c = companyOf();
-        let countryId = rawNum(c.country_id, rawObj(c.country)?.id);
-        if (countryId == null) {
-          const countries = await authApi.countries();
-          countryId = rawNum(countries.find((x) => /سعود|saudi/i.test(x.name))?.id);
-        }
-        if (countryId == null) return "";
-        const cities = await authApi.cities(countryId, cityIds.value);
-        return cityIds.value
-          .map((id) => cities.find((x) => String(x.id) === id)?.name)
-          .filter(Boolean)
-          .join(locale.value === "ar" ? "، " : ", ");
-      } catch {
-        return "";
-      }
-    },
-    { watch: [cityIds, locale], default: () => "" }
-  );
+  const statusOf = (v: unknown, fallbackKey = "") => {
+    const [code, label] = rawCode(v);
+    if (!code && !label) return null;
+    const key = `company.settings.license.state.${code}`;
+    return { label: label || (te(key) ? t(key) : fallbackKey || code), tone: STATUS_TONE[code] ?? "neutral" };
+  };
+
+  function licenseOf(c: RawRecord): CompanyLicenseInfo | null {
+    const lic = rawObj(c.license) ?? c;
+    const tourism = rawStr(lic.tourism_license_number, c.tourism_license_number);
+    const cr = rawStr(lic.commercial_registration_number, c.commercial_registration_number);
+    const expiresAt = rawStr(lic.expires_at, c.license_expires_at);
+    if (!tourism && !cr && !expiresAt) return null;
+    const days = rawNum(lic.expires_in_days);
+    const [code] = rawCode(lic.status);
+    let status = statusOf(lic.status);
+    if (code === "expiring" && days != null) status = { label: t("company.settings.license.expires_in", { n: days }, days), tone: "warning" };
+    return {
+      tourism: mask(tourism),
+      cr: mask(cr),
+      expiresAt: fmt(expiresAt),
+      status: status ?? { label: t("company.settings.license.state.unknown"), tone: "neutral" },
+      attention: code === "expiring" || code === "expired",
+    };
+  }
+
+  function documentsOf(c: RawRecord): CompanyDocument[] {
+    return (Array.isArray(c.documents) ? c.documents : [])
+      .map((x) => rawObj(x))
+      .filter((x): x is RawRecord => !!x)
+      .map((d, i) => {
+        const [type] = rawCode(d.type);
+        const typeKey = `company.settings.license.${type === "tourism_license" ? "tourism" : type === "commercial_registration" ? "cr" : ""}`;
+        return {
+          id: rawStr(d.id) || String(i),
+          label: rawStr(d.label) || (type && te(typeKey) ? t(typeKey) : type),
+          fileName: rawStr(d.file_name),
+          size: size(rawNum(d.size)),
+          url: rawStr(d.url),
+          status: statusOf(d.status),
+          uploadedAt: fmt(rawStr(d.uploaded_at)),
+        };
+      });
+  }
 
   const profile = computed<CompanyProfile | null>(() => {
     if (!request.data.value) return null;
-    const company = companyOf();
-    const trade = rawObj(company.trade_name) ?? rawObj(company.name);
-    const logo = rawObj(company.logo);
-    const bank = rawObj(company.bank_account) ?? rawObj(company.bank);
-    const iban = rawStr(bank?.iban_masked, bank?.iban);
-    const last4 = rawStr(bank?.iban_last4) || (iban ? iban.replace(/\s/g, "").slice(-4) : "");
+    const d = rawData(request.data.value);
+    const c = rawObj(d.company) ?? d;
+    const translations = rawObj(c.trade_name_translations) ?? rawObj(c.trade_name) ?? {};
+    const logo = rawObj(c.logo);
+    const cities = [...names(c.destinations), ...names(c.other_destinations)];
+    const city = rawText(rawObj(c.city)?.name, locale.value);
+    if (city && !cities.includes(city)) cities.unshift(city);
 
     return {
-      nameAr: rawStr(trade?.ar, company.name_ar, typeof company.trade_name === "string" ? company.trade_name : ""),
-      nameEn: rawStr(trade?.en, company.name_en),
-      email: rawStr(company.email),
-      phone: rawStr(company.phone),
-      cities: names(company.destination_cities ?? company.cities ?? company.destinations) || cityNames.value,
-      languages: names(company.languages),
-      bio: rawText(company.bio ?? company.description ?? company.about, locale.value),
-      logo: rawStr(typeof company.logo === "string" ? company.logo : "", logo?.url, company.logo_url),
-      licenses: licensesOf(company),
-      bank: bank
-        ? {
-            name: rawText(bank.bank_name ?? bank.name, locale.value),
-            holder: rawStr(bank.holder_name, bank.account_name),
-            iban: last4 ? `SA•• •••• •••• ${last4}` : "",
-            verified: bank.verified === true || VERIFIED.includes(rawCode(bank.status)[0]),
-          }
-        : null,
-      members: (Array.isArray(company.members) ? company.members : Array.isArray(company.team) ? company.team : [])
+      nameAr: rawStr(translations.ar, typeof c.trade_name === "string" ? c.trade_name : ""),
+      nameEn: rawStr(translations.en),
+      contactName: rawStr(c.contact_name),
+      jobTitle: rawStr(c.contact_job_title),
+      website: rawStr(c.website),
+      email: rawStr(c.email),
+      phone: rawStr(c.phone),
+      specialization: rawCode(c.specialization)[1],
+      cities: cities.join(sep()),
+      services: (names(c.service_options).length ? names(c.service_options) : names(c.services)).join(sep()),
+      taxNumber: rawStr(c.tax_number),
+      logo: rawStr(typeof c.logo === "string" ? c.logo : "", logo?.url, c.logo_url),
+      license: licenseOf(c),
+      documents: documentsOf(c),
+      members: (Array.isArray(c.members) ? c.members : Array.isArray(c.team) ? c.team : [])
         .map((x) => rawObj(x))
         .filter((x): x is RawRecord => !!x)
         .map((m) => ({
@@ -219,18 +190,18 @@ export function useCompanySettings() {
 
   const saving = ref(false);
 
+  /** Saves the editable fields; the answer is the profile itself, so the cache is replaced with it. */
   async function save(p: CompanyProfilePayload) {
     const body = new FormData();
-    body.append("trade_name[ar]", p.nameAr);
-    if (p.nameEn) body.append("trade_name[en]", p.nameEn);
-    body.append("email", p.email);
-    body.append("phone", p.phone);
-    body.append("bio", p.bio);
+    body.append("website", p.website);
+    body.append("contact_job_title", p.jobTitle);
     if (p.logo) body.append("logo", p.logo);
     saving.value = true;
     try {
-      await api("company/profile", { method: "POST", body });
-      await request.refresh();
+      const res = await api<unknown>("company/profile", { method: "POST", body });
+      const d = rawData(res);
+      if (d.trade_name != null || d.license != null || d.status != null) request.data.value = res;
+      else await request.refresh();
     } finally {
       saving.value = false;
     }

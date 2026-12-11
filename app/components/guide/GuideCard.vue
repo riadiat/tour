@@ -74,9 +74,6 @@ const localePath = useLocalePath();
 const { t } = useI18n();
 
 const ratingLabel = computed(() =>
-  t("home.guides.rating_label", {
-    rating: props.guide.rating,
-    count: props.guide.reviewsCount,
-  })
+  plural(t, "home.guides.rating_label", props.guide.reviewsCount ?? 0, { rating: props.guide.rating })
 );
 </script>

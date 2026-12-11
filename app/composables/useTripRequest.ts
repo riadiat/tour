@@ -14,9 +14,9 @@
  *  - Submit: `POST tours/trip-requests` 🔒 (guests get 401: login is required).
  *    It accepts our field names and maps them onto its own: `destination_id` →
  *    `city_id`, `date` → `date_from`, `date_mode: "flexible"` →
- *    `dates_flexible`. Flexible sends the month (`date` = its 1st day);
- *    "specific dates" sends the picked range as `date` / `date_from` +
- *    `date_to` with `date_mode: "specific"`. Also `budget_from/to` → `budget_min/max`, `name` →
+ *    `dates_flexible`. Flexible sends `month` ("2027-01", offer cycle
+ *    2026-12-10 §2.3); "specific dates" sends `date_from` + `date_to` with
+ *    `date_mode: "exact"` (which 422s without `date_from`). Also `budget_from/to` → `budget_min/max`, `name` →
  *    `contact_name`, `phone_code + phone` → `contact_phone`,
  *    `contact_channels[0]` → `contact_method`. `type` and `adults` are required.
  *    The response carries `reference` (= `code`) and `offers_deadline`.
@@ -108,7 +108,7 @@ const FIELD_ORDER: TripRequestField[] = [
 const API_FIELDS: Record<string, TripRequestField> = {
   type: "requestType",
   destination: "destination", destination_id: "destination", city_id: "destination",
-  date: "date", date_from: "dateFrom", date_to: "dateTo", date_mode: "date", dates_flexible: "date",
+  date: "date", month: "date", date_from: "dateFrom", date_to: "dateTo", date_mode: "date", dates_flexible: "date",
   adults: "adults", children: "children", duration: "duration",
   budget_from: "budgetFrom", budget_min: "budgetFrom", budget_to: "budgetTo", budget_max: "budgetTo",
   interests: "interests", services: "services", notes: "notes",
@@ -336,9 +336,7 @@ export function useTripRequest() {
           ? month + (ar.value ? " (مرن ± 3 أيام)" : " (flexible ± 3 days)")
           : "";
 
-    const people = ar.value
-      ? `${f.adults} بالغين · ${f.children} أطفال`
-      : `${f.adults} adults · ${f.children} children`;
+    const people = partyLabel(t, f.adults, f.children);
 
     let budget = "";
     if (f.budgetFrom !== "" && f.budgetTo !== "") {
@@ -516,12 +514,14 @@ export function useTripRequest() {
     return {
       type: f.requestType,
       destination_id: Number(f.destination),
+      // Exact dates need `date_from` (422 without it); a flexible request
+      // sends its month ("2027-01"), which alone makes it flexible.
       ...(f.dateMode === "specific"
         ? f.dateFrom
-          ? { date: f.dateFrom, date_from: f.dateFrom, date_to: f.dateTo || f.dateFrom, date_mode: "specific" }
+          ? { date_from: f.dateFrom, date_to: f.dateTo || f.dateFrom, date_mode: "exact" }
           : {}
         : f.date
-          ? { date: `${f.date}-01`, date_mode: "flexible" }
+          ? { month: f.date, date_mode: "flexible" }
           : {}),
       adults: f.adults,
       children: f.children,

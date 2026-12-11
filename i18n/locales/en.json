@@ -1,5 +1,10 @@
 {
   "brand": "Tour",
+  "count": {
+    "adults": "{n} adult | {n} adults",
+    "children": "{n} child | {n} children",
+    "people": "{n} person | {n} people"
+  },
   "seo": {
     "title": "Discover & book the best tours",
     "parent_org": "Riadiat",
@@ -520,7 +525,7 @@
       "role": "Tour guide",
       "role_m": "Tour guide",
       "role_f": "Tour guide",
-      "rating_label": "{rating} out of 5 based on {count} reviews"
+      "rating_label": "{rating} out of 5 based on {count} review | {rating} out of 5 based on {count} reviews"
     },
     "exhibitions": {
       "title": "Top exhibitions offered in tours",
@@ -850,7 +855,7 @@
       "type_private_hint": "Just your group · pick the guide",
       "type_note": "Private suits families, friends or solo travellers: you pick the date and the guide, and the price covers the whole group.",
       "per_group": "per group",
-      "private_limit": "A private tour takes up to {count} people",
+      "private_limit": "A private tour takes up to {count} person | A private tour takes up to {count} people",
       "guide_choose_other": "Choose another guide (private tour)",
       "gifts_title": "Tour gifts",
       "gifts_subtitle": "From local brands and artisans. Add them to your booking and collect them on tour day.",
@@ -864,7 +869,7 @@
       "guide_contact": "Contact the guide",
       "guide_license": "License no. {no}",
       "stop_includes": "Visit includes:",
-      "guide_reviews": "({count} reviews)",
+      "guide_reviews": "({count} review) | ({count} reviews)",
       "tab_overview": "Overview",
       "tab_details": "Details",
       "tab_reviews": "Reviews",
@@ -895,7 +900,7 @@
       "start_time": "Starts at {time}",
       "meeting_map": "Meeting point on the map",
       "reviews_title": "Traveller reviews",
-      "reviews_out_of": "out of {count} reviews",
+      "reviews_out_of": "out of {count} review | out of {count} reviews",
       "seats_value": "No seats left | {count} seat left | {count} seats left",
       "seats_unlimited": "Seats available",
       "faq_title": "Questions about this tour",
@@ -913,7 +918,7 @@
       "review_form": {
         "title": "Rate the service",
         "rating": "Your rating",
-        "stars": "{count} stars",
+        "stars": "{count} star | {count} stars",
         "comment": "Tell us about your experience (optional)",
         "submit": "Submit rating",
         "sending": "Sending…",
@@ -938,7 +943,7 @@
       "seo_title": "{name} · Guide profile",
       "seo_description": "Tour guide {name}'s profile: languages, specialties, tours and traveler reviews.",
       "job_title": "Tour guide",
-      "max_people": "Up to {count} people",
+      "max_people": "Up to {count} person | Up to {count} people",
       "people": "Number of people",
       "reviews_empty": "No reviews yet.",
       "reviews_more": "More reviews",
@@ -1184,6 +1189,7 @@
   },
   "profile": {
     "seo_title": "My account",
+    "next_trip_in": "Your next trip is today | Your next trip is in {n} day | Your next trip is in {n} days",
     "greeting": "Hi {name} 👋",
     "greeting_sub": "All your trips and requests in one place",
     "bookings_title": "My bookings",
@@ -1195,19 +1201,19 @@
     "compare_offers": "Compare offers",
     "help_title": "Need help?",
     "help_text": "The Jawla team replies within minutes, 8 AM – 11 PM.",
-    "help_cta": "Contact us on WhatsApp",
+    "help_cta": "Open a support ticket",
     "requests_title": "My custom requests",
     "requests_tabs": { "open": "Open", "accepted": "Accepted", "ended": "Ended" },
     "requests_empty_open": "You have no open custom requests.",
     "requests_empty_accepted": "You haven't accepted an offer yet.",
     "requests_empty_ended": "You have no expired or cancelled requests.",
-    "accept_total": "Total {total} for {n} people, nothing to pay now.",
+    "accept_total": "Total {total} for {n} person, nothing to pay now. | Total {total} for {n} people, nothing to pay now.",
     "offer": {
       "licensed": "Licensed",
       "per_person": "Price per person",
       "per_person_children": "Price per person (children included)",
       "total": "Total",
-      "total_for": "Total for {n} people",
+      "total_for": "Total for {n} person | Total for {n} people",
       "duration": "Duration",
       "valid_until": "Offer valid until",
       "program": "Programme",
@@ -1299,7 +1305,9 @@
       "help": "Help",
       "open_menu": "Open menu",
       "close_menu": "Close menu",
-      "menu_title": "Guide menu"
+      "menu_title": "Guide menu",
+      "custom_bookings": "Custom trips",
+      "offers": "My offers"
     },
     "stats": {
       "earnings": "This month's earnings (before platform fee)",
@@ -1309,7 +1317,7 @@
     },
     "next_tour": {
       "title": "Your next tour",
-      "travelers": "{n} travellers",
+      "travelers": "{n} traveller | {n} travellers",
       "meeting_point": "Meeting point: {place}",
       "live": "Live now"
     },
@@ -1339,7 +1347,7 @@
       "empty_declined": "You haven't declined any assignment",
       "no_match": "Nothing matches your search",
       "search": "Search by company or tour…",
-      "hours": "{n} hours",
+      "hours": "{n} hour | {n} hours",
       "your_fee": "Your fee",
       "deadline": "Reply closes {time}",
       "deadline_passed": "Reply window closed",
@@ -1385,9 +1393,11 @@
       "offers_soon": "Tracking the offers you've sent (sent, accepted and ended) is coming here soon.",
         "accepted": "No accepted offers yet",
         "closed": "No closed requests",
-        "all": "No requests yet"
+        "all": "No requests yet",
+        "declined": "No offers that weren't chosen",
+        "expired": "No expired offers"
       },
-      "filters": { "open": "Matching me", "offered": "My sent offers", "accepted": "Accepted", "closed": "Closed", "all": "All" },
+      "filters": { "open": "Matching me", "offered": "My sent offers", "accepted": "Accepted", "closed": "Closed", "all": "All", "declined": "Not chosen", "expired": "Expired" },
       "kpi": { "matched": "Requests matching you", "sent": "Offers sent", "accepted": "Offers accepted", "win_rate": "Win rate" },
       "col": {
         "request": "Request",
@@ -1404,19 +1414,25 @@
         "meeting_point": "Meeting point",
         "duration": "Duration",
         "deadline": "Offers close",
-        "notes": "Client notes"
+        "notes": "Client notes",
+        "reference": "Request no.",
+        "services": "Requested services",
+        "contact_method": "Preferred contact",
+        "offers_count": "Offers received",
+        "idea": "Trip idea"
       },
-      "state": { "open": "Open", "offered": "Offer sent", "accepted": "Offer accepted", "closed": "Closed" },
+      "state": { "open": "Open", "offered": "Offer sent", "accepted": "Offer accepted", "closed": "Closed", "declined": "Not chosen", "expired": "Expired" },
       "notice": {
         "offered": "You've sent an offer on this request. We'll let you know if the client accepts it.",
         "accepted": "The client accepted your offer. You'll find the booking in your tours.",
-        "closed": "This request has closed and no longer takes offers."
+        "closed": "This request has closed and no longer takes offers.",
+        "declined": "The client chose another offer on this request.",
+        "expired": "This request, or your offer on it, has expired."
       },
-      "left_hours": "{n}h left",
+      "left_minutes": "{n} minute left | {n} minutes left",
+      "left_hours": "{n} hour left | {n} hours left",
       "left_day": "1 day left",
-      "left_days": "{n} days left",
-      "people": "{n} people",
-      "party": "{adults} adults · {children} children",
+      "left_days": "{n} day left | {n} days left",
       "flexible": "(flexible ± 3 days)",
       "from": "from {v}",
       "up_to": "up to {v}",
@@ -1424,12 +1440,13 @@
       "new_client": "New client",
       "send_offer": "Send offer",
       "view": "View request",
-      "showing": "Showing {shown} of {total} requests",
-      "showing_matched": "Showing {shown} of {total} matched requests",
+      "showing": "Showing {shown} of {total} request | Showing {shown} of {total} requests",
+      "showing_matched": "Showing {shown} of {total} matched request | Showing {shown} of {total} matched requests",
       "prev": "Previous",
       "next": "Next",
       "back": "Back to client requests",
-      "duration_days": "{n} days | {n} day | {n} days"
+      "duration_days": "{n} days | {n} day | {n} days",
+      "my_total": "Your offer: {total}"
     },
     "reviews": {
       "title": "My reviews",
@@ -1451,7 +1468,7 @@
       "search": "Search by tour name or city…",
       "no_results": "No tours match your search",
       "untitled": "Untitled tour",
-      "hours": "{n} hours",
+      "hours": "{n} hour | {n} hours",
       "kind_own": "My private tour",
       "kind_company": "Company tour",
       "filters": { "all": "All", "own": "My private tours", "company": "With companies", "drafts": "Drafts" },
@@ -1473,7 +1490,7 @@
       },
       "status": { "published": "Published", "accepted": "Accepted assignment", "pending": "Under review", "draft": "Draft", "paused": "Paused" },
       "action": { "edit": "Edit", "details": "Details", "complete": "Complete", "activate": "Activate" },
-      "showing": "Showing {shown} of {total} tours",
+      "showing": "Showing {shown} of {total} tour | Showing {shown} of {total} tours",
       "prev": "Previous",
       "next": "Next"
     },
@@ -1493,7 +1510,7 @@
       "add_stop": "Add a stop",
       "remove_stop": "Remove stop",
       "commission": "Platform fee {n}%",
-      "valid": "Your offer stays open for {n} hours",
+      "valid": "Your offer stays open for {n} hour | Your offer stays open for {n} hours",
       "total": "Total for the group: {total}",
       "submit": "Send offer",
       "submitting": "Sending…",
@@ -1635,6 +1652,9 @@
         "bio": "Short bio shown on your profile",
         "job_title": "Job title",
         "job_title_ph": "e.g. Licensed tour guide · Heritage specialist",
+        "gender": "Gender",
+        "gender_female": "Female",
+        "gender_male": "Male",
         "coverage": "Coverage cities",
         "coverage_hint": "Cities where you run tours and take requests",
         "locked_note": "Name, email, phone and experience are tied to your account and can't be edited here. Licence and ID numbers are reviewed by the Jawlat team."
@@ -1647,7 +1667,7 @@
         "empty": "No license or certificates on your account.",
         "note": "Your license number shows on your public profile, and assignments need a valid license.",
         "default_title": "Tour guide license",
-        "warn_days": "Your license expires in {n} days ({date}).",
+        "warn_days": "Your license expires in {n} day ({date}). | Your license expires in {n} days ({date}).",
         "warn_today": "Your license expires today.",
         "warn_expired": "Your license has expired; you can't take assignments without a valid license.",
         "warn_cta": "Contact support to renew it",
@@ -1689,6 +1709,7 @@
         "showPhone": "Show my mobile number to clients"
       },
       "errors": {
+        "gender": "Choose a gender",
         "name": "Enter your full name",
         "display_name": "Enter the name clients will see",
         "email": "Enter a valid email",
@@ -1826,47 +1847,6 @@
         "chat": "Live chat",
         "chat_desc": "Average reply in 5 minutes",
         "email": "Email"
-      },
-      "tickets": {
-        "title": "My tickets",
-        "empty": "You have no support tickets.",
-        "load_error": "Couldn't load your tickets.",
-        "status": { "open": "Open", "pending": "In progress", "closed": "Closed" }
-      },
-      "ticket": {
-        "title": "Open a support ticket",
-        "department": "Department",
-        "department_ph": "Choose a department",
-        "issue_type": "Issue type",
-        "issue_type_ph": "Choose the issue type",
-        "lookups_error": "Couldn't load the departments. Close this window and try again.",
-        "message": "Details",
-        "attach": "Attach a file",
-        "attach_hint": "Optional · up to {n} files",
-        "remove_file": "Remove {name}",
-        "send": "Send",
-        "sending": "Sending…",
-        "sent": "Your ticket was received. We'll get back to you soon. Follow it under “My tickets”.",
-        "error": "Couldn't send your ticket. Please try again.",
-        "cancel": "Cancel",
-        "done": "Close",
-        "errors": {
-          "department": "Choose a department",
-          "issue_type": "Choose the issue type",
-          "message": "Enter the details (at least 3 characters)",
-          "too_long": "The details are too long"
-        }
-      },
-      "thread": {
-        "title": "Support ticket",
-        "load_error": "Couldn't load this ticket.",
-        "support": "Support team",
-        "you": "You",
-        "empty": "No messages in this ticket.",
-        "reply": "Your reply",
-        "send": "Send reply",
-        "reply_error": "Couldn't send your reply. Please try again.",
-        "closed": "This ticket is closed. Open a new one if you need help."
       }
     },
     "soon": {
@@ -1975,7 +1955,8 @@
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "platform": "Part of the Riadiat platform",
-    "copyright": "© {year} Jolat · by Riadiat"
+    "copyright": "© {year} Jolat · by Riadiat",
+    "cr_number": "Commercial Registration No.: {number}"
   },
   "legal": {
     "common": {
@@ -2633,7 +2614,7 @@
     "featured": {
       "title": "Featured local experiences",
       "subtitle": "Known names, limited seats. Found only on Jawla",
-      "seats": "Only {count} seats"
+      "seats": "Only {count} seat | Only {count} seats"
     },
     "all_types": "All",
     "free": "Free"
@@ -2655,7 +2636,21 @@
       "reviews": "Reviews",
       "payments": "Payments",
       "settings": "Settings",
-      "help": "Help"
+      "help": "Help",
+      "offers": "My offers",
+      "custom_bookings": "Custom trips"
+    },
+    "pending": {
+      "title": "Your company application is under review",
+      "rejected_title": "Your company application wasn't approved",
+      "reference": "Request no.:",
+      "reason": "Reason: {reason}",
+      "body": "You can review your company profile and add your bank account now. The rest of the dashboard opens once the application is approved.",
+      "rejected_body": "Edit your application and send it for review again.",
+      "edit": "Edit application",
+      "view_status": "Track application",
+      "locked_title": "This screen opens once your company is approved",
+      "locked_body": "We're reviewing your application. Meanwhile, open Settings to review your company profile and add your bank account."
     },
     "soon": {
       "title": "Coming soon",
@@ -2685,12 +2680,19 @@
         "open": "Open requests"
       },
       "search": "Search by request number or destination",
-      "hours_left": "{count}h left",
+      "hours_left": "{count} hour left | {count} hours left",
       "send_offer": "Send offer",
       "empty": "No requests match your search.",
-      "note": "You see open requests in your destination cities and requests with no city. A request leaves this list once you've sent your offer; the customer is notified right away.",
-      "none": "No open requests right now.",
-      "people": "{count} people",
+      "note": "You see open requests in your company's city, its destination cities, and requests with no city. Once you send an offer the request moves to the “Offered” tab and the customer is notified right away.",
+      "none": { "open": "No new requests in your cities right now.", "offered": "No offers waiting for a customer's answer.", "accepted": "None of your offers has been accepted yet.", "expired": "No expired requests." },
+      "city_filter": "City",
+      "all_cities": "All cities",
+      "license_expired": "Your company licence has expired, so you can't send new offers. Renew it from Settings or through support.",
+      "cannot_operate": "Your account can't send offers right now: the company isn't approved or its licence has expired.",
+      "my_total": "Your offer: {total}",
+      "offers_count": "1 offer on this request | {n} offers on this request",
+      "not_found": "This request isn't available to you: it may be in a city you don't cover, or it closed before you offered.",
+      "privacy": "The customer's name, number and email aren't shared before booking.",
       "any_destination": "Any destination",
       "flexible_dates": "Flexible dates",
       "budget_range": "SAR {min}–{max} per person",
@@ -2698,14 +2700,14 @@
       "budget_open": "Open budget",
       "match": "{value}% match",
       "details": "Details",
-      "filters": { "all": "All", "new": "New", "offered": "Offered", "accepted": "Accepted", "closed": "Closed" },
-      "state": { "open": "Open", "offered": "Offer sent", "accepted": "Offer accepted", "closed": "Closed" },
-      "left_hours": "{n} h left",
-      "left_days": "{n} days left",
-      "party": "{adults} adults · {children} children",
-      "col": { "reference": "Request no.", "destination": "Destination", "type": "Type", "people": "People", "dates": "Dates", "budget": "Budget", "deadline": "Offer deadline" },
-      "f": { "services": "Requested services", "interests": "Interests", "idea": "Trip idea", "notes": "Customer notes" },
-      "notice": { "new": "This request isn't open to offers from your account right now.", "offered": "You've sent an offer on this request. We'll let you know if the customer accepts it.", "accepted": "The customer accepted your offer.", "closed": "This request is closed and no longer takes offers." }
+      "filters": { "open": "New", "offered": "Offered", "accepted": "Accepted", "expired": "Expired" },
+      "state": { "open": "Open", "offered": "Awaiting the customer", "accepted": "Offer accepted", "expired": "Expired" },
+      "left_minutes": "{n} minute left | {n} minutes left",
+      "left_hours": "{n} hour left | {n} hours left",
+      "left_days": "{n} day left | {n} days left",
+      "col": { "reference": "Request no.", "destination": "Destination", "type": "Type", "people": "People", "dates": "Dates", "budget": "Budget", "deadline": "Status & deadline" },
+      "f": { "services": "Requested services", "interests": "Interests", "idea": "Trip idea", "notes": "Customer notes", "duration": "Trip length", "contact": "Preferred contact method", "offers_count": "Offers so far" },
+      "notice": { "open": "This request isn't open to offers from your account right now.", "offered": "You've sent an offer on this request. We'll let you know if the customer accepts it.", "accepted": "The customer accepted your offer. The Jawlat team will arrange the deposit and booking with them.", "expired": "This request has ended: your offer wasn't chosen, or the deadline passed." }
     },
     "offer": {
       "title": "Create offer: {title}",
@@ -2772,6 +2774,18 @@
       "services_label": "Services",
       "stay_label": "Accommodation",
       "sent": "Your offer was sent to the customer."
+    },
+    "offers": {
+      "title": "My offers",
+      "subtitle": "Every offer you sent on customer requests, newest first.",
+      "mine": "Your offer",
+      "empty": "No offers in this tab.",
+      "note": "When an offer is accepted you get a notification and an email, and the Jawlat team arranges the deposit and booking with the customer.",
+      "accepted_note": "The customer accepted your offer. The Jawlat team will arrange the deposit and booking with them.",
+      "days": "1 day | {n} days",
+      "filters": { "all": "All", "sent": "Awaiting reply", "accepted": "Accepted", "declined": "Not chosen", "expired": "Expired" },
+      "progress": { "sent": "Awaiting the customer", "accepted": "Accepted", "declined": "Not chosen", "expired": "Expired" },
+      "col": { "request": "Request", "trip": "Trip", "price": "Price per person", "total": "Total", "progress": "Status", "valid_until": "Valid until", "sent_at": "Sent on" }
     },
     "booking": {
       "steps_label": "Booking stages",
@@ -2917,7 +2931,11 @@
       "subtitle": "{from} – {to} · by booking date",
       "by_month": "By month",
       "top_tours": "Top tours",
-      "empty": "No bookings in this period."
+      "empty": "No data for this period.",
+      "from": "From",
+      "to": "To",
+      "reset": "Last 6 months",
+      "month_bookings": "Bookings: {n}"
     },
     "listing": {
       "crumb": "Add tour or experience",
@@ -3066,7 +3084,7 @@
       "calendar": "Calendar",
       "no_upcoming": "No upcoming tours yet.",
       "guide": "Guide: {name}",
-      "people": "{n} travelers",
+      "people": "{n} traveler | {n} travelers",
       "actions": {
         "title": "Bookings that need action",
         "all": "All bookings",
@@ -3101,8 +3119,8 @@
       "edit": "Edit",
       "stats_link": "Stats",
       "note": "Every new tour, and any change to price or program, is reviewed by the Jawlat team before it goes live (within 48 hours).",
-      "days": "{n} days",
-      "hours": "{n} hours",
+      "days": "{n} day | {n} days",
+      "hours": "{n} hour | {n} hours",
       "types": { "tour": "Tour", "trip": "Trip", "experience": "Experience" },
       "status": { "published": "Published", "pending": "In review", "draft": "Draft", "paused": "Paused" },
       "stats": { "published": "Published", "pending": "In review", "draft": "Drafts", "occupancy": "Average occupancy" },
@@ -3254,19 +3272,29 @@
         "phone": "Mobile number",
         "cities": "Cities you operate in",
         "languages": "Languages",
-        "bio": "Bio shown to customers"
+        "bio": "Bio shown to customers",
+        "website": "Website",
+        "job_title": "Contact person's job title",
+        "contact": "Contact person",
+        "specialization": "Specialization",
+        "services": "Services",
+        "tax_number": "VAT number"
       },
       "via_support": "Changed through support.",
       "upload_doc": "Upload document",
       "no_licenses": "No documents on file.",
       "renew": "Renew",
       "view": "View",
+      "uploaded_at": "Uploaded {date}",
+      "links_refreshed": "File links refreshed. Press “View” again.",
+      "readonly_note": "Name, contact details, cities and services are changed through support.",
       "license_note": "Your licence number is shown to customers on every tour page, as the Ministry of Tourism requires.",
       "license": {
         "verified": "Verified",
+        "state": { "valid": "Valid", "expiring": "Expiring soon", "expired": "Expired", "unknown": "No expiry date", "approved": "Approved", "pending": "In review", "under_review": "In review", "rejected": "Rejected" },
         "pending": "In review",
         "expired": "Expired",
-        "expires_in": "Licence expires in {n} days",
+        "expires_in": "Licence expires in {n} day | Licence expires in {n} days",
         "number": "No. {n}",
         "valid_until": "valid until {date}",
         "expired_on": "expired on {date}",
@@ -3274,6 +3302,22 @@
         "cr": "Commercial registration"
       },
       "bank_holder": "In the name of {name}",
+      "bank": {
+        "bank": "Bank",
+        "bank_placeholder": "Choose a bank",
+        "iban": "IBAN",
+        "iban_hint": "SA followed by 22 digits",
+        "holder": "Account holder name",
+        "save": "Save account",
+        "saved": "Bank account saved.",
+        "edit": "Change account",
+        "soon": "Adding a bank account is coming soon.",
+        "errors": {
+          "bank": "Choose a bank",
+          "iban": "Enter a valid Saudi IBAN: SA followed by 22 digits",
+          "holder": "Enter the account holder's name (3 to 150 characters)"
+        }
+      },
       "no_bank": "No bank account added yet.",
       "payout_note": "Payouts are sent 48 hours after each trip ends.",
       "invite": "Invite member",
@@ -3287,11 +3331,13 @@
         "marketing": "Marketing messages from Jawlat"
       },
       "notify_soon": "Choosing your notifications is coming soon.",
+      "notify_offer_accepted": "You're always notified when a customer accepts your offer.",
       "errors": {
         "name": "Enter the company name",
         "email": "Enter a valid email",
         "phone": "Enter a valid mobile number",
-        "bio": "The bio is too long. Keep it under 600 characters"
+        "bio": "The bio is too long. Keep it under 600 characters",
+        "website": "Enter a valid link starting with https://"
       }
     },
     "help": {
@@ -3317,6 +3363,119 @@
           "team": { "q": "How do I add my team members?", "a": "For now, members and their permissions are added through support. Open a ticket with the member's name, email and role." }
         }
       }
+    }
+  },
+  "support": {
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "status": {
+      "all": "All",
+      "open": "Open",
+      "pending": "Awaiting support",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "contact": { "in_app": "In the app", "email": "Email", "whatsapp": "WhatsApp" },
+    "visitor": {
+      "title": "Help & support",
+      "subtitle": "Open a ticket about a booking, a request or your account, and follow the Jawlat team's replies here."
+    },
+    "tickets": {
+      "title": "My tickets",
+      "new": "New ticket",
+      "unread": "{n} new replies",
+      "new_reply": "New reply",
+      "filter_label": "Filter tickets by status",
+      "search_label": "Search your tickets",
+      "search": "Ticket number or a word from the subject…",
+      "empty": "You have no support tickets.",
+      "empty_filtered": "No tickets match your selection.",
+      "load_error": "Couldn't load your tickets.",
+      "pages": "Ticket pages",
+      "prev": "Previous",
+      "next": "Next",
+      "page_of": "{page} of {total}"
+    },
+    "new": {
+      "title": "Open a support ticket",
+      "category": "Category",
+      "category_ph": "Choose a category",
+      "issue_type": "Issue type",
+      "issue_type_ph": "Choose the issue type",
+      "issue_type_first": "Choose a category first",
+      "lookups_error": "Couldn't load the categories.",
+      "related": {
+        "booking": "Booking concerned",
+        "trip_request": "Trip request concerned",
+        "tour": "Tour concerned",
+        "other": "Item concerned",
+        "search": "Search by reference or title…",
+        "choose": "Choose from the list",
+        "none": "Your account has nothing for this category. Pick another one, such as “Other”.",
+        "no_match": "Nothing matches your search.",
+        "load_error": "Couldn't load the list. Change the category or try again."
+      },
+      "subject": "Subject",
+      "subject_ph": "Sum up the issue in one line",
+      "message": "Details",
+      "message_ph": "Describe the issue and what you've tried",
+      "contact": "How should we reach you?",
+      "send": "Send ticket",
+      "sent": "Your ticket was received. We'll get back to you soon. Follow it under “My tickets”.",
+      "error": "Couldn't send your ticket. Please try again.",
+      "errors": {
+        "category": "Choose a category",
+        "issue_type": "Choose the issue type",
+        "related": "Choose the item concerned",
+        "subject": "The subject must be {min}–{max} characters",
+        "message": "The details must be {min}–{max} characters",
+        "contact": "Choose how we should contact you"
+      }
+    },
+    "files": {
+      "attach": "Attach a file",
+      "hint": "Optional · up to {n} files, {mb}MB each · JPG, PNG, WEBP or PDF",
+      "remove": "Remove {name}",
+      "bad_type": "Unsupported type: {names}.",
+      "too_big": "Larger than {mb}MB: {names}.",
+      "too_many": "The limit is {n} files."
+    },
+    "thread": {
+      "title": "Support ticket",
+      "load_error": "Couldn't load this ticket.",
+      "not_found": "This ticket isn't in your account.",
+      "category": "Category",
+      "related": "About",
+      "support": "Jawlat team",
+      "you": "You",
+      "empty": "No messages in this ticket.",
+      "attachment": "Attachment",
+      "links_refreshed": "Attachment links were refreshed. Open the file again.",
+      "reply": "Your reply",
+      "send": "Send reply",
+      "reply_error": "Couldn't send your reply. Please try again.",
+      "close_ticket": "Close ticket",
+      "closed": "This ticket is closed.",
+      "closed_on": "This ticket was closed on {date}.",
+      "reopen_hint": "You can reopen it within 7 days of closing.",
+      "new_hint": "Open a new ticket if you need help.",
+      "reopen": "Reopen ticket"
+    },
+    "rating": {
+      "title": "How was our support?",
+      "score": "{n} of 5",
+      "comment": "Comment (optional)",
+      "send": "Send rating",
+      "yours": "Your rating"
+    },
+    "errors": {
+      "generic": "Couldn't complete that. Please try again.",
+      "rate_limited_s": "Too many requests. Try again in {n} seconds.",
+      "rate_limited_m": "Too many requests. Try again in {n} minute. | Too many requests. Try again in {n} minutes.",
+      "ticket_closed": "This ticket is closed. Reopen it to reply.",
+      "reopen_window_passed": "It's been more than 7 days since it closed. Open a new ticket.",
+      "ticket_not_closed": "You can rate a ticket once it's closed.",
+      "already_rated": "You've already rated this ticket."
     }
   },
   "exhibitions": {
@@ -3466,5 +3625,124 @@
       "title": "Something went wrong",
       "body": "Sorry, an error occurred while loading the page. Please try again."
     }
+  },
+  "license": {
+    "renew": "Renew licence",
+    "resubmit": "Send a new renewal request",
+    "renewal_title": "Renewal request",
+    "number": "No. {n}",
+    "until": "until {date}",
+    "pending_note": "Your request is under review. Your current licence stays valid until the new one is approved.",
+    "rejected_note": "The renewal was rejected. Send a new request with the correct details.",
+    "rejected_reason": "The renewal was rejected: {reason}",
+    "sent": "We received your renewal request. You'll be notified once it's reviewed.",
+    "dialog_title": "Renew licence",
+    "dialog_note": "Enter the new licence's details and upload a copy. Your current licence stays valid until we approve the new one.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "f": { "number": "New licence number", "expires_at": "Expiry date", "file": "Licence copy", "file_formats": "PDF, JPG or PNG up to 5 MB" },
+    "state": { "valid": "Valid", "expiring": "Expiring soon", "expired": "Expired", "unknown": "Not set" },
+    "renewal_state": { "pending": "Under review", "approved": "Approved", "rejected": "Rejected" },
+    "errors": {
+      "number": "Enter the licence number",
+      "expires_at": "Pick an expiry date after today",
+      "file_required": "Upload a copy of the licence",
+      "file_size": "The file is larger than 5 MB",
+      "file_type": "The file must be a PDF, JPG or PNG",
+      "renewal_pending": "A renewal request is already under review. Wait for its result first.",
+      "generic": "Couldn't send the request. Please try again."
+    }
+  },
+  "cycle": {
+    "my_offer": "Your offer",
+    "view_bookings": "My custom trips",
+    "valid_default": "Left empty, the offer stays valid for 48 hours",
+    "renew_license": "Renew your licence",
+    "month_pending": "{month} (day set on confirmation)",
+    "free_cancellation": "Free cancellation up to {n} day before | Free cancellation up to {n} days before",
+    "trip_to": "Trip to {city}",
+    "custom_trip": "Custom trip",
+    "from_request": "from request",
+    "offer_status": { "sent": "Awaiting the client", "accepted": "Accepted", "declined": "Not chosen", "expired": "Expired" },
+    "booking_status": { "awaiting_deposit": "Awaiting deposit", "confirmed": "Confirmed", "completed": "Completed", "cancelled": "Cancelled" },
+    "errors": {
+      "license_expired": "Your licence has expired. You can't send offers until you renew it.",
+      "max_items": "At most {n} items",
+      "cancel_days": "Enter a number of days from 0 to 60",
+      "valid_until": "Pick a date from today up to 30 days ahead",
+      "child_price": "The child price can't exceed the adult price",
+      "too_many": "Too many offers in a minute. Try again shortly.",
+      "cannot_cancel": "The deposit is confirmed; cancel through support."
+    },
+    "bookings_title": "Custom trips",
+    "bookings_subtitle": "Trips created when a client accepted your offer. Our team confirms the deposit and sets the day and meeting point.",
+    "booking_title": "Custom trip",
+    "tabs": { "all": "All", "awaiting_deposit": "Awaiting deposit", "confirmed": "Confirmed", "completed": "Completed", "cancelled": "Cancelled" },
+    "empty": {
+      "all": "No custom trips yet. They show up here when a client accepts your offer.",
+      "awaiting_deposit": "No trips awaiting a deposit",
+      "confirmed": "No confirmed trips",
+      "completed": "No completed trips",
+      "cancelled": "No cancelled trips"
+    },
+    "not_found": "We couldn't find this trip",
+    "back": "Back to custom trips",
+    "f": {
+      "city": "City",
+      "dates": "Date",
+      "travelers": "Travellers",
+      "meeting_point": "Meeting point",
+      "provider": "Provider",
+      "customer": "Client",
+      "phone": "Phone",
+      "deposit": "Deposit",
+      "deposit_paid_at": "Deposit paid on"
+    },
+    "next": {
+      "provider": {
+        "awaiting_deposit": "Awaiting the client's deposit. Their full name and phone appear once our team confirms it.",
+        "confirmed": "Deposit confirmed. Contact the client to arrange the trip details."
+      },
+      "customer": {
+        "awaiting_deposit": "Our team will contact you to arrange the deposit. You can cancel until it's paid.",
+        "confirmed": "Your trip is confirmed. To cancel or change it, contact support."
+      }
+    },
+    "open_booking": "Trip {code}",
+    "my_trips_title": "My custom trips",
+    "my_trips_note": "Every offer you accept becomes a custom trip here, confirmed once our team receives the deposit.",
+    "my_tabs": { "upcoming": "Upcoming", "past": "Past", "cancelled": "Cancelled" },
+    "my_empty": {
+      "upcoming": "No upcoming custom trips",
+      "past": "No past custom trips",
+      "cancelled": "No cancelled custom trips"
+    },
+    "load_error": "Couldn't load your custom trips.",
+    "cancel": "Cancel trip",
+    "cancel_reason": "Reason (optional)",
+    "cancel_confirm": "Confirm cancellation",
+    "cancelling": "Cancelling…",
+    "keep": "Keep it"
+  },
+  "accessibility": {
+    "button": "Accessibility",
+    "open_panel": "Open accessibility panel",
+    "title": "Accessibility",
+    "active": "On",
+    "reset": "Reset",
+    "reset_all": "Reset all settings",
+    "font_scale": "Text size",
+    "font_scale_hint": "Make text larger or smaller on every page.",
+    "font_increase": "Increase text size",
+    "font_decrease": "Decrease text size",
+    "high_contrast": "High contrast",
+    "high_contrast_hint": "Darker text and borders for clearer reading.",
+    "readable_text": "Readable text",
+    "readable_text_hint": "Wider letter, word and line spacing, which helps readers with dyslexia.",
+    "highlight_links": "Highlight links and buttons",
+    "highlight_links_hint": "Underline every link and outline every button.",
+    "reduce_motion": "Stop motion",
+    "reduce_motion_hint": "Turn off animations, effects and auto-playing slideshows."
   }
 }

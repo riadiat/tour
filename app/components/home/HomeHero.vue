@@ -512,18 +512,16 @@ function onSearch() {
   navigateTo({ path: localePath("/tours"), query });
 }
 
-// Autoplay, disabled when the user prefers reduced motion.
-const reduceMotion = ref(false);
-onMounted(() => {
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  reduceMotion.value = mq.matches;
-  const onChange = (e: MediaQueryListEvent) => (reduceMotion.value = e.matches);
-  mq.addEventListener("change", onChange);
-  onBeforeUnmount(() => mq.removeEventListener("change", onChange));
+// Autoplay, stopped while the visitor prefers reduced motion (OS setting or
+// the accessibility panel). Swiper ignores later changes to the `autoplay`
+// prop, so the running instance is started and stopped directly.
+const autoplay = { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true };
+const reduceMotion = useReducedMotion();
+watch([reduceMotion, swiperInstance], ([reduce, swiper]) => {
+  if (!swiper?.autoplay) return;
+  if (reduce) swiper.autoplay.stop();
+  else if (!swiper.autoplay.running) swiper.autoplay.start();
 });
-const autoplay = computed(() =>
-  reduceMotion.value ? false : { delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }
-);
 </script>
 
 <style scoped>

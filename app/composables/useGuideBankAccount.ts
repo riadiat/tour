@@ -49,18 +49,43 @@ function toAccount(res: unknown): GuideBankAccount | null {
   const bank = obj(d.bank);
   const iban = str(d.iban);
   if (!iban) return null;
-  return { bankId: str(bank?.id, d.bank_id), bankName: str(bank?.name, d.bank_name), iban, holderName: str(d.holder_name) };
+  return {
+    bankId: str(bank?.id, d.bank_id),
+    bankName: str(bank?.name, d.bank_name),
+    iban,
+    holderName: str(d.holder_name, d.account_name),
+  };
 }
 
+/** The guide's account (tours/guide/bank-account). */
 export function useGuideBankAccount() {
+  return useBankAccount("tours/guide/bank-account", "guide-bank-account", () =>
+    clearNuxtData((key) => key.startsWith("guide-payouts-"))
+  );
+}
+
+/**
+ * The company's account (company/bank-account, company-cycle doc §5): same
+ * service and rules as the guide's; opens before approval too. PUT takes
+ * `account_name` (or `holder_name`), 3–150 characters.
+ */
+export function useCompanyBankAccount() {
+  return useBankAccount("company/bank-account", "company-bank-account");
+}
+
+/**
+ * GET/PUT one bank-account endpoint. `holder_name` and `account_name` are
+ * both sent: each endpoint reads the name it knows.
+ */
+export function useBankAccount(endpoint: string, key: string, onSaved?: () => void) {
   const api = useApi();
   const { locale } = useI18n();
 
   const request = useAsyncData(
-    "guide-bank-account",
+    key,
     async () => {
       try {
-        return { available: true, account: toAccount(await api<unknown>("tours/guide/bank-account")) };
+        return { available: true, account: toAccount(await api<unknown>(endpoint)) };
       } catch (e) {
         if (parseAuthError(e).status === 404) return { available: false, account: null };
         throw e;
@@ -87,15 +112,16 @@ export function useGuideBankAccount() {
   async function save(p: { bankId: string; iban: string; holderName: string }) {
     saving.value = true;
     try {
-      const res = await api<unknown>("tours/guide/bank-account", {
+      const name = p.holderName.trim();
+      const res = await api<unknown>(endpoint, {
         method: "PUT",
-        body: { bank_id: Number(p.bankId), iban: normalizeIban(p.iban), holder_name: p.holderName.trim() },
+        body: { bank_id: Number(p.bankId), iban: normalizeIban(p.iban), holder_name: name, account_name: name },
       });
       const saved = toAccount(res);
       if (saved) request.data.value = { available: true, account: saved };
       else await request.refresh();
-      // The payouts card reads `has_bank_account`.
-      clearNuxtData((key) => key.startsWith("guide-payouts-"));
+      // e.g. the guide's payouts card reads `has_bank_account`.
+      onSaved?.();
     } finally {
       saving.value = false;
     }

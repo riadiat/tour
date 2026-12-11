@@ -2,7 +2,11 @@
   <div
     class="flex flex-col items-center gap-4 text-center text-meta text-footer-muted lg:flex-row lg:justify-between lg:text-start"
   >
-    <p>{{ t("footer.copyright", { year }) }}</p>
+    <p>
+      {{ t("footer.copyright", { year }) }}
+      <span aria-hidden="true" class="mx-1.5">·</span>
+      {{ t("footer.cr_number", { number: "1010457094" }) }}
+    </p>
 
     <ul class="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-2">
       <li>

@@ -136,7 +136,7 @@
     <p v-if="atSeatLimit" class="mt-2 text-start text-xs font-semibold text-accent-deep">
       {{
         isPrivate
-          ? t("tours.detail.private_limit", { count: maxTravelers })
+          ? plural(t, "tours.detail.private_limit", maxTravelers)
           : t("tours.detail.seat_limit", { count: maxTravelers }, maxTravelers)
       }}
     </p>

@@ -64,74 +64,12 @@
         </form>
 
         <!-- Notifications -->
-        <div ref="alertsRef" class="relative">
-          <button
-            type="button"
-            :aria-label="t('guide.notifications')"
-            :aria-expanded="openMenu === 'alerts'"
-            aria-haspopup="true"
-            class="relative grid size-10 place-items-center rounded-full border border-border bg-bg text-fg-muted transition hover:text-primary-deep"
-            @click="toggle('alerts')"
-          >
-            <AppIcon :path="mdiBellOutline" :size="20" />
-            <!-- Only when the API reported unread notifications. -->
-            <span
-              v-if="unreadCount"
-              class="absolute end-1.5 top-1.5 size-2 rounded-full bg-accent ring-2 ring-surface"
-            />
-            <span v-if="unreadCount" class="sr-only">{{ t("guide.alerts.unread_count", { n: unreadCount }) }}</span>
-          </button>
-
-          <div
-            v-if="openMenu === 'alerts'"
-            class="absolute end-0 top-full z-50 mt-2 flex max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-surface border border-border bg-surface shadow-dropdown"
-          >
-            <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-              <p class="font-bold text-fg">{{ t("guide.alerts.title") }}</p>
-              <button
-                v-if="unreadCount"
-                type="button"
-                class="text-xs font-semibold text-primary-deep hover:underline"
-                @click="markAllRead"
-              >
-                {{ t("guide.alerts.mark_all") }}
-              </button>
-            </div>
-
-            <div class="min-h-0 flex-1 overflow-y-auto">
-              <p v-if="alertsPending && !alertsLoaded" class="px-4 py-8 text-center text-sm text-fg-muted">
-                {{ t("guide.loading") }}
-              </p>
-              <p v-else-if="alertsError && !alertsLoaded" class="px-4 py-8 text-center text-sm text-fg-muted" role="alert">
-                {{ t("guide.alerts.load_error") }}
-              </p>
-              <p v-else-if="!notifications.length" class="px-4 py-8 text-center text-sm text-fg-muted">
-                {{ t("guide.alerts.empty") }}
-              </p>
-              <ul v-else class="divide-y divide-border">
-                <li v-for="n in notifications" :key="n.id">
-                  <button
-                    type="button"
-                    class="flex w-full items-start gap-3 px-4 py-3 text-start transition hover:bg-bg"
-                    :class="n.read ? '' : 'bg-primary/5'"
-                    @click="markRead(n.id)"
-                  >
-                    <span
-                      class="mt-1.5 size-2 shrink-0 rounded-full"
-                      :class="n.read ? 'bg-transparent' : 'bg-accent'"
-                      :aria-label="n.read ? undefined : t('guide.alerts.unread')"
-                    />
-                    <span class="flex min-w-0 flex-col gap-0.5">
-                      <span v-if="n.title" class="text-sm font-semibold text-fg">{{ n.title }}</span>
-                      <span v-if="n.message" class="text-sm text-fg-muted">{{ n.message }}</span>
-                      <span v-if="n.createdAt" class="text-xs text-fg-muted">{{ when(n.createdAt) }}</span>
-                    </span>
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        <NotificationsBell
+          ref="bellRef"
+          :label="t('guide.notifications')"
+          help-path="/guide/help"
+          @open="openMenu = null"
+        />
 
         <!-- Account menu -->
         <div ref="accountRef" class="relative">
@@ -195,7 +133,6 @@
 <script setup lang="ts">
 import {
   mdiMagnify,
-  mdiBellOutline,
   mdiChevronLeft,
   mdiAccountCircleOutline,
   mdiCogOutline,
@@ -207,7 +144,7 @@ import type { GuideUser } from "~/composables/useGuideDashboard";
 
 const props = defineProps<{ user: GuideUser }>();
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const localePath = useLocalePath();
 const route = useRoute();
 const { user: account, logout } = useAuth();
@@ -225,34 +162,23 @@ function submitSearch() {
   navigateTo({ path: localePath("/guide/requests"), query: q ? { q } : {} });
 }
 
-// ── Dropdowns (one open at a time) ───────────────────────────────────────────
-const openMenu = ref<"alerts" | "account" | null>(null);
-const alertsRef = ref<HTMLElement | null>(null);
+// ── Dropdowns (one open at a time; the bell manages its own) ────────────────
+const openMenu = ref<"account" | null>(null);
 const accountRef = ref<HTMLElement | null>(null);
+const bellRef = ref<{ close: () => void } | null>(null);
 
-const {
-  items: notifications,
-  unreadCount,
-  loaded: alertsLoaded,
-  pending: alertsPending,
-  error: alertsError,
-  reload: reloadAlerts,
-  markRead,
-  markAllRead,
-} = useNotifications();
 const { publicId, load: loadPublicId } = useGuidePublicId();
 
-function toggle(menu: "alerts" | "account") {
+function toggle(menu: "account") {
   openMenu.value = openMenu.value === menu ? null : menu;
-  if (openMenu.value === "alerts") reloadAlerts();
-  if (openMenu.value === "account") loadPublicId();
+  if (openMenu.value === "account") {
+    bellRef.value?.close();
+    loadPublicId();
+  }
 }
 
-const when = (value: string) =>
-  formatDisplayDate(value.replace(" ", "T"), locale.value, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-
 function onPointerDown(e: PointerEvent) {
-  const el = openMenu.value === "alerts" ? alertsRef.value : openMenu.value === "account" ? accountRef.value : null;
+  const el = openMenu.value === "account" ? accountRef.value : null;
   if (el && !el.contains(e.target as Node)) openMenu.value = null;
 }
 function onKeydown(e: KeyboardEvent) {

@@ -29,8 +29,8 @@
     <GuideWelcome :user="dashboard.user" />
     <GuideStats v-if="dashboard.stats.length" :stats="dashboard.stats" />
     <GuideWorkModes :modes="dashboard.workModes" />
-    <!-- Needs GET tours/guide/offers (BACKEND DEPENDENCY): hidden until it exists. -->
-    <GuideAcceptedOffers v-if="GUIDE_OFFERS_AVAILABLE" />
+    <!-- Accepted offers (GET tours/guide/requests?status=accepted); every sent offer lives on /guide/offers. -->
+    <GuideAcceptedOffers />
 
     <!-- Upcoming (narrow) leads on the start (right); assignments fill the end. -->
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -44,7 +44,6 @@
 // Composition root for the guide dashboard content — live data from
 // GET tours/guide/dashboard (see useGuideDashboard); each section is its own
 // component.
-import { GUIDE_OFFERS_AVAILABLE } from "~/composables/useGuideRequests";
 
 const { t } = useI18n();
 const { dashboard, loaded: hasData, pending, error, refresh } = useGuideDashboard();

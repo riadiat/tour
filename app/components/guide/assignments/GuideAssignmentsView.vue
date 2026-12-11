@@ -141,7 +141,7 @@ const kpis = computed<CompanyStat[]>(() => {
   ];
   if (s.acceptanceRate != null) list.push({ key: "rate", label: t("guide.assignments.kpi.rate"), value: `${s.acceptanceRate}%` });
   if (s.avgResponseHours != null)
-    list.push({ key: "avg", label: t("guide.assignments.kpi.avg_response"), value: t("guide.assignments.hours", { n: Math.round(s.avgResponseHours) }) });
+    list.push({ key: "avg", label: t("guide.assignments.kpi.avg_response"), value: plural(t, "guide.assignments.hours", Math.round(s.avgResponseHours)) });
   return list;
 });
 

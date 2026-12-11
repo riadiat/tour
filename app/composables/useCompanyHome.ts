@@ -1,5 +1,6 @@
 import type { BadgeTone, CompanyStat } from "~/types/company";
 import type { RawRecord } from "~/utils/raw";
+import { reportMonths } from "~/composables/useCompanyReports";
 
 /**
  * Dashboard home (`/company`).
@@ -141,7 +142,7 @@ export function useCompanyHome() {
         return {
           id: rawStr(u.id, u.code),
           title: rawStr(u.title, tour.title, u.name),
-          meta: [guideName && t("company.home.guide", { name: guideName }), people != null && t("company.home.people", { n: people })]
+          meta: [guideName && t("company.home.guide", { name: guideName }), people != null && plural(t, "company.home.people", people)]
             .filter(Boolean)
             .join(" · "),
           date: fmtDay(rawStr(u.date_from, u.date, u.start_date, u.starts_at)),
@@ -193,22 +194,17 @@ export function useCompanyHome() {
       .slice(0, 3)
   );
 
-  const bars = computed<HomeBar[]>(() => {
-    const report = rawData(reportsReq.data.value);
-    const rows = (Array.isArray(report.by_month) ? report.by_month : [])
-      .map((x) => rawObj(x))
-      .filter((x): x is RawRecord => !!x)
-      .map((m) => {
-        const month = rawStr(m.month, m.period, m.label);
-        const value = rawNum(m.revenue, m.total, m.amount) ?? 0;
-        // "2026-12" → "ديسمبر"; anything else is shown as sent.
-        const label = /^\d{4}-\d{2}/.test(month)
-          ? formatDisplayDate(`${month.slice(0, 7)}-01T12:00:00`, locale.value, { month: "long" })
-          : month;
-        return { key: month, label, value, short: value >= 1000 ? `${Math.round(value / 1000)}k` : number(value) };
-      });
-    return rows.slice(-6);
-  });
+  // Same parser as /company/reports, so the card and the page agree.
+  const bars = computed<HomeBar[]>(() =>
+    reportMonths(reportsReq.data.value, locale.value)
+      .map(({ key, label, revenue: value }) => ({
+        key,
+        label,
+        value,
+        short: value >= 1000 ? `${Math.round(value / 1000)}k` : number(value),
+      }))
+      .slice(-6)
+  );
 
   return {
     company,

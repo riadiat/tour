@@ -73,6 +73,16 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
     },
     async onResponseError({ response, options }) {
+      // A company dashboard 403 names its cause in `data.reason`
+      // (company-cycle doc §2): `company_not_active` (application pending or
+      // rejected) / `not_a_company`. The company layout reads it to show the
+      // "under review" state instead of each screen's load error.
+      if (response.status === 403) {
+        const reason = (response._data as { data?: { reason?: unknown } } | null)?.data?.reason;
+        if (reason === "company_not_active" || reason === "not_a_company") {
+          await nuxtApp.runWithContext(() => (useState<string | null>("company.blocked").value = reason));
+        }
+      }
       // Only redirect when we actually sent a token and it was rejected (an
       // expired/invalid session). An anonymous 401 (public page hitting a gated
       // endpoint) must not hijack navigation. Callers that handle a rejected

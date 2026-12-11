@@ -5,8 +5,8 @@
       :breadcrumb="[{ label: t('company.nav.requests'), to: requestsTo }, { label: item?.reference || `#${id}` }]"
     />
 
-    <!-- POST company/requests/{id}/offers answered 404 / 405: not live yet. -->
-    <CompanyComingSoon v-if="unavailable" section />
+    <!-- 404: not in the company's cities, or closed before it offered. -->
+    <CompanyNotice v-if="notFound" tone="neutral">{{ t("company.requests.not_found") }}</CompanyNotice>
 
     <CompanyLoadState
       v-else-if="!item"
@@ -36,18 +36,29 @@
           <p class="mb-1.5 text-sm font-semibold text-fg">{{ block.label }}</p>
           <p class="whitespace-pre-line text-sm leading-6 text-fg-muted">{{ block.value }}</p>
         </div>
+
+        <!-- The customer's name and number are never shared before booking. -->
+        <p class="mt-5 border-t border-border pt-4 text-xs text-fg-muted">{{ t("company.requests.privacy") }}</p>
       </CompanySectionCard>
 
-      <div class="lg:col-span-2">
+      <div class="flex flex-col gap-5 lg:col-span-2">
+        <CompanyNotice v-if="sentOffer" tone="success">{{ t("company.offer.sent") }}</CompanyNotice>
+        <CompanyOfferCard v-if="myOffer" :offer="myOffer" />
+
         <GuideOfferForm
-          v-if="item.canOffer"
+          v-else-if="item.canOffer && canOperate"
           :request="item"
-          :submit="(payload) => sendOffer(item!.id, payload)"
+          :submit="submit"
           :back-to="requestsTo"
           @sent="onSent"
-          @unavailable="unavailable = true"
+          @unavailable="notFound = true"
         />
-        <CompanyNotice v-else :tone="item.status === 'closed' ? 'neutral' : 'success'">
+
+        <CompanyNotice v-else-if="item.canOffer" tone="warning">
+          {{ t(licenseExpired ? "company.requests.license_expired" : "company.requests.cannot_operate") }}
+        </CompanyNotice>
+
+        <CompanyNotice v-if="!sentOffer && (!item.canOffer || myOffer)" :tone="item.status === 'accepted' ? 'success' : 'neutral'">
           {{ t(`company.requests.notice.${item.status}`) }}
         </CompanyNotice>
       </div>
@@ -57,7 +68,8 @@
 
 <script setup lang="ts">
 import type { KeyValueRow } from "~/components/company/CompanyKeyValueList.vue";
-import type { CompanyRequestItem } from "~/composables/useCompanyRequests";
+import type { CompanyOfferItem } from "~/composables/useCompanyOffers";
+import type { CompanyOfferPayload, CompanyRequestItem } from "~/composables/useCompanyRequests";
 
 definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
@@ -65,22 +77,36 @@ const route = useRoute();
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
 const { find, fetchOne, sendOffer } = useCompanyRequests();
+const { canOperate, licenseExpired } = useCompanyProfile();
 
 const id = computed(() => String(route.params.id));
 const requestsTo = computed(() => to("/requests"));
 
-// The single-request GET carries `idea` / `interests` the list doesn't; the
-// list row is the fallback when it fails.
+// GET company/requests/{id} works before and after offering (with
+// `my_offer`); the list row is the fallback when it fails for another reason.
 const item = shallowRef<CompanyRequestItem | null>(null);
 const loading = ref(true);
-const unavailable = ref(false);
+const notFound = ref(false);
+/** Set from the 201 body right after sending. */
+const sentOffer = shallowRef<CompanyOfferItem | null>(null);
+const myOffer = computed(() => sentOffer.value ?? item.value?.myOffer ?? null);
 
 async function load() {
   loading.value = true;
-  item.value = (await fetchOne(id.value)) ?? find(id.value);
+  const { item: one, status } = await fetchOne(id.value);
+  item.value = one ?? find(id.value);
+  notFound.value = !item.value && status === 404;
   loading.value = false;
 }
 onMounted(load);
+
+async function submit(payload: CompanyOfferPayload) {
+  sentOffer.value = await sendOffer(id.value, payload);
+  // sendOffer already cleared the cached lists; refetch the detail too so
+  // offers_count / my_offer / can_offer follow the new offer (no skeleton).
+  const { item: fresh } = await fetchOne(id.value);
+  if (fresh) item.value = fresh;
+}
 
 const rows = computed<KeyValueRow[]>(() => {
   const r = item.value;
@@ -88,11 +114,14 @@ const rows = computed<KeyValueRow[]>(() => {
   return [
     { label: t("company.requests.col.destination"), value: r.destination },
     { label: t("company.requests.col.dates"), value: r.dates },
+    { label: t("company.requests.f.duration"), value: r.durationDays ? t("company.offers.days", { n: r.durationDays }, r.durationDays) : "" },
     { label: t("company.requests.col.people"), value: r.people },
     { label: t("company.requests.col.budget"), value: r.budget },
     { label: t("company.requests.f.services"), value: r.services },
     { label: t("company.requests.f.interests"), value: r.interests },
-    { label: t("company.requests.col.deadline"), value: r.deadlineAt },
+    { label: t("company.requests.f.contact"), value: r.contactMethod },
+    { label: t("company.requests.f.offers_count"), value: r.offersCount != null ? String(r.offersCount) : "" },
+    { label: t("company.requests.col.deadline"), value: r.status === "open" ? r.deadlineAt : "" },
   ].filter((row) => row.value);
 });
 
@@ -103,8 +132,12 @@ const blocks = computed(() =>
   ].filter((b) => b.value)
 );
 
+/**
+ * The 201 body carries the whole offer: show it here. An older API answering
+ * only `{ id, total_price }` goes back to the list with the confirmation.
+ */
 function onSent() {
-  return navigateTo({ path: requestsTo.value, query: { sent: "1" } });
+  if (!sentOffer.value) return navigateTo({ path: requestsTo.value, query: { sent: "1" } });
 }
 
 useSeoMeta({ title: () => t("company.offer.page_title") });

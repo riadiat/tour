@@ -58,14 +58,13 @@
             />
           </label>
 
-          <button
-            type="button"
-            :aria-label="t('company.notifications')"
-            class="relative grid size-10 place-items-center rounded-full bg-danger/10 text-danger-deep transition hover:bg-danger/15 lg:size-[42px]"
-          >
-            <AppIcon :path="mdiBellOutline" :size="20" />
-            <span class="absolute end-2 top-2 size-2 rounded-full bg-danger ring-2 ring-surface" />
-          </button>
+          <!-- Live notifications; support-ticket ones open the ticket on /company/help. -->
+          <NotificationsBell
+            :label="t('company.notifications')"
+            help-path="/company/help"
+            button-class="size-10 bg-danger/10 text-danger-deep hover:bg-danger/15 lg:size-[42px]"
+            dot-class="bg-danger"
+          />
 
           <span
             class="grid size-10 place-items-center rounded-full border border-primary bg-primary/10 text-sm font-bold text-primary-deep lg:size-[42px]"
@@ -80,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiMagnify, mdiBellOutline, mdiChevronLeft, mdiMenu } from "@mdi/js";
+import { mdiMagnify, mdiChevronLeft, mdiMenu } from "@mdi/js";
 import type { CompanyUser } from "~/composables/useCompanyDashboard";
 
 const props = defineProps<{ user: CompanyUser }>();

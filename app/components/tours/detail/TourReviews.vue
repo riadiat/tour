@@ -23,7 +23,7 @@
             />
           </div>
           <p class="mt-1 text-xs text-fg-muted">
-            {{ t("tours.detail.reviews_out_of", { count: reviews.count }) }}
+            {{ plural(t, "tours.detail.reviews_out_of", reviews.count) }}
           </p>
         </div>
       </div>
@@ -68,7 +68,7 @@
             type="button"
             role="radio"
             :aria-checked="rating === i"
-            :aria-label="t('tours.detail.review_form.stars', { count: i })"
+            :aria-label="plural(t, 'tours.detail.review_form.stars', i)"
             class="rounded-control p-0.5 text-warning transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-fill"
             @click="rating = i"
           >

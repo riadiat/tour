@@ -35,6 +35,9 @@
 
     <AppTextField name="job_title" :label="t('guide.account.personal.job_title')" :placeholder="t('guide.account.personal.job_title_ph')" />
 
+    <!-- Gender: drives "مرشدة / مرشد" and the female-guide badge (offer cycle §5). -->
+    <CompanyChipField name="gender" :options="genders" :label="t('guide.account.personal.gender')" :check="false" />
+
     <!-- Coverage cities: multi-select, like the registration step. -->
     <CompanyChipField
       v-if="cities.length"
@@ -63,6 +66,11 @@ const props = defineProps<{
 const emit = defineEmits<{ pick: [file: File] }>();
 
 const { t } = useI18n();
+
+const genders = computed(() => [
+  { value: "female", label: t("guide.account.personal.gender_female") },
+  { value: "male", label: t("guide.account.personal.gender_male") },
+]);
 
 const details = computed(() =>
   [

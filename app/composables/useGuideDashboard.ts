@@ -8,7 +8,9 @@
  *     month_earnings,            // gross, before the platform's share
  *     client_requests,           // badge count
  *     new_assignments,           // badge count
- *     week[] { tour_id, title, subtitle, date } }
+ *     week[] { tour_id, title, subtitle, date },
+ *     offers_sent, offers_accepted, win_rate (% of decided offers | null),
+ *     active_custom_bookings }   (offer cycle, 2026-12-10 §3.3)
  * Guide-mode endpoints answer a bare `{ data }` (no success/code envelope,
  * BACKEND_REQUESTS.md #10); both are accepted.
  *
@@ -31,6 +33,8 @@ import {
   mdiStarOutline,
   mdiCogOutline,
   mdiHelpCircleOutline,
+  mdiBagChecked,
+  mdiTagOutline,
 } from "@mdi/js";
 
 export interface ApiGuideDashboard {
@@ -50,6 +54,10 @@ export interface ApiGuideDashboard {
   client_requests: number | null;
   new_assignments: number | null;
   week: { tour_id: number; title: string; subtitle: string | null; date: string | null }[] | null;
+  offers_sent?: number | null;
+  offers_accepted?: number | null;
+  win_rate?: number | null;
+  active_custom_bookings?: number | null;
 }
 
 export interface GuideUser {
@@ -141,6 +149,7 @@ export function useGuideDashboard() {
     const count = (n: number | null | undefined) => (typeof n === "number" ? n : null);
     const assignments = count(d?.new_assignments);
     const clientRequests = count(d?.client_requests);
+    const customBookings = count(d?.active_custom_bookings);
 
     const next = d?.next_tour ?? null;
     const subtitle = next
@@ -185,6 +194,13 @@ export function useGuideDashboard() {
           badge: clientRequests ? String(clientRequests) : undefined,
           to: localePath("/guide/requests"),
         },
+        { icon: mdiTagOutline, label: t("guide.nav.offers"), to: localePath("/guide/offers") },
+        {
+          icon: mdiBagChecked,
+          label: t("guide.nav.custom_bookings"),
+          badge: customBookings ? String(customBookings) : undefined,
+          to: localePath("/guide/custom-bookings"),
+        },
         { icon: mdiMapMarkerOutline, label: t("guide.nav.tours"), to: localePath("/guide/tours") },
         { icon: mdiCalendarCheckOutline, label: t("guide.nav.calendar"), to: localePath("/guide/calendar") },
         { icon: mdiCashMultiple, label: t("guide.nav.earnings"), to: localePath("/guide/earnings") },
@@ -227,6 +243,8 @@ export function useGuideDashboard() {
 
   return {
     dashboard,
+    /** The API answer as-is (offer figures for the requests page). */
+    raw: request.data,
     /** True once the API answered — gates the loading/error states. */
     loaded: computed(() => !!request.data.value),
     pending: request.pending,

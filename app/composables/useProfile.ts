@@ -32,8 +32,8 @@ export interface ProfileStat {
 
 export interface ProfileNavItem {
   /**
-   * What the item opens: a section (`bookings` = the dashboard, `requests`,
-   * `favorites`, `payments`, `notifications`, `details`) or an action
+   * What the item opens: a section (`bookings` = the dashboard, `requests`, `trips`,
+   * `favorites`, `payments`, `notifications`, `help`, `details`) or an action
    * (`language`, `logout`).
    */
   key?: string;
@@ -159,6 +159,8 @@ export interface CustomRequest {
   offersCount: number;
   /** An offer is accepted (the others were declined): no more accept buttons. */
   closed: boolean;
+  /** The custom trip the accepted offer created (`CB-2026-0001`), or null. */
+  booking: { code: string; status: string; label: string } | null;
 }
 
 export interface NotificationPref {
@@ -271,7 +273,7 @@ export type BookingTabKey = "upcoming" | "past" | "cancelled";
 
 export function useProfile() {
   const api = useApi();
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   const { user, fetchUser } = useAuth();
 
   // The account (GET user/me): name, email and phone_code for the card and
@@ -345,6 +347,7 @@ export function useProfile() {
           icon: "✍️",
           label: ar ? "طلباتي المخصصة" : "Custom requests",
         },
+        { key: "trips", icon: "🧭", label: ar ? "رحلاتي المخصصة" : "My custom trips" },
         {
           key: "favorites",
           icon: "❤️",
@@ -352,6 +355,7 @@ export function useProfile() {
         },
         { key: "payments", icon: "🧾", label: ar ? "المدفوعات والفواتير" : "Payments & invoices" },
         { key: "notifications", icon: "🔔", label: ar ? "التنبيهات" : "Notifications" },
+        { key: "help", icon: "💬", label: ar ? "المساعدة والدعم" : "Help & support" },
         { key: "details", icon: "👤", label: ar ? "بياناتي" : "My details" },
         // Shows the current language; the pill names the one it switches to.
         {
@@ -397,8 +401,7 @@ export function useProfile() {
       if (dateOnly) return date;
       return `${date} · ${fmt(iso, { hour: "numeric", minute: "2-digit" })}`;
     };
-    const people = (n: number) =>
-      ar ? `${n} أشخاص` : `${n} ${n === 1 ? "person" : "people"}`;
+    const people = (n: number) => plural(t, "count.people", n);
     const tabLabel = (v: BookingTabKey) =>
       (ar
         ? { upcoming: "القادمة", past: "السابقة", cancelled: "الملغاة" }
@@ -439,9 +442,7 @@ export function useProfile() {
       if (w) facts.push(`📅 ${w}`);
       const guide = n.before_trip?.guide?.name;
       return {
-        countdown: ar
-          ? `⏳ رحلتك الجاية بعد ${n.days_until ?? 0} يوم`
-          : `⏳ Your next trip is in ${n.days_until ?? 0} days`,
+        countdown: `⏳ ${plural(t, "profile.next_trip_in", n.days_until ?? 0)}`,
         title: n.tour?.title ?? "",
         facts,
         booking: [
@@ -494,11 +495,13 @@ export function useProfile() {
      * the date-range picker and is month-only too: never shown as "1 February".
      */
     const datesOf = (r: Loose) => {
-      const from = str(r.date_from, r.start_date);
+      const from = str(r.date_from, r.start_date) || (/^\d{4}-\d{2}$/.test(str(r.month)) ? `${str(r.month)}-01` : "");
       const to = str(r.date_to, r.end_date);
       if (!from || Number.isNaN(new Date(from).getTime())) return from;
       const flexible = r.dates_flexible === true || statusValue(r.date_mode) === "flexible";
-      const month = fmt(from, { month: "long", year: "numeric" });
+      // `month` ("2027-01") is a flexible request's real choice.
+      const monthIso = /^\d{4}-\d{2}$/.test(str(r.month)) ? `${str(r.month)}-15T12:00:00+03:00` : from;
+      const month = fmt(monthIso, { month: "long", year: "numeric" });
       if (flexible) return `${month} ${ar ? "(مرن ± 3 أيام)" : "(flexible ± 3 days)"}`;
       if (!to && /^\d{4}-\d{2}-01$/.test(from.slice(0, 10))) return month;
       const full = (d: string) => fmt(d, { day: "numeric", month: "long", year: "numeric" });
@@ -547,7 +550,7 @@ export function useProfile() {
           excluded: list(o.excluded),
           cancellation:
             Number.isFinite(cancelDays) && cancelDays > 0
-              ? ar ? `إلغاء مجاني حتى ${cancelDays} أيام قبل الرحلة` : `Free cancellation up to ${cancelDays} days before`
+              ? plural(t, "cycle.free_cancellation", cancelDays)
               : "",
           validUntil: validUntil ? when(validUntil, true) : "",
         };
@@ -556,9 +559,13 @@ export function useProfile() {
       const status = statusValue(r.status);
       const accepted = ACCEPTED_REQUEST.includes(status) || offers.some((o) => o.accepted);
       const state: CustomRequestState = accepted ? "accepted" : ENDED_REQUEST.includes(status) ? "ended" : "open";
-      // `offers_count` drops accepted/declined offers; count what's actually listed.
+      // `offers_count` is live offers only; `all_offers_count` counts every one.
       const pendingOffers = offers.filter((o) => !o.accepted && !o.inactive).length;
-      const offersCount = offers.length || Number(r.offers_count ?? 0) || 0;
+      const offersCount = Number(r.all_offers_count ?? 0) || offers.length || Number(r.offers_count ?? 0) || 0;
+      const rawBooking = obj(r.booking);
+      const booking = rawBooking && str(rawBooking.code)
+        ? { code: str(rawBooking.code), status: statusValue(rawBooking.status), label: label(rawBooking.status) }
+        : null;
 
       const city = label(r.city) || label(r.destination);
       const days = str(r.duration_label, label(r.duration));
@@ -608,6 +615,7 @@ export function useProfile() {
         offers,
         offersCount,
         closed: state !== "open",
+        booking,
       };
     };
 
@@ -660,7 +668,8 @@ export function useProfile() {
 
   /**
    * POST tours/trip-requests/{code}/offers/{offer}/accept 🔒 — accepts the
-   * offer and declines the others. No payment here: the team arranges the
+   * offer, declines the others and creates a custom trip (`CB-…`, awaiting
+   * the deposit; see useCustomBookings). No payment here: the team arranges the
    * deposit. The request flips to accepted locally at once (badge, tab, offer
    * card), from the response when it carries the request, then the list is
    * refetched; it includes accepted requests. Throws on failure.
@@ -682,6 +691,8 @@ export function useProfile() {
       return { ...r, status: { value: "accepted", label: "" }, offers };
     });
     refreshTripRequests().catch(() => {});
+    // The accept created a custom trip (awaiting the deposit).
+    clearCustomBookings();
   }
 
   return { profile, activeTab, setTab, acceptOffer };

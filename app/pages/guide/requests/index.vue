@@ -38,7 +38,8 @@
         </label>
       </div>
 
-      <GuideRequestsTable v-if="visible.length" :rows="visible" :matched="filter === 'open'" />
+      <div v-if="pending && loaded" class="h-80 animate-pulse rounded-card bg-surface-muted" aria-busy="true" />
+      <GuideRequestsTable v-else-if="visible.length" :rows="visible" :matched="filter === 'open'" />
       <p v-else class="rounded-card border border-dashed border-border bg-surface px-6 py-12 text-center text-fg-muted">
         {{ search.trim() ? t("guide.requests.no_results") : emptyText }}
       </p>
@@ -48,41 +49,44 @@
 
 <script setup lang="ts">
 import type { ChipTab } from "~/components/company/CompanyChipTabs.vue";
-import type { GuideRequestFilter } from "~/composables/useGuideRequests";
+import { GUIDE_REQUEST_TABS, type GuideRequestFilter } from "~/composables/useGuideRequests";
 import type { CompanyStat } from "~/types/company";
 
 definePageMeta({ layout: "guide", middleware: "auth", role: "guide" });
 
 const { t } = useI18n();
-const { items, stats, countOf, offersAvailable, loaded, pending, error, refresh } = useGuideRequests();
-
 const route = useRoute();
+const router = useRouter();
+
 const queryText = () => (typeof route.query.q === "string" ? route.query.q : "");
+const queryTab = (): GuideRequestFilter => {
+  const q = route.query.status ?? route.query.tab;
+  return GUIDE_REQUEST_TABS.includes(q as GuideRequestFilter) ? (q as GuideRequestFilter) : "open";
+};
 
-type Tab = GuideRequestFilter | "all";
-
-// The header search lands here as `?q=`: it searches every status, not just
-// the "matched" tab.
-const filter = ref<Tab>(queryText() ? "all" : "open");
-const search = ref(queryText());
-watch(queryText, (q) => {
-  search.value = q;
-  if (q) filter.value = "all";
+// Each tab is its own `?status=` request; the tab lives in the URL so a
+// notification or the dashboard can link straight to it.
+const filter = computed<GuideRequestFilter>({
+  get: queryTab,
+  set: (v) => router.replace({ query: { ...route.query, status: v === "open" ? undefined : v } }),
 });
+const search = ref(queryText());
+watch(queryText, (q) => (search.value = q));
 
-const FILTERS: Tab[] = ["open", "offered", "accepted", "closed", "all"];
-const tabs = computed<ChipTab<Tab>[]>(() =>
-  FILTERS.map((f) => ({
-    value: f,
-    label: t(`guide.requests.filters.${f}`),
-    badge: f === "open" ? countOf("open") + countOf("offered") : undefined,
-  }))
+const { items, stats, countOf, loaded, pending, error, refresh } = useGuideRequests(filter);
+
+const tabs = computed<ChipTab<GuideRequestFilter>[]>(() =>
+  GUIDE_REQUEST_TABS.map((f) => {
+    const n = countOf(f);
+    return { value: f, label: t(`guide.requests.filters.${f}`), badge: n ? n : undefined };
+  })
 );
 
+const dash = (n: number | null) => (n == null ? "—" : String(n));
 const kpis = computed<CompanyStat[]>(() => [
-  { key: "matched", label: t("guide.requests.kpi.matched"), value: String(stats.value.matched), tone: "accent" },
-  { key: "sent", label: t("guide.requests.kpi.sent"), value: stats.value.sent == null ? "—" : String(stats.value.sent) },
-  { key: "accepted", label: t("guide.requests.kpi.accepted"), value: stats.value.accepted == null ? "—" : String(stats.value.accepted) },
+  { key: "matched", label: t("guide.requests.kpi.matched"), value: dash(stats.value.matched), tone: "accent" },
+  { key: "sent", label: t("guide.requests.kpi.sent"), value: dash(stats.value.sent) },
+  { key: "accepted", label: t("guide.requests.kpi.accepted"), value: dash(stats.value.accepted) },
   {
     key: "win",
     label: t("guide.requests.kpi.win_rate"),
@@ -90,29 +94,14 @@ const kpis = computed<CompanyStat[]>(() => [
   },
 ]);
 
-// "Matched for me" keeps the live requests, including ones the guide already
-// offered on (the design lists them with a sent-offer pill); the other tabs
-// are one status each; "All" (where the header search lands) has every status.
-const inTab = (status: GuideRequestFilter) => {
-  if (filter.value === "all") return true;
-  return filter.value === "open" ? status === "open" || status === "offered" : status === filter.value;
-};
+const emptyText = computed(() => t(`guide.requests.empty.${filter.value}`));
 
-/**
- * Sent / accepted / ended offers need `GET tours/guide/offers` (not live yet):
- * until then those tabs say so, rather than "you haven't sent any offer".
- */
-const emptyText = computed(() =>
-  !offersAvailable.value && filter.value !== "open" ? t("guide.requests.empty.offers_soon") : t(`guide.requests.empty.${filter.value}`)
-);
-
-/** Filter by tab, then by city / title / group type. */
+/** The tab's rows, narrowed by city / title / group type / reference. */
 const visible = computed(() => {
   const q = search.value.trim().toLowerCase();
-  return items.value.filter(
-    (i) =>
-      inTab(i.status) &&
-      (!q || [i.city, i.title, i.type?.label ?? "", i.client].some((v) => v.toLowerCase().includes(q)))
+  if (!q) return items.value;
+  return items.value.filter((i) =>
+    [i.city, i.title, i.type?.label ?? "", i.client, i.reference].some((v) => v.toLowerCase().includes(q))
   );
 });
 

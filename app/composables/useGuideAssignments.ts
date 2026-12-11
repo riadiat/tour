@@ -156,7 +156,7 @@ export function useGuideAssignments() {
     const travelers = num(a.travelers, a.travelers_count, a.participants, a.participants_count, a.group_size, booking.travelers);
     const groupLabel = str(a.group, a.group_label, a.audience, a.group_type_label, obj(a.group_type)?.label);
     const bookingCode = str(a.booking_code, a.reference, booking.code, booking.reference, a.code);
-    const groupText = groupLabel || (travelers != null ? t("guide.next_tour.travelers", { n: travelers }) : "");
+    const groupText = groupLabel || (travelers != null ? plural(t, "guide.next_tour.travelers", travelers) : "");
 
     const date = start ? fmt(start, { weekday: "long", day: "numeric", month: "long" }) : "";
     const from = timeOf(start);

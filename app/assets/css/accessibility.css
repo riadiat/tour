@@ -1,0 +1,101 @@
+/* =====================================================================
+   Accessibility panel effects (تسهيلات الوصول).
+
+   app.vue puts these classes and the --a11y-font-scale variable on <html>
+   from useAccessibility(), during SSR too, so they apply on the first
+   paint. Every rule is scoped to its class and does nothing while that
+   setting is off.
+   ===================================================================== */
+
+/* ── Text size ─────────────────────────────────────────────────────────
+   Every Tailwind size is in rem, so scaling the root scales the whole UI.
+   100% (not 16px) keeps the visitor's own browser font size as the base. */
+html {
+  font-size: calc(100% * var(--a11y-font-scale, 1));
+}
+
+/* ── High contrast ─────────────────────────────────────────────────────
+   Darkens the neutral token ramp instead of overriding components, so the
+   whole UI follows. `.theme-light` subtrees pin the light ramp (see
+   main.css), so they get the high-contrast light values as well. */
+html.a11y-contrast,
+html.a11y-contrast .theme-light,
+html.a11y-contrast.dark .theme-light {
+  --c-brand-deep: 0 77 74; /* #004d4a */
+  --c-fg: 0 0 0;
+  --c-fg-muted: 34 34 34;
+  --c-fg-subtle: 80 80 80;
+  --c-border: 90 90 90;
+  --c-ink: 0 0 0;
+  --c-ink-body: 17 17 17;
+  --c-ink-muted: 40 40 40;
+  --c-ink-subtle: 80 80 80;
+  --c-ink-line: 90 90 90;
+}
+
+html.a11y-contrast.dark {
+  --c-brand-deep: 110 231 225;
+  --c-bg: 0 0 0;
+  --c-surface: 10 10 10;
+  --c-surface-2: 20 20 20;
+  --c-fg: 255 255 255;
+  --c-fg-muted: 225 225 225;
+  --c-fg-subtle: 180 180 180;
+  --c-border: 160 160 160;
+}
+
+/* ── Readable text (dyslexia-friendly spacing) ─────────────────────────
+   Text-bearing elements only, so flex/grid gaps are left alone. */
+html.a11y-readable :is(p, h1, h2, h3, h4, h5, h6, li, td, th, label, a, span, blockquote, figcaption, dt, dd) {
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.18em !important;
+  line-height: 1.85 !important;
+}
+
+/* Arabic letters join: extra letter-spacing breaks the joins apart, so in
+   Arabic only the word and line spacing grow. */
+html.a11y-readable:lang(ar) :is(p, h1, h2, h3, h4, h5, h6, li, td, th, label, a, span, blockquote, figcaption, dt, dd) {
+  letter-spacing: 0 !important;
+}
+
+/* ── Highlight links and buttons ───────────────────────────────────────
+   Underline text links (not icon or card links, which have no text run to
+   underline), outline buttons, and show a focus ring for every input
+   method, mouse included. */
+html.a11y-links a {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px !important;
+}
+
+html.a11y-links :is(button, [role="button"], [role="switch"], [role="tab"]):not(:disabled) {
+  outline: 2px solid currentColor !important;
+  outline-offset: 2px !important;
+}
+
+html.a11y-links *:focus {
+  outline: 3px solid rgb(var(--c-brand-deep)) !important;
+  outline-offset: 2px !important;
+}
+
+/* ── Stop motion ───────────────────────────────────────────────────────
+   Collapses animations and transitions so changes happen at once. JS
+   motion (carousel autoplay) reads useReducedMotion() instead. */
+html.a11y-reduce-motion,
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
+/* The page behind the panel stays put while the bottom sheet is open on phones. */
+@media (max-width: 639px) {
+  html.a11y-panel-open {
+    overflow: hidden;
+  }
+}

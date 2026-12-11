@@ -11,6 +11,8 @@
 export default defineNuxtPlugin((nuxtApp) => {
   if (!("IntersectionObserver" in window)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // "Stop motion" in the accessibility panel (class set during SSR by app.vue).
+  if (document.documentElement.classList.contains("a11y-reduce-motion")) return;
 
   const io = new IntersectionObserver(
     (entries) => {

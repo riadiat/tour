@@ -4,6 +4,7 @@
  *   GET  user/notifications            🔒 → { success, unread_count, data[] }
  *        data[] { id, title, message, section, type, target_id, data,
  *                 is_read, created_at "Y-m-d H:i:s" } — newest first, 20 a page.
+ *        Support-ticket ones (`type: "support_ticket"`) also carry `ticket_id`.
  *   POST user/notifications/{id}/read  🔒 mark one as read
  *   POST user/notifications/read-all   🔒 mark all as read
  *
@@ -24,6 +25,12 @@ export interface AppNotification {
   read: boolean;
   /** ISO-ish `Y-m-d H:i:s`, or "" when the API sent none. */
   createdAt: string;
+  /** Support ticket to open (`?thread=`), or "" for other notifications. */
+  ticketId: string;
+  /** Push `type` (`tour_custom_booking`, `tour_trip_offer_declined`, …). */
+  type: string;
+  /** `extra.code` of a custom-booking notification. */
+  code: string;
 }
 
 function listOf(res: unknown): Raw[] {
@@ -44,6 +51,10 @@ function toNotification(raw: Raw): AppNotification | null {
     message: str(raw.message ?? raw.body),
     read: raw.is_read === true || raw.is_read === 1 || raw.is_read === "1" || !!raw.read_at,
     createdAt: str(raw.created_at),
+    ticketId: str(raw.ticket_id) || str((raw.data as Raw | null)?.ticket_id) ||
+      (str(raw.type) === "support_ticket" ? str(raw.target_id) : ""),
+    type: str(raw.type),
+    code: str((raw.data as Raw | null)?.code) || str((raw.extra as Raw | null)?.code),
   };
 }
 
