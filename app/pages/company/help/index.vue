@@ -17,7 +17,7 @@
       class="rounded-tile border border-success/40 bg-success/10 px-4 py-3 text-sm text-success-deep"
       role="status"
     >
-      {{ t("guide.help.ticket.sent") }}
+      {{ t("support.new.sent") }}
     </p>
 
     <GuideHelpCategories v-model="category" :items="categories" />
@@ -28,61 +28,28 @@
 
       <div class="flex flex-col gap-5">
         <GuideHelpContact @open-ticket="openNew" />
-        <GuideHelpTickets
-          :items="tickets"
-          :loading="ticketsPending && !tickets.length"
-          :error="ticketsError"
-          @open="threadId = $event"
-        />
+        <SupportCenter ref="desk" area="company" @sent="ticketSent = true" />
       </div>
     </div>
-
-    <GuideHelpTicketDialog
-      :open="ticketOpen"
-      :sending="sending"
-      :departments="departments"
-      :issue-types="issueTypes"
-      :lookups-pending="lookupsPending"
-      :submit="openTicket"
-      @close="ticketOpen = false"
-      @sent="ticketSent = true"
-    />
-    <GuideHelpTicketThread :ticket-id="threadId" :load="loadTicket" :send="replyTicket" @close="threadId = null" />
   </div>
 </template>
 
 <script setup lang="ts">
-// The help cards are shared by the guide and company dashboards (useHelpCenter).
+// FAQ (useHelpCenter) + support desk (SupportCenter, tours/support/*), shared
+// by the guide and company dashboards.
 definePageMeta({ layout: "company", middleware: "auth", role: "company" });
 
 const { t } = useI18n();
-const {
-  faqs,
-  categories,
-  faqPending,
-  tickets,
-  ticketsPending,
-  ticketsError,
-  departments,
-  issueTypes,
-  lookupsPending,
-  loadLookups,
-  sending,
-  openTicket,
-  loadTicket,
-  replyTicket,
-} = useHelpCenter("company");
+const { faqs, categories, faqPending } = useHelpCenter("company");
 
 const query = ref("");
 const category = ref("");
-const ticketOpen = ref(false);
 const ticketSent = ref(false);
-const threadId = ref<string | null>(null);
+const desk = ref<{ openNew: () => void } | null>(null);
 
 function openNew() {
   ticketSent.value = false;
-  ticketOpen.value = true;
-  loadLookups();
+  desk.value?.openNew();
 }
 
 /** Category narrows the list; the search matches question or answer. */

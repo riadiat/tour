@@ -42,6 +42,14 @@
       role="status"
     >
       {{ t("profile.offer_accepted_note") }}
+      <!-- The custom trip the accepted offer created. -->
+      <NuxtLink
+        v-if="request.booking"
+        :to="{ query: { section: 'trips' } }"
+        class="ms-1 underline"
+      >
+        {{ t("cycle.open_booking", { code: request.booking.code }) }}<template v-if="request.booking.label"> · {{ request.booking.label }}</template>
+      </NuxtLink>
     </p>
     <p v-if="error" class="text-sm font-semibold text-danger-deep" role="alert">{{ error }}</p>
 
@@ -93,7 +101,7 @@
           </div>
           <div v-if="offer.total" class="text-end">
             <p class="text-xs text-fg-muted">
-              {{ request.people ? t("profile.offer.total_for", { n: request.people }) : t("profile.offer.total") }}
+              {{ request.people ? plural(t, "profile.offer.total_for", request.people) : t("profile.offer.total") }}
             </p>
             <p class="text-base font-bold text-fg">{{ offer.total }}</p>
           </div>
@@ -137,7 +145,7 @@
         <template v-else-if="!request.closed && !offer.inactive && offer.canAccept && offer.id">
           <div v-if="confirming === offer.id" class="flex w-full flex-col gap-2 rounded-xl bg-accent/5 p-3">
             <p v-if="offer.total" class="text-sm font-bold text-fg">
-              {{ t("profile.accept_total", { total: offer.total, n: request.people }) }}
+              {{ plural(t, "profile.accept_total", request.people ?? 0, { total: offer.total }) }}
             </p>
             <p class="text-xs text-fg-muted">{{ t("profile.accept_confirm") }}</p>
             <div class="flex gap-2">

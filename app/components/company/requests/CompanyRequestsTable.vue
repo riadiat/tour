@@ -1,5 +1,5 @@
 <template>
-  <CompanyDataTable :columns="columns" :rows="pageRows" row-key="id" min-width="980px" divided :striped="false">
+  <CompanyDataTable :columns="columns" :rows="rows" row-key="id" min-width="980px" divided :striped="false">
     <template #cell-reference="{ row }">
       <NuxtLink :to="offerTo(row.id)" class="font-semibold text-fg transition hover:text-primary-deep" dir="ltr">
         {{ row.reference }}
@@ -30,7 +30,9 @@
     <template #cell-deadline="{ row }">
       <div class="flex flex-col items-start gap-1">
         <CompanyStatusBadge :label="row.deadline.label" :tone="row.deadline.tone" />
-        <span v-if="row.deadlineAt" class="text-xs text-fg-muted">{{ row.deadlineAt }}</span>
+        <span v-if="row.myOffer?.total" class="text-xs text-fg-muted">{{ t("company.requests.my_total", { total: row.myOffer.total }) }}</span>
+        <span v-else-if="row.status === 'open' && row.deadlineAt" class="text-xs text-fg-muted">{{ row.deadlineAt }}</span>
+        <span v-if="row.offersCount" class="text-xs text-fg-muted">{{ t("company.requests.offers_count", { n: row.offersCount }, row.offersCount) }}</span>
       </div>
     </template>
 
@@ -38,28 +40,15 @@
       <CompanyButton
         :to="offerTo(row.id)"
         size="sm"
-        :variant="row.canOffer ? 'primary' : 'outline'"
+        :variant="row.canOffer && canOperate ? 'primary' : 'outline'"
         class="whitespace-nowrap"
       >
-        {{ row.canOffer ? t("company.requests.send_offer") : t("company.requests.details") }}
+        {{ row.canOffer && canOperate ? t("company.requests.send_offer") : t("company.requests.details") }}
       </CompanyButton>
     </template>
 
     <template #footer>
-      <!-- Count leads on the start; prev/next trail on the end. -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-meta text-fg-muted">
-          {{ t("company.common.showing", { from: pageRows.length ? (page - 1) * PAGE_SIZE + 1 : 0, to: (page - 1) * PAGE_SIZE + pageRows.length, total: rows.length }) }}
-        </p>
-        <div class="flex items-center gap-2">
-          <CompanyButton variant="outline" size="sm" :disabled="page === 1" @click="page--">
-            {{ t("company.common.prev") }}
-          </CompanyButton>
-          <CompanyButton variant="outline" size="sm" :disabled="page === pages" @click="page++">
-            {{ t("company.common.next") }}
-          </CompanyButton>
-        </div>
-      </div>
+      <CompanyPagerBar :pager="pager" />
     </template>
   </CompanyDataTable>
 </template>
@@ -67,22 +56,16 @@
 <script setup lang="ts">
 // Customer-requests table (`/company/requests`), laid out like the guide's
 // GuideRequestsTable. The action column offers "send offer" only while the
-// request takes offers (`can_offer`).
+// request takes offers (`can_offer`) and the company may operate
+// (`can_operate`: approved, licence not expired); otherwise "details".
 import type { TableColumn } from "~/components/company/CompanyDataTable.vue";
+import type { CompanyPager } from "~/composables/useCompanyList";
 import type { CompanyRequestItem } from "~/composables/useCompanyRequests";
 
-const props = defineProps<{ rows: CompanyRequestItem[] }>();
+defineProps<{ rows: CompanyRequestItem[]; pager: CompanyPager; canOperate: boolean }>();
 
 const { t } = useI18n();
 const { to } = useCompanyDashboard();
-
-const PAGE_SIZE = 8;
-const page = ref(1);
-const pages = computed(() => Math.max(1, Math.ceil(props.rows.length / PAGE_SIZE)));
-const pageRows = computed(() => props.rows.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
-
-// A new filter/search result starts from the first page.
-watch(() => props.rows, () => (page.value = 1));
 
 const offerTo = (id: string) => to(`/requests/${id}/offer`);
 
@@ -90,7 +73,7 @@ const columns = computed<TableColumn[]>(() => [
   { key: "reference", label: t("company.requests.col.reference"), class: "w-[130px]" },
   { key: "destination", label: t("company.requests.col.destination"), class: "w-[110px]" },
   { key: "type", label: t("company.requests.col.type"), class: "w-[110px]" },
-  { key: "people", label: t("company.requests.col.people"), class: "w-[90px]" },
+  { key: "people", label: t("company.requests.col.people"), class: "w-[110px]" },
   { key: "dates", label: t("company.requests.col.dates"), class: "w-[150px]" },
   { key: "budget", label: t("company.requests.col.budget"), class: "w-[140px]" },
   { key: "deadline", label: t("company.requests.col.deadline"), class: "w-[170px]" },

@@ -31,17 +31,23 @@
     </template>
 
     <template #cell-deadline="{ row }">
-      <CompanyStatusBadge :label="row.deadline.label" :tone="row.deadline.tone" />
+      <div class="flex flex-col items-start gap-1">
+        <CompanyStatusBadge :label="row.deadline.label" :tone="row.deadline.tone" />
+        <!-- The guide's own offer: its total and where it stands. -->
+        <span v-if="row.myOffer?.total" class="whitespace-nowrap text-xs text-fg-muted">
+          {{ t("guide.requests.my_total", { total: row.myOffer.total }) }}
+        </span>
+      </div>
     </template>
 
     <template #cell-action="{ row }">
       <CompanyButton
         :to="detailTo(row.id)"
         size="sm"
-        :variant="row.status === 'open' ? 'primary' : 'outline'"
+        :variant="row.canOffer ? 'primary' : 'outline'"
         class="whitespace-nowrap"
       >
-        {{ row.status === "open" ? t("guide.requests.send_offer") : t("guide.requests.view") }}
+        {{ row.canOffer ? t("guide.requests.send_offer") : t("guide.requests.view") }}
       </CompanyButton>
     </template>
 
@@ -49,7 +55,7 @@
       <!-- Count leads on the start; prev/next trail on the end. -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <p class="text-meta text-fg-muted">
-          {{ t(matched ? "guide.requests.showing_matched" : "guide.requests.showing", { shown: pageRows.length, total: rows.length }) }}
+          {{ plural(t, matched ? "guide.requests.showing_matched" : "guide.requests.showing", rows.length, { shown: pageRows.length, total: rows.length }) }}
         </p>
         <div class="flex items-center gap-2">
           <CompanyButton variant="outline" size="sm" :disabled="page === 1" @click="page--">

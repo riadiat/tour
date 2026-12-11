@@ -55,15 +55,21 @@ export function toNotificationPref(r: Loose): NotificationPref | null {
   };
 }
 
-export function useNotificationSettings() {
+/**
+ * `path` defaults to the traveller's endpoint; the company dashboard passes
+ * `company/notification-settings`, an alias of it (company-cycle doc §6):
+ * same rows, same account, so a change from either is the same setting.
+ */
+export function useNotificationSettings(path = "tours/my/notification-settings") {
   const api = useApi();
   const { locale } = useI18n();
 
   const { data, status, refresh } = useAsyncData<NotificationPref[] | null>(
+    // One cache for both paths: they hold the same account settings.
     "my-notification-settings",
     async () => {
       try {
-        const res = await api<{ data?: unknown }>("tours/my/notification-settings");
+        const res = await api<{ data?: unknown }>(path);
         return notificationRowsOf(res?.data).map(toNotificationPref).filter((p): p is NotificationPref => !!p);
       } catch {
         return null;
@@ -87,7 +93,7 @@ export function useNotificationSettings() {
     const previous = row.enabled;
     data.value = list.map((p) => (p.id === key ? { ...p, enabled } : p));
     try {
-      const res = await api<{ data?: unknown }>("tours/my/notification-settings", {
+      const res = await api<{ data?: unknown }>(path, {
         method: "PUT",
         body: { settings: [{ key, enabled }] },
       });

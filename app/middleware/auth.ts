@@ -18,6 +18,8 @@ declare module "#app" {
   interface PageMeta {
     /** Account type allowed on this page (checked by the `auth` middleware). */
     role?: UserRole;
+    /** Company screen that works before the application is approved (settings). */
+    allowInactive?: boolean;
   }
 }
 
@@ -49,6 +51,16 @@ export default defineNuxtRouteMiddleware(async (to) => {
     // request, and the page shows its own load error) instead of bouncing a
     // valid session to /login.
     return;
+  }
+
+  // A company keeps `type: "visitor"` until its application is approved. Once
+  // the application is submitted it may enter the dashboard: the layout shows
+  // "your application is under review" (company-cycle doc §2) and only the
+  // screens open before approval (settings: profile + bank account) load.
+  if (role === "company" && user.type === "visitor") {
+    const application = await useAuthApi().companyStatus().catch(() => null);
+    const code = application?.status?.value;
+    if (application?.started && code && code !== "draft") return;
   }
 
   if (user.type !== role) {

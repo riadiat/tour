@@ -1,18 +1,6 @@
 <template>
   <section class="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
-    <!-- Title leads on the start edge, the update link trails on the end. -->
-    <header class="flex items-center justify-between gap-3">
-      <h2 class="text-lg font-bold text-fg">{{ t("guide.account.licence.title") }}</h2>
-      <!-- Licence renewal has no endpoint yet (backend §6). -->
-      <button
-        type="button"
-        disabled
-        :title="t('guide.modes.soon')"
-        class="text-sm font-semibold text-primary-deep disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {{ t("guide.account.licence.update") }}
-      </button>
-    </header>
+    <h2 class="text-lg font-bold text-fg">{{ t("guide.account.licence.title") }}</h2>
 
     <!-- Renewal reminder: within 60 days of the licence's expiry, or once past it. -->
     <div
@@ -22,10 +10,13 @@
       role="alert"
     >
       <span class="font-semibold">⚠️ {{ warning.text }}</span>
-      <NuxtLink v-if="helpPath" :to="helpPath" class="font-bold underline underline-offset-2">
+      <NuxtLink v-if="helpPath && renewalUnavailable" :to="helpPath" class="font-bold underline underline-offset-2">
         {{ t("guide.account.licence.warn_cta") }}
       </NuxtLink>
     </div>
+
+    <!-- Renewal request + its review state (GET/POST tours/guide/license). -->
+    <LicenseRenewal scope="guide" />
 
     <p
       v-if="!documents.length"
@@ -47,9 +38,10 @@
         <CompanyStatusBadge v-if="doc.statusLabel" :tone="guideDocTone(doc.status)" :label="doc.statusLabel" />
       </div>
 
-      <!-- An expiring / expired document asks for a new upload; otherwise view it. -->
+      <!-- An expiring / expired certificate asks for a new upload (no endpoint yet);
+           the licence itself is renewed above. -->
       <CompanyButton
-        v-if="doc.status === 'expiring' || doc.status === 'expired'"
+        v-if="i > 0 && (doc.status === 'expiring' || doc.status === 'expired')"
         variant="outline"
         disabled
         :title="t('guide.modes.soon')"
@@ -79,6 +71,8 @@ import { guideDocTone, LICENCE_WARN_DAYS, type GuideDocument } from "~/composabl
 const props = defineProps<{ documents: GuideDocument[]; helpPath?: string }>();
 
 const { t } = useI18n();
+// Until the renewal endpoint is live, the banner still points to support.
+const { unavailable: renewalUnavailable } = useProviderLicense("guide");
 
 /** The first document (the licence) drives the banner. */
 const warning = computed(() => {
@@ -87,6 +81,6 @@ const warning = computed(() => {
   if (n == null || n > LICENCE_WARN_DAYS) return null;
   if (n < 0) return { expired: true, text: t("guide.account.licence.warn_expired") };
   if (n === 0) return { expired: false, text: t("guide.account.licence.warn_today") };
-  return { expired: false, text: t("guide.account.licence.warn_days", { n, date: doc!.expires }) };
+  return { expired: false, text: plural(t, "guide.account.licence.warn_days", n, { date: doc!.expires }) };
 });
 </script>

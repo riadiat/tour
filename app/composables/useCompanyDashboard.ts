@@ -15,6 +15,8 @@
 import {
   mdiViewGridOutline,
   mdiInboxArrowDownOutline,
+  mdiTagOutline,
+  mdiBagChecked,
   mdiMapOutline,
   mdiCalendarBlankOutline,
   mdiAccountMultipleOutline,
@@ -67,6 +69,8 @@ export function useCompanyDashboard() {
     main: [
       { icon: mdiViewGridOutline, label: t("company.nav.dashboard"), to: to() },
       { icon: mdiInboxArrowDownOutline, label: t("company.nav.requests"), to: to("/requests") },
+      { icon: mdiTagOutline, label: t("company.nav.offers"), to: to("/offers") },
+      { icon: mdiBagChecked, label: t("company.nav.custom_bookings"), to: to("/custom-bookings") },
       { icon: mdiMapOutline, label: t("company.nav.tours"), to: to("/tours") },
       { icon: mdiCalendarBlankOutline, label: t("company.nav.bookings"), to: to("/bookings") },
       { icon: mdiAccountMultipleOutline, label: t("company.nav.customers"), to: to("/customers") },

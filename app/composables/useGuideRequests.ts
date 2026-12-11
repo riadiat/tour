@@ -1,31 +1,48 @@
 /**
  * Client trip requests for the signed-in guide (`/guide/requests`).
  *
- * Endpoints (tours-website-frontend.md §6), guide-mode bare `{ data }`:
- *   GET  tours/guide/requests
+ * Endpoints (jawlat-offer-cycle-frontend-2026-12-10.md §2–3), bare `{ data }`:
+ *   GET  tours/guide/requests?status=open|offered|accepted|expired
+ *        → data[] + meta.counts { open, offered, accepted, expired }
+ *   GET  tours/guide/requests/{id}   200 for any request the guide can see
+ *        (open in their cities, or one they offered on): `my_offer`, `status`,
+ *        `can_offer`, plus `idea`, `interests`, `service_options`,
+ *        `contact_method`, `customer.first_name`.
  *   GET  tours/guide/requests/{id}/offer-terms
- *   POST tours/guide/requests/{id}/offers
- *        { price_per_person, duration?, stops[] { time, title }, template_id? }
+ *   POST tours/guide/requests/{id}/offers   (the company offer body, see
+ *        GuideOfferPayload) → the full offer. 409 already_offered ·
+ *        410 request_closed · 403 license_expired.
  *
- *   GET  tours/guide/requests/{id}   (one request, same item shape)
- *
- * Item fields (backend reply 2026-12-09b §3): `city { id, name }`, `adults`,
- * `children`, `type { value, label }`, `date_mode` (`flexible` | `exact`),
- * `month` (`YYYY-MM` for a flexible request, else null), `duration_days`,
- * plus the older `group`, `people`, `destination`, `start`, `end`. A flexible
- * request stores the month's 1st day in `start`, so `month` is shown instead.
- * The detail page reads its request from the list and falls back to the
- * single-request GET (closed / already-offered requests aren't listed).
+ * Item fields: `reference`, `city { id, name }`, `travelers { adults,
+ * children, total }`, `type { value, label }`, `date_mode`, `month`,
+ * `duration_days`, `offers_count`, `status { value, label }`, `can_offer`,
+ * `my_offer { id, progress, total_price }`. The customer's phone never shows
+ * on a request (only on the booking, after the deposit).
  * Anything missing is left out; nothing is ever filled with sample values.
  */
 import type { BadgeTone } from "~/types/company";
+import type { OfferView } from "~/composables/useOfferCycle";
 
 type Raw = Record<string, unknown>;
 
-/** open: still takes offers · offered: the guide sent one · accepted · closed (expired/declined). */
-export type GuideRequestStatus = "open" | "offered" | "accepted" | "closed";
+/**
+ * open: still takes offers · offered: the guide sent one (offer `sent`) ·
+ * accepted · declined: the client chose another offer (offer `declined`,
+ * "لم يُختر") · expired: the request or the offer lapsed.
+ */
+export type GuideRequestStatus = "open" | "offered" | "accepted" | "declined" | "expired";
 
 export type GuideRequestFilter = GuideRequestStatus;
+
+export const GUIDE_REQUEST_TABS: GuideRequestStatus[] = ["open", "offered", "accepted", "declined", "expired"];
+
+/**
+ * The API has no `declined` request status yet: it lists "not chosen" under
+ * `?status=expired` and counts it in `meta.counts.expired`. Until its counts
+ * carry `declined`, both tabs read the expired list and split it by the
+ * guide's offer progress.
+ */
+const apiStatusOf = (s: GuideRequestStatus, split: boolean): GuideRequestStatus => (split && s === "declined" ? "expired" : s);
 
 export interface GuideRequestPill {
   label: string;
@@ -34,7 +51,15 @@ export interface GuideRequestPill {
 
 export interface GuideRequestItem {
   id: string;
+  /** "RQ-2026-0001". */
+  reference: string;
   status: GuideRequestStatus;
+  /** The API's `can_offer`; falls back to "still open". */
+  canOffer: boolean;
+  /** Offers the request has (all providers). */
+  offersCount: number | null;
+  /** The guide's own offer on it, once sent. */
+  myOffer: OfferView | null;
   title: string;
   /** Group type pill ("نسائية", "عائلية"…); null when the API sends none. */
   type: GuideRequestPill | null;
@@ -55,33 +80,20 @@ export interface GuideRequestItem {
   /** Full deadline date for the detail page. */
   deadlineAt: string;
   notes: string;
+  /** The client's own words about the trip. */
+  idea: string;
   /** Extra free-form lines (interests, language, meeting point…). */
   details: { label: string; value: string }[];
 }
 
 export interface GuideRequestStats {
-  matched: number;
-  /** null while there's no sent-offers source (shown as "—", never a false 0). */
+  matched: number | null;
+  /** From the dashboard; null when it doesn't say (shown as "—", never a false 0). */
   sent: number | null;
   accepted: number | null;
-  /** 0–100, or null when no offer was decided yet / unknown. */
+  /** 0–100 of decided offers, or null before any decision. */
   winRate: number | null;
 }
-
-/**
- * BACKEND DEPENDENCY: `GET tours/guide/offers?status=sent|accepted|expired|declined`
- * doesn't exist yet (404, 2026-12-09), and `GET tours/guide/requests` returns
- * only open requests the guide hasn't offered on. Expected item:
- *   { id, status { value: sent|accepted|expired|declined, label },
- *     price_per_person, total_price, created_at,
- *     request { id, code, city { id, name }, date_from, date_to, dates_flexible,
- *               people { adults, children, total }, type { value, label } },
- *     customer { first_name } }
- * plus optional `meta.stats { sent, accepted, win_rate }`. Flip this on when
- * it ships: until then it isn't called (no 404s), and the sent / accepted /
- * ended tabs and KPIs say "coming soon" instead of claiming zero.
- */
-export const GUIDE_OFFERS_AVAILABLE = false;
 
 export interface GuideOfferTerms {
   /** Platform commission in percent. */
@@ -92,17 +104,26 @@ export interface GuideOfferTerms {
   templates: { id: string; title: string }[];
 }
 
+/** One body for guides and companies (§2.2). */
 export interface GuideOfferPayload {
   price_per_person: number;
+  child_price_per_person?: number;
   duration?: string;
   stops: { time: string; title: string }[];
+  included?: string[];
+  excluded?: string[];
+  valid_until?: string;
+  free_cancellation_days?: number;
+  summary?: string;
+  notes?: string;
   template_id?: string;
 }
 
 const OPEN = ["open", "new", "pending", "matched", "active", "waiting", "awaiting_offers"];
 const OFFERED = ["offered", "sent", "offer_sent", "submitted", "quoted"];
 const ACCEPTED = ["accepted", "won", "booked", "confirmed", "approved", "paid"];
-const CLOSED = ["closed", "expired", "ended", "lost", "rejected", "declined", "cancelled", "canceled", "finished"];
+const DECLINED = ["declined", "not_chosen", "lost", "rejected"];
+const CLOSED = ["closed", "expired", "ended", "cancelled", "canceled", "finished"];
 
 const obj = (v: unknown): Raw | null => (v && typeof v === "object" && !Array.isArray(v) ? (v as Raw) : null);
 
@@ -138,15 +159,16 @@ function codeOf(v: unknown): [string, string] {
   return [str(v).toLowerCase(), ""];
 }
 
-/** The list may come as `data[]`, `data.data[]`, `data.items[]` or `data.requests[]`. */
-function listOf(res: unknown): { items: Raw[]; stats: Raw | null } {
+/** The list may come as `data[]`, `data.data[]`, `data.items[]` or `data.requests[]`; tab counts in `meta.counts`. */
+function listOf(res: unknown): { items: Raw[]; counts: Raw | null } {
   const root = obj(res);
   const data = root && "data" in root ? root.data : res;
-  if (Array.isArray(data)) return { items: data as Raw[], stats: obj(root?.stats) ?? obj(obj(root?.meta)?.stats) };
+  const counts = obj(obj(root?.meta)?.counts) ?? obj(root?.counts);
+  if (Array.isArray(data)) return { items: data as Raw[], counts };
   const d = obj(data);
-  if (!d) return { items: [], stats: null };
+  if (!d) return { items: [], counts };
   const items = [d.items, d.requests, d.data].find(Array.isArray) as Raw[] | undefined;
-  return { items: items ?? [], stats: obj(d.stats) ?? obj(d.summary) ?? obj(obj(d.meta)?.stats) };
+  return { items: items ?? [], counts: counts ?? obj(obj(d.meta)?.counts) };
 }
 
 /** Group type → pill tint (women purple, family blue, school green). */
@@ -158,42 +180,11 @@ function typeTone(code: string): BadgeTone {
   return "neutral";
 }
 
-export function useGuideRequests() {
-  const api = useApi();
+/** API item → table/detail row (shared by the list and the detail page). */
+function useGuideRequestMapper() {
   const { t, locale } = useI18n();
   const { sar } = useMoney();
-
-  const request = useAsyncData(
-    () => `guide-requests-${locale.value}`,
-    () => api<unknown>("tours/guide/requests"),
-    { watch: [locale] }
-  );
-
-  const raw = computed(() => listOf(request.data.value));
-
-  // The guide's sent offers (see GUIDE_OFFERS_AVAILABLE).
-  const offersRequest = useAsyncData(
-    () => `guide-offers-${locale.value}`,
-    () => (GUIDE_OFFERS_AVAILABLE ? api<unknown>("tours/guide/offers").catch(() => null) : Promise.resolve(null)),
-    { watch: [locale] }
-  );
-  const offersRaw = computed(() => listOf(offersRequest.data.value));
-  const offersAvailable = computed(() => GUIDE_OFFERS_AVAILABLE && offersRequest.data.value != null);
-
-  /** An offer row → the request it answers, carrying the offer's state. */
-  function offerAsRequest(o: Raw): Raw {
-    const req = obj(o.request) ?? obj(o.trip_request) ?? {};
-    const [code] = codeOf(o.status);
-    const status = ACCEPTED.includes(code) ? "accepted" : CLOSED.includes(code) ? "closed" : "offered";
-    return {
-      ...req,
-      id: str(req.id, req.code, o.request_id),
-      status,
-      client: obj(o.customer) ?? obj(req.customer) ?? undefined,
-      client_name: str(obj(o.customer)?.first_name, obj(o.customer)?.name),
-      my_offer: o,
-    };
-  }
+  const { toOffer } = useOfferCycle();
 
   // Gregorian, Riyadh time, Latin digits (project convention).
   const fmt = (value: string, options: Intl.DateTimeFormatOptions) =>
@@ -235,23 +226,29 @@ export function useGuideRequests() {
   function deadlinePill(status: GuideRequestStatus, deadlineAt: string, label: string): GuideRequestPill {
     if (status === "offered") return { label: t("guide.requests.state.offered"), tone: "success" };
     if (status === "accepted") return { label: t("guide.requests.state.accepted"), tone: "success" };
-    if (status === "closed") return { label: label || t("guide.requests.state.closed"), tone: "neutral" };
+    if (status === "declined") return { label: label || t("guide.requests.state.declined"), tone: "neutral" };
+    if (status === "expired") return { label: label || t("guide.requests.state.expired"), tone: "neutral" };
 
     const at = deadlineAt ? new Date(deadlineAt).getTime() : NaN;
     if (Number.isNaN(at)) return { label: t("guide.requests.state.open"), tone: "teal" };
     const hours = (at - Date.now()) / 3_600_000;
-    if (hours <= 0) return { label: t("guide.requests.state.closed"), tone: "neutral" };
+    if (hours <= 0) return { label: t("guide.requests.state.expired"), tone: "neutral" };
+    // The count is also the plural argument: Arabic picks ساعة/ساعتان/ساعات (i18n.config.ts).
+    const plural = (key: string, n: number) => t(`guide.requests.${key}`, { n }, n);
     const left =
-      hours < 24
-        ? t("guide.requests.left_hours", { n: Math.max(1, Math.round(hours)) })
-        : hours < 48
-          ? t("guide.requests.left_day")
-          : t("guide.requests.left_days", { n: Math.round(hours / 24) });
+      hours < 1
+        ? plural("left_minutes", Math.max(1, Math.round(hours * 60)))
+        : hours < 24
+          ? plural("left_hours", Math.max(1, Math.round(hours)))
+          : hours < 48
+            ? t("guide.requests.left_day")
+            : plural("left_days", Math.round(hours / 24));
     return { label: left, tone: hours < 12 ? "accent" : hours < 48 ? "warning" : "neutral" };
   }
 
   function toItem(r: Raw): GuideRequestItem {
     const client = obj(r.client) ?? obj(r.customer) ?? obj(r.user) ?? obj(r.traveler) ?? {};
+    const myOffer = toOffer(r.my_offer);
     const city = obj(r.city) ?? obj(r.destination);
     const budgetObj = obj(r.budget);
 
@@ -271,14 +268,18 @@ export function useGuideRequests() {
     const durationDays = num(r.duration_days);
     const deadlineAt = str(r.offers_deadline, r.deadline, r.expires_at, r.respond_by, r.closes_at);
 
-    const offered = r.has_offer === true || r.offered === true || !!obj(r.my_offer) || !!obj(r.offer);
+    const offered = r.has_offer === true || r.offered === true || !!myOffer || !!obj(r.offer);
     const deadlinePassed = deadlineAt ? new Date(deadlineAt).getTime() < Date.now() : false;
 
+    // `status.value` is the guide's own view (open | offered | accepted | expired);
+    // the offer's `progress.value` tells "not chosen" (declined) from "expired".
     let status: GuideRequestStatus = "open";
     if (ACCEPTED.includes(code)) status = "accepted";
-    else if (CLOSED.includes(code)) status = "closed";
+    else if (DECLINED.includes(code) || myOffer?.progress === "declined") status = "declined";
+    else if (CLOSED.includes(code)) status = "expired";
     else if (OFFERED.includes(code) || offered) status = "offered";
-    else if (OPEN.includes(code) || !code) status = deadlinePassed ? "closed" : "open";
+    else if (OPEN.includes(code) || !code) status = deadlinePassed ? "expired" : "open";
+    const canOffer = bool(r.can_offer) ?? status === "open";
 
     // Head count: adults + children as the client entered them. `group` is the
     // request type ("فرد أو عائلة"), never the count.
@@ -288,12 +289,7 @@ export function useGuideRequests() {
     const travelers =
       num(r.travelers_count, r.people, r.persons, r.group_size, party.total, typeof r.travelers === "object" ? null : r.travelers, typeof r.participants === "object" ? null : r.participants) ??
       (adults != null ? adults + (children ?? 0) : null);
-    const groupText =
-      adults != null
-        ? t("guide.requests.party", { adults, children: children ?? 0 })
-        : travelers != null
-          ? t("guide.requests.people", { n: travelers })
-          : "";
+    const groupText = adults != null ? partyLabel(t, adults, children) : travelers != null ? plural(t, "count.people", travelers) : "";
 
     const budgetFrom = num(r.budget_from, r.budget_min, budgetObj?.from, budgetObj?.min);
     const budgetTo = num(r.budget_to, r.budget_max, budgetObj?.to, budgetObj?.max);
@@ -309,6 +305,10 @@ export function useGuideRequests() {
               ? t("guide.requests.up_to", { v: sar(budgetTo) })
               : str(r.budget_label);
 
+    const sep = locale.value === "ar" ? "، " : ", ";
+    const names = (v: unknown) =>
+      Array.isArray(v) ? (v as unknown[]).map((x) => str(obj(x)?.label, obj(x)?.name, x)).filter(Boolean).join(sep) : str(obj(v)?.label, v);
+
     const joined = str(client.member_since, client.joined_year, client.created_at);
     const year = /^\d{4}/.test(joined) ? joined.slice(0, 4) : "";
     const clientMeta =
@@ -317,7 +317,9 @@ export function useGuideRequests() {
 
     const details = [
       { label: t("guide.requests.f.language"), value: str(r.language, obj(r.language)?.name) },
-      { label: t("guide.requests.f.interests"), value: Array.isArray(r.interests) ? (r.interests as unknown[]).map((x) => str(obj(x)?.name, x)).filter(Boolean).join("، ") : str(r.interests) },
+      { label: t("guide.requests.f.interests"), value: names(r.interests) },
+      { label: t("guide.requests.f.services"), value: names(r.service_options ?? r.services) },
+      { label: t("guide.requests.f.contact_method"), value: names(r.contact_method) },
       { label: t("guide.requests.f.meeting_point"), value: str(r.meeting_point, r.pickup) },
       {
         label: t("guide.requests.f.duration"),
@@ -327,10 +329,14 @@ export function useGuideRequests() {
 
     return {
       id: str(r.id, r.uuid),
+      reference: str(r.reference, r.code),
       status,
+      canOffer,
+      offersCount: num(r.offers_count),
+      myOffer,
       title: str(r.title, r.name, r.tour_title, r.subject),
       type: typeLabel ? { label: typeLabel, tone: typeTone(groupCode || typeLabel) } : null,
-      client: str(client.name, r.client_name, r.customer_name),
+      client: str(client.first_name, client.name, r.client_name, r.customer_name),
       clientMeta,
       city: str(city?.name, city?.title, r.city_name, r.destination_name, typeof r.city === "string" ? r.city : "", typeof r.destination === "string" ? r.destination : ""),
       dates:
@@ -343,51 +349,151 @@ export function useGuideRequests() {
       group: groupText,
       budget,
       budgetValue,
-      deadline: deadlinePill(status, deadlineAt, label),
+      // A declined row shows the API's own label for the offer ("لم يُختر").
+      deadline: deadlinePill(status, deadlineAt, status === "declined" ? myOffer?.progressLabel || label : label),
       deadlineAt: deadlineAt ? fmt(deadlineAt, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) : "",
       notes: str(r.notes, r.note, r.description, r.message, r.details),
+      idea: str(r.idea),
       details,
     };
   }
 
-  const items = computed(() => {
-    const open = raw.value.items.map(toItem).filter((i) => i.id);
-    const sent = offersRaw.value.items.map((o) => toItem(offerAsRequest(o))).filter((i) => i.id);
-    // A request the guide offered on comes from the offers list.
-    return [...open.filter((i) => !sent.some((x) => x.id === i.id)), ...sent];
-  });
+  return { toItem };
+}
 
-  const countOf = (s: GuideRequestStatus) => items.value.filter((i) => i.status === s).length;
 
-  const stats = computed<GuideRequestStats>(() => {
-    const s = { ...(raw.value.stats ?? {}), ...(offersRaw.value.stats ?? {}) };
-    const known = offersAvailable.value;
-    const accepted = num(s.accepted, s.accepted_offers) ?? (known ? countOf("accepted") : null);
-    const sent = num(s.sent, s.offers_sent, s.sent_offers) ?? (known ? countOf("offered") + countOf("accepted") + countOf("closed") : null);
-    const rate = num(s.win_rate, s.acceptance_rate);
+/** The offer figures on `GET tours/guide/dashboard` (§3.3). */
+function useGuideOfferStats() {
+  const { raw } = useGuideDashboard();
+  return computed(() => {
+    const d = (raw.value ?? {}) as Raw;
+    const rate = num(d.win_rate);
     return {
-      matched: num(s.matched, s.open, s.matching) ?? countOf("open"),
-      sent,
-      accepted,
-      winRate:
-        rate != null
-          ? Math.round(rate <= 1 ? rate * 100 : rate)
-          : sent != null && accepted != null && sent > 0
-            ? Math.round((accepted / sent) * 100)
-            : null,
+      sent: num(d.offers_sent),
+      accepted: num(d.offers_accepted),
+      winRate: rate == null ? null : Math.round(rate),
     };
   });
+}
 
-  /** One request, read from the list. */
-  const find = (id: string) => items.value.find((i) => i.id === id) ?? null;
+/**
+ * One tab of the guide's requests: `?status=` is sent to the API, and each
+ * tab's size comes from `meta.counts`.
+ */
+export function useGuideRequests(tab: MaybeRefOrGetter<GuideRequestStatus> = "open") {
+  const api = useApi();
+  const { locale } = useI18n();
+  const { toItem } = useGuideRequestMapper();
+  const offerStats = useGuideOfferStats();
+
+  // Counts survive a tab switch: the last answer that carried them is kept.
+  const lastCounts = useState<Raw | null>("guide-requests-counts", () => null);
+  /** The API still folds "not chosen" into `expired` (no `counts.declined`). */
+  const split = computed(() => !(lastCounts.value && "declined" in lastCounts.value));
+  /** Declined / expired sizes, counted from the expired list while the API can't. */
+  const splitCounts = useState<Record<"declined" | "expired", number> | null>("guide-requests-split", () => null);
+
+  const status = computed(() => toValue(tab));
+  const apiStatus = computed(() => apiStatusOf(status.value, split.value));
+  const request = useAsyncData(
+    () => `guide-requests-${apiStatus.value}-${locale.value}`,
+    () => api<unknown>("tours/guide/requests", { query: { status: apiStatus.value } })
+  );
+
+  const raw = computed(() => listOf(request.data.value));
+  const mapped = computed(() => raw.value.items.map(toItem).filter((i) => i.id));
+  // The expired answer holds both tabs: each keeps only its own rows.
+  const items = computed(() =>
+    apiStatus.value === "expired" ? mapped.value.filter((i) => i.status === status.value) : mapped.value
+  );
+
+  watch(
+    () => raw.value.counts,
+    (c) => {
+      if (c) lastCounts.value = c;
+    },
+    { immediate: true }
+  );
+
+  const tally = (list: GuideRequestItem[]) => ({
+    declined: list.filter((i) => i.status === "declined").length,
+    expired: list.filter((i) => i.status === "expired").length,
+  });
+  watch(
+    [apiStatus, mapped],
+    () => {
+      if (apiStatus.value === "expired" && request.data.value != null) splitCounts.value = tally(mapped.value);
+    },
+    { immediate: true }
+  );
+  // On another tab, fetch the expired list once to split its count.
+  if (import.meta.client) {
+    watch(
+      () => split.value && !splitCounts.value && (num(lastCounts.value?.expired) ?? 0) > 0,
+      async (need) => {
+        if (!need) return;
+        try {
+          const res = await api<unknown>("tours/guide/requests", { query: { status: "expired" } });
+          if (!splitCounts.value) splitCounts.value = tally(listOf(res).items.map(toItem).filter((i) => i.id));
+        } catch {
+          // No badge rather than a wrong one.
+        }
+      },
+      { immediate: true }
+    );
+  }
+
+  /** A tab's size from `meta.counts`; declined / expired come from the split while the API folds them. */
+  const countOf = (s: GuideRequestStatus): number | null => {
+    if (split.value && (s === "declined" || s === "expired")) {
+      if (!num(lastCounts.value?.expired)) return 0;
+      return splitCounts.value?.[s] ?? null;
+    }
+    return num(lastCounts.value?.[s]);
+  };
+
+  const stats = computed<GuideRequestStats>(() => ({
+    matched: countOf("open"),
+    ...offerStats.value,
+  }));
+
+  return {
+    items,
+    stats,
+    countOf,
+    /** Accepted offers (for the dashboard). */
+    acceptedItems: computed(() => items.value.filter((i) => i.status === "accepted")),
+    loaded: computed(() => request.data.value != null),
+    pending: request.pending,
+    error: request.error,
+    refresh: request.refresh,
+  };
+}
+
+/** Refetch every cached tab (after an offer was sent). */
+export function refreshGuideRequests() {
+  useState("guide-requests-split").value = null;
+  return refreshNuxtData(GUIDE_REQUEST_TABS.flatMap((s) => [`guide-requests-${s}-ar`, `guide-requests-${s}-en`]));
+}
+
+/** Single-request reads and the offer submit (detail page, offer form). */
+export function useGuideRequestActions() {
+  const api = useApi();
+  const { toItem } = useGuideRequestMapper();
+  const { toOffer } = useOfferCycle();
 
   /**
-   * `GET tours/guide/requests/{id}`, for a request that isn't in the list
-   * (closed, or already offered on). `null` when the API doesn't know it
-   * (404, also before the endpoint is deployed) or refuses it.
+   * `GET tours/guide/requests/{id}`: 200 for any request the guide sees, with
+   * `my_offer` once they offered. `null` on 404 (not theirs / gone).
    */
   async function fetchOne(id: string): Promise<GuideRequestItem | null> {
-    const res = await api<unknown>(`tours/guide/requests/${encodeURIComponent(id)}`).catch(() => null);
+    let res: unknown;
+    try {
+      res = await api<unknown>(`tours/guide/requests/${encodeURIComponent(id)}`);
+    } catch (err) {
+      if (parseAuthError(err).status === 404) return null;
+      throw err;
+    }
     const root = obj(res);
     const d = obj(root && "data" in root ? root.data : res);
     if (!d) return null;
@@ -409,27 +515,18 @@ export function useGuideRequests() {
     };
   }
 
-  /** Send the offer; refreshes this list and the sidebar/dashboard badges. */
-  async function sendOffer(id: string, payload: GuideOfferPayload) {
-    await api(`tours/guide/requests/${encodeURIComponent(id)}/offers`, { method: "POST", body: payload });
-    await Promise.all([request.refresh(), offersRequest.refresh(), refreshNuxtData(`guide-dashboard-${locale.value}`)]);
+  /**
+   * Send the offer and return it as sent. Throws the API error: 409
+   * `already_offered`, 410 `request_closed`, 403 `license_expired`, 422.
+   * Refreshes the request tabs and the dashboard counters.
+   */
+  async function sendOffer(id: string, payload: GuideOfferPayload): Promise<OfferView | null> {
+    const res = await api<unknown>(`tours/guide/requests/${encodeURIComponent(id)}/offers`, { method: "POST", body: payload });
+    const root = obj(res);
+    const offer = toOffer(root && "data" in root ? root.data : res);
+    await Promise.all([refreshGuideRequests(), refreshGuideDashboard()]).catch(() => {});
+    return offer;
   }
 
-  return {
-    items,
-    stats,
-    countOf,
-    find,
-    fetchOne,
-    /** false until `GET tours/guide/offers` exists: the sent/accepted/ended tabs say "coming soon". */
-    offersAvailable,
-    /** Accepted offers (for the dashboard). */
-    acceptedItems: computed(() => items.value.filter((i) => i.status === "accepted")),
-    offerTerms,
-    sendOffer,
-    loaded: computed(() => request.data.value != null),
-    pending: request.pending,
-    error: request.error,
-    refresh: request.refresh,
-  };
+  return { fetchOne, offerTerms, sendOffer };
 }

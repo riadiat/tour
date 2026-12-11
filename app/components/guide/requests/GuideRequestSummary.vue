@@ -12,9 +12,9 @@
 
     <CompanyKeyValueList :rows="rows" />
 
-    <div v-if="request.notes" class="mt-5 border-t border-border pt-4">
-      <p class="mb-1.5 text-sm font-semibold text-fg">{{ t("guide.requests.f.notes") }}</p>
-      <p class="whitespace-pre-line text-sm leading-6 text-fg-muted">{{ request.notes }}</p>
+    <div v-for="block in blocks" :key="block.label" class="mt-5 border-t border-border pt-4">
+      <p class="mb-1.5 text-sm font-semibold text-fg">{{ block.label }}</p>
+      <p class="whitespace-pre-line text-sm leading-6 text-fg-muted">{{ block.value }}</p>
     </div>
   </CompanySectionCard>
 </template>
@@ -32,13 +32,22 @@ const rows = computed<KeyValueRow[]>(() => {
   const r = props.request;
   const client = [r.client, r.clientMeta].filter(Boolean).join(" · ");
   return [
+    { label: t("guide.requests.f.reference"), value: r.reference },
     { label: t("guide.requests.col.client"), value: client },
     { label: t("guide.requests.col.city"), value: r.city },
     { label: t("guide.requests.col.date"), value: r.dates },
     { label: t("guide.requests.col.count"), value: r.group },
     { label: t("guide.requests.col.budget"), value: r.budget },
     ...r.details,
+    { label: t("guide.requests.f.offers_count"), value: r.offersCount == null ? "" : String(r.offersCount) },
     { label: t("guide.requests.f.deadline"), value: r.deadlineAt },
   ].filter((row) => row.value);
 });
+
+const blocks = computed(() =>
+  [
+    { label: t("guide.requests.f.idea"), value: props.request.idea },
+    { label: t("guide.requests.f.notes"), value: props.request.notes },
+  ].filter((b) => b.value)
+);
 </script>

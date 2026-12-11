@@ -21,7 +21,7 @@
         <span class="flex flex-col">
           <span class="text-sm font-semibold text-fg">{{ opt.label }}</span>
           <span v-if="opt.max_people" class="text-xs text-fg-muted">
-            {{ t("guides.detail.max_people", { count: opt.max_people }) }}
+            {{ plural(t, "guides.detail.max_people", opt.max_people) }}
           </span>
         </span>
         <span v-if="opt.price != null" class="shrink-0 text-sm font-bold text-fg">{{ priceOf(opt) }}</span>

@@ -10,31 +10,51 @@
           <p v-if="logoError" class="text-xs text-danger-deep" role="alert">{{ logoError }}</p>
         </div>
       </div>
-      <CompanyButton variant="outline" @click="fileInput?.click()">{{ t("company.settings.change_logo") }}</CompanyButton>
+      <CompanyButton v-if="editable" variant="outline" @click="fileInput?.click()">{{ t("company.settings.change_logo") }}</CompanyButton>
       <input ref="fileInput" type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="hidden" @change="onFile" />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2">
-      <AppTextField name="nameAr" :label="t('company.settings.fields.name_ar')" />
-      <AppTextField name="nameEn" :label="t('company.settings.fields.name_en')" dir="ltr" />
-      <AppTextField name="email" type="email" :label="t('company.settings.fields.email')" dir="ltr" autocomplete="email" />
-      <AppTextField name="phone" type="tel" :label="t('company.settings.fields.phone')" dir="ltr" autocomplete="tel" />
-      <AppTextField name="cities" readonly :label="t('company.settings.fields.cities')" :hint="t('company.settings.via_support')" />
-      <AppTextField name="languages" readonly :label="t('company.settings.fields.languages')" :hint="t('company.settings.via_support')" />
-      <div class="sm:col-span-2">
-        <AppTextArea name="bio" :rows="3" :label="t('company.settings.fields.bio')" />
+    <!-- Registered details: read-only, changed through support. -->
+    <dl class="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+      <div v-for="row in readonly" :key="row.label" class="min-w-0">
+        <dt class="text-xs text-fg-muted">{{ row.label }}</dt>
+        <dd class="mt-0.5 break-words font-semibold text-fg" :dir="row.ltr ? 'ltr' : undefined">{{ row.value }}</dd>
       </div>
+    </dl>
+    <p class="text-xs text-fg-muted">{{ t("company.settings.readonly_note") }}</p>
+
+    <!-- What the API lets an approved company change itself. -->
+    <div v-if="editable" class="grid gap-4 sm:grid-cols-2">
+      <AppTextField name="website" type="url" :label="t('company.settings.fields.website')" dir="ltr" placeholder="https://" />
+      <AppTextField name="jobTitle" :label="t('company.settings.fields.job_title')" />
     </div>
   </CompanyLinkCard>
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ name: string; logo: string; file: File | null }>();
+import type { CompanyProfile } from "~/composables/useCompanySettings";
+
+const props = defineProps<{ name: string; logo: string; file: File | null; profile: CompanyProfile; editable: boolean }>();
 const emit = defineEmits<{ "update:file": [file: File | null] }>();
 
 const { t } = useI18n();
 const fileInput = ref<HTMLInputElement>();
 const logoError = ref("");
+
+const readonly = computed(() => {
+  const p = props.profile;
+  return [
+    { label: t("company.settings.fields.name_ar"), value: p.nameAr },
+    { label: t("company.settings.fields.name_en"), value: p.nameEn, ltr: true },
+    { label: t("company.settings.fields.contact"), value: p.contactName },
+    { label: t("company.settings.fields.email"), value: p.email, ltr: true },
+    { label: t("company.settings.fields.phone"), value: p.phone, ltr: true },
+    { label: t("company.settings.fields.specialization"), value: p.specialization },
+    { label: t("company.settings.fields.cities"), value: p.cities },
+    { label: t("company.settings.fields.services"), value: p.services },
+    { label: t("company.settings.fields.tax_number"), value: p.taxNumber, ltr: true },
+  ].filter((r) => r.value);
+});
 
 /** Local preview of a newly picked logo. */
 const preview = ref("");

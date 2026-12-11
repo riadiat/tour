@@ -19,8 +19,8 @@
 </template>
 
 <script setup lang="ts">
-// Rendered only when GET tours/guide/offers exists (GUIDE_OFFERS_AVAILABLE).
+// Requests whose offer the client accepted (GET tours/guide/requests?status=accepted).
 const { t } = useI18n();
 const localePath = useLocalePath();
-const { acceptedItems } = useGuideRequests();
+const { acceptedItems } = useGuideRequests("accepted");
 </script>

@@ -126,7 +126,7 @@ export function useGuideTours() {
     const label = str(a.duration_label, tour.duration_label);
     if (label) return label;
     const hours = num(a.duration_hours, tour.duration_hours);
-    if (hours != null) return t("guide.tours.hours", { n: hours });
+    if (hours != null) return plural(t, "guide.tours.hours", hours);
     return str(a.duration, tour.duration);
   }
 

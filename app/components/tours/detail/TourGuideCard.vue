@@ -26,7 +26,7 @@
             <AppIcon :path="mdiStar" :size="14" />
             <span>{{ guide.rating.toFixed(1) }}</span>
             <span v-if="guide.reviews > 0">{{
-              t("tours.detail.guide_reviews", { count: guide.reviews })
+              plural(t, "tours.detail.guide_reviews", guide.reviews)
             }}</span>
           </template>
           <span v-if="guide.rating > 0 && guide.license">·</span>

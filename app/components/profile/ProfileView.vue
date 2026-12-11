@@ -21,6 +21,8 @@
           :accept="acceptOffer"
         />
 
+        <ProfileCustomTrips v-else-if="section === 'trips'" />
+
         <ProfileFavorites
           v-else-if="section === 'favorites'"
           :favorites="allFavorites ?? profile.favorites"
@@ -30,6 +32,8 @@
         <ProfilePayments v-else-if="section === 'payments'" />
 
         <ProfileNotifications v-else-if="section === 'notifications'" />
+
+        <ProfileSupport v-else-if="section === 'help'" />
 
         <!-- Default: the dashboard (= "حجوزاتي"). -->
         <template v-else>
@@ -67,7 +71,7 @@ import type { Favorite, ProfileNavItem } from "~/composables/useProfile";
 // sidebar entry is a section in the URL (`/profile?section=payments`), so it
 // can be deep-linked, survives a refresh and works with back/forward; no
 // `section` is the dashboard ("حجوزاتي").
-const SECTIONS = ["requests", "favorites", "payments", "notifications", "details"] as const;
+const SECTIONS = ["requests", "trips", "favorites", "payments", "notifications", "help", "details"] as const;
 type Section = (typeof SECTIONS)[number];
 
 const { profile, setTab, acceptOffer } = useProfile();
@@ -81,7 +85,7 @@ const switchLocalePath = useSwitchLocalePath();
 // "visitor"` until then) gets no traveller-only sections or CTAs.
 const companyRegistration = useCompanyRegistration();
 const isCompany = computed(() => user.value?.type === "company" || companyRegistration.pending.value);
-const VISITOR_ONLY: readonly string[] = ["requests", "favorites"];
+const VISITOR_ONLY: readonly string[] = ["requests", "trips", "favorites"];
 /** Companies are greeted by their full trade name, not its first word. */
 const greetingName = computed(() =>
   isCompany.value ? companyRegistration.tradeName.value || profile.value.user.name : profile.value.user.name
@@ -101,12 +105,16 @@ function sectionLink(value: Section | null): RouteLocationRaw {
   return { query };
 }
 
+const { count: supportUnread } = useSupportUnread();
+
 const nav = computed<ProfileNavItem[]>(() =>
   profile.value.nav.filter((item) => !(isCompany.value && VISITOR_ONLY.includes(item.key ?? ""))).map((item) => {
     const isSection = item.key === "bookings" || (SECTIONS as readonly string[]).includes(item.key ?? "");
     if (!isSection) return { ...item, active: false };
     const value = item.key === "bookings" ? null : (item.key as Section);
-    return { ...item, to: sectionLink(value), active: section.value === value };
+    // Help: unread support replies (tours/support/unread-count).
+    const badge = item.key === "help" ? (supportUnread.value ? String(supportUnread.value) : undefined) : item.badge;
+    return { ...item, badge, to: sectionLink(value), active: section.value === value };
   })
 );
 

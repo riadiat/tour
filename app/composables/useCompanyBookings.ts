@@ -5,7 +5,8 @@ import type { RawRecord } from "~/utils/raw";
  * Every booking on the company's tours (`/company/bookings`).
  *
  *   GET company/bookings?tour_id=&status=&date_from=&date_to= 🔒 (backend
- *   reply §7). Item fields aren't documented, so they're read defensively
+ *   reply §7). Company-cycle doc §7 adds `id`, `reference`, `travelers
+ *   { adults, children, total }`, `paid` and `created_at` beside the old keys. Item fields aren't documented, so they're read defensively
  *   (BACKEND_REQUESTS.md #24). Tabs are derived from each booking's status
  *   and trip dates in the browser.
  */
@@ -95,13 +96,19 @@ export function useCompanyBookings() {
 
     const now = new Date();
     const cancelled = CANCELLED.includes(statusCode);
-    const awaiting = !cancelled && (UNPAID.includes(payCode) || PARTIAL.includes(payCode) || statusCode === "pending_payment");
+    const awaiting =
+      !cancelled && (UNPAID.includes(payCode) || PARTIAL.includes(payCode) || statusCode === "pending_payment" || b.paid === false);
     const ongoing = !cancelled && !!from && !!to && from <= now && now <= new Date(to.getTime() + 864e5);
     const completed = !cancelled && (statusCode === "completed" || (!!to && new Date(to.getTime() + 864e5) < now));
     const upcoming = !cancelled && !!from && from > now;
 
     let payment: CompanyBookingRow["payment"] = null;
-    if (payCode || payLabel) {
+    // `paid` (company-cycle doc §7) when there's no payment status.
+    if (!payCode && !payLabel && typeof b.paid === "boolean") {
+      payment = b.paid
+        ? { label: t("company.bookings.payment.paid"), tone: "success" }
+        : { label: t("company.bookings.payment.unpaid"), tone: "danger" };
+    } else if (payCode || payLabel) {
       const tone: BadgeTone = PAID.includes(payCode) ? "success" : PARTIAL.includes(payCode) ? "accent" : REFUNDED.includes(payCode) ? "neutral" : "danger";
       const fallback = PARTIAL.includes(payCode) && depositRate
         ? t("company.bookings.payment.deposit", { n: depositRate })
@@ -110,11 +117,11 @@ export function useCompanyBookings() {
     }
 
     return {
-      code: rawStr(b.code, b.booking_code, b.reference, b.id),
+      code: rawStr(b.code, b.reference, b.booking_code, b.id),
       customer: rawStr(customer.name, b.customer_name, b.name),
       tour: rawText(tour.title ?? b.tour_title ?? b.title, locale.value),
       dates: rawStr(b.dates_label, b.trip_date_label) || rangeLabel(from, to),
-      travelers: rawNum(b.travelers_count, b.people, b.seats, b.persons),
+      travelers: rawNum(rawObj(b.travelers)?.total, b.travelers_count, b.people, b.seats, b.persons),
       amount: rawNum(b.total, b.amount, b.total_price, b.price),
       payment,
       status: {

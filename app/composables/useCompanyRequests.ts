@@ -1,8 +1,6 @@
 import type { BadgeTone, RequestStatus } from "~/types/company";
 import type { RawRecord } from "~/utils/raw";
-
-/** Filter tabs: every request status plus `all`. */
-export type RequestFilter = RequestStatus | "all";
+import type { CompanyOfferItem } from "~/composables/useCompanyOffers";
 
 export interface CompanyRequestPill {
   label: string;
@@ -17,31 +15,41 @@ export interface CompanyRequestItem {
   status: RequestStatus;
   destination: string;
   type: CompanyRequestPill | null;
-  /** "2 أشخاص" / "2 بالغين · 1 طفل". */
+  /** "3 أشخاص" / "2 بالغين · 1 طفل". */
   people: string;
   /** Head count for the offer's group total; null when unknown. */
   travelers: number | null;
+  adults: number | null;
+  children: number | null;
   dates: string;
+  datesFlexible: boolean;
+  durationDays: number | null;
   budget: string;
   /** Countdown / state pill for the deadline column. */
   deadline: CompanyRequestPill;
   /** Full deadline in Riyadh time ("الجمعة 11 ديسمبر، 5:33 ص"). */
   deadlineAt: string;
-  /** `can_offer` when the API sends it, else "still open". */
   canOffer: boolean;
   offersCount: number | null;
   notes: string;
   idea: string;
   interests: string;
   services: string;
+  /** Preferred contact method (never the customer's name or number). */
+  contactMethod: string;
+  /** The company's own offer on this request, or null. */
+  myOffer: CompanyOfferItem | null;
 }
 
-/** Fields of POST company/requests/{id}/offers (the guide offer's names + the company extras). */
+/**
+ * Body of POST company/requests/{id}/offers (company-cycle doc §3.4): the
+ * same body as the guide's offer.
+ */
 export interface CompanyOfferPayload {
   price_per_person: number;
-  child_price_per_person?: number;
+  child_price?: number;
   duration?: string;
-  stops: { time: string; title: string }[];
+  program: { time?: string; title: string }[];
   included?: string[];
   excluded?: string[];
   free_cancellation_days?: number;
@@ -49,9 +57,7 @@ export interface CompanyOfferPayload {
   notes?: string;
 }
 
-const OFFERED = ["offered", "sent", "offer_sent", "submitted", "quoted"];
-const ACCEPTED = ["accepted", "won", "booked", "confirmed", "approved", "paid"];
-const CLOSED = ["closed", "expired", "ended", "lost", "rejected", "declined", "cancelled", "canceled", "finished"];
+const STATUSES: RequestStatus[] = ["open", "offered", "accepted", "expired"];
 
 function bool(v: unknown): boolean | null {
   if (typeof v === "boolean") return v;
@@ -69,64 +75,56 @@ function typeTone(code: string): BadgeTone {
   return "neutral";
 }
 
-const names = (v: unknown, sep: string) =>
-  (Array.isArray(v) ? v : [])
-    .map((x) => rawStr(rawObj(x)?.label, rawObj(x)?.name, rawObj(x)?.title, x))
-    .filter(Boolean)
-    .join(sep);
-
 /**
- * Customer trip requests open to the company (`/company/requests`).
+ * Customer trip requests visible to the company (company-cycle doc §3):
+ * open requests in the company's city, its destination cities, or with no
+ * city — the guide's rule. A request it offered on stays in its tab.
  *
- *   GET  company/requests        → data[] { id, reference, destination,
- *        type { value, label }, people, date_from, date_to,
- *        budget { min, max, currency }, services[], notes, deadline }
- *   GET  company/requests/{id}   → the same plus `idea`, `interests`
- *   POST company/requests/{id}/offers (body not documented yet: the guide
- *        offer's field names are sent, see CompanyOfferPayload)
- *
- * Read defensively for fields the backend plans to add: `people` as
- * `{ adults, children, total }`, `city`, `offers_count`, `my_offer`,
- * `can_offer`, `status`.
+ *   GET company/requests?status=open|offered|accepted|expired&city_id=&q=&per_page=
+ *     data[] { id, reference, destination, type, people, date_from, date_to,
+ *       budget, services[], notes, deadline, city { id, name },
+ *       travelers { adults, children, total }, dates_flexible, duration_days,
+ *       offers_count, status { value, label }, can_offer, my_offer }
+ *     meta.counts { open, offered, accepted, expired } (same city / q filters)
+ *   GET company/requests/{id} → the same + idea, interests[],
+ *     service_options[], contact_method. Works after offering too; 404 for a
+ *     request in another city, or a closed one the company didn't offer on.
+ *   POST company/requests/{id}/offers → see CompanyOfferPayload.
  */
 export function useCompanyRequests() {
-  const api = useApi();
   const { t, locale } = useI18n();
-  const { sar } = useMoney();
+  const { toOffer, party, dateRange, money, strings } = useCompanyOfferParser();
 
-  const request = useAsyncData(
-    () => `company-requests-${locale.value}`,
-    () => api<unknown>("company/requests"),
-    { watch: [locale] }
-  );
-
-  const filter = ref<RequestFilter>("all");
+  const filter = ref<RequestStatus>("open");
+  const cityId = ref("");
   const search = ref("");
+  const q = useDebouncedSearch(search);
+
+  const list = useCompanyList("requests", "company/requests", ["requests"], () => ({
+    status: filter.value,
+    city_id: cityId.value || undefined,
+    q: q.value || undefined,
+    per_page: "20",
+  }));
 
   const fmt = (value: string, options: Intl.DateTimeFormatOptions) => formatDisplayDate(value, locale.value, options);
 
-  /** "11 – 14 ديسمبر 2026" / "11 ديسمبر 2026". */
-  function dateRange(from: string, to: string): string {
-    if (!from) return "";
-    return formatDisplayDateRange(from, to, locale.value, { day: "numeric", month: "long", year: "numeric" });
-  }
-
-  function money(n: number, currency: string) {
-    return !currency || currency.toUpperCase() === "SAR" ? sar(n) : formatMoney(n, currency);
-  }
-
   function deadlinePill(status: RequestStatus, at: string, label: string): CompanyRequestPill {
-    if (status === "offered") return { label: t("company.requests.state.offered"), tone: "success" };
-    if (status === "accepted") return { label: t("company.requests.state.accepted"), tone: "success" };
-    if (status === "closed") return { label: label || t("company.requests.state.closed"), tone: "neutral" };
+    if (status === "offered") return { label: label || t("company.requests.state.offered"), tone: "info" };
+    if (status === "accepted") return { label: label || t("company.requests.state.accepted"), tone: "success" };
+    if (status === "expired") return { label: label || t("company.requests.state.expired"), tone: "neutral" };
     const time = at ? new Date(at).getTime() : NaN;
-    if (Number.isNaN(time)) return { label: t("company.requests.state.open"), tone: "teal" };
+    if (Number.isNaN(time)) return { label: label || t("company.requests.state.open"), tone: "teal" };
     const hours = (time - Date.now()) / 3_600_000;
-    if (hours <= 0) return { label: t("company.requests.state.closed"), tone: "neutral" };
+    if (hours <= 0) return { label: t("company.requests.state.expired"), tone: "neutral" };
+    // The count is also the plural argument: Arabic picks ساعة/ساعتان/ساعات (i18n.config.ts).
+    const plural = (key: string, n: number) => t(`company.requests.${key}`, { n }, n);
     const left =
-      hours < 24
-        ? t("company.requests.left_hours", { n: Math.max(1, Math.round(hours)) })
-        : t("company.requests.left_days", { n: Math.round(hours / 24) });
+      hours < 1
+        ? plural("left_minutes", Math.max(1, Math.round(hours * 60)))
+        : hours < 24
+          ? plural("left_hours", Math.max(1, Math.round(hours)))
+          : plural("left_days", Math.round(hours / 24));
     return { label: left, tone: hours < 12 ? "accent" : hours < 48 ? "warning" : "neutral" };
   }
 
@@ -135,26 +133,15 @@ export function useCompanyRequests() {
     const [code, statusLabel] = rawCode(r.status);
     const [typeCode, typeLabel] = rawCode(r.type);
     const deadlineRaw = rawStr(r.deadline, r.offers_deadline, r.expires_at);
-    const myOffer = rawObj(r.my_offer);
-    const deadlinePassed = deadlineRaw ? new Date(deadlineRaw).getTime() < Date.now() : false;
+    const myOfferRaw = rawObj(r.my_offer);
+    const myOffer = myOfferRaw ? toOffer(myOfferRaw) : null;
 
-    let status: RequestStatus = "new";
-    if (ACCEPTED.includes(code)) status = "accepted";
-    else if (CLOSED.includes(code)) status = "closed";
-    else if (OFFERED.includes(code) || myOffer) status = "offered";
-    else if (deadlinePassed) status = "closed";
+    let status: RequestStatus = STATUSES.includes(code as RequestStatus) ? (code as RequestStatus) : "open";
+    if (!code && myOffer) status = myOffer.progress.value === "sent" ? "offered" : myOffer.progress.value === "accepted" ? "accepted" : "expired";
 
-    // `people`: a number today, `{ adults, children, total }` later.
-    const party = rawObj(r.people) ?? {};
-    const adults = rawNum(party.adults, r.adults);
-    const children = rawNum(party.children, r.children);
-    const travelers = rawNum(typeof r.people === "object" ? null : r.people, party.total) ?? (adults != null ? adults + (children ?? 0) : null);
-    const people =
-      adults != null && children
-        ? t("company.requests.party", { adults, children })
-        : travelers != null
-          ? t("company.requests.people", { count: travelers }, travelers)
-          : "";
+    // `travelers { adults, children, total }`; `people` stays a number.
+    const who = party(r.travelers, r.people);
+    const t2 = rawObj(r.travelers) ?? {};
 
     const budget = rawObj(r.budget) ?? {};
     const currency = rawStr(budget.currency, r.currency);
@@ -164,12 +151,17 @@ export function useCompanyRequests() {
     const budgetText =
       min != null && max != null && min !== max
         ? `${money(min, currency)} – ${money(max, currency)}`
-        : (min ?? max ?? amount) != null
-          ? money((min ?? max ?? amount)!, currency)
-          : "";
+        : money(min ?? max ?? amount, currency);
 
-    const city = rawObj(r.city) ?? rawObj(r.destination);
+    const city = rawObj(r.city);
     const canOffer = bool(r.can_offer);
+    const flexible = bool(r.dates_flexible) ?? false;
+    let dates = dateRange(rawStr(r.date_from, r.start_date), rawStr(r.date_to, r.end_date));
+    if (dates && flexible) dates = `${dates} (${t("company.requests.flexible_dates")})`;
+    else if (!dates && flexible) dates = t("company.requests.flexible_dates");
+
+    // Detail: `service_options [{ value, label }]` names `services` codes.
+    const services = strings(r.service_options).length ? strings(r.service_options) : strings(r.services);
 
     return {
       id: rawStr(r.id),
@@ -177,68 +169,79 @@ export function useCompanyRequests() {
       status,
       destination:
         rawText(city?.name, locale.value) ||
-        rawStr(typeof r.destination === "string" ? r.destination : "", typeof r.city === "string" ? r.city : "") ||
+        rawStr(typeof r.destination === "string" ? r.destination : "") ||
         t("company.requests.any_destination"),
       type: typeLabel || typeCode ? { label: typeLabel || typeCode, tone: typeTone(typeCode || typeLabel) } : null,
-      people,
-      travelers,
-      dates: dateRange(rawStr(r.date_from, r.start_date), rawStr(r.date_to, r.end_date)),
+      people: who.text,
+      travelers: who.total,
+      adults: rawNum(t2.adults),
+      children: rawNum(t2.children),
+      dates,
+      datesFlexible: flexible,
+      durationDays: rawNum(r.duration_days),
       budget: budgetText,
-      deadline: deadlinePill(status, deadlineRaw, statusLabel),
+      deadline: deadlinePill(status, deadlineRaw, status === "open" ? "" : statusLabel),
       deadlineAt: deadlineRaw
         ? fmt(deadlineRaw, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })
         : "",
-      canOffer: canOffer ?? status === "new",
+      canOffer: canOffer ?? (status === "open" && !myOffer),
       offersCount: rawNum(r.offers_count),
       notes: rawStr(r.notes),
       idea: rawStr(r.idea),
-      interests: Array.isArray(r.interests) ? names(r.interests, sep) : rawStr(r.interests),
-      services: names(r.services, sep),
+      interests: Array.isArray(r.interests) ? strings(r.interests).join(sep) : rawStr(r.interests),
+      services: services.join(sep),
+      contactMethod: rawCode(r.contact_method)[1],
+      myOffer,
     };
   }
 
-  const requests = computed(() => rawList(request.data.value, "requests").items.map(toItem).filter((r) => r.id));
+  const requests = computed(() => list.items.value.map(toItem).filter((r) => r.id));
+  const { visible, pager } = useCompanyPager(requests, list);
 
-  const countOf = (status: RequestStatus) => requests.value.filter((r) => r.status === status).length;
-
-  const visible = computed(() => {
-    const q = search.value.trim().toLowerCase();
-    return requests.value.filter(
-      (r) =>
-        (filter.value === "all" || r.status === filter.value) &&
-        (!q || r.reference.toLowerCase().includes(q) || r.destination.toLowerCase().includes(q))
-    );
-  });
+  /** Tab badges from `meta.counts` (they follow the city / search filters). */
+  const counts = computed(
+    () => Object.fromEntries(STATUSES.map((s) => [s, rawNum(list.stats.value?.[s])])) as Record<RequestStatus, number | null>
+  );
 
   const find = (id: string) => requests.value.find((r) => r.id === id) ?? null;
 
-  /** GET company/requests/{id}; null when the API doesn't return it. */
-  async function fetchOne(id: string): Promise<CompanyRequestItem | null> {
-    const res = await api<unknown>(`company/requests/${encodeURIComponent(id)}`).catch(() => null);
-    const d = rawObj(rawObj(res)?.data) ?? rawObj(res);
-    if (!d) return null;
-    const item = toItem(d);
-    return item.id ? item : null;
+  const api = useApi();
+
+  /** GET company/requests/{id}; null when the API doesn't return it. Throws nothing. */
+  async function fetchOne(id: string): Promise<{ item: CompanyRequestItem | null; status?: number }> {
+    try {
+      const res = await api<unknown>(`company/requests/${encodeURIComponent(id)}`);
+      const d = rawObj(rawObj(res)?.data) ?? rawObj(res);
+      const item = d ? toItem(d) : null;
+      return { item: item?.id ? item : null };
+    } catch (e) {
+      return { item: null, status: parseAuthError(e).status };
+    }
   }
 
-  /** POST the offer; refreshes this list and the dashboard badges. Throws the API error. */
-  async function sendOffer(id: string, payload: CompanyOfferPayload) {
-    await api(`company/requests/${encodeURIComponent(id)}/offers`, { method: "POST", body: payload });
-    await Promise.all([request.refresh(), refreshNuxtData(`company-dashboard-${locale.value}`)]).catch(() => {});
+  /** POST the offer and return it as shown; refreshes the lists and dashboard badges. Throws the API error. */
+  async function sendOffer(id: string, payload: CompanyOfferPayload): Promise<CompanyOfferItem | null> {
+    const res = await api<unknown>(`company/requests/${encodeURIComponent(id)}/offers`, { method: "POST", body: payload });
+    clearNuxtData((key) => key.startsWith("company-requests-") || key.startsWith("company-offers-"));
+    // Refetch the mounted list too (offers_count / can_offer), not just drop its cache.
+    await Promise.all([refreshNuxtData(`company-dashboard-${locale.value}`), list.refresh()]).catch(() => {});
+    const d = rawObj(rawObj(res)?.data) ?? rawObj(res);
+    return d && rawStr(d.id) ? toOffer(d) : null;
   }
 
   return {
+    ...list,
     requests,
     visible,
+    pager,
+    counts,
     filter,
+    cityId,
     search,
-    countOf,
     find,
     fetchOne,
     sendOffer,
-    loaded: computed(() => request.data.value != null),
-    pending: request.pending,
-    error: request.error,
-    refresh: request.refresh,
+    toItem,
+    loaded: computed(() => list.raw.value != null),
   };
 }

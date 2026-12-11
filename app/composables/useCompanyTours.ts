@@ -63,7 +63,7 @@ export function useCompanyTours() {
     const hours = rawNum(x.duration_hours, x.hours);
     const duration =
       rawStr(x.duration_label, typeof x.duration === "string" ? x.duration : "") ||
-      (days && days > 1 ? t("company.tours.days", { n: days }) : hours ? t("company.tours.hours", { n: hours }) : "");
+      (days && days > 1 ? plural(t, "company.tours.days", days) : hours ? plural(t, "company.tours.hours", hours) : "");
 
     const image = rawObj(x.image) ?? rawObj(x.main_image) ?? rawObj(x.cover);
     const images = Array.isArray(x.images) ? x.images : [];

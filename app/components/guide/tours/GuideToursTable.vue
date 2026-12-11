@@ -49,7 +49,7 @@
     <template #footer>
       <!-- Count leads on the start; prev/next trail on the end. -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-meta text-fg-muted">{{ t("guide.tours.showing", { shown: pageRows.length, total: rows.length }) }}</p>
+        <p class="text-meta text-fg-muted">{{ plural(t, "guide.tours.showing", rows.length, { shown: pageRows.length, total: rows.length }) }}</p>
         <div v-if="pages > 1" class="flex items-center gap-2">
           <CompanyButton variant="outline" class="!font-semibold" :disabled="page === 1" @click="page--">
             {{ t("guide.tours.prev") }}

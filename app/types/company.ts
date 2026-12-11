@@ -27,53 +27,8 @@ export interface CompanyStatus {
 
 /* ---------------------------------------------------------------- Requests */
 
-export type RequestStatus = "new" | "offered" | "accepted" | "closed";
-
-/* ------------------------------------------------------------------- Offer */
-
-/** One line of the customer's original request (icon + text). */
-export interface RequestFact {
-  icon: string;
-  text: string;
-}
-
-export interface OfferStay {
-  name: string;
-  meta: string;
-  rating: number;
-}
-
-/** An optional add-on supplied by a platform partner. */
-export interface PlatformService {
-  id: string;
-  title: string;
-  meta: string;
-  /** Extra per-group price; omitted when it is already included. */
-  price?: number;
-}
-
-export interface OfferForm {
-  price: number;
-  dates: string;
-  deposit: number;
-  validity: string;
-  days: string[];
-  includes: string[];
-  services: string[];
-  cancellation: string;
-  refund: string;
-  message: string;
-}
-
-export interface OfferDraft {
-  requestRef: string;
-  title: string;
-  travelers: number;
-  facts: RequestFact[];
-  stay: OfferStay;
-  services: PlatformService[];
-  form: OfferForm;
-}
+/** The API's request tabs (`GET company/requests?status=`). */
+export type RequestStatus = "open" | "offered" | "accepted" | "expired";
 
 /* ----------------------------------------------------------------- Booking */
 
